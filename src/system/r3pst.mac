@@ -1,0 +1,101 @@
+        INCLUDE layout.inc
+
+; ********************************************************************************
+; *                  BetterCP/M Persistent Profile Publication                    *
+; ********************************************************************************
+
+  ; Runs from the tail of R3MOVE after live movement has become infallible
+  ; and before generation publication. DE addresses the commit request:
+  ; +27 prospective 41-byte state, +29 live state, +31 public request,
+  ; +33 returned primary service, and +35 prepared monitor target.
+  ; This entry is called only for extended mode-one publication.
+  ; Names and service numbers are copied before the count. The count is the
+  ; profile-local validity boundary, while the later reconstruction generation
+  ; is the transaction-wide commit marker. Readers therefore see either the old
+  ; profile or a completely populated new one, never a partially filled table.
+
+RTBASE          EQU     LY_CFG+038FH
+
+        CSEG
+        .PHASE  RTBASE
+RT_ENTRY:                               ; publish prepared persistent profile fields
+        LD      (RT_REQ),DE
+        EX      DE,HL
+        LD      DE,27
+        ADD     HL,DE
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        PUSH    DE
+        INC     HL
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        POP     HL
+        PUSH    HL
+        PUSH    DE
+        INC     HL
+        INC     DE
+        LD      BC,40
+        LDIR                            ; publish names and services first
+        POP     DE
+        POP     HL
+        LD      A,(HL)
+        LD      (DE),A                  ; publish count last
+        LD      HL,(RT_REQ)
+        LD      DE,31
+        ADD     HL,DE
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        EX      DE,HL
+        LD      DE,12
+        ADD     HL,DE
+        EX      DE,HL
+        LD      HL,(RT_REQ)
+        LD      BC,33
+        ADD     HL,BC
+        LD      A,(HL)
+        LD      (DE),A
+        INC     HL
+        INC     DE
+        LD      A,(HL)
+        LD      (DE),A
+  ; HL is request+34. Resolve the binding cell through the immutable MONCALL
+  ; trampoline rather than importing a platform-specific mutable address.
+  ; MONCALL is JP MC_CALL; MC_CALL begins LD HL,(MP_MON). This private API 1.7
+  ; layout is shared by both platform builds and their relocated ROM image.
+        INC     HL
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        PUSH    DE                     ; prepared prospective target
+        LD      HL,(LY_BIOS+67)        ; MC_CALL address from MONCALL
+        INC     HL                     ; LD HL,(nn) operand
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        EX      DE,HL                  ; protected binding cell
+        POP     DE
+        LD      (HL),E
+        INC     HL
+        LD      (HL),D                ; before final generation publication
+        XOR     A
+        RET
+
+        DS      RTBASE+0050H-$
+RT_CONT:                                ; restore prefetched resolver after commit
+  ; Copy only the resolver prefix. The manager tail holds the live return stack
+  ; and gateway used to escape the overlay that has just replaced itself.
+        OR      A
+        RET     NZ
+        LD      HL,(RT_IMAGE)
+        CALL LY_FCB+33
+        DB 30                         ; scratch cleanup and resolver restoration
+        RET                           ; discarded by the scratch continuation
+
+        DS      RTBASE+0067H-$
+RT_IMAGE:       DW      0               ; prefetched resolver address
+RT_REQ:         DW      0               ; separate from executable RT_CONT
+        .DEPHASE
+        END

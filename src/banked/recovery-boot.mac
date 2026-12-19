@@ -1,0 +1,38 @@
+; Stage 5B cpmsim trial, raw unit 0. Only this sector must work before
+; the dialogue is loaded. Paint the stack before the first reader call.
+        ASEG
+        ORG 0
+        DI
+        XOR A                       ; cold or operator restart
+; A rejected boot or warm return enters here with NZ and interrupts disabled.
+; The raw reader and CRC leave the alternate AF untouched.
+RELOAD: EX AF,AF'
+        LD HL,RECBASE-RECSTACK
+        LD B,RECSTACK
+PAINT:  LD (HL),05AH
+        INC HL
+        DJNZ PAINT
+        XOR A
+        OUT (10),A
+        LD DE,RECPOS
+        LD SP,HL
+        LD B,RECLEN/128
+        CALL READ
+        JR NZ,FAIL
+        LD DE,RECBASE
+        LD BC,RECLEN
+        LD HL,0FFFFH
+        CALL CRC16
+        LD DE,RECCRC
+        OR A
+        SBC HL,DE
+        JP Z,RECBASE
+FAIL:   LD A,'!'
+        OUT (1),A
+        LD A,0AAH
+        OUT (160),A
+        LD A,080H
+        OUT (160),A
+        HALT
+        INCLUDE reader.inc
+        END

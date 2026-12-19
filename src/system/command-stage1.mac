@@ -1,0 +1,43 @@
+        INCLUDE layout.inc
+        INCLUDE profile.inc
+        ASEG
+        ORG 0100H
+; The checked resident gate admits this first-stage carrier before entry.
+; COMMAND_STAGE2_CRC is supplied as a generated assembler constant.
+        LD SP,0500H
+        LD HL,0500H
+        LD DE,84
+        LD B,16
+        CALL LY_DISK+15
+        JR NZ,P9_HALT
+        LD HL,0500H+2024
+        LD DE,LY_CID
+        CALL LY_CCMP
+        JR NZ,P9_HALT
+        LD DE,0500H
+        LD BC,2048
+        CALL LY_CCRC
+P9_EXPECT: LD DE,COMMAND_STAGE2_CRC
+        OR A
+        SBC HL,DE
+        JR NZ,P9_HALT
+        LD HL,P1_WORK
+        LD DE,PW_BASE
+        LD BC,P1_END-P1_WORK
+        LDIR
+        JP 0500H
+P9_HALT:
+        IF PL_M2+PL_ALTAIR+PL_CROM+PL_IMSAI+PL_KP EQ 1
+        LD C,'!'
+        XOR A
+        CALL LY_BIOS+69                 ; raw CRT; no unverified monitor callback
+        ELSE
+        LD A,'!'
+        OUT (1),A
+        ENDIF
+        HALT
+        JR P9_HALT
+P1_WORK:
+; @pds-worker-bytes@
+P1_END:
+        END

@@ -1,0 +1,118 @@
+{
+  "feature_scope": "FROZEN_1.0",
+  "merged_baseline": "c18ff9c2f79f432ae1f3c6b4dfcb5f2ead7a5233",
+  "version": "1.0",
+  "build": 4,
+  "historical_status": "PASS",
+  "historical_cases": 178,
+  "cpm_command_invocations": 340,
+  "our_commands": {
+    "SQ": {
+      "bytes": 8035,
+      "sha256": "2517bf6d77631f6f6408a4b2bb7dcca769ae59a7ab0931b4dfe3ffdb2163335d"
+    },
+    "USQ": {
+      "bytes": 5310,
+      "sha256": "25fdd2e566cc241a6f7b5623fc4a075a4c1843e45091309315de5bfa7fc247a0"
+    },
+    "CR": {
+      "bytes": 29355,
+      "sha256": "8a089b84239004602dfd9ad0c4586c5c94ad73b9f257553521e6004569e381a3"
+    },
+    "UNCR": {
+      "bytes": 31118,
+      "sha256": "e77200e4a8c36d3e7d455eeaed96c289a06e82a4756f29023a7850374e760be3"
+    },
+    "LZH": {
+      "bytes": 17137,
+      "sha256": "36eff2d7dfa413ce18699d31291107c588fa84deabf957c7b9c27ec033c45eef"
+    },
+    "UNLZH": {
+      "bytes": 12127,
+      "sha256": "2f21b8e6c81766c407cccdfb08029d39753f40fad4c43ee47050de9b6cd2e89a"
+    }
+  },
+  "evidence_report": {
+    "file": "Compression-Historical-Interop-evidence.json",
+    "sha256": "0e183ee2b39b7b1e61c143cd2cdb62fe509c61b778ff836bf618c108916df0ad"
+  },
+  "evidence_bundle": {
+    "file": "Compression-Historical-Interop-evidence.tar.gz",
+    "sha256": "9c5428622097536378a81461dc24c19647444e59694786884f5049606029c796"
+  },
+  "query_qualification": {
+    "z80_cases": 356,
+    "cpm22_commands": 90,
+    "status": "PASS",
+    "test_source_sha256": {
+      "test_codec_versions.py": "08fc88c3d35d68099e82841b931976fc85367a81db47ff0ec42313a571f87f53",
+      "test_codec_versions_cpm.py": "3ed60119a3f43afefa390ffe41612de6fe81a161205fdf21552ba9ab6dc3a066"
+    },
+    "log_sha256": {
+      "queries/z80.log": "bd848f8ec1b4355d504fcd6f48befdb99497c4124b2e6640b3592dcb6c6b61d1",
+      "queries/cpm22.log": "086441769aac67b33f2566d3ad5f1634fa7efce230fb8b084f1da74bd490ed1b",
+      "queries/artifact-mismatch.log": "daa154c59e58e5e54c6e3a791225b4cfff2e229d1d686816601e36d4317367e6"
+    }
+  },
+  "final_artifact_mismatch_guard": "PASS: altered final Build 004 COM rejected before campaign",
+  "open_release_gates": [
+    "final Utilities inventory selections/packaging and whole-release disk acceptance",
+    "final COM/image hash manifest and release evidence closure"
+  ],
+  "limitations": "Stock CP/M 2.2 exchange/query qualification is not BetterCP/M two-platform or whole-disk release acceptance.",
+  "query_amendment": "Exact /HELP and /VER ignore all other arguments; /HELP wins when both occur.",
+  "initial_feature_commit": "00e6785",
+  "platform_qualification": {
+    "status": "PASS",
+    "report": "Compression-Utilities-Platform-evidence.json",
+    "report_sha256": "c6d8294847186a39f60a4faa3de3c28b1006abfb91dd157bd4f7500d97603e0b",
+    "bundle": "Compression-Utilities-Platform-evidence.tar.gz",
+    "bundle_sha256": "09f22cb2813b534bf8bb7a5c3a4c01461a0325c1becb6430b3529d3b772b67b3",
+    "round_trips_per_platform": 27,
+    "whole_utilities_disk": "PROVISIONAL",
+    "model4_geometry_fix": "Pin LibDsk pcw800 mapping; independently verify seeded and final FDF file sectors"
+  },
+  "native_build_qualification": {
+    "status": "PASS",
+    "date": "2026-10-24",
+    "toolchain": "ZSM4 4.7 / LINK 1.3 under stock 62K CP/M 2.2 on recorded local cpmsim",
+    "procedure": "tools/qualify_codec_native.py; prepared-source procedure documented in Compression Native Build Qualification.md",
+    "commands": [
+      "SQ",
+      "USQ",
+      "CR",
+      "UNCR",
+      "LZH",
+      "UNLZH"
+    ],
+    "parity": "All six complete executable byte ranges match qualified Build 004; only verified final CP/M 1Ah record padding excluded",
+    "report": "Compression-Native-Build-evidence.json",
+    "report_sha256": "da64c9c97608eba5a7f751477be0a000a7e5888cc4e62e958fb1f645ae940e49",
+    "bundle": "Compression-Native-Build-evidence.tar.gz",
+    "bundle_sha256": "1e9f922a68d4bebdc3f11abf7e6a6ab54e7b4e26c53fcdbd42bc9d6013617cd5"
+  },
+  "pinned_cpmsim_qualification": {
+    "status": "PASS",
+    "report": "CPMSIM-Reconstruction-evidence.json",
+    "report_sha256": "5477f36bbbb6c4170406d364e792912ca7f5b557e224cf6cf4d324224250585c",
+    "bundle": "CPMSIM-Reconstruction-evidence.tar.gz",
+    "bundle_sha256": "b6bd52792f69f07b1ec50bdce2b1fba58acb6b4760748bf7a6aeef9b371e6758",
+    "runtime_sha256": "3a41c74a8e70562fefc9d4e6c0e532259bb82b83518f7bfc259230699fe82c05",
+    "qualification_sha256": "61ad39b8be562505b66090ab4557a9335b0d90eb29c1498d6f8bd161e6e4046c",
+    "platform_commands": 86,
+    "round_trips": 27,
+    "historical_cases": 178,
+    "query_commands": 90,
+    "native_parity_commands": 6
+  },
+  "utility_reacceptance_and_current_inventory": {
+    "status": "PASS_CURRENT_INVENTORY",
+    "full_release": "PROVISIONAL",
+    "report": "Utility-Release-Reacceptance.json",
+    "report_sha256": "5fa5a211d8eaf438cf082bf1650d884ac8ce0a8275371ff73b044bd0c38abcd7",
+    "bundle": "Utility-Release-Reacceptance.tar.gz",
+    "bundle_sha256": "8542311ff290072fd0a75c1f64ee4951cd8f55a4ae0f5a261a5ed67637a10f7c",
+    "hash_manifest": "Utilities-Current-Inventory-SHA256SUMS.txt",
+    "hash_manifest_sha256": "6ad671e2b925fe4f521b72984fd75f2945fc5607c258c7726fdf512140e74a6d"
+  }
+}

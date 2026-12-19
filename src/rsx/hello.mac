@@ -1,0 +1,53 @@
+        INCLUDE layout.inc
+
+; ********************************************************************************
+; *                         BetterCP/M HELLO RSX                                *
+; *                                                                              *
+; * Proof Resident System Extension. Intercepts non-public BDOS Function 198     *
+; * and returns its module-specific response while chaining every other call to  *
+; * the next RSX or fixed BDOS.                                                  *
+; ********************************************************************************
+
+
+RSXBASE         EQU     08000H
+BDOS            EQU     00005H
+
+        CSEG
+        .PHASE  RSXBASE
+
+HR_NEXT:        DW      BDOS            ; next RSX descriptor pointer
+HR_ENTRY:       DW      HR_DISPATCH     ; RSX entry pointer
+HR_SVCOUNT:     DB      0               ; callable-service count
+HR_RESERVED:    DB      0               ; reserved service metadata
+HR_SVOFF:       DW      0               ; resident-service entry offset
+
+; ================================================================================
+; =                          HELLO Proof Service                                =
+; =                                                                              =
+; = Handles non-public Function 198 as an RSX-local service and preserves the   =
+; = normal lower-layer chain for all other BDOS requests.                        =
+; ================================================================================
+
+HR_DISPATCH:                            ; intercept proof BDOS service
+        LD      A,C
+        CP      198
+        JR      NZ,HR_CHAIN
+        LD      DE,HR_MESSAGE
+        LD      C,9
+        CALL    BDOS
+        LD      HL,05253H               ; "RS" proof signature
+        LD      A,L
+        RET
+
+HR_CHAIN:                               ; chain unhandled call to lower layer
+        LD      HL,(HR_NEXT)
+        JP      (HL)
+
+; -------------------------------------------------------------------------------
+; Proof-Service Data
+; -------------------------------------------------------------------------------
+
+HR_MESSAGE:     DB      13,10,'Hello from HELLO.RSX',13,10,'$' ; proof-service response message
+
+        .DEPHASE
+        END

@@ -1,0 +1,673 @@
+        INCLUDE layout.inc
+
+; ********************************************************************************
+; *                   BetterCP/M Command-Environment Reloader                    *
+; *                                                                              *
+; * Reconstructs the ordered CPX chain and relocatable CCP after BOOT/WBOOT. CPX *
+; * carriers are opened through Directory Services; BCM1 and BCPX headers are    *
+; * normalized into one private loader description before placement and relocation. *
+; ********************************************************************************
+
+RELOADBASE      EQU     LY_LOAD
+HISTBASE        EQU     LY_HIST
+BIOPHREAD       EQU     LY_BIOS+51
+DIRLOGIN        EQU     LY_EXT+003H
+FLOPEN          EQU     LY_FILE
+FLNEXT          EQU     LY_FILE+3
+FLRESET         EQU     LY_FILE+6
+SYS_WBOOT       EQU     LY_SYS+023H
+ECB_CPXHEAD     EQU     LY_SYS+086H
+ECB_CCPBASE     EQU     LY_SYS+08CH
+ECB_CCPSIZE     EQU     LY_SYS+08EH
+ECB_TPATOP      EQU     LY_SYS+090H
+ECB_GENERATION  EQU     LY_SYS+092H
+CPTCOUNT        EQU     LY_SYS+094H
+CPTABLE         EQU     LY_SYS+096H
+MODBUF          EQU     LY_BUF
+MOD_LINK        EQU     MODBUF+10
+MOD_SIZE        EQU     MODBUF+12
+MOD_ALLOC       EQU     MODBUF+14
+MOD_ENTRY       EQU     MODBUF+16
+MOD_INIT        EQU     MODBUF+18
+MOD_SHUT        EQU     MODBUF+20
+MOD_RELOCS      EQU     MODBUF+22
+MOD_HEADERSZ    EQU     MODBUF+24
+MOD_PAYLOAD     EQU     MODBUF+26
+MOD_RELTABLE    EQU     MODBUF+28
+CRHEAD          EQU     004BH           ; prospective CPX head for CCP activation
+  ; The directory path is substantially deeper than the old raw-sector reader.
+  ; Grow its private stack downward through the unused fixed-core gap.
+CRSTKTOP        EQU     LY_STKT
+
+        CSEG
+        .PHASE  RELOADBASE
+
+; ================================================================================
+; =                      Command Environment Reconstruction                      =
+; =                                                                              =
+; = Rebuilds the command environment after BOOT/WBOOT by loading the persistent  =
+; = ordered CPX profile followed by the relocatable CCP beneath the protected core. =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Reloader Entry and Stack
+; -------------------------------------------------------------------------------
+
+CRSTART:                                ; enter command-environment reloader
+  ; Fall through: the entry jump is unnecessary in this fixed carrier.
+
+CRBODY:                                 ; begin reconstruction body
+        LD      SP,CRSTKTOP
+        LD      A,5
+        CALL    LY_BIOS+66              ; reset unfinished monitor output before reconstruction
+        LD HL,PW_BASE
+        LD DE,CR_PDSECT
+        CALL M4_FETCH
+        CALL Z,M4_FETCH
+        CALL Z,PW_BASE
+        JP NZ,CRFAIL
+  ; 07-Sep-2026 -- a BIOS caller may leave another physical drive selected
+  ; without changing BDOS's cached A: context. Do not reload RCP.CPX from
+  ; that drive using A:'s old DPB. Invalidate before the first file lookup.
+        LD      DE,0FFFFH
+        LD      C,37
+        CALL    LY_BDOS
+        LD      C,0
+        CALL    DIRLOGIN                ; protected file services precede CCP/CPX load
+        JP      NZ,CRFAIL
+        LD      HL,(ECB_TPATOP)
+        LD      (CRBOUND),HL
+        LD      HL,0
+        LD      (ECB_CPXHEAD),HL
+        LD      (CRHEAD),HL
+        LD      HL,CRHEAD              ; first link targets the prospective head
+        LD      (CRPREV),HL
+        LD      A,(CPTCOUNT)
+        CP      9
+        JP      NC,CRFAIL
+        LD      (CRCOUNT),A
+        LD      HL,CPTABLE
+        LD      (CRTPTR),HL
+
+; -------------------------------------------------------------------------------
+; Persistent CPX Profile Walk
+; -------------------------------------------------------------------------------
+
+CRCPXLP:                                ; process next persistent CPX
+        LD      A,(CRCOUNT)
+        OR      A
+        JR      Z,CRCCP
+        LD      HL,(CRTPTR)
+        PUSH    HL
+        LD      DE,8
+        ADD     HL,DE
+        LD      (CRTPTR),HL
+        POP     HL
+        XOR     A                       ; filename extension is CPX
+        CALL    FLOPEN
+        JR      Z,CROPEN
+  ; 08-Sep-2026 -- SYSGEN writes the complete protected system but does not
+  ; copy ordinary files.  A newly installed disk must therefore reach the
+  ; bare CCP when an optional CPX named by the old profile is not yet present.
+  ; A failed optional carrier is now discarded too; the profile remains
+  ; available for CPX UNLOAD from the recovered command environment.
+CRCPXNEXT:                              ; skip missing or failed optional carrier
+        LD      HL,CRCOUNT
+        DEC     (HL)                   ; next profile iteration reloads A
+        JR      CRCPXLP
+
+; ================================================================================
+; =                             CPX Profile Loading                              =
+; =                                                                              =
+; = Opens each configured CPX through Directory Services, tolerates a missing optional =
+; = carrier, and links successfully loaded modules into the runtime CPX chain.   =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Open CPX Carrier
+; -------------------------------------------------------------------------------
+
+CROPEN:                                 ; open configured CPX carrier
+        LD      A,1
+        LD      (CRFILE),A
+        LD      HL,CRCPXMAG
+        LD      (CRMAGPTR),HL
+  ; CRLOAD can consume allocation and write a partial payload before failure.
+  ; None of it is linked or initialized yet. Restore the saved boundary before
+  ; continuing; do not publish pointers into the discarded module. This also
+  ; handles read/reset/relocation/lifecycle validation errors, not just magic.
+        LD      HL,(CRBOUND)
+        PUSH    HL
+        CALL    CRLOAD
+        POP     HL
+        JR      Z,CRACCEPT
+        LD      (CRBOUND),HL
+        LD      DE,CRCPXERR
+        LD      C,9
+        CALL    LY_BDOS                 ; fixed diagnostic; no CPX callback runs
+        JR      CRCPXNEXT
+
+CRACCEPT:                               ; link only a complete valid CPX
+        LD      HL,(CRBASE)
+        LD      (HL),0
+        INC     HL
+        LD      (HL),0
+  ; CRPREV points to CRHEAD for the first module, otherwise to the previous
+  ; module's next-link word. One linking path covers both cases.
+        LD      HL,(CRPREV)
+
+CRLINK:                                 ; link loaded CPX through pending tail
+        LD      DE,(CRBASE)
+        LD      (HL),E
+        INC     HL
+        LD      (HL),D
+
+CRLINKD:                                ; finish CPX link
+        LD      HL,(CRBASE)
+        LD      (CRPREV),HL
+        LD      HL,CRCOUNT
+        DEC     (HL)                   ; next profile iteration reloads A
+        JR      CRCPXLP
+
+; -------------------------------------------------------------------------------
+; Load CCP Carrier
+; -------------------------------------------------------------------------------
+
+CRCCP:                                  ; load relocatable CCP
+        XOR     A
+        LD      (CRFILE),A
+        LD      (CRSLOT),A
+        LD      HL,CRCCPMAG
+        LD      (CRMAGPTR),HL
+        CALL    CRLOAD
+        JP      NZ,CRFAIL
+        LD      HL,(CRBASE)
+        LD      (ECB_CCPBASE),HL
+        LD      HL,(CRMALLOC)
+        LD      (ECB_CCPSIZE),HL
+        LD      HL,(ECB_GENERATION)
+        INC     HL
+        LD      (ECB_GENERATION),HL
+        JP      SYS_WBOOT
+
+  ; Load one BCM1/BCPX module below CRBOUND, then relocate it at CRBASE.
+
+; ================================================================================
+; =                          Relocatable Module Loader                           =
+; =                                                                              =
+; = Loads BCM1, BCPX, or CCP command-module carriers below the current boundary, =
+; = normalizes their headers, validates layout, and calculates runtime placement. =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Carrier Header Load
+; -------------------------------------------------------------------------------
+
+CRLOAD:                                 ; load relocatable command module
+        LD      A,(CRSLOT)
+        LD      (CRFIRST),A             ; retained for the fixed-slot CCP image
+        LD      HL,MODBUF
+        CALL    CRNEXT
+        RET     NZ
+        LD      HL,MODBUF
+        LD      DE,(CRMAGPTR)
+        LD      B,5                    ; header sectors/class validated separately
+
+; -------------------------------------------------------------------------------
+; Carrier Signature Validation
+; -------------------------------------------------------------------------------
+
+CRMAGLP:                                ; match carrier signature
+        LD      A,(DE)
+        CP      (HL)
+        RET     NZ
+        INC     DE
+        INC     HL
+        DJNZ    CRMAGLP
+        LD      A,(MODBUF+2)
+        CP      'P'
+        JR      Z,CRNCPX
+  ; Preserve the established BCM1 command-module carrier while normalizing its
+  ; fields into the same private descriptor used by BCPX.  This explicit split
+  ; replaces the former accidental assumption that both formats shared offsets.
+        LD      HL,(MODBUF+6)
+        LD      (CRMLINK),HL
+        LD      HL,(MODBUF+8)
+        LD      (CRMSIZE),HL
+        LD      HL,(MODBUF+10)
+        LD      (CRMALLOC),HL
+        LD      HL,(MODBUF+14)
+        LD      (CRMRELOCS),HL
+        LD      A,(MODBUF+5)            ; BCM1 records its header in 512-byte sectors
+        DEC     A
+        CP      2
+        JP      NC,CRBAD                ; packed one-sector or legacy RLMBUILD two-sector
+        INC     A
+        LD      H,A
+        LD      L,0
+        ADD     HL,HL
+        LD      (CRMHEADSZ),HL
+        LD      (CRMPAYLOAD),HL
+        LD      HL,16
+        LD      (CRMRELTABLE),HL
+        JR      CRNORMED
+
+; -------------------------------------------------------------------------------
+; BCPX Header Normalization
+; -------------------------------------------------------------------------------
+
+CRNCPX:                                 ; normalize BCPX carrier header
+        LD      A,(MODBUF+5)
+        DEC     A
+        JP      NZ,CRBAD                ; retain strict command-extension class admission
+        LD      HL,(MODBUF+6)           ; L=ABI major, H=ABI minor
+        DEC     HL
+        LD      A,H
+        OR      L                       ; ABI 1.0 is the only accepted v1 contract
+        JP      NZ,CRBAD
+        LD      HL,(MODBUF+8)
+        LD      A,H
+        OR      L                       ; v1 defines no nonzero flag bits
+        JP      NZ,CRBAD
+        LD      HL,(MOD_LINK)
+        LD      (CRMLINK),HL
+        LD      HL,(MOD_SIZE)
+        LD      (CRMSIZE),HL
+        LD      HL,(MOD_ALLOC)
+        LD      (CRMALLOC),HL
+        LD      HL,(MOD_ENTRY)
+        LD      (CRMENTRY),HL
+        LD      HL,(MOD_INIT)
+        LD      (CRMAGPTR),HL            ; signature pointer is dead after recognition
+        LD      HL,(MOD_SHUT)
+        LD      (CRSLOT),HL              ; raw-sector cursor is dead for CPX files
+        LD      HL,(MOD_RELOCS)
+        LD      (CRMRELOCS),HL
+        LD      HL,(MOD_HEADERSZ)
+        LD      (CRMHEADSZ),HL
+        LD      HL,(MOD_PAYLOAD)
+        LD      (CRMPAYLOAD),HL
+        LD      HL,(MOD_RELTABLE)
+        LD      (CRMRELTABLE),HL
+
+; -------------------------------------------------------------------------------
+; Normalized Layout Validation
+; -------------------------------------------------------------------------------
+
+CRNORMED:                               ; validate normalized module layout
+        LD      HL,(CRMSIZE)
+        LD      A,H
+        OR      L
+        JP      Z,CRBAD
+        LD      DE,(CRMALLOC)
+        OR      A
+        SBC     HL,DE
+        JR      C,CRSZOK
+        JR      Z,CRSZOK
+        JP      CRBAD
+
+CRSZOK:                                 ; accept module allocation size
+        LD      HL,(CRMALLOC)
+        LD      A,L
+        OR      A
+        JP      NZ,CRBAD
+        LD      A,H
+        OR      A
+        JP      Z,CRBAD
+        LD      HL,(CRMPAYLOAD)
+        LD      DE,(CRMHEADSZ)
+        OR      A
+        SBC     HL,DE
+        JP      NZ,CRBAD                ; v1 payload immediately follows its header
+        LD      HL,(CRMPAYLOAD)
+        LD      DE,0200H
+        OR      A
+        SBC     HL,DE
+        JP      C,CRBAD
+        LD      A,L
+        OR      A
+        JP      NZ,CRBAD                ; carrier sections are physical-record aligned
+        LD      (CRSKIP),HL
+  ; The relocation words must fit wholly inside the declared header.  Early
+  ; BCM1 and all present BCPX carriers use one sector; the larger resident CCP
+  ; uses two without changing the executable payload or relocation arithmetic.
+        LD      HL,(CRMRELOCS)
+        ADD     HL,HL
+        LD      DE,(CRMRELTABLE)
+        ADD     HL,DE
+        EX      DE,HL
+        LD      HL,(CRMHEADSZ)
+        OR      A
+        SBC     HL,DE
+        JP      C,CRBAD
+        LD      HL,(CRBOUND)
+        LD      DE,(CRMALLOC)
+        OR      A
+        SBC     HL,DE
+        JP      C,CRBAD
+        PUSH    HL
+        LD      DE,01E00H
+        OR      A
+        SBC     HL,DE
+        POP     HL
+        JP      C,CRBAD                 ; protect loader, stack and reconstructed command worker
+        LD      (CRBASE),HL
+        LD      (CRBOUND),HL
+        LD      (CRDEST),HL
+        LD      HL,(CRMSIZE)
+        LD      (CRLEFT),HL
+
+CRHSKIP:                                ; skip remaining header sectors
+        LD      HL,(CRSKIP)
+        LD      A,H
+        OR      L
+        JR      Z,CRPAY
+        LD      HL,MODBUF
+        CALL    CRNEXT
+        RET     NZ
+        LD      HL,(CRSKIP)
+        LD      DE,0200H
+        OR      A
+        SBC     HL,DE
+        LD      (CRSKIP),HL
+        JR      CRHSKIP
+
+; -------------------------------------------------------------------------------
+; Executable Payload Load
+; -------------------------------------------------------------------------------
+
+CRPAY:                                  ; load executable payload
+        LD      HL,(CRLEFT)
+        LD      A,H
+        OR      L
+        JR      Z,CRRELOC
+        LD      A,H
+        CP      2
+        JR      C,CRLAST
+        LD      HL,(CRDEST)
+        CALL    CRNEXT
+        RET     NZ
+        LD      (CRDEST),HL
+        LD      HL,(CRLEFT)
+        LD      DE,0200H
+        OR      A
+        SBC     HL,DE
+        LD      (CRLEFT),HL
+        JR      CRPAY
+
+CRLAST:                                 ; handle final partial payload
+        LD      HL,MODBUF
+        CALL    CRNEXT
+        RET     NZ
+        LD      HL,MODBUF
+        LD      DE,(CRDEST)
+        LD      BC,(CRLEFT)
+        LDIR
+        LD      HL,0
+        LD      (CRLEFT),HL
+        JR      CRPAY
+
+; ================================================================================
+; =                              Module Relocation                               =
+; =                                                                              =
+; = Re-reads each carrier's relocation directory and adjusts relocation words from =
+; = the module link origin to its calculated runtime base.                       =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Relocation Directory Setup
+; -------------------------------------------------------------------------------
+
+CRRELOC:                                ; prepare module relocation
+        CALL    CRRESET
+        RET     NZ
+        LD      HL,MODBUF
+        CALL    CRNEXT
+        RET     NZ
+        LD      HL,(CRBASE)
+        LD      DE,(CRMLINK)
+        OR      A
+        SBC     HL,DE
+        LD      (CRDELTA),HL
+        LD      BC,(CRMRELOCS)
+        LD      HL,(CRMRELTABLE)
+        LD      DE,MODBUF
+        ADD     HL,DE
+
+; -------------------------------------------------------------------------------
+; Relocation Application
+; -------------------------------------------------------------------------------
+
+CRRLOOP:                                ; read next relocation word
+        LD      A,H                    ; relocation reader stays within one 512-byte buffer
+        CP      (MODBUF+0200H)/256
+        JR      NZ,CRRHAVE
+        PUSH    BC
+        LD      HL,MODBUF
+        CALL    CRNEXT
+        POP     BC
+        RET     NZ
+        LD      HL,MODBUF
+
+CRRHAVE:                                ; apply relocation word
+        LD      A,B
+        OR      C
+        JR      Z,CRENTRY
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        INC     HL
+        PUSH    HL
+        PUSH    BC
+        LD      HL,(CRMSIZE)
+        DEC     HL
+        OR      A
+        SBC     HL,DE
+        JR      C,CRRLBAD
+        JR      Z,CRRLBAD
+        LD      HL,(CRBASE)
+        ADD     HL,DE
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        EX      DE,HL
+        LD      BC,(CRDELTA)
+        ADD     HL,BC
+        EX      DE,HL
+        LD      (HL),D
+        DEC     HL
+        LD      (HL),E
+        POP     BC
+        POP     HL
+        DEC     BC                     ; loop entry already tests the complete word
+        JR      CRRLOOP
+
+CRRLBAD:                                ; reject invalid relocation entry
+        POP     BC
+        POP     HL
+
+CRBAD:                                  ; reject malformed module
+        LD      A,1
+        OR      A
+        RET
+
+; ================================================================================
+; =                        Command Environment Activation                        =
+; =                                                                              =
+; = Publishes relocated CPX entry points, finalizes the CCP boundary, resets the =
+; = module stream as needed, and transfers control into the reconstructed CCP.   =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Publish Module Entry
+; -------------------------------------------------------------------------------
+
+CRENTRY:                                ; publish relocated module entry
+        LD      A,(CRFILE)
+        OR      A
+        JR      Z,CRGOOD
+        LD      DE,(CRMENTRY)
+        LD      HL,(CRMSIZE)
+        OR      A
+        SBC     HL,DE
+        JR      C,CRBAD
+        JR      Z,CRBAD
+        LD      HL,(CRBASE)
+        ADD     HL,DE
+        EX      DE,HL
+        LD      HL,(CRBASE)
+        INC     HL
+        INC     HL
+        LD      (HL),E
+        INC     HL
+        LD      (HL),D                  ; publish validated command entry
+        INC     HL
+        LD      DE,(CRMAGPTR)
+        CALL    CRLPUB
+        JR      NZ,CRBAD
+        LD      DE,(CRSLOT)
+        CALL    CRLPUB
+        JR      NZ,CRBAD
+
+CRGOOD:                                 ; finish successful module load
+        XOR     A
+        RET
+
+; -------------------------------------------------------------------------------
+; Lifecycle Entry Validation and Relocation
+; -------------------------------------------------------------------------------
+
+CRLPUB:                                ; validate and publish lifecycle entry
+        LD      A,D
+        AND     E
+        INC     A
+        JR      Z,CRLNONE
+        PUSH    HL
+        LD      HL,(CRMSIZE)
+        OR      A
+        SBC     HL,DE
+        JR      C,CRLPBAD
+        JR      Z,CRLPBAD
+        LD      HL,(CRBASE)
+        ADD     HL,DE
+        EX      DE,HL
+        POP     HL
+        JR      CRLPWRITE
+
+CRLNONE:                               ; publish absent lifecycle entry
+        LD      D,A
+        LD      E,A
+
+CRLPWRITE:                             ; store live lifecycle pointer
+        LD      (HL),E
+        INC     HL
+        LD      (HL),D
+        INC     HL
+        XOR     A
+        RET
+
+CRLPBAD:                               ; reject out-of-range lifecycle offset
+        POP     HL
+        OR      1
+        RET
+  ; Restart a module stream so its relocation directory can be reread.
+
+; -------------------------------------------------------------------------------
+; Restart Module Stream
+; -------------------------------------------------------------------------------
+
+CRRESET:                                ; restart module stream
+        LD      A,(CRFILE)
+        OR      A
+        JP      NZ,FLRESET
+        LD      A,(CRFIRST)
+        LD      (CRSLOT),A
+        XOR     A
+        RET
+
+; -------------------------------------------------------------------------------
+; Advance CPX Profile
+; -------------------------------------------------------------------------------
+
+CRNEXT:                                 ; advance to next CPX
+        LD      A,(CRFILE)
+        OR      A
+        JP      NZ,FLNEXT
+        LD      A,(CRSLOT)
+        CP      13
+        JR      NC,CRBAD
+        PUSH    HL
+        LD      E,A
+        INC     A
+        LD      (CRSLOT),A
+        LD      D,0
+        LD      HL,CRSECTS
+        ADD     HL,DE
+        LD      A,(HL)
+        AND     15
+        LD      C,A
+        LD      A,(HL)
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        AND     1
+        LD      B,A
+        LD      A,(HL)
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        AND     7
+        POP     HL
+        JP      BIOPHREAD
+
+; -------------------------------------------------------------------------------
+; Hard Failure
+; -------------------------------------------------------------------------------
+
+CRFAIL:                                 ; halt after reconstruction failure
+        JR      CRFAIL
+
+; ================================================================================
+; =                            Reloader Working State                            =
+; =                                                                              =
+; = Defines carrier signatures and the private module, placement, relocation, CPX =
+; = chain, and file state used while reconstructing the command environment.     =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Carrier Signatures
+; -------------------------------------------------------------------------------
+
+CRCCPMAG:      DB      'B','C','M','1',1,1 ; CCP carrier signature
+CRCPXMAG:      DB      'B','C','P','X',1,1 ; CPX carrier signature
+CRCPXERR:      DB      'CPX?',13,10,'$'  ; optional carrier reconstruction failed
+
+; -------------------------------------------------------------------------------
+; Loader State
+; -------------------------------------------------------------------------------
+
+CRSECTS EQU PW_BASE+21                   ; packed table now travels with the worker
+CR_PDSECT:
+; @pds-sector-table@
+; @pds-fetch@
+
+CRMAGPTR:      DW      0                ; expected signature pointer
+CRTPTR:        DW      0                ; temporary pointer
+CRBOUND:       DW      0                ; upper allocation boundary
+CRBASE:        DW      0                ; module runtime base
+CRPREV:        DW      0                ; pending next-link destination (head or CPX)
+CRDEST:        DW      0                ; payload destination
+CRLEFT:        DW      0                ; payload bytes remaining
+CRSKIP:        DW      0                ; header bytes to skip
+CRMLINK:       DW      0                ; module link origin
+CRMSIZE:       DW      0                ; module executable size
+CRMALLOC:      DW      0                ; module allocation size
+CRMENTRY:      DW      0                ; module entry offset
+CRMRELOCS:     DW      0                ; module relocation count
+CRMHEADSZ:     DW      0                ; module header size
+CRMPAYLOAD:    DW      0                ; module payload offset
+CRMRELTABLE:   DW      0                ; module relocation-table offset
+CRDELTA:       DW      0                ; module relocation delta
+CRCOUNT:       DB      0                ; relocation entries remaining
+CRSLOT:        DB      0                ; current CPX profile slot
+CRFIRST:       DB      0                ; first CPX descriptor
+CRFILE:        DB      0                ; module file FCB
+        .DEPHASE
+        END

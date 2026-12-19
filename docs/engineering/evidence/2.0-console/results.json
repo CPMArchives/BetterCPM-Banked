@@ -1,0 +1,1564 @@
+{
+  "scope": "Interactive CCP, history and CCS commands, cpmsim polling",
+  "sources": {
+    "tools/check_banked_console.py": "a4d0e61f4fb523c832c0b12d964b80f54cae7a13644fde42fc0a927ad34ebcd7",
+    "tools/banked_console_copy.py": "9e533c3835b095e33b7250d11d13c871d1bd373aecb34cb5fb4b5db6d118ba4c",
+    "tools/banked_console_move.py": "cca2de3650d75e75a8cbb0ea2b5eb5638387c5ca2d8f9d1e04365f8d9dbf3316",
+    "tools/banked_console_stat.py": "3a2d8441e138eddf798e099976b0ef7dd963fb56d0f90b5d0caf1a3dc30f5b65",
+    "tools/banked_console_mem.py": "01c6d6afd6376ea5a96788418bebb0fa40477c5b3a330166378f381130637387",
+    "docs/engineering/evidence/2.0-console/memquery.mac": "db1de2622297207eb245b409904755fa3923406e0e120007afd820dd4a38221c",
+    "docs/engineering/evidence/2.0-console/statmem.inc": "c755823bee915fc58b38c424d289081294de3044b8ac1015e5407fa9b0e2de70",
+    "docs/engineering/evidence/2.0-console/maptest.mac": "07ca97f5a706942d4fe3a6e8c6af4793ae5dc355006c19f2816ac55649336285",
+    "src/utilities/stat.mac": "02870a514a13c79bb3761f0c428a0a2059e3692e80bdd060148be277bacfc209",
+    "tools/build_stat.py": "f178700217d0ffa1fc37019f0c79ef859fe8ee655828fbe450b44f64290617ca",
+    "docs/engineering/evidence/2.0-banked-files/results.json": "885ca59e9b03a2f531ecab801b7a480fa42950121f7ef90096ced8141c258acd",
+    "docs/engineering/evidence/2.0-ccp-launch/results.json": "670ceca096bf7785eb6dd748f8e04b9303327e74d48766bc1f746036a2d3cb7b",
+    "docs/engineering/evidence/2.0-ccp-files/results.json": "bf9013635a78446105f7bc212a8ec32b12737a4552d39e3535f35dba4215bf46",
+    "tools/banked_console_apps.py": "55800587dadf1962a064b74c7cef39a3be56149af6bcc2a419b5a68e0c7187de",
+    "docs/engineering/evidence/2.0-console/keys.mac": "1c95f840791a736b2bfb2513c0c4b5d3ce8530e343464a329b5cf908ad225b77",
+    "docs/engineering/evidence/2.0-console/lines.mac": "33de916c1a20602069143869492d91f158207ce40582fd0c4f112573ae481926",
+    "docs/engineering/evidence/2.0-console/scan.mac": "b66bf2d008cad0f0766120af2f495f062ab58b739979c00a643bad1767e0da18",
+    "third_party/dri-dump/DUMP.COM": "f8dd3bb2c9c2082742307f5992f13f2d3057f9e40c55433637c0d59eac338044",
+    "third_party/dri-dump/provenance.json": "08863d058b4fd5971f3dc6e8d705b409da50e8f5cd0d0fb55d16118d07f580c5",
+    "tools/build_checked_package.py": "2c5db80d3e7ccae3a71fcc82520928c9c0b50c6806d12836f33e392213c821cf",
+    "tools/build_rcp_transients.py": "02ba753a667e88103ad81860997d1e57094933774cac1b81c43b2d4b812ae404",
+    "docs/engineering/evidence/2.0-console/movefault.mac": "6f71a6dab38f3f6700458b55dd165be7e1677afb71d498c2cf0ee09b1875f6a7",
+    "docs/engineering/evidence/2.0-console/vol.mac": "f079950dbd6b77fa61e94260666b7d18f2b8a3a65e7dab0ae9ab00a1e5ec5a59",
+    "docs/engineering/evidence/2.0-console/console.mac": "5c13f3b62712fecda9a9a07edebb5e4305218de41e10016f52db527b1db8de9d",
+    "docs/engineering/evidence/2.0-console/big.mac": "0112f835dc791da36c10d23562fe79aa201896440bba2fa3d619ba3eda304ddc",
+    "docs/engineering/evidence/2.0-console/hello.mac": "700ab17c997d4789c12d6c3b9a8b3c2da5c729612a91dd9a0e0fc1162146f0b1",
+    "docs/engineering/evidence/2.0-console/attr.mac": "ff425300ee3637243b23fd7133b2c8708292d3491f367e99125ae68faef5b8b5",
+    "docs/engineering/evidence/2.0-console/edge.mac": "73ca72fd7b36f2aa8ec792aee1f440400280c8d3dfa31dcfc60d152abc90a42c",
+    "src/platform/z80pack/biosplat.inc": "980a562b08c0675bed1296935c71293e8c1acb14244d9104ae09303fbc68a847",
+    "src/bios/bios.mac": "a3cd0a7d3b4460021284370bd1398ecf3811aea6c2d0fa219c156cc2d5dd605c",
+    "src/system/pds-worker.mac": "77a70c557fcce1de4bbe26fb7d5a50bb434b6c834e9bb82315175be76bed429b",
+    "src/system/mcl-worker.inc": "1b17589feb51a1dbc8d706cf16f604b20325d6bd15f294a9dc6eea2c7ed6c568",
+    "src/system/pds-directory.inc": "2ca4b51fbf2a1429b00f55297f1406cd38f2c1e672326cd41923f1844eba0fbc",
+    "src/system/command-record.inc": "51b311e5744e59c371aa1c6dc5c1d482c873e03d7ab2809f934d93f48d43913b"
+  },
+  "ccp_sha256": "b3d83f94e3b1a20f8346c54ffa781d727f54eac91e7e782533db066d77e7a1eb",
+  "dir_sha256": "a5be1cc0e714dce3ca29db4e29254c131b3fe2b6715b16d763f8f4e8a9296ea5",
+  "copy_sha256": "5183ef5b4fa2aa9c984c3836a1d1ed1b24f21844b96b2a70221d94eddabd94d6",
+  "move_sha256": "b51c5faa397ee68538bd34b7ea6222ef39ed8025b897523db444d6c21195433b",
+  "stat_sha256": "13ba08e045d414dc1003f8c084cf387b03c0ac930b9c239470d71493bf8e48bd",
+  "banked_stat": {
+    "sha256": "db63717e259b4794861029c2fecce74a463f43f914baf32a6c8e1c7600d7e2d4",
+    "bytes": 9613,
+    "stale_sha256": "159813a277b92054c80fa6ed2c95a333cb21bbb3d33708c32078066ac717e282",
+    "profile_ids": {
+      "8000": "4af42c1971424c6f77c93130c7135ed2",
+      "C000": "1f5713ece18d7991938d20e5cea12f9f"
+    }
+  },
+  "sizes": {
+    "first": 121,
+    "bridge": 42,
+    "bank0_gateway": 298,
+    "bank2_gateway": 90,
+    "resolver": 738,
+    "manager": 519,
+    "receiver": 351,
+    "verifier": 168,
+    "sha": 1149,
+    "leaf": 99,
+    "directories": 120,
+    "pool": 106,
+    "packet": 80,
+    "provider": 256,
+    "common": 1456,
+    "bios": 417,
+    "mapper": 916,
+    "files": 613,
+    "bdos": 3471,
+    "raw_reader": 67,
+    "kernel": 1071,
+    "launch": 470,
+    "ccp": 8598,
+    "ccp_padded": 8704,
+    "console": 573,
+    "input_buffer": 257,
+    "pds": 1588,
+    "calls": 21,
+    "memquery": 62
+  },
+  "common_bytes": 1488,
+  "free_common": 304,
+  "simulator_sha256": "0f6b256cd6beea2ab7bf0eab8a9cc2a5241ed772408e811150c3f6e0f5cff4e8",
+  "assembler_sha256": "edc437faf8b685efe0d408aa18830d844eaf9393f6f1f030187ef720f75433fc",
+  "control": {
+    "split": "Standard",
+    "case": "applications",
+    "keys": [
+      "B0:\r",
+      "scan\r",
+      "dir\r",
+      "dir *.dat\r",
+      "dir b0:d???.com\r",
+      "dir *.zzz\r",
+      "dir b31:\r",
+      "dump test.dat\r",
+      "dump b:test.dat\r",
+      "dump a:test.dat\r",
+      "dump absent.dat\r",
+      "keys\r",
+      "\u0003",
+      "keys\r",
+      "K",
+      "Q",
+      "\u0003",
+      "keys\r",
+      "K",
+      "Q",
+      "hellp\bo\r",
+      "keys\r",
+      "K",
+      "Q",
+      "xyz\u0015abc\u0012\r",
+      "lines\r",
+      "\u0003",
+      "abc\r",
+      "ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTU",
+      "exit\r"
+    ],
+    "transcript_sha256": "4a0f9c71fd02c7c70b360e359ced11d926819e53968e4d21e363633990185863",
+    "comparison_sha256": "8efae67d7b80dc0a1e56a383ab6f27b7bd69e765b73c5e67b089766e396621c0",
+    "boot_sha256": "44b1063f38320de4fde0922b5d18d670e7cedf1baafeca9c09e3bfce5c57fbbf",
+    "before_sha256": "d7f9304b33a20cebf84b202eb1106c0947d6b3dfabff79740af623f55663b337",
+    "after_sha256": "d7f9304b33a20cebf84b202eb1106c0947d6b3dfabff79740af623f55663b337",
+    "changed_bytes": 0
+  },
+  "copy_control": {
+    "split": "Standard",
+    "case": "copy",
+    "keys": [
+      "B0:\r",
+      "copy test.dat saved.dat /v\r",
+      "dir *.dat\r",
+      "dump saved.dat\r",
+      "copy hello.com saved.dat\r",
+      "n",
+      "copy hello.com saved.dat /o /v\r",
+      "copy big.com lock.com[$ro,$arc] /v\r",
+      "copy test.dat lock.com /o\r",
+      "copy lock.com b31: /v\r",
+      "dir b31:\r",
+      "copy big.com gamma.com /v\r",
+      "dir gamma.com\r",
+      "copy test.dat again.dat /v\r",
+      "dir *.dat\r",
+      "exit\r"
+    ],
+    "transcript_sha256": "0769fcfa49f67d2bc2bac3526d6b03fd1f3264daa70c8725a64f10bf1af4fa18",
+    "comparison_sha256": "d930a060852fad673cc202d9e62fc7171e31927596bc0fc4d2751f9db563a038",
+    "checkpoints": [
+      {
+        "action": "create",
+        "free_kib": 164,
+        "disk_sha256": "1cec06f07a5e71ee97858f048a6aa02076355e3833c4b5f8719f5d5066311bd6"
+      },
+      {
+        "action": "decline",
+        "free_kib": 164,
+        "disk_sha256": "1cec06f07a5e71ee97858f048a6aa02076355e3833c4b5f8719f5d5066311bd6"
+      },
+      {
+        "action": "replace with shorter file",
+        "free_kib": 164,
+        "disk_sha256": "9041631498bf1966dd9df6c7dda7075bfae697b12b94a67b7418b6ff24d105ca"
+      },
+      {
+        "action": "set read-only and archive",
+        "free_kib": 102,
+        "disk_sha256": "67f104edda8c3f5fd4b2f28bee85a378cf53632afc5972263564e190986ccead"
+      },
+      {
+        "action": "protect read-only file",
+        "free_kib": 102,
+        "disk_sha256": "67f104edda8c3f5fd4b2f28bee85a378cf53632afc5972263564e190986ccead"
+      },
+      {
+        "action": "inherit attributes in user 31",
+        "free_kib": 40,
+        "disk_sha256": "b4b0b66047a2d5aed5c79b69fa413efbb51e752d3a9685dd25f7e16eb03a729b"
+      },
+      {
+        "action": "reclaim incomplete copy",
+        "free_kib": 40,
+        "disk_sha256": "98222abfd683bd1375ca02f20715886abf80a2c3e6bea14002bc46ab23a88e3a"
+      },
+      {
+        "action": "copy after exhaustion",
+        "free_kib": 38,
+        "disk_sha256": "d2aeb78c253225c03a367d78f3db99ca18cf67ca7f862bd5a62307557860597a"
+      }
+    ],
+    "boot_sha256": "44b1063f38320de4fde0922b5d18d670e7cedf1baafeca9c09e3bfce5c57fbbf",
+    "before_sha256": "0fd9598384268e478d9dc8402c98f4a84fe44966ebdb273dcfe3d803e750a7cf",
+    "after_sha256": "d2aeb78c253225c03a367d78f3db99ca18cf67ca7f862bd5a62307557860597a",
+    "changed_bytes": 168413
+  },
+  "move_control": {
+    "split": "Standard",
+    "case": "move",
+    "keys": [
+      "B0:\r",
+      "move test.dat test.dat\r",
+      "move test.dat hello.com\r",
+      "move test.dat b31:moved.dat\r",
+      "dir b31:\r",
+      "move b0:test.dat=b31:moved.dat\r",
+      "copy test.dat lock.dat[$ro,$arc] /v\r",
+      "move lock.dat b31:lock.dat\r",
+      "copy big.com full.com[$arc] /v\r",
+      "move full.com b31:full.com\r",
+      "copy big.com fill.com /v\r",
+      "move big.com b31:fail.com\r",
+      "dir b31:fail.com\r",
+      "move b31:again.dat=test.dat\r",
+      "dir b31:\r",
+      "exit\r"
+    ],
+    "transcript_sha256": "8713c98c4497c23557fb8b1bda78f0fc6f014b1c4e38655defc576e2370ebe72",
+    "comparison_sha256": "b76cdcd492ef97894bcdf42179b8a07588a1980e6a035b0dd972f12419e769cc",
+    "checkpoints": [
+      {
+        "action": "refuse self-move",
+        "free_kib": 158,
+        "disk_sha256": "7557717d26367d9ebdd28fdc124b71396e05908574d11eb06e55b7c60ec4bdac"
+      },
+      {
+        "action": "refuse existing destination",
+        "free_kib": 158,
+        "disk_sha256": "7557717d26367d9ebdd28fdc124b71396e05908574d11eb06e55b7c60ec4bdac"
+      },
+      {
+        "action": "rename into user 31",
+        "free_kib": 158,
+        "disk_sha256": "559dec14bdd1f243c5011d33828b359b566861251a70e5af386e02a70f84bcff"
+      },
+      {
+        "action": "return to user 0",
+        "free_kib": 158,
+        "disk_sha256": "589f1f249a32412c0674ee76114399f48045e828383e090deb0c4b5bbf204a56"
+      },
+      {
+        "action": "prepare read-only source",
+        "free_kib": 156,
+        "disk_sha256": "8e862911c575f3da6b691b7bfbee2d07d3b6d1e15b72b2f3f7a2f375ffc685e5"
+      },
+      {
+        "action": "keep both read-only files",
+        "free_kib": 154,
+        "disk_sha256": "1983bd785827f8395d76fcbd8e9bb924a5d9cd42753e52924866a40ab8678b27"
+      },
+      {
+        "action": "prepare two-extent source",
+        "free_kib": 92,
+        "disk_sha256": "01aa682766ee9c5a8fde63de1ec1a252424a35c2ac6ea247ab66dd6b36a5d99f"
+      },
+      {
+        "action": "move both extents with archive bit",
+        "free_kib": 92,
+        "disk_sha256": "868a48b844a1be8d53edea65fee6c0f83a1f318c2058d4ed26e07f75d53158e0"
+      },
+      {
+        "action": "leave less than one extent group free",
+        "free_kib": 30,
+        "disk_sha256": "f315c6958c676129b081b54158227ebdebfe3bfa26678b9d0b180b666caa35fd"
+      },
+      {
+        "action": "keep source and reclaim partial destination",
+        "free_kib": 30,
+        "disk_sha256": "d0cdf54d5bb4dcd210e55f80576fe155130883fb620902e5ae74d6644031c542"
+      },
+      {
+        "action": "move after exhaustion",
+        "free_kib": 30,
+        "disk_sha256": "008e8a36f80aff4a61e3532675e3b632e8c06f1be69d6bdd04e0d70646896187"
+      }
+    ],
+    "boot_sha256": "44b1063f38320de4fde0922b5d18d670e7cedf1baafeca9c09e3bfce5c57fbbf",
+    "before_sha256": "7557717d26367d9ebdd28fdc124b71396e05908574d11eb06e55b7c60ec4bdac",
+    "after_sha256": "008e8a36f80aff4a61e3532675e3b632e8c06f1be69d6bdd04e0d70646896187",
+    "changed_bytes": 158430
+  },
+  "stat_control": {
+    "split": "Standard",
+    "case": "stat",
+    "keys": [
+      "B0:\r",
+      "stat\r",
+      "stat b:\r",
+      "stat b:dsk:\r",
+      "stat b:*.com\r",
+      "stat b:big.com $s\r",
+      "stat b:xl.com $s\r",
+      "stat b:absent.dat\r",
+      "stat b:x*.com $r/o\r",
+      "stat b:xl.com\r",
+      "stat b:x*.com $sys\r",
+      "stat b:xl.com\r",
+      "stat b:x*.com $dir\r",
+      "stat b:xl.com\r",
+      "stat b:x*.com $r/w\r",
+      "stat b:xl.com\r",
+      "copy test.dat b31:second.dat /v\r",
+      "stat b31:*.dat\r",
+      "stat b:*.dat\r",
+      "stat b:dsk:\r",
+      "stat b:=r/o\r",
+      "stat\r",
+      "stat b:test.dat $sys\r",
+      "stat b:*.dat\r",
+      "exit\r"
+    ],
+    "transcript_sha256": "917aed0db35f1d93b2f41c2092bd2661a8b82b9ff6efb3119a2035cf0efea641",
+    "comparison_sha256": "a808aa5932d1d8101295baaa1e25fc3d3dbb5dfb039489d918a522514d409e69",
+    "checkpoints": [
+      {
+        "action": "geometry and file reports",
+        "free_kib": 148,
+        "disk_sha256": "a69fe7d59b906ff0d433b291ee6a66804d2e97fde237f75e646205f7e74e84aa"
+      },
+      {
+        "action": "XL.COM R/O",
+        "free_kib": 148,
+        "disk_sha256": "95b639c20b2a11290f080601ff275bc4f601d54c95e2aebcf98429f3940347d3"
+      },
+      {
+        "action": "XL.COM SYS",
+        "free_kib": 148,
+        "disk_sha256": "4bd8f492edc7cd491c45f826d84747a65e00d9742f41830737bf61138b6ab9c6"
+      },
+      {
+        "action": "XL.COM DIR",
+        "free_kib": 148,
+        "disk_sha256": "95b639c20b2a11290f080601ff275bc4f601d54c95e2aebcf98429f3940347d3"
+      },
+      {
+        "action": "XL.COM R/W",
+        "free_kib": 148,
+        "disk_sha256": "a69fe7d59b906ff0d433b291ee6a66804d2e97fde237f75e646205f7e74e84aa"
+      },
+      {
+        "action": "allocate one block in user 31",
+        "free_kib": 146,
+        "disk_sha256": "aae7a22d4e378c7d08ffdf49fd1cd2afeb3615af5e84fbca6ee3ad26972f3c4a"
+      },
+      {
+        "action": "warm boot clears drive protection",
+        "free_kib": 146,
+        "disk_sha256": "aae7a22d4e378c7d08ffdf49fd1cd2afeb3615af5e84fbca6ee3ad26972f3c4a"
+      },
+      {
+        "action": "write after warm boot",
+        "free_kib": 146,
+        "disk_sha256": "3dcb4c2e0a60974e6fd9ee8a2f6e9163b25a96f5cc953048aecced0187892600"
+      }
+    ],
+    "boot_sha256": "44b1063f38320de4fde0922b5d18d670e7cedf1baafeca9c09e3bfce5c57fbbf",
+    "before_sha256": "a69fe7d59b906ff0d433b291ee6a66804d2e97fde237f75e646205f7e74e84aa",
+    "after_sha256": "3dcb4c2e0a60974e6fd9ee8a2f6e9163b25a96f5cc953048aecced0187892600",
+    "changed_bytes": 288
+  },
+  "memory_control": {
+    "split": "Standard",
+    "case": "memory",
+    "keys": [
+      "B0:\r",
+      "stat\r",
+      "stat b:\r",
+      "stat b:dsk:\r",
+      "stat b:*.com\r",
+      "stat b:big.com $s\r",
+      "stat b:xl.com $s\r",
+      "stat b:absent.dat\r",
+      "stat b:x*.com $r/o\r",
+      "stat b:xl.com\r",
+      "stat b:x*.com $sys\r",
+      "stat b:xl.com\r",
+      "stat b:x*.com $dir\r",
+      "stat b:xl.com\r",
+      "stat b:x*.com $r/w\r",
+      "stat b:xl.com\r",
+      "copy test.dat b31:second.dat /v\r",
+      "stat b31:*.dat\r",
+      "stat b:*.dat\r",
+      "stat b:dsk:\r",
+      "stat b:=r/o\r",
+      "stat\r",
+      "stat b:test.dat $sys\r",
+      "stat b:*.dat\r",
+      "stat mem\r",
+      "exit\r"
+    ],
+    "transcript_sha256": "ba276e9025326f2e3725a64f0f9056ddb2168f1e1e80298b29f8613e72876584",
+    "comparison_sha256": "9a25294dd601659c6e4de7ddc2795617a37af13b80f94b5e142e17e2936e1790",
+    "checkpoints": [
+      {
+        "action": "geometry and file reports",
+        "free_kib": 148,
+        "disk_sha256": "a62d1bc9287f85752a7860dd25ec9ce61abb1c68b509ca8aabb85d8fa95d998b"
+      },
+      {
+        "action": "XL.COM R/O",
+        "free_kib": 148,
+        "disk_sha256": "f656de5c1da82b140e92036cae9d5d6253e03d45a5e6404e6c6e9602a13b3f47"
+      },
+      {
+        "action": "XL.COM SYS",
+        "free_kib": 148,
+        "disk_sha256": "bb5ff4086ed6e981c03c144356597b8f38e03110f3e26321ea148b58633b87f4"
+      },
+      {
+        "action": "XL.COM DIR",
+        "free_kib": 148,
+        "disk_sha256": "f656de5c1da82b140e92036cae9d5d6253e03d45a5e6404e6c6e9602a13b3f47"
+      },
+      {
+        "action": "XL.COM R/W",
+        "free_kib": 148,
+        "disk_sha256": "a62d1bc9287f85752a7860dd25ec9ce61abb1c68b509ca8aabb85d8fa95d998b"
+      },
+      {
+        "action": "allocate one block in user 31",
+        "free_kib": 146,
+        "disk_sha256": "bdf0304fab89744858a14c7ca9ae3c8c3a07e347435682421f80c9e36482bad6"
+      },
+      {
+        "action": "warm boot clears drive protection",
+        "free_kib": 146,
+        "disk_sha256": "bdf0304fab89744858a14c7ca9ae3c8c3a07e347435682421f80c9e36482bad6"
+      },
+      {
+        "action": "write after warm boot",
+        "free_kib": 146,
+        "disk_sha256": "2f80eadb50cfbfa03becab2cefa8d919a3ff6d0db320e730a7ff9dd0dfab448d"
+      }
+    ],
+    "boot_sha256": "44b1063f38320de4fde0922b5d18d670e7cedf1baafeca9c09e3bfce5c57fbbf",
+    "before_sha256": "a62d1bc9287f85752a7860dd25ec9ce61abb1c68b509ca8aabb85d8fa95d998b",
+    "after_sha256": "2f80eadb50cfbfa03becab2cefa8d919a3ff6d0db320e730a7ff9dd0dfab448d",
+    "changed_bytes": 288
+  },
+  "runs": [
+    {
+      "split": "C000",
+      "case": "service",
+      "keys": [
+        "b0:probe b:one.txt two.dat\r",
+        "\u000b",
+        "\u0018",
+        "b0:return\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "dd88b73353fd7a3d785e895353e5025d7dde94028fef55e939a6758d80dc06d0",
+      "boot_sha256": "722db83223ff7f5add59b582e66c71a9c4a82306fc34ba2144d676bc026f48cd",
+      "before_sha256": "cc9a82d659d6ac379bd5b144c46f2df2ddaf3f034b3012beff96934828b00d06",
+      "after_sha256": "14628d4259b50f966fd131f4acc20f2b8f994bb50eb30c5a654e4be456cc9ee5",
+      "changed_bytes": 128
+    },
+    {
+      "split": "C000",
+      "case": "gap",
+      "keys": [
+        "probe\r",
+        "hello\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "b5de627a0c779a43ab8b6e77ca1defee95e62e2e12a9b0f522c29c704446bb35",
+      "boot_sha256": "722db83223ff7f5add59b582e66c71a9c4a82306fc34ba2144d676bc026f48cd",
+      "before_sha256": "bdf90545e367443f825570baabf1adb0951039a224fc51987e9568b485946f9a",
+      "after_sha256": "bdf90545e367443f825570baabf1adb0951039a224fc51987e9568b485946f9a",
+      "changed_bytes": 0
+    },
+    {
+      "split": "C000",
+      "case": "demo",
+      "keys": [
+        "dir b0:\r",
+        "hello demo.txt\r",
+        "\u000b\r",
+        "hellp\bo\r",
+        "B0:\r",
+        "dir\r",
+        "hello\r",
+        "B31:\r",
+        "missing\r",
+        "\u0003",
+        "bIg\r",
+        "b0:xl\r",
+        "big\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "7bcb24bf37a0fea0f1379c87dd85fcfef73f360879dac5b0981501826df1e77f",
+      "boot_sha256": "722db83223ff7f5add59b582e66c71a9c4a82306fc34ba2144d676bc026f48cd",
+      "before_sha256": "a62d1bc9287f85752a7860dd25ec9ce61abb1c68b509ca8aabb85d8fa95d998b",
+      "after_sha256": "a62d1bc9287f85752a7860dd25ec9ce61abb1c68b509ca8aabb85d8fa95d998b",
+      "changed_bytes": 0
+    },
+    {
+      "split": "C000",
+      "case": "applications",
+      "keys": [
+        "B0:\r",
+        "scan\r",
+        "dir\r",
+        "dir *.dat\r",
+        "dir b0:d???.com\r",
+        "dir *.zzz\r",
+        "dir b31:\r",
+        "dump test.dat\r",
+        "dump b:test.dat\r",
+        "dump a:test.dat\r",
+        "dump absent.dat\r",
+        "keys\r",
+        "\u0003",
+        "keys\r",
+        "K",
+        "Q",
+        "\u0003",
+        "keys\r",
+        "K",
+        "Q",
+        "hellp\bo\r",
+        "keys\r",
+        "K",
+        "Q",
+        "xyz\u0015abc\u0012\r",
+        "lines\r",
+        "\u0003",
+        "abc\r",
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTU",
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTU",
+        "big\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "f8fee61df4b0a577b6e1c755d0efedfb66c2b01a217f65ce57112982a80ea2f1",
+      "comparison_sha256": "8efae67d7b80dc0a1e56a383ab6f27b7bd69e765b73c5e67b089766e396621c0",
+      "boot_sha256": "722db83223ff7f5add59b582e66c71a9c4a82306fc34ba2144d676bc026f48cd",
+      "before_sha256": "d7f9304b33a20cebf84b202eb1106c0947d6b3dfabff79740af623f55663b337",
+      "after_sha256": "d7f9304b33a20cebf84b202eb1106c0947d6b3dfabff79740af623f55663b337",
+      "changed_bytes": 0
+    },
+    {
+      "split": "C000",
+      "case": "copy",
+      "keys": [
+        "B0:\r",
+        "copy test.dat saved.dat /v\r",
+        "dir *.dat\r",
+        "dump saved.dat\r",
+        "big\r",
+        "\u000b",
+        "\u000b",
+        "\r",
+        "copy hello.com saved.dat\r",
+        "n",
+        "copy hello.com saved.dat /o /v\r",
+        "copy big.com lock.com[$ro,$arc] /v\r",
+        "copy test.dat lock.com /o\r",
+        "copy lock.com b31: /v\r",
+        "dir b31:\r",
+        "copy big.com gamma.com /v\r",
+        "dir gamma.com\r",
+        "copy test.dat again.dat /v\r",
+        "dir *.dat\r",
+        "b31:lock\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "3752086f59efea2a187d1fe2581216e260fbbbe8bb7869cd119ff63c3178b7f4",
+      "comparison_sha256": "d930a060852fad673cc202d9e62fc7171e31927596bc0fc4d2751f9db563a038",
+      "checkpoints": [
+        {
+          "action": "create",
+          "free_kib": 164,
+          "disk_sha256": "1cec06f07a5e71ee97858f048a6aa02076355e3833c4b5f8719f5d5066311bd6"
+        },
+        {
+          "action": "decline",
+          "free_kib": 164,
+          "disk_sha256": "1cec06f07a5e71ee97858f048a6aa02076355e3833c4b5f8719f5d5066311bd6"
+        },
+        {
+          "action": "replace with shorter file",
+          "free_kib": 164,
+          "disk_sha256": "9041631498bf1966dd9df6c7dda7075bfae697b12b94a67b7418b6ff24d105ca"
+        },
+        {
+          "action": "set read-only and archive",
+          "free_kib": 102,
+          "disk_sha256": "67f104edda8c3f5fd4b2f28bee85a378cf53632afc5972263564e190986ccead"
+        },
+        {
+          "action": "protect read-only file",
+          "free_kib": 102,
+          "disk_sha256": "67f104edda8c3f5fd4b2f28bee85a378cf53632afc5972263564e190986ccead"
+        },
+        {
+          "action": "inherit attributes in user 31",
+          "free_kib": 40,
+          "disk_sha256": "b4b0b66047a2d5aed5c79b69fa413efbb51e752d3a9685dd25f7e16eb03a729b"
+        },
+        {
+          "action": "reclaim incomplete copy",
+          "free_kib": 40,
+          "disk_sha256": "98222abfd683bd1375ca02f20715886abf80a2c3e6bea14002bc46ab23a88e3a"
+        },
+        {
+          "action": "copy after exhaustion",
+          "free_kib": 38,
+          "disk_sha256": "d2aeb78c253225c03a367d78f3db99ca18cf67ca7f862bd5a62307557860597a"
+        }
+      ],
+      "boot_sha256": "722db83223ff7f5add59b582e66c71a9c4a82306fc34ba2144d676bc026f48cd",
+      "before_sha256": "0fd9598384268e478d9dc8402c98f4a84fe44966ebdb273dcfe3d803e750a7cf",
+      "after_sha256": "d2aeb78c253225c03a367d78f3db99ca18cf67ca7f862bd5a62307557860597a",
+      "changed_bytes": 168413
+    },
+    {
+      "split": "C000",
+      "case": "attributes",
+      "keys": [
+        "B0:\r",
+        "vol\r",
+        "attr\r",
+        "big\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "2db4fa726eae49c35483903aec348a4b2973a06296925766f71c9bc6b5983310",
+      "boot_sha256": "722db83223ff7f5add59b582e66c71a9c4a82306fc34ba2144d676bc026f48cd",
+      "before_sha256": "285aca31c9730c40218c78dfb57bd46384ce006856584fffb1cbd223dbb3b9ad",
+      "after_sha256": "f5a662df63cccb3afb42432e5e5138c16fc3805f989b1ae1502ad925deca5f83",
+      "changed_bytes": 6
+    },
+    {
+      "split": "C000",
+      "case": "move",
+      "keys": [
+        "B0:\r",
+        "move test.dat test.dat\r",
+        "move test.dat hello.com\r",
+        "move test.dat b31:moved.dat\r",
+        "dir b31:\r",
+        "move b0:test.dat=b31:moved.dat\r",
+        "copy test.dat lock.dat[$ro,$arc] /v\r",
+        "move lock.dat b31:lock.dat\r",
+        "copy big.com full.com[$arc] /v\r",
+        "move full.com b31:full.com\r",
+        "copy big.com fill.com /v\r",
+        "move big.com b31:fail.com\r",
+        "dir b31:fail.com\r",
+        "move b31:again.dat=test.dat\r",
+        "dir b31:\r",
+        "big\r",
+        "b31:full\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "08800f5b9ae5fb26c542c383dcecd8cdfdc3e3b19c80b0ddad801280aed07037",
+      "comparison_sha256": "b76cdcd492ef97894bcdf42179b8a07588a1980e6a035b0dd972f12419e769cc",
+      "checkpoints": [
+        {
+          "action": "refuse self-move",
+          "free_kib": 158,
+          "disk_sha256": "7557717d26367d9ebdd28fdc124b71396e05908574d11eb06e55b7c60ec4bdac"
+        },
+        {
+          "action": "refuse existing destination",
+          "free_kib": 158,
+          "disk_sha256": "7557717d26367d9ebdd28fdc124b71396e05908574d11eb06e55b7c60ec4bdac"
+        },
+        {
+          "action": "rename into user 31",
+          "free_kib": 158,
+          "disk_sha256": "559dec14bdd1f243c5011d33828b359b566861251a70e5af386e02a70f84bcff"
+        },
+        {
+          "action": "return to user 0",
+          "free_kib": 158,
+          "disk_sha256": "589f1f249a32412c0674ee76114399f48045e828383e090deb0c4b5bbf204a56"
+        },
+        {
+          "action": "prepare read-only source",
+          "free_kib": 156,
+          "disk_sha256": "8e862911c575f3da6b691b7bfbee2d07d3b6d1e15b72b2f3f7a2f375ffc685e5"
+        },
+        {
+          "action": "keep both read-only files",
+          "free_kib": 154,
+          "disk_sha256": "1983bd785827f8395d76fcbd8e9bb924a5d9cd42753e52924866a40ab8678b27"
+        },
+        {
+          "action": "prepare two-extent source",
+          "free_kib": 92,
+          "disk_sha256": "01aa682766ee9c5a8fde63de1ec1a252424a35c2ac6ea247ab66dd6b36a5d99f"
+        },
+        {
+          "action": "move both extents with archive bit",
+          "free_kib": 92,
+          "disk_sha256": "868a48b844a1be8d53edea65fee6c0f83a1f318c2058d4ed26e07f75d53158e0"
+        },
+        {
+          "action": "leave less than one extent group free",
+          "free_kib": 30,
+          "disk_sha256": "f315c6958c676129b081b54158227ebdebfe3bfa26678b9d0b180b666caa35fd"
+        },
+        {
+          "action": "keep source and reclaim partial destination",
+          "free_kib": 30,
+          "disk_sha256": "d0cdf54d5bb4dcd210e55f80576fe155130883fb620902e5ae74d6644031c542"
+        },
+        {
+          "action": "move after exhaustion",
+          "free_kib": 30,
+          "disk_sha256": "008e8a36f80aff4a61e3532675e3b632e8c06f1be69d6bdd04e0d70646896187"
+        }
+      ],
+      "boot_sha256": "722db83223ff7f5add59b582e66c71a9c4a82306fc34ba2144d676bc026f48cd",
+      "before_sha256": "7557717d26367d9ebdd28fdc124b71396e05908574d11eb06e55b7c60ec4bdac",
+      "after_sha256": "008e8a36f80aff4a61e3532675e3b632e8c06f1be69d6bdd04e0d70646896187",
+      "changed_bytes": 158430
+    },
+    {
+      "split": "C000",
+      "case": "move-faults",
+      "keys": [
+        "B0:\r",
+        "move test.dat b31:cfail.dat\r",
+        "move test.dat b31:afail.dat\r",
+        "move test.dat b31:done.dat\r",
+        "big\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "a0323613c5b008af15f48cf1b1217741dfdd2f3f8eaebfc39085b35e5109b859",
+      "checkpoints": [
+        {
+          "action": "recover from failed close",
+          "free_kib": 158,
+          "disk_sha256": "980e772068434b3145d74359c829212416f26ee2bd9699669cf5dd562b71254f"
+        },
+        {
+          "action": "recover from failed attributes",
+          "free_kib": 158,
+          "disk_sha256": "f8cb4c707768b415c8b6253d5ed3d56b45867acdce77f65bc885ad47dfbccc34"
+        },
+        {
+          "action": "close, set attributes, then delete",
+          "free_kib": 158,
+          "disk_sha256": "671be7acf5603e21d4b5f64a7fd0c8fe5328946e25bd22d1aa6d1725737fc568"
+        }
+      ],
+      "boot_sha256": "8f33ed96fa3ae1c8a69e3012b66c7c302d47dc6dbe49c933b34c063c953d701e",
+      "before_sha256": "7557717d26367d9ebdd28fdc124b71396e05908574d11eb06e55b7c60ec4bdac",
+      "after_sha256": "671be7acf5603e21d4b5f64a7fd0c8fe5328946e25bd22d1aa6d1725737fc568",
+      "changed_bytes": 288
+    },
+    {
+      "split": "C000",
+      "case": "stat",
+      "keys": [
+        "B0:\r",
+        "stat\r",
+        "stat b:\r",
+        "stat b:dsk:\r",
+        "stat dsk:\r",
+        "stat a:=r/o\r",
+        "stat b:*.com\r",
+        "stat b:big.com $s\r",
+        "stat b:xl.com $s\r",
+        "stat b:absent.dat\r",
+        "stat b:x*.com $r/o\r",
+        "stat b:xl.com\r",
+        "stat b:x*.com $sys\r",
+        "stat b:xl.com\r",
+        "stat b:x*.com $dir\r",
+        "stat b:xl.com\r",
+        "stat b:x*.com $r/w\r",
+        "stat b:xl.com\r",
+        "copy test.dat b31:second.dat /v\r",
+        "stat b31:*.dat\r",
+        "stat b:*.dat\r",
+        "stat b:dsk:\r",
+        "stat b:=r/o\r",
+        "stat\r",
+        "stat b:test.dat $sys\r",
+        "stat b:*.dat\r",
+        "stat mem\r",
+        "big\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "905072119f87f81d26a4d5ae7bd9ee24be8868c46915c8e2d0188c78d54d3b36",
+      "comparison_sha256": "a808aa5932d1d8101295baaa1e25fc3d3dbb5dfb039489d918a522514d409e69",
+      "checkpoints": [
+        {
+          "action": "geometry and file reports",
+          "free_kib": 148,
+          "disk_sha256": "a69fe7d59b906ff0d433b291ee6a66804d2e97fde237f75e646205f7e74e84aa"
+        },
+        {
+          "action": "XL.COM R/O",
+          "free_kib": 148,
+          "disk_sha256": "95b639c20b2a11290f080601ff275bc4f601d54c95e2aebcf98429f3940347d3"
+        },
+        {
+          "action": "XL.COM SYS",
+          "free_kib": 148,
+          "disk_sha256": "4bd8f492edc7cd491c45f826d84747a65e00d9742f41830737bf61138b6ab9c6"
+        },
+        {
+          "action": "XL.COM DIR",
+          "free_kib": 148,
+          "disk_sha256": "95b639c20b2a11290f080601ff275bc4f601d54c95e2aebcf98429f3940347d3"
+        },
+        {
+          "action": "XL.COM R/W",
+          "free_kib": 148,
+          "disk_sha256": "a69fe7d59b906ff0d433b291ee6a66804d2e97fde237f75e646205f7e74e84aa"
+        },
+        {
+          "action": "allocate one block in user 31",
+          "free_kib": 146,
+          "disk_sha256": "aae7a22d4e378c7d08ffdf49fd1cd2afeb3615af5e84fbca6ee3ad26972f3c4a"
+        },
+        {
+          "action": "warm boot clears drive protection",
+          "free_kib": 146,
+          "disk_sha256": "aae7a22d4e378c7d08ffdf49fd1cd2afeb3615af5e84fbca6ee3ad26972f3c4a"
+        },
+        {
+          "action": "write after warm boot",
+          "free_kib": 146,
+          "disk_sha256": "3dcb4c2e0a60974e6fd9ee8a2f6e9163b25a96f5cc953048aecced0187892600"
+        }
+      ],
+      "boot_sha256": "722db83223ff7f5add59b582e66c71a9c4a82306fc34ba2144d676bc026f48cd",
+      "before_sha256": "a69fe7d59b906ff0d433b291ee6a66804d2e97fde237f75e646205f7e74e84aa",
+      "after_sha256": "3dcb4c2e0a60974e6fd9ee8a2f6e9163b25a96f5cc953048aecced0187892600",
+      "changed_bytes": 288
+    },
+    {
+      "split": "C000",
+      "case": "memory",
+      "keys": [
+        "B0:\r",
+        "stat\r",
+        "stat b:\r",
+        "stat b:dsk:\r",
+        "stat dsk:\r",
+        "stat a:=r/o\r",
+        "stat b:*.com\r",
+        "stat b:big.com $s\r",
+        "stat b:xl.com $s\r",
+        "stat b:absent.dat\r",
+        "stat b:x*.com $r/o\r",
+        "stat b:xl.com\r",
+        "stat b:x*.com $sys\r",
+        "stat b:xl.com\r",
+        "stat b:x*.com $dir\r",
+        "stat b:xl.com\r",
+        "stat b:x*.com $r/w\r",
+        "stat b:xl.com\r",
+        "copy test.dat b31:second.dat /v\r",
+        "stat b31:*.dat\r",
+        "stat b:*.dat\r",
+        "stat b:dsk:\r",
+        "stat b:=r/o\r",
+        "stat\r",
+        "stat b:test.dat $sys\r",
+        "stat b:*.dat\r",
+        "stat mem\r",
+        "big\r",
+        "stat mem\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "7ea08316a84a17ea97a8641d75c333c5442f3e4fda039e002d30f858f0c9711a",
+      "comparison_sha256": "9a25294dd601659c6e4de7ddc2795617a37af13b80f94b5e142e17e2936e1790",
+      "checkpoints": [
+        {
+          "action": "geometry and file reports",
+          "free_kib": 148,
+          "disk_sha256": "a62d1bc9287f85752a7860dd25ec9ce61abb1c68b509ca8aabb85d8fa95d998b"
+        },
+        {
+          "action": "XL.COM R/O",
+          "free_kib": 148,
+          "disk_sha256": "f656de5c1da82b140e92036cae9d5d6253e03d45a5e6404e6c6e9602a13b3f47"
+        },
+        {
+          "action": "XL.COM SYS",
+          "free_kib": 148,
+          "disk_sha256": "bb5ff4086ed6e981c03c144356597b8f38e03110f3e26321ea148b58633b87f4"
+        },
+        {
+          "action": "XL.COM DIR",
+          "free_kib": 148,
+          "disk_sha256": "f656de5c1da82b140e92036cae9d5d6253e03d45a5e6404e6c6e9602a13b3f47"
+        },
+        {
+          "action": "XL.COM R/W",
+          "free_kib": 148,
+          "disk_sha256": "a62d1bc9287f85752a7860dd25ec9ce61abb1c68b509ca8aabb85d8fa95d998b"
+        },
+        {
+          "action": "allocate one block in user 31",
+          "free_kib": 146,
+          "disk_sha256": "bdf0304fab89744858a14c7ca9ae3c8c3a07e347435682421f80c9e36482bad6"
+        },
+        {
+          "action": "warm boot clears drive protection",
+          "free_kib": 146,
+          "disk_sha256": "bdf0304fab89744858a14c7ca9ae3c8c3a07e347435682421f80c9e36482bad6"
+        },
+        {
+          "action": "write after warm boot",
+          "free_kib": 146,
+          "disk_sha256": "2f80eadb50cfbfa03becab2cefa8d919a3ff6d0db320e730a7ff9dd0dfab448d"
+        }
+      ],
+      "outside_map_sha256": "e387093e2eb19a8d8d8694c19884915899ced4bec320f6c977641111f904c3bf",
+      "memory_map": [
+        "BetterCP/M Banked 1.0   Memory map (cpmsim trial)",
+        "MMU split C000h   TPA 63488 bytes (62 KiB)",
+        "",
+        "Address    Bytes  Application view",
+        "0000-00FF    256  Bank 1 page zero",
+        "0100-BFFF  48896  TPA in bank 1",
+        "C000-F8FF  14592  TPA in shared RAM",
+        "F900-FEAF   1456  Common gateway and data",
+        "FEB0-FFAF    256  Guard for optional NDR names",
+        "FFB0-FFCF     32  Application entry stack",
+        "FFD0-FFFF     48  Unassigned common RAM",
+        "Common margin 304 bytes, 48 after NDR guard",
+        "",
+        "Address    Bytes  Selected private allocations",
+        "1E00-3F95   8598  Bank 0 CCP",
+        "4000-4129    298  Bank 0 gateway continuation",
+        "6000-6D8E   3471  Bank 0 BDOS including stack",
+        "6000-6059     90  Bank 2 gateway continuation"
+      ],
+      "boot_sha256": "722db83223ff7f5add59b582e66c71a9c4a82306fc34ba2144d676bc026f48cd",
+      "before_sha256": "a62d1bc9287f85752a7860dd25ec9ce61abb1c68b509ca8aabb85d8fa95d998b",
+      "after_sha256": "2f80eadb50cfbfa03becab2cefa8d919a3ff6d0db320e730a7ff9dd0dfab448d",
+      "changed_bytes": 288
+    },
+    {
+      "split": "C000",
+      "case": "stale",
+      "keys": [
+        "maptest\r",
+        "stat mem\r",
+        "big\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "c8461eaf87383969e5d68dc7d6f7ed26f38e2f09b6a3d495e57d8efedb527d8e",
+      "boot_sha256": "722db83223ff7f5add59b582e66c71a9c4a82306fc34ba2144d676bc026f48cd",
+      "before_sha256": "99b08184855fcf4324e7d80db2004188c7439c98980d46c231ee72424cd76df6",
+      "after_sha256": "99b08184855fcf4324e7d80db2004188c7439c98980d46c231ee72424cd76df6",
+      "changed_bytes": 0
+    },
+    {
+      "split": "C000",
+      "case": "stack",
+      "keys": [
+        "edge r\r",
+        "big\r",
+        "edge s\r",
+        "big\r",
+        "edge z\r",
+        "big\r",
+        "edge w\r",
+        "big\r",
+        "\u000b\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "4f5604da9616c57785269fd847610cbef8a9dd08695c476ff9383bae085dab65",
+      "boot_sha256": "722db83223ff7f5add59b582e66c71a9c4a82306fc34ba2144d676bc026f48cd",
+      "before_sha256": "f5260abe28e76afc0c198e9af9bd2e44ea38a83d0ce735c440581a776d079c80",
+      "after_sha256": "f5260abe28e76afc0c198e9af9bd2e44ea38a83d0ce735c440581a776d079c80",
+      "changed_bytes": 0
+    },
+    {
+      "split": "C000",
+      "case": "stack-guard",
+      "keys": [
+        "edge g\r"
+      ],
+      "transcript_sha256": "9af7b2f89fb0017b6b2561f00a3e82ac78c5c633d931563f3c398981b3e4043e",
+      "boot_sha256": "722db83223ff7f5add59b582e66c71a9c4a82306fc34ba2144d676bc026f48cd",
+      "before_sha256": "f5260abe28e76afc0c198e9af9bd2e44ea38a83d0ce735c440581a776d079c80",
+      "after_sha256": "f5260abe28e76afc0c198e9af9bd2e44ea38a83d0ce735c440581a776d079c80",
+      "changed_bytes": 0
+    },
+    {
+      "split": "C000",
+      "case": "ndr-guard",
+      "keys": [
+        "edge n\r"
+      ],
+      "transcript_sha256": "cdbcc870d6133c9dac8497febc6c53a6931d2d9eedd9489bd74bd2f5133e8a8a",
+      "boot_sha256": "722db83223ff7f5add59b582e66c71a9c4a82306fc34ba2144d676bc026f48cd",
+      "before_sha256": "f5260abe28e76afc0c198e9af9bd2e44ea38a83d0ce735c440581a776d079c80",
+      "after_sha256": "f5260abe28e76afc0c198e9af9bd2e44ea38a83d0ce735c440581a776d079c80",
+      "changed_bytes": 0
+    },
+    {
+      "split": "8000",
+      "case": "service",
+      "keys": [
+        "b0:probe b:one.txt two.dat\r",
+        "\u000b",
+        "\u0018",
+        "b0:return\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "dd88b73353fd7a3d785e895353e5025d7dde94028fef55e939a6758d80dc06d0",
+      "boot_sha256": "4c83fe912d3f98ce37e19be664645c2c5a0a64e859efc494e6312c2c3fa21e94",
+      "before_sha256": "ad4484c47945ae47c723337c1a78725abfcb0100b47e48eb35bd9f01206f9606",
+      "after_sha256": "1a093f3a3ecc4ac872a0e45972db310eaedb819629208188aded15df7cef2cd3",
+      "changed_bytes": 128
+    },
+    {
+      "split": "8000",
+      "case": "gap",
+      "keys": [
+        "probe\r",
+        "hello\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "b5de627a0c779a43ab8b6e77ca1defee95e62e2e12a9b0f522c29c704446bb35",
+      "boot_sha256": "4c83fe912d3f98ce37e19be664645c2c5a0a64e859efc494e6312c2c3fa21e94",
+      "before_sha256": "18d7b462d4b6432b7f81e44264875d89e5977975d1261195250d52d3ce4696a8",
+      "after_sha256": "18d7b462d4b6432b7f81e44264875d89e5977975d1261195250d52d3ce4696a8",
+      "changed_bytes": 0
+    },
+    {
+      "split": "8000",
+      "case": "demo",
+      "keys": [
+        "dir b0:\r",
+        "hello demo.txt\r",
+        "\u000b\r",
+        "hellp\bo\r",
+        "B0:\r",
+        "dir\r",
+        "hello\r",
+        "B31:\r",
+        "missing\r",
+        "\u0003",
+        "bIg\r",
+        "b0:xl\r",
+        "big\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "7bcb24bf37a0fea0f1379c87dd85fcfef73f360879dac5b0981501826df1e77f",
+      "boot_sha256": "4c83fe912d3f98ce37e19be664645c2c5a0a64e859efc494e6312c2c3fa21e94",
+      "before_sha256": "a62d1bc9287f85752a7860dd25ec9ce61abb1c68b509ca8aabb85d8fa95d998b",
+      "after_sha256": "a62d1bc9287f85752a7860dd25ec9ce61abb1c68b509ca8aabb85d8fa95d998b",
+      "changed_bytes": 0
+    },
+    {
+      "split": "8000",
+      "case": "applications",
+      "keys": [
+        "B0:\r",
+        "scan\r",
+        "dir\r",
+        "dir *.dat\r",
+        "dir b0:d???.com\r",
+        "dir *.zzz\r",
+        "dir b31:\r",
+        "dump test.dat\r",
+        "dump b:test.dat\r",
+        "dump a:test.dat\r",
+        "dump absent.dat\r",
+        "keys\r",
+        "\u0003",
+        "keys\r",
+        "K",
+        "Q",
+        "\u0003",
+        "keys\r",
+        "K",
+        "Q",
+        "hellp\bo\r",
+        "keys\r",
+        "K",
+        "Q",
+        "xyz\u0015abc\u0012\r",
+        "lines\r",
+        "\u0003",
+        "abc\r",
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTU",
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTU",
+        "big\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "f8fee61df4b0a577b6e1c755d0efedfb66c2b01a217f65ce57112982a80ea2f1",
+      "comparison_sha256": "8efae67d7b80dc0a1e56a383ab6f27b7bd69e765b73c5e67b089766e396621c0",
+      "boot_sha256": "4c83fe912d3f98ce37e19be664645c2c5a0a64e859efc494e6312c2c3fa21e94",
+      "before_sha256": "d7f9304b33a20cebf84b202eb1106c0947d6b3dfabff79740af623f55663b337",
+      "after_sha256": "d7f9304b33a20cebf84b202eb1106c0947d6b3dfabff79740af623f55663b337",
+      "changed_bytes": 0
+    },
+    {
+      "split": "8000",
+      "case": "copy",
+      "keys": [
+        "B0:\r",
+        "copy test.dat saved.dat /v\r",
+        "dir *.dat\r",
+        "dump saved.dat\r",
+        "big\r",
+        "\u000b",
+        "\u000b",
+        "\r",
+        "copy hello.com saved.dat\r",
+        "n",
+        "copy hello.com saved.dat /o /v\r",
+        "copy big.com lock.com[$ro,$arc] /v\r",
+        "copy test.dat lock.com /o\r",
+        "copy lock.com b31: /v\r",
+        "dir b31:\r",
+        "copy big.com gamma.com /v\r",
+        "dir gamma.com\r",
+        "copy test.dat again.dat /v\r",
+        "dir *.dat\r",
+        "b31:lock\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "3752086f59efea2a187d1fe2581216e260fbbbe8bb7869cd119ff63c3178b7f4",
+      "comparison_sha256": "d930a060852fad673cc202d9e62fc7171e31927596bc0fc4d2751f9db563a038",
+      "checkpoints": [
+        {
+          "action": "create",
+          "free_kib": 164,
+          "disk_sha256": "1cec06f07a5e71ee97858f048a6aa02076355e3833c4b5f8719f5d5066311bd6"
+        },
+        {
+          "action": "decline",
+          "free_kib": 164,
+          "disk_sha256": "1cec06f07a5e71ee97858f048a6aa02076355e3833c4b5f8719f5d5066311bd6"
+        },
+        {
+          "action": "replace with shorter file",
+          "free_kib": 164,
+          "disk_sha256": "9041631498bf1966dd9df6c7dda7075bfae697b12b94a67b7418b6ff24d105ca"
+        },
+        {
+          "action": "set read-only and archive",
+          "free_kib": 102,
+          "disk_sha256": "67f104edda8c3f5fd4b2f28bee85a378cf53632afc5972263564e190986ccead"
+        },
+        {
+          "action": "protect read-only file",
+          "free_kib": 102,
+          "disk_sha256": "67f104edda8c3f5fd4b2f28bee85a378cf53632afc5972263564e190986ccead"
+        },
+        {
+          "action": "inherit attributes in user 31",
+          "free_kib": 40,
+          "disk_sha256": "b4b0b66047a2d5aed5c79b69fa413efbb51e752d3a9685dd25f7e16eb03a729b"
+        },
+        {
+          "action": "reclaim incomplete copy",
+          "free_kib": 40,
+          "disk_sha256": "98222abfd683bd1375ca02f20715886abf80a2c3e6bea14002bc46ab23a88e3a"
+        },
+        {
+          "action": "copy after exhaustion",
+          "free_kib": 38,
+          "disk_sha256": "d2aeb78c253225c03a367d78f3db99ca18cf67ca7f862bd5a62307557860597a"
+        }
+      ],
+      "boot_sha256": "4c83fe912d3f98ce37e19be664645c2c5a0a64e859efc494e6312c2c3fa21e94",
+      "before_sha256": "0fd9598384268e478d9dc8402c98f4a84fe44966ebdb273dcfe3d803e750a7cf",
+      "after_sha256": "d2aeb78c253225c03a367d78f3db99ca18cf67ca7f862bd5a62307557860597a",
+      "changed_bytes": 168413
+    },
+    {
+      "split": "8000",
+      "case": "attributes",
+      "keys": [
+        "B0:\r",
+        "vol\r",
+        "attr\r",
+        "big\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "2db4fa726eae49c35483903aec348a4b2973a06296925766f71c9bc6b5983310",
+      "boot_sha256": "4c83fe912d3f98ce37e19be664645c2c5a0a64e859efc494e6312c2c3fa21e94",
+      "before_sha256": "285aca31c9730c40218c78dfb57bd46384ce006856584fffb1cbd223dbb3b9ad",
+      "after_sha256": "f5a662df63cccb3afb42432e5e5138c16fc3805f989b1ae1502ad925deca5f83",
+      "changed_bytes": 6
+    },
+    {
+      "split": "8000",
+      "case": "move",
+      "keys": [
+        "B0:\r",
+        "move test.dat test.dat\r",
+        "move test.dat hello.com\r",
+        "move test.dat b31:moved.dat\r",
+        "dir b31:\r",
+        "move b0:test.dat=b31:moved.dat\r",
+        "copy test.dat lock.dat[$ro,$arc] /v\r",
+        "move lock.dat b31:lock.dat\r",
+        "copy big.com full.com[$arc] /v\r",
+        "move full.com b31:full.com\r",
+        "copy big.com fill.com /v\r",
+        "move big.com b31:fail.com\r",
+        "dir b31:fail.com\r",
+        "move b31:again.dat=test.dat\r",
+        "dir b31:\r",
+        "big\r",
+        "b31:full\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "08800f5b9ae5fb26c542c383dcecd8cdfdc3e3b19c80b0ddad801280aed07037",
+      "comparison_sha256": "b76cdcd492ef97894bcdf42179b8a07588a1980e6a035b0dd972f12419e769cc",
+      "checkpoints": [
+        {
+          "action": "refuse self-move",
+          "free_kib": 158,
+          "disk_sha256": "7557717d26367d9ebdd28fdc124b71396e05908574d11eb06e55b7c60ec4bdac"
+        },
+        {
+          "action": "refuse existing destination",
+          "free_kib": 158,
+          "disk_sha256": "7557717d26367d9ebdd28fdc124b71396e05908574d11eb06e55b7c60ec4bdac"
+        },
+        {
+          "action": "rename into user 31",
+          "free_kib": 158,
+          "disk_sha256": "559dec14bdd1f243c5011d33828b359b566861251a70e5af386e02a70f84bcff"
+        },
+        {
+          "action": "return to user 0",
+          "free_kib": 158,
+          "disk_sha256": "589f1f249a32412c0674ee76114399f48045e828383e090deb0c4b5bbf204a56"
+        },
+        {
+          "action": "prepare read-only source",
+          "free_kib": 156,
+          "disk_sha256": "8e862911c575f3da6b691b7bfbee2d07d3b6d1e15b72b2f3f7a2f375ffc685e5"
+        },
+        {
+          "action": "keep both read-only files",
+          "free_kib": 154,
+          "disk_sha256": "1983bd785827f8395d76fcbd8e9bb924a5d9cd42753e52924866a40ab8678b27"
+        },
+        {
+          "action": "prepare two-extent source",
+          "free_kib": 92,
+          "disk_sha256": "01aa682766ee9c5a8fde63de1ec1a252424a35c2ac6ea247ab66dd6b36a5d99f"
+        },
+        {
+          "action": "move both extents with archive bit",
+          "free_kib": 92,
+          "disk_sha256": "868a48b844a1be8d53edea65fee6c0f83a1f318c2058d4ed26e07f75d53158e0"
+        },
+        {
+          "action": "leave less than one extent group free",
+          "free_kib": 30,
+          "disk_sha256": "f315c6958c676129b081b54158227ebdebfe3bfa26678b9d0b180b666caa35fd"
+        },
+        {
+          "action": "keep source and reclaim partial destination",
+          "free_kib": 30,
+          "disk_sha256": "d0cdf54d5bb4dcd210e55f80576fe155130883fb620902e5ae74d6644031c542"
+        },
+        {
+          "action": "move after exhaustion",
+          "free_kib": 30,
+          "disk_sha256": "008e8a36f80aff4a61e3532675e3b632e8c06f1be69d6bdd04e0d70646896187"
+        }
+      ],
+      "boot_sha256": "4c83fe912d3f98ce37e19be664645c2c5a0a64e859efc494e6312c2c3fa21e94",
+      "before_sha256": "7557717d26367d9ebdd28fdc124b71396e05908574d11eb06e55b7c60ec4bdac",
+      "after_sha256": "008e8a36f80aff4a61e3532675e3b632e8c06f1be69d6bdd04e0d70646896187",
+      "changed_bytes": 158430
+    },
+    {
+      "split": "8000",
+      "case": "move-faults",
+      "keys": [
+        "B0:\r",
+        "move test.dat b31:cfail.dat\r",
+        "move test.dat b31:afail.dat\r",
+        "move test.dat b31:done.dat\r",
+        "big\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "a0323613c5b008af15f48cf1b1217741dfdd2f3f8eaebfc39085b35e5109b859",
+      "checkpoints": [
+        {
+          "action": "recover from failed close",
+          "free_kib": 158,
+          "disk_sha256": "980e772068434b3145d74359c829212416f26ee2bd9699669cf5dd562b71254f"
+        },
+        {
+          "action": "recover from failed attributes",
+          "free_kib": 158,
+          "disk_sha256": "f8cb4c707768b415c8b6253d5ed3d56b45867acdce77f65bc885ad47dfbccc34"
+        },
+        {
+          "action": "close, set attributes, then delete",
+          "free_kib": 158,
+          "disk_sha256": "671be7acf5603e21d4b5f64a7fd0c8fe5328946e25bd22d1aa6d1725737fc568"
+        }
+      ],
+      "boot_sha256": "f9c574628f314e6743462670a0cc41745a3b3c3128bea2a48af2b83a1db2d580",
+      "before_sha256": "7557717d26367d9ebdd28fdc124b71396e05908574d11eb06e55b7c60ec4bdac",
+      "after_sha256": "671be7acf5603e21d4b5f64a7fd0c8fe5328946e25bd22d1aa6d1725737fc568",
+      "changed_bytes": 288
+    },
+    {
+      "split": "8000",
+      "case": "stat",
+      "keys": [
+        "B0:\r",
+        "stat\r",
+        "stat b:\r",
+        "stat b:dsk:\r",
+        "stat dsk:\r",
+        "stat a:=r/o\r",
+        "stat b:*.com\r",
+        "stat b:big.com $s\r",
+        "stat b:xl.com $s\r",
+        "stat b:absent.dat\r",
+        "stat b:x*.com $r/o\r",
+        "stat b:xl.com\r",
+        "stat b:x*.com $sys\r",
+        "stat b:xl.com\r",
+        "stat b:x*.com $dir\r",
+        "stat b:xl.com\r",
+        "stat b:x*.com $r/w\r",
+        "stat b:xl.com\r",
+        "copy test.dat b31:second.dat /v\r",
+        "stat b31:*.dat\r",
+        "stat b:*.dat\r",
+        "stat b:dsk:\r",
+        "stat b:=r/o\r",
+        "stat\r",
+        "stat b:test.dat $sys\r",
+        "stat b:*.dat\r",
+        "stat mem\r",
+        "big\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "905072119f87f81d26a4d5ae7bd9ee24be8868c46915c8e2d0188c78d54d3b36",
+      "comparison_sha256": "a808aa5932d1d8101295baaa1e25fc3d3dbb5dfb039489d918a522514d409e69",
+      "checkpoints": [
+        {
+          "action": "geometry and file reports",
+          "free_kib": 148,
+          "disk_sha256": "a69fe7d59b906ff0d433b291ee6a66804d2e97fde237f75e646205f7e74e84aa"
+        },
+        {
+          "action": "XL.COM R/O",
+          "free_kib": 148,
+          "disk_sha256": "95b639c20b2a11290f080601ff275bc4f601d54c95e2aebcf98429f3940347d3"
+        },
+        {
+          "action": "XL.COM SYS",
+          "free_kib": 148,
+          "disk_sha256": "4bd8f492edc7cd491c45f826d84747a65e00d9742f41830737bf61138b6ab9c6"
+        },
+        {
+          "action": "XL.COM DIR",
+          "free_kib": 148,
+          "disk_sha256": "95b639c20b2a11290f080601ff275bc4f601d54c95e2aebcf98429f3940347d3"
+        },
+        {
+          "action": "XL.COM R/W",
+          "free_kib": 148,
+          "disk_sha256": "a69fe7d59b906ff0d433b291ee6a66804d2e97fde237f75e646205f7e74e84aa"
+        },
+        {
+          "action": "allocate one block in user 31",
+          "free_kib": 146,
+          "disk_sha256": "aae7a22d4e378c7d08ffdf49fd1cd2afeb3615af5e84fbca6ee3ad26972f3c4a"
+        },
+        {
+          "action": "warm boot clears drive protection",
+          "free_kib": 146,
+          "disk_sha256": "aae7a22d4e378c7d08ffdf49fd1cd2afeb3615af5e84fbca6ee3ad26972f3c4a"
+        },
+        {
+          "action": "write after warm boot",
+          "free_kib": 146,
+          "disk_sha256": "3dcb4c2e0a60974e6fd9ee8a2f6e9163b25a96f5cc953048aecced0187892600"
+        }
+      ],
+      "boot_sha256": "4c83fe912d3f98ce37e19be664645c2c5a0a64e859efc494e6312c2c3fa21e94",
+      "before_sha256": "a69fe7d59b906ff0d433b291ee6a66804d2e97fde237f75e646205f7e74e84aa",
+      "after_sha256": "3dcb4c2e0a60974e6fd9ee8a2f6e9163b25a96f5cc953048aecced0187892600",
+      "changed_bytes": 288
+    },
+    {
+      "split": "8000",
+      "case": "memory",
+      "keys": [
+        "B0:\r",
+        "stat\r",
+        "stat b:\r",
+        "stat b:dsk:\r",
+        "stat dsk:\r",
+        "stat a:=r/o\r",
+        "stat b:*.com\r",
+        "stat b:big.com $s\r",
+        "stat b:xl.com $s\r",
+        "stat b:absent.dat\r",
+        "stat b:x*.com $r/o\r",
+        "stat b:xl.com\r",
+        "stat b:x*.com $sys\r",
+        "stat b:xl.com\r",
+        "stat b:x*.com $dir\r",
+        "stat b:xl.com\r",
+        "stat b:x*.com $r/w\r",
+        "stat b:xl.com\r",
+        "copy test.dat b31:second.dat /v\r",
+        "stat b31:*.dat\r",
+        "stat b:*.dat\r",
+        "stat b:dsk:\r",
+        "stat b:=r/o\r",
+        "stat\r",
+        "stat b:test.dat $sys\r",
+        "stat b:*.dat\r",
+        "stat mem\r",
+        "big\r",
+        "stat mem\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "4dce422777b77201babaaaa54bcb42a402ce1c2e33db1054ced83ee4119c2a6e",
+      "comparison_sha256": "9a25294dd601659c6e4de7ddc2795617a37af13b80f94b5e142e17e2936e1790",
+      "checkpoints": [
+        {
+          "action": "geometry and file reports",
+          "free_kib": 148,
+          "disk_sha256": "a62d1bc9287f85752a7860dd25ec9ce61abb1c68b509ca8aabb85d8fa95d998b"
+        },
+        {
+          "action": "XL.COM R/O",
+          "free_kib": 148,
+          "disk_sha256": "f656de5c1da82b140e92036cae9d5d6253e03d45a5e6404e6c6e9602a13b3f47"
+        },
+        {
+          "action": "XL.COM SYS",
+          "free_kib": 148,
+          "disk_sha256": "bb5ff4086ed6e981c03c144356597b8f38e03110f3e26321ea148b58633b87f4"
+        },
+        {
+          "action": "XL.COM DIR",
+          "free_kib": 148,
+          "disk_sha256": "f656de5c1da82b140e92036cae9d5d6253e03d45a5e6404e6c6e9602a13b3f47"
+        },
+        {
+          "action": "XL.COM R/W",
+          "free_kib": 148,
+          "disk_sha256": "a62d1bc9287f85752a7860dd25ec9ce61abb1c68b509ca8aabb85d8fa95d998b"
+        },
+        {
+          "action": "allocate one block in user 31",
+          "free_kib": 146,
+          "disk_sha256": "bdf0304fab89744858a14c7ca9ae3c8c3a07e347435682421f80c9e36482bad6"
+        },
+        {
+          "action": "warm boot clears drive protection",
+          "free_kib": 146,
+          "disk_sha256": "bdf0304fab89744858a14c7ca9ae3c8c3a07e347435682421f80c9e36482bad6"
+        },
+        {
+          "action": "write after warm boot",
+          "free_kib": 146,
+          "disk_sha256": "2f80eadb50cfbfa03becab2cefa8d919a3ff6d0db320e730a7ff9dd0dfab448d"
+        }
+      ],
+      "outside_map_sha256": "e387093e2eb19a8d8d8694c19884915899ced4bec320f6c977641111f904c3bf",
+      "memory_map": [
+        "BetterCP/M Banked 1.0   Memory map (cpmsim trial)",
+        "MMU split 8000h   TPA 63488 bytes (62 KiB)",
+        "",
+        "Address    Bytes  Application view",
+        "0000-00FF    256  Bank 1 page zero",
+        "0100-7FFF  32512  TPA in bank 1",
+        "8000-F8FF  30976  TPA in shared RAM",
+        "F900-FEAF   1456  Common gateway and data",
+        "FEB0-FFAF    256  Guard for optional NDR names",
+        "FFB0-FFCF     32  Application entry stack",
+        "FFD0-FFFF     48  Unassigned common RAM",
+        "Common margin 304 bytes, 48 after NDR guard",
+        "",
+        "Address    Bytes  Selected private allocations",
+        "1E00-3F95   8598  Bank 0 CCP",
+        "4000-4129    298  Bank 0 gateway continuation",
+        "6000-6D8E   3471  Bank 0 BDOS including stack",
+        "6000-6059     90  Bank 2 gateway continuation"
+      ],
+      "boot_sha256": "4c83fe912d3f98ce37e19be664645c2c5a0a64e859efc494e6312c2c3fa21e94",
+      "before_sha256": "a62d1bc9287f85752a7860dd25ec9ce61abb1c68b509ca8aabb85d8fa95d998b",
+      "after_sha256": "2f80eadb50cfbfa03becab2cefa8d919a3ff6d0db320e730a7ff9dd0dfab448d",
+      "changed_bytes": 288
+    },
+    {
+      "split": "8000",
+      "case": "stale",
+      "keys": [
+        "maptest\r",
+        "stat mem\r",
+        "big\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "c8461eaf87383969e5d68dc7d6f7ed26f38e2f09b6a3d495e57d8efedb527d8e",
+      "boot_sha256": "4c83fe912d3f98ce37e19be664645c2c5a0a64e859efc494e6312c2c3fa21e94",
+      "before_sha256": "99b08184855fcf4324e7d80db2004188c7439c98980d46c231ee72424cd76df6",
+      "after_sha256": "99b08184855fcf4324e7d80db2004188c7439c98980d46c231ee72424cd76df6",
+      "changed_bytes": 0
+    },
+    {
+      "split": "8000",
+      "case": "stack",
+      "keys": [
+        "edge r\r",
+        "big\r",
+        "edge s\r",
+        "big\r",
+        "edge z\r",
+        "big\r",
+        "edge w\r",
+        "big\r",
+        "\u000b\r",
+        "exit\r"
+      ],
+      "transcript_sha256": "4f5604da9616c57785269fd847610cbef8a9dd08695c476ff9383bae085dab65",
+      "boot_sha256": "4c83fe912d3f98ce37e19be664645c2c5a0a64e859efc494e6312c2c3fa21e94",
+      "before_sha256": "f5260abe28e76afc0c198e9af9bd2e44ea38a83d0ce735c440581a776d079c80",
+      "after_sha256": "f5260abe28e76afc0c198e9af9bd2e44ea38a83d0ce735c440581a776d079c80",
+      "changed_bytes": 0
+    },
+    {
+      "split": "8000",
+      "case": "stack-guard",
+      "keys": [
+        "edge g\r"
+      ],
+      "transcript_sha256": "9af7b2f89fb0017b6b2561f00a3e82ac78c5c633d931563f3c398981b3e4043e",
+      "boot_sha256": "4c83fe912d3f98ce37e19be664645c2c5a0a64e859efc494e6312c2c3fa21e94",
+      "before_sha256": "f5260abe28e76afc0c198e9af9bd2e44ea38a83d0ce735c440581a776d079c80",
+      "after_sha256": "f5260abe28e76afc0c198e9af9bd2e44ea38a83d0ce735c440581a776d079c80",
+      "changed_bytes": 0
+    },
+    {
+      "split": "8000",
+      "case": "ndr-guard",
+      "keys": [
+        "edge n\r"
+      ],
+      "transcript_sha256": "cdbcc870d6133c9dac8497febc6c53a6931d2d9eedd9489bd74bd2f5133e8a8a",
+      "boot_sha256": "4c83fe912d3f98ce37e19be664645c2c5a0a64e859efc494e6312c2c3fa21e94",
+      "before_sha256": "f5260abe28e76afc0c198e9af9bd2e44ea38a83d0ce735c440581a776d079c80",
+      "after_sha256": "f5260abe28e76afc0c198e9af9bd2e44ea38a83d0ce735c440581a776d079c80",
+      "changed_bytes": 0
+    }
+  ]
+}

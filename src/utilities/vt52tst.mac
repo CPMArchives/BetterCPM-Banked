@@ -1,0 +1,139 @@
+; VT52 exercise; requires portable VT52.RSX and the platform SCRN backend.
+BDOS EQU 5
+        CSEG
+        .PHASE 0100H
+START:
+        CALL UV_CHECK
+        ; Queries have already returned; these commands accept no operands.
+        LD      A,(0080H)
+        CP      128
+        JR      NC,ARG_BAD
+        OR      A
+        JR      Z,ARG_OK
+        LD      B,A
+        LD      HL,0081H
+ARG_SCAN:
+        LD      A,(HL)
+        CP      ' '
+        JR      Z,ARG_NEXT
+        CP      9
+        JR      NZ,ARG_BAD
+ARG_NEXT:
+        INC     HL
+        DJNZ    ARG_SCAN
+        JR      ARG_OK
+ARG_BAD:
+        LD      DE,ARG_MSG
+        LD      C,9
+        JP      BDOS
+ARG_OK:
+        LD DE,LOOKUP
+        LD C,182
+        CALL BDOS
+        OR A
+        JP NZ,MISSING
+        LD HL,(LOOKUP+12)
+        LD (SERVICE),HL
+        LD DE,IDENT
+        CALL PRINT
+        LD A,5
+        CALL INVOKE                    ; reset must preserve completed reply
+        LD E,255
+        LD C,6
+        CALL BDOS
+        CP 27
+        JP NZ,BAD_ID
+        LD E,255
+        LD C,6
+        CALL BDOS
+        CP '/'
+        JP NZ,BAD_ID
+        LD E,255
+        LD C,6
+        CALL BDOS
+        CP 'K'
+        JP NZ,BAD_ID
+        LD A,4
+        CALL INVOKE
+        LD DE,PAGE1
+        CALL PRINT
+        CALL PAUSE
+        LD DE,PARTIAL
+        CALL PRINT
+        LD A,5
+        CALL INVOKE
+        LD DE,RESETMSG
+        CALL PRINT
+        CALL PAUSE
+        LD A,4
+        CALL INVOKE
+        LD DE,PAGE2
+        CALL PRINT
+        CALL PAUSE
+        LD A,4
+        CALL INVOKE
+        LD DE,DONE
+        CALL PRINT
+        JP 0
+BAD_ID:
+        LD DE,ID_FAIL
+        CALL PRINT
+        JP 0
+MISSING:
+        LD DE,NONE
+        CALL PRINT
+        JP 0
+PAUSE:
+        LD DE,WAIT
+        CALL PRINT
+        LD C,1
+        JP BDOS
+INVOKE:
+        LD HL,(SERVICE)
+        JP (HL)
+PRINT:
+        EX DE,HL
+NEXT:
+        LD A,(HL)
+        OR A
+        RET Z
+        LD E,A
+        PUSH HL
+        LD C,6
+        CALL BDOS
+        POP HL
+        INC HL
+        JR NEXT
+LOOKUP: DB 1,20,0,0,'MCON',1,0
+        DW 0,0
+        DB 0,0
+        DW 0
+        DB 0,0
+SERVICE: DW 0
+IDENT: DB 27,'Z',0
+ID_FAIL: DB 'VT52 identification reply failed. Test incomplete.',13,10,0
+PAGE1:
+        DB 'VT52 test -- identification reply ESC / K passed.',13,10
+        DB 27,'Y',37,42,'Marker: row 5, column 10.'
+        DB 27,'Y',39,32,'T',9,'AB'
+        DB 27,'Y',40,32,'TAB: AB should be at column 8.'
+        DB 27,'Y',42,110,'ABC'
+        DB 27,'Y',44,32,'Right margin: A at col 78, C at col 79; no B, no wrap.'
+        DB 27,'Y',46,32,0
+PARTIAL: DB 27,'Y',33,0
+RESETMSG: DB 'Parser reset: readable text after incomplete address.',13,10,0
+PAGE2:
+        DB 'VT52 erase tests: KEEP remains on both lines.',13,10
+        DB 27,'Y',36,32,'EOL KEEP remove-me'
+        DB 27,'Y',36,40,27,'K'
+        DB 27,'Y',38,32,'EOS KEEP remove-me'
+        DB 27,'Y',38,40,27,'J'
+        DB 27,'Y',40,32,'LF scrolls at bottom; ESC B does not. Binary tests check both.',13,10,0
+WAIT: DB 13,10,'Press a key to continue.',13,10,0
+DONE: DB 'VT52 monitor exercise complete.',13,10,0
+NONE: DB 'No MCON provider loaded. Load VT52.RSX.',13,10,0
+ARG_MSG: DB 'Invalid usage.',13,10,'Use VT52TST /HELP.',13,10,'$'
+
+; @utility-version VT52TST@
+        .DEPHASE
+        END

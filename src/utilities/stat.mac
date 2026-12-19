@@ -1,0 +1,2884 @@
+; ********************************************************************************
+; *                           BetterCP/M STAT Utility                            *
+; *                                                                              *
+; * CP/M 2.2 status utility with numeric drive/user syntax and a BetterCP/M MEM  *
+; * report. Ordinary operations use documented CP/M BDOS calls; MEM combines     *
+; * fixed layout.inc boundaries with the validated live extension descriptor.    *
+; ********************************************************************************
+
+
+        INCLUDE layout.inc
+        INCLUDE profile.inc
+
+BDOS            EQU     0005H
+TAIL            EQU     0080H
+DMA             EQU     0080H
+ECB             EQU     LY_SYS+080H
+
+        CSEG
+        .PHASE  0103H
+
+; ================================================================================
+; =                      STAT Command Parsing and Dispatch                       =
+; =                                                                              =
+; = Parses the STAT command tail, recognizes MEM/VAL/USR/DEV/DSK and filespec forms, =
+; = and preserves/restores temporary drive/user selections around each operation. =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Command Recognition
+; -------------------------------------------------------------------------------
+
+START:                                  ; enter STAT utility
+        CALL    UV_CHECK                ; standalone utility identity
+        CALL    CHECKSLASH              ; reject unknown slash options first
+        CALL    FOLDTAIL                ; CCP preserves original command-tail case
+        XOR     A
+        LD      (SETMODE),A
+        LD      (OLDSP),SP
+        LD      SP,STACKTOP
+        LD      C,25
+        CALL    BDOS
+        LD      (SAVEDRV),A
+        LD      E,0FFH
+        LD      C,32
+        CALL    BDOS
+        LD      (SAVEUSR),A
+        LD      A,(TAIL)
+        LD      B,A
+        LD      HL,TAIL+1
+        CALL    TRIM
+        LD      A,B
+        OR      A
+        JP      Z,DISKSTATUS
+        CALL    ISMEM
+        JP      Z,MEMREPORT
+        CALL    ISVAL
+        JP      Z,VALUES
+        CALL    ISUSR
+        JP      Z,USERSTATUS
+        CALL    ISDEV
+        JP      Z,DEVSTATUS
+        CALL    ISDSK
+        JP      Z,ALLDETAILS
+        CALL    DEVICEQUERY
+        JP      C,FINISH
+        CALL    DEVICEASSIGN
+        JP      C,FINISH
+        CALL    SETCHECK
+        JP      C,SETFILES
+        CALL    PARSEDU
+        JP      C,BADFORM
+        CALL    TRIM
+        LD      A,B
+        OR      A
+        JP      Z,SPACEONLY
+        CALL    ISDSK
+        JP      Z,DRIVEDETAILS
+        LD      A,(HL)
+        CP      '='
+        JP      Z,DISKASSIGN
+        CALL    PARSEFCB
+        JP      C,BADFILE
+        CALL    FILEOPTION
+        JP      C,BADFORM
+        CALL    FILES
+        JP      FINISH
+
+  ; Only token-leading slashes are switches; R/O and R/W remain operands.
+CHECKSLASH:
+        LD      A,(TAIL)
+        LD      B,A
+        LD      HL,TAIL+1
+        LD      D,1
+SLASHSCAN:
+        LD      A,B
+        OR      A
+        RET     Z
+        LD      A,(HL)
+        CP      ' '
+        JR      Z,SLASHSPACE
+        CP      9
+        JR      Z,SLASHSPACE
+        CP      '/'
+        JR      NZ,SLASHWORD
+        LD      A,D
+        OR      A
+        JR      NZ,SLASHBAD
+SLASHWORD:
+        LD      D,0
+        JR      SLASHNEXT
+SLASHSPACE:
+        LD      D,1
+SLASHNEXT:
+        INC     HL
+        DJNZ    SLASHSCAN
+        RET
+SLASHBAD:
+        LD      DE,MSLASH
+        LD      C,9
+        CALL    BDOS
+        LD      DE,UH_TEXT
+        LD      C,9
+        CALL    BDOS
+        POP     HL                      ; discard CHECKSLASH return
+        RET                             ; return directly to CCP
+MSLASH: DB      13,10,'STAT: Invalid option.',13,10,'$'
+
+  ; Remove leading spaces. HL/B remain the unconsumed command.
+
+; -------------------------------------------------------------------------------
+; Command-Tail Trimming
+; -------------------------------------------------------------------------------
+
+  ; All STAT operands are case-insensitive CP/M names, keywords or attributes.
+  ; Query/invalid-option paths return before folding so their tails stay intact.
+FOLDTAIL:
+        LD      A,(TAIL)
+        LD      B,A
+        LD      HL,TAIL+1
+        OR      A
+        RET     Z
+FOLDNEXT:
+        LD      A,(HL)
+        CP      'a'
+        JR      C,FOLDSKIP
+        CP      'z'+1
+        JR      NC,FOLDSKIP
+        AND     05FH
+        LD      (HL),A
+FOLDSKIP:
+        INC     HL
+        DJNZ    FOLDNEXT
+        RET
+
+; Extended scopes are inspection-only; conventional commands keep their path.
+SETCHECK:
+        PUSH HL
+        PUSH BC
+SETSCAN:
+        LD A,B
+        OR A
+        JR Z,SETNONE
+        LD A,(HL)
+        CP ' '
+        JR Z,SETNONE
+        CP '['
+        JR Z,SETYES
+        CP ']'
+        JR Z,SETYES
+        INC HL
+        DJNZ SETSCAN
+SETNONE:
+        POP BC
+        POP HL
+        OR A
+        RET
+SETYES:
+        POP BC
+        POP HL
+        SCF
+        RET
+SETFILES:
+        LD A,(SAVEDRV)
+        LD D,A
+        LD A,(SAVEUSR)
+        LD E,A
+        CALL DU_PARSE
+        JP C,BADFORM
+        CALL TRIM
+        LD A,B
+        OR A
+        JP Z,BADFORM
+        CALL ISDSK
+        JP Z,BADFORM
+        LD A,(HL)
+        CP '='
+        JP Z,BADFORM
+        CALL PARSEFCB
+        JP C,BADFILE
+        CALL FILEOPTION
+        JP C,BADFORM
+        LD A,(OPTION)
+        OR A
+        JR Z,SETVALID
+        INC A
+        JP NZ,BADFORM                  ; only no option or $S, never attributes
+SETVALID:
+        LD HL,FCB
+        LD DE,SETFCB
+        LD BC,36
+        LDIR
+        LD A,1
+        LD (SETMODE),A
+        LD BC,0
+SETNEXT:
+        CALL DU_NEXT
+        JP C,FINISH
+        LD (SETINDEX),BC
+        LD A,D
+        LD (SETDRV),A
+        LD A,E
+        LD (SETUSR),A
+        LD E,D
+        LD C,14
+        CALL BDOS
+        CP 0FFH
+        JR Z,SETMISS
+        LD A,(SETUSR)
+        LD E,A
+        LD C,32
+        CALL BDOS
+        CALL SETLABEL
+        CALL CRLF
+        LD HL,SETFCB
+        LD DE,FCB
+        LD BC,36
+        LDIR
+        CALL FILES
+        JR SETMORE
+SETMISS:
+        CALL SETLABEL
+        LD DE,MSETMISS
+        CALL PRINT
+SETMORE:
+        LD BC,(SETINDEX)
+        JR SETNEXT
+SETLABEL:
+        CALL CRLF
+        LD A,(SETDRV)
+        ADD A,'A'
+        CALL PCHAR
+        CALL SETUNUM
+        LD A,':'
+        JP PCHAR
+SETUNUM:
+        LD A,(SETUSR)
+        LD L,A
+        LD H,0
+        JP PWORD
+
+DU_MAP: DS 64
+DU_WORK: DS 12
+        INCLUDE common/duselect.inc
+
+TRIM:                                   ; trim leading command spaces
+        LD      A,B
+        OR      A
+        RET     Z
+        LD      A,(HL)
+        CP      ' '
+        RET     NZ
+        INC     HL
+        DEC     B
+        JR      TRIM
+
+  ; Exact-token recognizers leave Z set only for the complete token.
+
+ISMEM:  LD      DE,KMEM                 ; ismem
+        LD      C,3
+        JR      ISEXACT
+
+ISVAL:  LD      DE,KVAL                 ; isval
+        LD      C,4
+        JR      ISEXACT
+
+ISUSR:  LD      DE,KUSR                 ; isusr
+        LD      C,4
+        JR      ISEXACT
+
+ISDEV:  LD      DE,KDEV                 ; isdev
+        LD      C,4
+        JR      ISEXACT
+
+ISDSK:  LD      DE,KDSK                 ; isdsk
+        LD      C,4
+
+; -------------------------------------------------------------------------------
+; Exact Keyword Match
+; -------------------------------------------------------------------------------
+
+ISEXACT:                                ; isexact
+        LD      A,B
+        CP      C
+        RET     NZ
+        PUSH    HL
+        PUSH    BC
+
+IXLOOP: LD      A,(DE)                  ; ixloop
+        CP      (HL)
+        JR      NZ,IXNO
+        INC     DE
+        INC     HL
+        DEC     C
+        JR      NZ,IXLOOP
+        POP     BC
+        POP     HL
+        XOR     A
+        RET
+
+IXNO:   POP     BC                      ; ixno
+        POP     HL
+        LD      A,1
+        OR      A
+        RET
+
+  ; Parse A:, 5:, or C3: at the beginning of an operand. Selection is temporary.
+  ; Carry means a colon form was attempted but invalid. No colon means no DU.
+
+; ================================================================================
+; =                       Drive/User and Filespec Parsing                        =
+; =                                                                              =
+; = Parses direct drive/user prefixes and CP/M 8.3 wildcard filespecs used by the disk =
+; = and file-status operations.                                                  =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Drive/User Prefix
+; -------------------------------------------------------------------------------
+
+PARSEDU:                                ; parse drive/user prefix
+        LD      (ARGPTR),HL
+        LD      A,B
+        LD      (ARGLEN),A
+        LD      A,0FFH
+        LD      (NEWDRV),A
+        LD      (NEWUSR),A
+        LD      C,0
+        LD      A,B
+        OR      A
+        RET     Z
+        LD      A,(HL)
+        CP      'A'
+        JR      C,PDUUSER
+        CP      'P'+1
+        JR      NC,PDUNONE
+        SUB     'A'
+        LD      (NEWDRV),A
+        INC     HL
+        DEC     B
+        LD      A,B
+        OR      A
+        JR      Z,PDUNONE
+        LD      A,(HL)
+        CP      ':'
+        JR      Z,PDUAPPLY
+
+PDUUSER:                                ; pduuser
+        LD      A,(HL)
+        CP      '0'
+        JR      C,PDUNONE
+        CP      '9'+1
+        JR      NC,PDUNONE
+        SUB     '0'
+        LD      C,A
+        INC     HL
+        DEC     B
+        LD      A,B
+        OR      A
+        JR      Z,PDUBAD
+        LD      A,(HL)
+        CP      ':'
+        JR      Z,PDUSETU
+        CP      '0'
+        JR      C,PDUBAD
+        CP      '9'+1
+        JR      NC,PDUBAD
+        LD      A,C
+        ADD     A,A
+        LD      D,A
+        ADD     A,A
+        ADD     A,A
+        ADD     A,D
+        LD      C,A
+        LD      A,(HL)
+        SUB     '0'
+        ADD     A,C
+        CP      32
+        JR      NC,PDUBAD
+        LD      C,A
+        INC     HL
+        DEC     B
+        LD      A,B
+        OR      A
+        JR      Z,PDUBAD
+        LD      A,(HL)
+        CP      ':'
+        JR      NZ,PDUBAD
+
+PDUSETU:                                ; pdusetu
+        LD      A,C
+        LD      (NEWUSR),A
+
+PDUAPPLY:                               ; pduapply
+        INC     HL
+        DEC     B
+        LD      A,(NEWDRV)
+        CP      0FFH
+        JR      Z,PDUAU
+        LD      E,A
+        LD      C,14
+        PUSH    HL
+        PUSH    BC
+        CALL    BDOS
+        POP     BC
+        POP     HL
+        CP      0FFH
+        JR      Z,PDUBAD
+
+PDUAU:  LD      A,(NEWUSR)              ; pduau
+        CP      0FFH
+        JR      Z,PDUOK
+        LD      E,A
+        LD      C,32
+        PUSH    HL
+        PUSH    BC
+        CALL    BDOS
+        POP     BC
+        POP     HL
+
+PDUOK:  OR      A                       ; pduok
+        RET
+
+PDUNONE:                                ; pdunone
+        LD      HL,(ARGPTR)
+        LD      A,(ARGLEN)
+        LD      B,A
+        OR      A
+        RET
+
+PDUBAD: SCF                             ; pdubad
+        RET
+
+  ; Parse one CP/M 8.3 wildcard filespec into FCB. Stops before SPACE or '$'.
+
+; -------------------------------------------------------------------------------
+; CP/M Filespec Parser
+; -------------------------------------------------------------------------------
+
+PARSEFCB:                               ; parse CP/M filespec
+        PUSH    HL
+        LD      HL,FCB
+        LD      C,36
+        XOR     A
+
+PFCLR:  LD      (HL),A                  ; pfclr
+        INC     HL
+        DEC     C
+        JR      NZ,PFCLR
+        LD      HL,FCB+1
+        LD      C,11
+        LD      A,' '
+
+PFSPACE:LD      (HL),A                  ; pfspace
+        INC     HL
+        DEC     C
+        JR      NZ,PFSPACE
+        POP     HL
+        LD      DE,FCB+1
+        LD      C,8
+        XOR     A
+        LD      (NAMECNT),A
+
+PFNAME: LD      A,B                     ; pfname
+        OR      A
+        JP      Z,PFDONE
+        LD      A,(HL)
+        CP      ' '
+        JP      Z,PFDONE
+        CP      '$'
+        JP      Z,PFDONE
+        CP      '.'
+        JR      Z,PFEXT
+        CP      '*'
+        JR      Z,PFNSTAR
+        CP      '?'
+        JR      Z,PFPUT
+        CP      '!'
+        JP      C,PFBAD
+        CP      ':'
+        JP      Z,PFBAD
+
+PFPUT:  LD      (DE),A                  ; pfput
+        INC     DE
+        INC     HL
+        DEC     B
+        LD      A,(NAMECNT)
+        INC     A
+        LD      (NAMECNT),A
+        DEC     C
+        JR      NZ,PFNAME
+        LD      A,B
+        OR      A
+        JP      Z,PFDONE
+
+PFNEND: LD      A,B
+        OR      A
+        JP      Z,PFDONE
+        LD      A,(HL)
+        CP      ' '
+        JP      Z,PFDONE
+        CP      '$'
+        JP      Z,PFDONE
+        CP      '.'
+        JP      NZ,PFBAD
+
+PFEXT:  INC     HL                      ; pfext
+        DEC     B
+        LD      DE,FCB+9
+        LD      C,3
+
+PFELP:  LD      A,B                     ; pfelp
+        OR      A
+        JP      Z,PFDONE
+        LD      A,(HL)
+        CP      ' '
+        JP      Z,PFDONE
+        CP      '$'
+        JP      Z,PFDONE
+        CP      '*'
+        JR      Z,PFESTAR
+        CP      '?'
+        JR      Z,PFEPUT
+        CP      '!'
+        JP      C,PFBAD
+        CP      '.'
+        JP      Z,PFBAD
+        CP      ':'
+        JP      Z,PFBAD
+
+PFEPUT: LD      (DE),A                  ; pfeput
+        INC     DE
+        INC     HL
+        DEC     B
+        DEC     C
+        JR      NZ,PFELP
+        JP      PFDONE
+
+PFNSTAR:                                ; star fills the remaining name field
+        LD      A,(NAMECNT)
+        INC     A
+        LD      (NAMECNT),A
+        CALL    PFFILL
+        JR      PFNEND
+
+PFESTAR:                                ; star fills the extension field
+        CALL    PFFILL
+        JP      PFDONE
+
+PFFILL: LD      A,'?'
+PFSLP:  LD      (DE),A
+        INC     DE
+        DEC     C
+        JR      NZ,PFSLP
+        ; A consecutive run of stars has the meaning of one star.
+PFSTARS:
+        INC     HL
+        DEC     B
+        LD      A,B
+        OR      A
+        RET     Z
+        LD      A,(HL)
+        CP      '*'
+        JR      Z,PFSTARS
+        RET
+
+PFDONE: LD      A,(NAMECNT)             ; pfdone
+        OR      A
+        JP      Z,PFBAD
+        LD      A,B
+        OR      A
+        JR      Z,PFSAVE
+        LD      A,(HL)
+        CP      ' '
+        JR      Z,PFSAVE
+        CP      '$'
+        JR      NZ,PFBAD
+PFSAVE: LD      (ARGPTR),HL
+        LD      A,B
+        LD      (ARGLEN),A
+        OR      A
+        RET
+
+PFBAD:  SCF                             ; pfbad
+        RET
+
+  ; Locate and decode the optional stock $S/$R/O/$R/W/$SYS/$DIR indicator.
+
+; ================================================================================
+; =                            File Attribute Options                            =
+; =                                                                              =
+; = Locates and decodes stock STAT attribute suffixes such as $R/O, $R/W, $SYS, and =
+; = $DIR before file enumeration or update.                                      =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Attribute Suffix Parse
+; -------------------------------------------------------------------------------
+
+FILEOPTION:                             ; parse file attribute option
+        LD      A,0FFH
+        LD      (OPTION),A
+        LD      HL,(ARGPTR)
+        LD      A,(ARGLEN)
+        LD      B,A
+
+FOFIND: CALL    TRIM
+        ; Ignore trailing spaces, but require the complete remaining option.
+        PUSH    HL
+        LD      E,B
+        LD      D,0
+        ADD     HL,DE
+FOTRIM: LD      A,B
+        OR      A
+        JR      Z,FOTDONE
+        DEC     HL
+        LD      A,(HL)
+        CP      ' '
+        JR      NZ,FOTDONE
+        DEC     B
+        JR      FOTRIM
+FOTDONE:
+        POP     HL
+        LD      A,B
+        OR      A
+        RET     Z
+        LD      A,(HL)
+        CP      '$'
+        JR      NZ,FOBAD
+        INC     HL
+        DEC     B
+        LD      DE,KFSIZE
+        LD      C,1
+        CALL    ISEXACT
+        JR      Z,FOSIZE
+        LD      DE,KFRO
+        LD      C,3
+        CALL    ISEXACT
+        JR      Z,FORO
+        LD      DE,KFRW
+        LD      C,3
+        CALL    ISEXACT
+        JR      Z,FORWRITE
+        LD      DE,KFSYS
+        LD      C,3
+        CALL    ISEXACT
+        JR      Z,FOSYS
+        LD      DE,KFDIR
+        LD      C,3
+        CALL    ISEXACT
+        JR      Z,FODIR
+FOBAD:  SCF
+        RET
+FOSIZE: XOR     A
+        JR      FOSET
+FORO:   LD      A,1
+        JR      FOSET
+FORWRITE:
+        LD      A,2
+        JR      FOSET
+FOSYS:  LD      A,3
+        JR      FOSET
+FODIR:  LD      A,4
+FOSET:  LD      (OPTION),A
+        OR      A                       ; valid option, clear carry
+        RET
+
+  ; No operand: status of logged-in drives, matching stock STAT's default form.
+
+; ================================================================================
+; =                           Disk Status and Capacity                           =
+; =                                                                              =
+; = Reports logged-in drive state, computes free KiB from the live DPB/allocation vector, =
+; = and prints selected-drive geometry and capacity details.                     =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Logged-In Drive Status
+; -------------------------------------------------------------------------------
+
+DISKSTATUS:                             ; report logged-in drive status
+        LD      C,24
+        CALL    BDOS
+        LD      (LOGIN),HL
+        LD      C,29
+        CALL    BDOS
+        LD      (ROVEC),HL
+        LD      DE,MLOGGED
+        CALL    PRINT
+        XOR     A
+        LD      (DRIVE),A
+
+DSLOOP: LD      A,(DRIVE)               ; dsloop
+        CP      16
+        JP      Z,FINISH
+        LD      E,A
+        LD      D,0
+        LD      HL,1
+
+DSMASK: LD      A,E                     ; dsmask
+        OR      A
+        JR      Z,DSCHECK
+        ADD     HL,HL
+        DEC     E
+        JR      DSMASK
+
+DSCHECK:EX      DE,HL                   ; dscheck
+        LD      HL,(LOGIN)
+        LD      A,H
+        AND     D
+        LD      H,A
+        LD      A,L
+        AND     E
+        OR      H
+        JR      Z,DSNEXT
+        LD      A,(DRIVE)
+        CALL    SELECTA
+        CALL    FREEK
+        CALL    CRLF
+        LD      A,(DRIVE)
+        ADD     A,'A'
+        CALL    PCHAR
+        LD      A,':'
+        CALL    PCHAR
+        LD      DE,MRSLASH
+        CALL    PRINT
+        LD      A,(DRIVE)
+        CALL    ROMASK
+        LD      A,'W'
+        JR      Z,DSACC
+        LD      A,'O'
+
+DSACC:  CALL    PCHAR                   ; dsacc
+        LD      DE,MSPACE
+        CALL    PRINT
+        LD      HL,(FREEKB)
+        CALL    PWORD
+        LD      DE,MKFREE
+        CALL    PRINT
+
+DSNEXT: LD      HL,DRIVE                ; dsnext
+        INC     (HL)
+        JR      DSLOOP
+
+ROMASK: LD      E,A                     ; romask
+        LD      D,0
+        LD      HL,1
+
+ROMLP:  LD      A,E                     ; romlp
+        OR      A
+        JR      Z,ROMGO
+        ADD     HL,HL
+        DEC     E
+        JR      ROMLP
+
+ROMGO:  EX      DE,HL                   ; romgo
+        LD      HL,(ROVEC)
+        LD      A,H
+        AND     D
+        LD      H,A
+        LD      A,L
+        AND     E
+        OR      H
+        RET
+
+SELECTA:LD      E,A                     ; selecta
+        LD      C,14
+        JP      BDOS
+
+SPACEONLY:                              ; spaceonly
+        CALL    FREEK
+        LD      DE,MBYTES
+        CALL    PRINT
+        LD      C,25
+        CALL    BDOS
+        ADD     A,'A'
+        CALL    PCHAR
+        LD      DE,MCOLSP
+        CALL    PRINT
+        LD      HL,(FREEKB)
+        CALL    PWORD
+        LD      DE,MKCRLF
+        CALL    PRINT
+        JP      FINISH
+
+  ; Calculate free KiB on current disk from DPB and allocation vector.
+
+; -------------------------------------------------------------------------------
+; Free-Space Calculation
+; -------------------------------------------------------------------------------
+
+FREEK:  LD      C,31                    ; compute free disk KiB
+        CALL    BDOS
+        LD      (DPB),HL
+        LD      DE,2
+        ADD     HL,DE
+        LD      A,(HL)                  ; BSH
+        SUB     3                       ; KiB per block = 2^(BSH-3)
+        LD      (KSHIFT),A
+        INC     HL
+        INC     HL
+        INC     HL
+        LD      E,(HL)                  ; DSM
+        INC     HL
+        LD      D,(HL)
+        LD      (BLOCKS),DE
+        LD      C,27
+        CALL    BDOS
+        LD      (ALV),HL
+        LD      HL,0
+        LD      (FREEKB),HL
+        LD      HL,0
+
+FKLOOP: LD      DE,(BLOCKS)             ; fkloop
+        OR      A
+        SBC     HL,DE
+        JR      C,FKIN
+        JR      Z,FKIN
+        RET
+
+FKIN:   ADD     HL,DE                   ; fkin
+        PUSH    HL
+        CALL    BLOCKFREE
+        POP     HL
+        JR      NZ,FKNEXT
+        PUSH    HL
+        LD      HL,1
+        LD      A,(KSHIFT)
+
+FKSH:   OR      A                       ; fksh
+        JR      Z,FKADD
+        ADD     HL,HL
+        DEC     A
+        JR      FKSH
+
+FKADD:  LD      DE,(FREEKB)             ; fkadd
+        ADD     HL,DE
+        LD      (FREEKB),HL
+        POP     HL
+
+FKNEXT: INC     HL                      ; fknext
+        JR      FKLOOP
+
+  ; HL block number; Z if allocation bit is clear.
+
+BLOCKFREE:                              ; blockfree
+        PUSH    HL
+        SRL     H
+        RR      L
+        SRL     H
+        RR      L
+        SRL     H
+        RR      L
+        LD      DE,(ALV)
+        ADD     HL,DE
+        LD      A,(HL)
+        POP     HL
+        LD      C,L
+        LD      B,080H
+        LD      A,C
+        AND     7
+
+BFROT:  OR      A                       ; bfrot
+        JR      Z,BFTEST
+        SRL     B
+        DEC     A
+        JR      BFROT
+
+BFTEST: LD      A,B                     ; bftest
+        LD      B,A
+        ; Recreate allocation byte because HL was restored to the block.
+        PUSH    HL
+        SRL     H
+        RR      L
+        SRL     H
+        RR      L
+        SRL     H
+        RR      L
+        LD      DE,(ALV)
+        ADD     HL,DE
+        LD      A,(HL)
+        AND     B
+        POP     HL
+        RET
+
+  ; DSK: reports characteristics of selected disk.
+
+; -------------------------------------------------------------------------------
+; Selected Drive Details
+; -------------------------------------------------------------------------------
+
+ALLDETAILS:                             ; snapshot and report logged-in drives
+        LD      C,24
+        CALL    BDOS
+        LD      (LOGIN),HL
+        XOR     A
+        LD      (DRIVE),A
+ADLOOP: LD      A,(DRIVE)
+        CP      16
+        JP      Z,FINISH
+        LD      E,A
+        LD      HL,1
+ADMASK: LD      A,E
+        OR      A
+        JR      Z,ADCHECK
+        ADD     HL,HL
+        DEC     E
+        JR      ADMASK
+ADCHECK:
+        EX      DE,HL
+        LD      HL,(LOGIN)
+        LD      A,H
+        AND     D
+        LD      H,A
+        LD      A,L
+        AND     E
+        OR      H
+        JR      Z,ADNEXT
+        LD      A,(DRIVE)
+        CALL    SELECTA
+        CALL    DETAILONE
+ADNEXT: LD      HL,DRIVE
+        INC     (HL)
+        JR      ADLOOP
+
+DRIVEDETAILS:                           ; explicitly selected drive only
+        CALL    DETAILONE
+        JP      FINISH
+
+DETAILONE:
+        LD      C,31
+        CALL    BDOS
+        LD      (DPB),HL
+        CALL    CRLF
+        LD      C,25
+        CALL    BDOS
+        ADD     A,'A'
+        CALL    PCHAR
+        LD      DE,MDRIVE
+        CALL    PRINT
+        LD      HL,(DPB)
+        INC     HL
+        INC     HL
+        LD      A,(HL)                  ; records per allocation block shift
+        CALL    CAPVALUE
+        CALL    CRLF
+        CALL    P24
+        LD      DE,MRECCAP
+        CALL    PRINT
+        LD      HL,(DPB)
+        INC     HL
+        INC     HL
+        LD      A,(HL)
+        SUB     3                       ; KiB per allocation block shift
+        CALL    CAPVALUE
+        CALL    CRLF
+        CALL    P24
+        LD      DE,MKCAP
+        CALL    PRINT
+        LD      HL,(DPB)
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        EX      DE,HL
+        LD      DE,MSPT
+        CALL    PLINE
+        LD      HL,(DPB)
+        LD      DE,5
+        ADD     HL,DE
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        INC     DE
+        EX      DE,HL
+        LD      DE,MBLOCKCAP
+        CALL    PLINE
+        LD      HL,(DPB)
+        LD      DE,7
+        ADD     HL,DE
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        INC     DE
+        EX      DE,HL
+        LD      DE,MDIRENTS
+        CALL    PLINE
+        LD      HL,(DPB)
+        LD      DE,11
+        ADD     HL,DE
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        EX      DE,HL
+        ADD     HL,HL
+        ADD     HL,HL                   ; CKS counts four-entry records
+        LD      DE,MCHECKED
+        CALL    PLINE
+        LD      HL,(DPB)
+        LD      DE,4
+        ADD     HL,DE
+        LD      L,(HL)
+        LD      H,0
+        INC     HL
+        LD      B,7
+DEXSHIFT:
+        ADD     HL,HL
+        DJNZ    DEXSHIFT
+        LD      DE,MRECEXT
+        CALL    PLINE
+        LD      HL,(DPB)
+        INC     HL
+        INC     HL
+        LD      A,(HL)
+        LD      HL,1
+DBLOCKSHIFT:
+        OR      A
+        JR      Z,DBLOCKOUT
+        ADD     HL,HL
+        DEC     A
+        JR      DBLOCKSHIFT
+DBLOCKOUT:
+        LD      DE,MRECBLOCK
+        CALL    PLINE
+        LD      HL,(DPB)
+        LD      DE,13
+        ADD     HL,DE
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        EX      DE,HL
+        LD      DE,MRESERVED
+        CALL    PLINE
+        CALL    FREEK
+        LD      HL,(FREEKB)
+        LD      DE,MKREMAIN
+        CALL    PLINE
+        RET
+
+  ; SIZEVAL = (DSM+1) * 2^A, retaining carry beyond the low word.
+CAPVALUE:
+        LD      C,A
+        LD      HL,(DPB)
+        LD      DE,5
+        ADD     HL,DE
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        EX      DE,HL
+        INC     HL
+        LD      B,0
+        LD      A,H
+        OR      L
+        JR      NZ,CAPSHIFT
+        INC     B
+CAPSHIFT:
+        LD      A,C
+        OR      A
+        JR      Z,CAPDONE
+        ADD     HL,HL
+        LD      A,B
+        RLA
+        LD      B,A
+        DEC     C
+        JR      CAPSHIFT
+CAPDONE:
+        LD      (SIZEVAL),HL
+        LD      A,B
+        LD      (SIZEVAL+2),A
+        RET
+
+PLINE:  PUSH    DE                      ; pline
+        PUSH    HL
+        CALL    CRLF
+        POP     HL
+        CALL    PWORD
+        POP     DE
+        JP      PRINT
+
+DISKASSIGN:                             ; diskassign
+        INC     HL
+        DEC     B
+        CALL    TRIM
+        LD      A,B
+        CP      3
+        JP      NZ,BADFORM
+        LD      A,(HL)
+        CP      'R'
+        JP      NZ,BADFORM
+        INC     HL
+        LD      A,(HL)
+        CP      '/'
+        JP      NZ,BADFORM
+        INC     HL
+        LD      A,(HL)
+        CP      'O'
+        JP      NZ,BADFORM
+        LD      C,28
+        CALL    BDOS
+        JP      FINISH
+
+  ; File enumeration and attribute updates. Physical extents are aggregated into
+  ; one 16-byte summary per common filename, as stock STAT requires.
+
+; ================================================================================
+; =                       File Enumeration and Aggregation                       =
+; =                                                                              =
+; = Enumerates matching directory entries and aggregates physical extents into one =
+; = stock-style summary per common filename.                                     =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Directory Enumeration
+; -------------------------------------------------------------------------------
+
+FILES:  CALL    FREEK                   ; enumerate matching files
+        CALL    SUMROOM
+        ; Search every physical extent, not only logical extent zero.
+        LD      A,'?'
+        LD      (FCB+12),A
+        LD      DE,DMA
+        LD      C,26
+        CALL    BDOS
+        XOR     A
+        LD      (FOUND),A
+        LD      (SUMFULL),A
+        LD      HL,0
+        LD      (SUMCOUNT),HL
+        LD      DE,FCB
+        LD      C,17
+
+FILELP: CALL    BDOS                    ; filelp
+        CP      0FFH
+        JP      Z,FILECOLLECTED
+        LD      (DINDEX),A
+        LD      A,1
+        LD      (FOUND),A
+        LD      A,(DINDEX)
+        ADD     A,A
+        ADD     A,A
+        ADD     A,A
+        ADD     A,A
+        ADD     A,A
+        ADD     A,080H
+        LD      L,A
+        LD      H,0
+        LD      (DIRENT),HL
+        CALL    SUMEXTENT
+
+FILENEXT:                               ; filenext
+        LD      DE,FCB
+        LD      C,18
+        JP      FILELP
+
+; -------------------------------------------------------------------------------
+; Summary Output
+; -------------------------------------------------------------------------------
+
+FILECOLLECTED:                          ; filecollected
+        LD      A,(FOUND)
+        OR      A
+        JR      NZ,FILEHAVE
+        LD      DE,MNOTFOUND
+        CALL    PRINT
+        RET
+
+FILEHAVE:                               ; filehave
+        LD      A,(SUMFULL)
+        OR      A
+        JR      Z,FILELIST
+        LD      DE,MSUMFULL
+        CALL    PRINT
+        RET
+
+FILELIST:
+        CALL    SORTFILES
+        LD      HL,0
+        LD      (SUMINDEX),HL
+
+FILEOUT:
+        LD      HL,(SUMINDEX)
+        LD      BC,(SUMCOUNT)
+        OR      A
+        SBC     HL,BC
+        JP      Z,FILESPACE
+        LD      HL,(SUMINDEX)
+        CALL    SUMPTR
+        LD      (SUMCUR),HL
+        LD      A,(OPTION)
+        CP      0FFH
+        JR      Z,FILEPRINT
+        OR      A
+        JR      Z,FILEPRINT
+        CALL    SETATTR
+        JP      FILEOUTNEXT
+
+FILEPRINT:                              ; fileprint
+        CALL    CRLF
+        LD      A,(OPTION)
+        OR      A
+        JR      NZ,FPNOSIZE
+        LD      HL,(SUMCUR)
+        LD      DE,FCB+1
+        LD      BC,11
+        LDIR
+        LD      DE,FCB
+        LD      C,35                    ; independent exclusive logical end
+        CALL    BDOS
+        CP      0FFH
+        JR      Z,FPSIZEFAIL
+        LD      HL,FCB+33
+        LD      DE,SIZEVAL
+        LD      BC,3
+        LDIR
+        CALL    P24
+        LD      A,' '
+        CALL    PCHAR
+        JR      FPNOSIZE
+FPSIZEFAIL:
+        LD      DE,MSIZEFAIL
+        CALL    PRINT
+
+FPNOSIZE:                               ; fpnosize
+        LD      HL,(SUMCUR)
+        LD      DE,11
+        ADD     HL,DE
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        EX      DE,HL
+        CALL    PWORD5
+        LD      DE,MRECS
+        CALL    PRINT
+        LD      HL,(SUMCUR)
+        LD      DE,13
+        ADD     HL,DE
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        EX      DE,HL
+        CALL    PWORD5
+        LD      DE,MKBYTES
+        CALL    PRINT
+        LD      HL,(SUMCUR)
+        LD      DE,15
+        ADD     HL,DE
+        LD      L,(HL)
+        LD      H,0
+        CALL    PWORD4
+        LD      DE,MEXTACC
+        CALL    PRINT
+        LD      HL,(SUMCUR)
+        LD      DE,8
+        ADD     HL,DE
+        LD      A,(HL)
+        AND     080H
+        LD      A,'W'
+        JR      Z,FACC
+        LD      A,'O'
+
+FACC:   CALL    PCHAR                   ; facc
+        LD      A,' '
+        CALL    PCHAR
+        LD      C,25
+        CALL    BDOS
+        ADD     A,'A'
+        CALL    PCHAR
+        LD      A,(SETMODE)
+        OR      A
+        CALL    NZ,SETUNUM
+        LD      A,':'
+        CALL    PCHAR
+        LD      HL,(SUMCUR)
+        PUSH    HL
+        LD      DE,9
+        ADD     HL,DE
+        LD      A,(HL)
+        AND     080H
+        LD      (ISSYS),A
+        POP     HL
+        JR      Z,FPNAME
+        LD      A,'('
+        CALL    PCHAR
+
+FPNAME:                                 ; fpname
+        CALL    PNAME
+        LD      A,(ISSYS)
+        OR      A
+        JR      Z,FILEOUTNEXT
+        LD      A,')'
+        CALL    PCHAR
+
+FILEOUTNEXT:                            ; fileoutnext
+        LD      HL,(SUMINDEX)
+        INC     HL
+        LD      (SUMINDEX),HL
+        JP      FILEOUT
+
+FILESPACE:                              ; filespace
+        LD      DE,MBYTES
+        CALL    PRINT
+        LD      C,25
+        CALL    BDOS
+        ADD     A,'A'
+        CALL    PCHAR
+        LD      DE,MCOLSP
+        CALL    PRINT
+        LD      HL,(FREEKB)
+        CALL    PWORD
+        LD      DE,MKCRLF
+        JP      PRINT
+
+  ; Sort complete summaries by the eleven 7-bit name/type characters.
+  ; Attribute bits do not affect ordering; counts move with their filename.
+SORTFILES:
+        LD      HL,(SUMCOUNT)
+        LD      DE,2
+        OR      A
+        SBC     HL,DE
+        RET     C
+        LD      HL,(SUMCOUNT)
+        DEC     HL
+        LD      (SORTLIMIT),HL
+SORTPASS:
+        LD      HL,0
+        LD      (SORTINDEX),HL
+SORTPAIR:
+        LD      HL,(SORTINDEX)
+        CALL    SUMPTR
+        PUSH    HL
+        LD      DE,16
+        ADD     HL,DE
+        EX      DE,HL
+        POP     HL
+        PUSH    HL
+        PUSH    DE
+        LD      B,11
+SORTCMP:
+        LD      A,(HL)
+        AND     07FH
+        LD      C,A
+        LD      A,(DE)
+        AND     07FH
+        CP      C
+        JR      C,SORTSWAP
+        JR      NZ,SORTKEEP
+        INC     HL
+        INC     DE
+        DJNZ    SORTCMP
+SORTKEEP:
+        POP     DE
+        POP     HL
+        JR      SORTNEXT
+SORTSWAP:
+        POP     DE
+        POP     HL
+        LD      B,16
+SORTMOVE:
+        LD      A,(DE)
+        LD      C,(HL)
+        LD      (HL),A
+        LD      A,C
+        LD      (DE),A
+        INC     HL
+        INC     DE
+        DJNZ    SORTMOVE
+SORTNEXT:
+        LD      HL,(SORTINDEX)
+        INC     HL
+        LD      (SORTINDEX),HL
+        LD      DE,(SORTLIMIT)
+        OR      A
+        SBC     HL,DE
+        JR      NZ,SORTPAIR
+        LD      HL,(SORTLIMIT)
+        DEC     HL
+        LD      (SORTLIMIT),HL
+        LD      A,H
+        OR      L
+        JR      NZ,SORTPASS
+        RET
+
+  ; Find or create the summary matching the current DMA directory entry, then
+  ; add its logical records, allocated KiB, and physical extent count.
+
+; -------------------------------------------------------------------------------
+; Extent Aggregation
+; -------------------------------------------------------------------------------
+
+SUMEXTENT:                              ; aggregate directory extent
+        LD      HL,0
+        LD      (SUMINDEX),HL
+
+SEFIND: LD      HL,(SUMINDEX)
+        LD      BC,(SUMCOUNT)
+        OR      A
+        SBC     HL,BC
+        JR      Z,SENEW
+        LD      HL,(SUMINDEX)
+        CALL    SUMPTR
+        PUSH    HL
+        LD      DE,(DIRENT)
+        INC     DE
+        LD      B,11
+
+SECMP:  LD      A,(DE)                  ; secmp
+        AND     07FH
+        LD      C,A
+        LD      A,(HL)
+        AND     07FH
+        CP      C
+        JR      NZ,SENOMATCH
+        INC     HL
+        INC     DE
+        DJNZ    SECMP
+        POP     HL
+        JR      SEADD
+
+SENOMATCH:                              ; senomatch
+        POP     HL
+        LD      HL,(SUMINDEX)
+        INC     HL
+        LD      (SUMINDEX),HL
+        JR      SEFIND
+
+SENEW:  LD      HL,(SUMCOUNT)
+        LD      BC,(SUMCAP)
+        OR      A
+        SBC     HL,BC
+        JR      C,SECREATE
+        LD      A,1
+        LD      (SUMFULL),A
+        RET
+
+SECREATE:
+        LD      HL,(SUMCOUNT)
+        CALL    SUMPTR
+        PUSH    HL
+        EX      DE,HL
+        LD      HL,(DIRENT)
+        INC     HL
+        LD      BC,11
+        LDIR
+        XOR     A
+        LD      B,5
+
+SEZERO: LD      (DE),A                  ; sezero
+        INC     DE
+        DJNZ    SEZERO
+        POP     HL
+        PUSH    HL
+        LD      HL,(SUMCOUNT)
+        INC     HL
+        LD      (SUMCOUNT),HL
+        POP     HL
+
+SEADD:  LD      (SUMCUR),HL             ; seadd
+        PUSH    HL
+        LD      DE,11
+        ADD     HL,DE
+        EX      DE,HL                   ; DE -> summary record word
+        LD      HL,(DIRENT)
+        LD      BC,12
+        ADD     HL,BC
+        LD      A,(HL)                  ; logical extent number
+        LD      C,A
+        PUSH    DE
+        LD      DE,(DPB)
+        INC     DE
+        INC     DE
+        INC     DE
+        INC     DE
+        LD      A,(DE)                  ; EXM
+        LD      B,A
+        POP     DE
+        LD      A,C
+        AND     B
+        LD      L,A
+        LD      H,0
+        ADD     HL,HL
+        ADD     HL,HL
+        ADD     HL,HL
+        ADD     HL,HL
+        ADD     HL,HL
+        ADD     HL,HL
+        ADD     HL,HL
+        PUSH    HL
+        LD      HL,(DIRENT)
+        LD      BC,15
+        ADD     HL,BC
+        LD      C,(HL)
+        LD      B,0
+        POP     HL
+        ADD     HL,BC
+        LD      A,(DE)
+        ADD     A,L
+        LD      (DE),A
+        INC     DE
+        LD      A,(DE)
+        ADC     A,H
+        LD      (DE),A
+        LD      HL,(DIRENT)
+        CALL    COUNTBLOCKS
+        EX      DE,HL                   ; DE = this extent's allocated KiB
+        LD      HL,(SUMCUR)
+        LD      BC,13
+        ADD     HL,BC
+        LD      A,(HL)
+        ADD     A,E
+        LD      (HL),A
+        INC     HL
+        LD      A,(HL)
+        ADC     A,D
+        LD      (HL),A
+        INC     HL
+        INC     (HL)
+        POP     HL
+        RET
+
+  ; Use transient memory above the utility, capped by the actual directory.
+SUMROOM:
+        LD      HL,(0006H)
+        LD      DE,SUMMARY
+        OR      A
+        SBC     HL,DE
+        JR      NC,SRSHIFT
+        LD      HL,0
+SRSHIFT:
+        LD      B,4
+SRLOOP: SRL     H
+        RR      L
+        DJNZ    SRLOOP
+        LD      (SUMCAP),HL
+        LD      HL,(DPB)
+        LD      DE,7
+        ADD     HL,DE
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        INC     DE
+        LD      A,D
+        OR      E
+        RET     Z                       ; 65536 entries: memory remains the cap
+        LD      HL,(SUMCAP)
+        OR      A
+        SBC     HL,DE
+        RET     C
+        LD      (SUMCAP),DE
+        RET
+
+  ; HL summary index -> HL = 16-byte summary.
+
+SUMPTR:
+        ADD     HL,HL
+        ADD     HL,HL
+        ADD     HL,HL
+        ADD     HL,HL
+        LD      DE,SUMMARY
+        ADD     HL,DE
+        RET
+
+; -------------------------------------------------------------------------------
+; Allocated-Block Count
+; -------------------------------------------------------------------------------
+
+COUNTBLOCKS:                            ; countblocks
+        PUSH    HL
+        LD      DE,16
+        ADD     HL,DE
+        LD      DE,(DPB)
+        LD      A,E
+        ADD     A,6
+        LD      E,A
+        JR      NC,CBPTR
+        INC     D
+
+CBPTR:  LD      A,(DE)                  ; cbptr
+        OR      A
+        JR      NZ,CBWORD
+        LD      B,16
+        LD      DE,0
+
+CBLP:   LD      A,(HL)                  ; cblp
+        OR      A
+        JR      Z,CBN
+        INC     DE
+
+CBN:    INC     HL                      ; cbn
+        DJNZ    CBLP
+        JR      CBDONE
+
+CBWORD: LD      B,8                     ; cbword
+        LD      DE,0
+
+CBWLP:  LD      A,(HL)                  ; cbwlp
+        INC     HL
+        OR      (HL)
+        JR      Z,CBWN
+        INC     DE
+
+CBWN:   INC     HL                      ; cbwn
+        DJNZ    CBWLP
+
+CBDONE:                                 ; cbdone
+        EX      DE,HL
+        LD      A,(KSHIFT)
+
+CBSH:   OR      A                       ; cbsh
+        JR      Z,CBOUT
+        ADD     HL,HL
+        DEC     A
+        JR      CBSH
+
+CBOUT:  POP     DE                      ; cbout
+        RET
+
+; ================================================================================
+; =                            File Attribute Updates                            =
+; =                                                                              =
+; = Applies requested read-only/read-write, system, or directory attribute changes to =
+; = matching files through the public CP/M interfaces.                           =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Attribute Application
+; -------------------------------------------------------------------------------
+
+SETATTR:                                ; set matching file attributes
+        LD      HL,(SUMCUR)
+        LD      DE,FCB+1
+        LD      BC,11
+        LDIR
+        LD      C,29                   ; avoid BDOS's read-only abort path
+        CALL    BDOS
+        LD      (ROVEC),HL
+        LD      C,25
+        CALL    BDOS
+        CALL    ROMASK
+        JR      NZ,SADISKRO
+        LD      A,(OPTION)
+        CP      1
+        JR      Z,SARO
+        CP      2
+        JR      Z,SARW
+        CP      3
+        JR      Z,SASYS
+        LD      HL,FCB+10
+        RES     7,(HL)
+        LD      DE,MDIR
+        JR      SAAPPLY
+
+SARO:   LD      HL,FCB+9                ; saro
+        SET     7,(HL)
+        LD      DE,MRO
+        JR      SAAPPLY
+
+SARW:   LD      HL,FCB+9                ; sarw
+        RES     7,(HL)
+        LD      DE,MRW
+        JR      SAAPPLY
+
+SASYS:  LD      HL,FCB+10               ; sasys
+        SET     7,(HL)
+        LD      DE,MSYS
+
+SAAPPLY:PUSH    DE                      ; saapply
+        LD      DE,FCB
+        LD      C,30
+        CALL    BDOS
+        CP      0FFH
+        JR      Z,SAFAIL
+        CALL    CRLF
+        LD      HL,FCB+1
+        CALL    PNAME
+        LD      DE,MSETTO
+        CALL    PRINT
+        POP     DE
+        JP      PRINT
+
+SAFAIL: POP     DE                      ; discard the requested success text
+        LD      DE,MATTRFAIL
+        JR      SAERROR
+SADISKRO:
+        LD      DE,MATTRRO
+SAERROR:
+        PUSH    DE
+        CALL    CRLF
+        LD      HL,FCB+1
+        CALL    PNAME
+        POP     DE
+        JP      PRINT
+
+; -------------------------------------------------------------------------------
+; Filename Output
+; -------------------------------------------------------------------------------
+
+PNAME:  LD      B,8                     ; pname
+
+PNLP:   LD      A,(HL)                  ; pnlp
+        AND     07FH
+        CALL    PCHAR
+        INC     HL
+        DJNZ    PNLP
+        LD      A,'.'
+        CALL    PCHAR
+        LD      B,3
+
+PNEXT:  LD      A,(HL)                  ; pnext
+        AND     07FH
+        CALL    PCHAR
+        INC     HL
+        DJNZ    PNEXT
+        RET
+
+  ; Stock logical-device query/assignment forms.
+
+; ================================================================================
+; =                     Logical Device Status and Assignment                     =
+; =                                                                              =
+; = Implements stock STAT logical-device query and assignment forms over the CP/M I/O =
+; = byte, including device-name/value parsing and formatted status output.       =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Device Assignment
+; -------------------------------------------------------------------------------
+
+  ; Apply assignments in order; a later error retains earlier valid changes.
+DEVICEASSIGN:                           ; query or assign logical devices
+        XOR     A
+        LD      (DASEEN),A
+DALOOP:
+        LD      (ARGPTR),HL
+        LD      A,B
+        LD      (ARGLEN),A
+        LD      DE,KCON
+        LD      C,4
+        CALL    PREFIX
+        JR      Z,DACON
+        LD      DE,KRDR
+        LD      C,4
+        CALL    PREFIX
+        JR      Z,DARDR
+        LD      DE,KPUN
+        LD      C,4
+        CALL    PREFIX
+        JR      Z,DAPUN
+        LD      DE,KLST
+        LD      C,4
+        CALL    PREFIX
+        JR      Z,DALST
+        LD      A,(DASEEN)
+        OR      A
+        JP      NZ,DABAD
+        RET
+
+DACON:  LD      A,0                     ; dacon
+        JR      DASEL
+
+DARDR:  LD      A,1                     ; dardr
+        JR      DASEL
+
+DAPUN:  LD      A,2                     ; dapun
+        JR      DASEL
+
+DALST:  LD      A,3                     ; dalst
+
+DASEL:  LD      (DEVNO),A               ; dasel
+        LD      HL,(ARGPTR)
+        LD      A,(ARGLEN)
+        LD      B,A
+        LD      DE,4
+        ADD     HL,DE
+        LD      A,B
+        SUB     4
+        LD      B,A
+        CALL    TRIM
+        LD      A,B
+        OR      A
+        JR      Z,DAQUERY
+        LD      A,(HL)
+        CP      '='
+        JR      NZ,DABAD
+        INC     HL
+        DEC     B
+        CALL    TRIM
+        CALL    DEVVALUE
+        JR      C,DABAD
+        PUSH    HL
+        PUSH    BC
+        CALL    SETIO
+        CALL    SHOWONE
+        POP     BC
+        POP     HL
+        CALL    TRIM
+        LD      A,B
+        OR      A
+        JR      Z,DADONE
+        LD      A,1
+        LD      (DASEEN),A
+        JP      DALOOP
+
+DAQUERY:
+        CALL    SHOWONE
+DADONE: SCF                             ; command was handled
+        RET
+
+DABAD:  LD      DE,MINVALIDASSIGN       ; dabad
+        CALL    PRINT
+        SCF
+        RET
+
+; -------------------------------------------------------------------------------
+; Device Prefix Match
+; -------------------------------------------------------------------------------
+
+PREFIX: LD      A,B                     ; prefix
+        CP      C
+        RET     C
+        PUSH    HL
+        PUSH    BC
+
+PRLP:   LD      A,(DE)                  ; prlp
+        CP      (HL)
+        JR      NZ,PRNO
+        INC     DE
+        INC     HL
+        DEC     C
+        JR      NZ,PRLP
+        POP     BC
+        POP     HL
+        XOR     A
+        RET
+
+PRNO:   POP     BC                      ; prno
+        POP     HL
+        LD      A,1
+        OR      A
+        RET
+
+; -------------------------------------------------------------------------------
+; Device Value Parse
+; -------------------------------------------------------------------------------
+
+DEVVALUE:                               ; devvalue
+        LD      A,B
+        CP      4
+        JR      C,DVBAD
+        LD      A,(DEVNO)
+        ADD     A,A
+        ADD     A,A
+        ADD     A,A
+        ADD     A,A
+        LD      E,A
+        LD      D,0
+        PUSH    HL
+        LD      HL,DEVNAMES
+        ADD     HL,DE
+        EX      DE,HL
+        POP     HL
+        LD      C,0
+
+DVLP:   PUSH    HL                      ; compare from the start of each value
+        PUSH    BC
+        PUSH    DE
+        LD      B,4
+
+DVCMP:  LD      A,(DE)
+        CP      (HL)
+        JR      NZ,DVNEXT
+        INC     DE
+        INC     HL
+        DJNZ    DVCMP
+        POP     DE
+        POP     BC
+        POP     HL
+        LD      DE,4
+        ADD     HL,DE
+        LD      A,B
+        SUB     4
+        LD      B,A
+        JR      Z,DVGOOD
+        LD      A,(HL)
+        CP      ' '                     ; exact value, followed by separator
+        JR      NZ,DVBAD
+DVGOOD: LD      A,C
+        OR      A
+        RET
+
+DVNEXT: POP     DE
+        POP     BC
+        POP     HL
+        INC     C
+        LD      A,C
+        CP      4
+        JR      NC,DVBAD
+        LD      A,E
+        ADD     A,4
+        LD      E,A
+        JR      NC,DVLP
+        INC     D
+        JR      DVLP
+
+DVBAD:  SCF                             ; dvbad
+        RET
+
+; -------------------------------------------------------------------------------
+; I/O Byte Update
+; -------------------------------------------------------------------------------
+
+SETIO:  LD      C,A                     ; setio
+        LD      A,(0003H)
+        LD      B,A
+        LD      A,(DEVNO)
+        OR      A
+        JR      Z,SICON
+        CP      1
+        JR      Z,SIRDR
+        CP      2
+        JR      Z,SIPUN
+        LD      A,B
+        AND     03FH
+        LD      B,A
+        LD      A,C
+        AND     3
+        RRCA
+        RRCA
+        OR      B
+        JR      SIOUT
+
+SIPUN:  LD      A,B                     ; sipun
+        AND     0CFH
+        LD      B,A
+        LD      A,C
+        AND     3
+        RLCA
+        RLCA
+        RLCA
+        RLCA
+        OR      B
+        JR      SIOUT
+
+SIRDR:  LD      A,B                     ; sirdr
+        AND     0F3H
+        LD      B,A
+        LD      A,C
+        AND     3
+        RLCA
+        RLCA
+        OR      B
+        JR      SIOUT
+
+SICON:  LD      A,B                     ; sicon
+        AND     0FCH
+        LD      B,A
+        LD      A,C
+        AND     3
+        OR      B
+
+SIOUT:  LD      E,A                     ; siout
+        LD      C,8
+        JP      BDOS
+
+; -------------------------------------------------------------------------------
+; Device Status Output
+; -------------------------------------------------------------------------------
+
+SHOWONE:                                ; showone
+        CALL    CRLF
+        LD      A,(DEVNO)
+        CALL    DEVKEYPTR
+        CALL    PRINT4HL
+        LD      DE,MIS
+        CALL    PRINT
+        CALL    DEVTARGET
+        CALL    PRINT4HL
+        RET
+
+DEVTARGET:                              ; selected target for DEVNO -> HL
+        LD      A,(0003H)
+        LD      C,A
+        LD      A,(DEVNO)
+        OR      A
+        JR      Z,SGOT
+
+SSHF:   SRL     C                       ; sshf
+        SRL     C
+        DEC     A
+        JR      NZ,SSHF
+
+SGOT:   LD      A,C                     ; sgot
+        AND     3
+        LD      C,A
+        LD      A,(DEVNO)
+        ADD     A,A
+        ADD     A,A
+        ADD     A,C
+        ADD     A,A
+        ADD     A,A
+        LD      E,A
+        LD      D,0
+        LD      HL,DEVNAMES
+        ADD     HL,DE
+        RET
+
+DEVKEYPTR:                              ; devkeyptr
+        ADD     A,A
+        ADD     A,A
+        LD      E,A
+        LD      D,0
+        LD      HL,DEVKEYS
+        ADD     HL,DE
+        RET
+
+PRINT4: EX      DE,HL                   ; print4
+
+PRINT4HL:                               ; print4hl
+        LD      B,4
+
+P4LP:   LD      A,(HL)                  ; p4lp
+        CALL    PCHAR
+        INC     HL
+        DJNZ    P4LP
+        RET
+
+DEVSTATUS:                              ; devstatus
+        XOR     A
+
+DEVSLP: LD      (DEVNO),A               ; devslp
+        CALL    SHOWONE
+        LD      A,(DEVNO)
+        INC     A
+        CP      4
+        JR      NZ,DEVSLP
+        JP      FINISH
+
+; Reverse the current IOBYTE selections, using the assignment name table.
+; Carry means a device query was handled; numeric DU operands pass through.
+DEVICEQUERY:
+        LD      A,B
+        CP      4
+        JR      NC,DQCHECK
+        OR      A
+        RET
+DQCHECK:
+        PUSH    HL
+        INC     HL
+        LD      A,(HL)
+        CP      '0'
+        JR      C,DQCOLON
+        CP      '9'+1
+        JR      C,DQPASS
+DQCOLON:
+        INC     HL
+        INC     HL
+        LD      A,(HL)
+        CP      ':'
+        JR      NZ,DQPASS
+        POP     HL
+        LD      (QUERYPTR),HL
+        LD      A,B
+        LD      (QUERYLEN),A
+        PUSH    HL
+        LD      DE,4
+        ADD     HL,DE
+        LD      A,B
+        SUB     4
+        LD      B,A
+        CALL    TRIM
+        LD      A,B
+        OR      A
+        JR      Z,DQEMPTY
+        LD      A,(HL)
+        CP      '='
+        JR      Z,DQASSIGN
+        POP     HL
+        JR      DQBAD
+DQASSIGN:
+        POP     HL
+        ; The query recognizer must not consume an assignment operand.
+        LD      A,(QUERYLEN)
+        LD      B,A
+        OR      A
+        RET
+DQEMPTY:
+        POP     HL
+        LD      DE,DEVNAMES
+        LD      A,16
+DQVALID:
+        PUSH    AF
+        PUSH    DE
+        LD      B,4
+        LD      C,4
+        CALL    ISEXACT
+        POP     DE
+        POP     BC
+        JR      Z,DQSTART
+        EX      DE,HL
+        INC     HL
+        INC     HL
+        INC     HL
+        INC     HL
+        EX      DE,HL
+        LD      A,B
+        DEC     A
+        JR      NZ,DQVALID
+        LD      DE,MQUERYBAD
+        JR      DQERROR
+DQPASS: POP     HL
+        OR      A
+        RET
+DQBAD:  LD      DE,MBADFORM
+DQERROR:
+        CALL    PRINT
+        SCF
+        RET
+DQSTART:
+        XOR     A
+        LD      (DEVNO),A
+        LD      (QUERYFOUND),A
+DQLOOP:
+        CALL    DEVTARGET
+        EX      DE,HL
+        LD      HL,(QUERYPTR)
+        LD      B,4
+        LD      C,4
+        CALL    ISEXACT
+        JR      NZ,DQNEXT
+        LD      A,1
+        LD      (QUERYFOUND),A
+        CALL    CRLF
+        LD      HL,(QUERYPTR)
+        CALL    PRINT4HL
+        LD      DE,MQUERYASSIGN
+        CALL    PRINT
+        LD      A,(DEVNO)
+        CALL    DEVKEYPTR
+        CALL    PRINT4HL
+DQNEXT:
+        LD      A,(DEVNO)
+        INC     A
+        LD      (DEVNO),A
+        CP      4
+        JR      NZ,DQLOOP
+        LD      A,(QUERYFOUND)
+        OR      A
+        JR      NZ,DQDONE
+        CALL    CRLF
+        LD      HL,(QUERYPTR)
+        CALL    PRINT4HL
+        LD      DE,MQUERYNONE
+        CALL    PRINT
+DQDONE: CALL    CRLF
+        SCF
+        RET
+
+VALUES:LD      DE,MVALUES1              ; values
+        CALL    PRINT
+        LD      A,'$'
+        CALL    PCHAR
+        LD      DE,MVALUES2
+        CALL    PRINT
+        LD      A,'$'
+        CALL    PCHAR
+        LD      DE,MVALUES3
+        CALL    PRINT
+        LD      A,'$'
+        CALL    PCHAR
+        LD      DE,MVALUES4
+        CALL    PRINT
+        LD      A,'$'
+        CALL    PCHAR
+        LD      DE,MVALUES5
+        CALL    PRINT
+        LD      A,'$'
+        CALL    PCHAR
+        LD      DE,MVALUES6
+        CALL    PRINT
+        XOR     A
+        LD      (DEVNO),A
+VALDEVICE:
+        CALL    CRLF
+        LD      A,(DEVNO)
+        CALL    DEVKEYPTR
+        CALL    PRINT4HL
+        LD      A,'='
+        CALL    PCHAR
+        LD      A,(DEVNO)
+        ADD     A,A
+        ADD     A,A
+        ADD     A,A
+        ADD     A,A
+        LD      E,A
+        LD      D,0
+        LD      HL,DEVNAMES
+        ADD     HL,DE
+        LD      C,4
+VALVALUE:
+        PUSH    BC
+        CALL    PRINT4HL
+        POP     BC
+        LD      A,' '
+        CALL    PCHAR
+        DEC     C
+        JR      NZ,VALVALUE
+        LD      HL,DEVNO
+        INC     (HL)
+        LD      A,(HL)
+        CP      4
+        JR      NZ,VALDEVICE
+        LD      DE,MVALUES7
+        CALL    PRINT
+        JP      FINISH
+
+; ================================================================================
+; =                                 User Status                                  =
+; =                                                                              =
+; = Reports active user areas and their file presence using temporary user selection and =
+; = directory searches.                                                          =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; User-Area Scan
+; -------------------------------------------------------------------------------
+
+USERSTATUS:                             ; report active user areas
+        LD      DE,MACTIVEUSER
+        CALL    PRINT
+        LD      E,0FFH
+        LD      C,32
+        CALL    BDOS
+        LD      L,A
+        LD      H,0
+        CALL    PWORD
+        LD      DE,MACTIVEFILES
+        CALL    PRINT
+        LD      HL,FCB
+        LD      B,36
+        XOR     A
+
+USCLR:  LD      (HL),A                  ; usclr
+        INC     HL
+        DJNZ    USCLR
+        LD      HL,FCB+1
+        LD      B,11
+        LD      A,'?'
+
+USWILD: LD      (HL),A                  ; uswild
+        INC     HL
+        DJNZ    USWILD
+        XOR     A
+        LD      (USERNO),A
+
+USLOOP: LD      A,(USERNO)              ; usloop
+        LD      E,A
+        LD      C,32
+        CALL    BDOS
+        LD      DE,FCB
+        LD      C,17
+        CALL    BDOS
+        CP      0FFH
+        JR      Z,USNEXT
+        LD      A,' '
+        CALL    PCHAR
+        LD      A,(USERNO)
+        LD      L,A
+        LD      H,0
+        CALL    PWORD
+
+USNEXT: LD      HL,USERNO               ; usnext
+        INC     (HL)
+        LD      A,(HL)
+        CP      32
+        JR      NZ,USLOOP
+        CALL    CRLF
+        JP      FINISH
+
+  ; BetterCP/M memory report. ECB fields are versioned and validated first.
+
+; ================================================================================
+; =                           BetterCP/M Memory Report                           =
+; =                                                                              =
+; = Validates the versioned ECB and combines its live movable boundaries with layout.inc =
+; = fixed regions to print the current protected/transient memory map.           =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; ECB Validation and Map
+; -------------------------------------------------------------------------------
+
+MEMREPORT:                              ; report BetterCP/M memory map
+        IF BP_CHECKED EQ 1
+        CALL P12CHECK
+        ENDIF
+        LD      HL,ECB
+        LD      A,(HL)
+        CP      'B'
+        JP      NZ,MEMBAD
+        INC     HL
+        LD      A,(HL)
+        CP      'M'
+        JP      NZ,MEMBAD
+        INC     HL
+        LD      A,(HL)
+        CP      1
+        JP      NZ,MEMBAD
+        CALL PH_VALIDATE
+        JP NZ,MEMBAD
+        LD (PM_LOW),HL
+        LD      DE,MMEMHEAD
+        CALL    PRINT
+        IF LY_TOPRSV NE 0
+        LD      HL,LY_LIMIT
+        LD      BC,0FFFFH
+        LD      DE,MPLATFORM
+        CALL    MAPLINE
+        ENDIF
+        LD      HL,LY_BUF
+        LD      BC,LY_LIMIT-1
+        LD      DE,MBUFFERS
+        CALL    MAPLINE
+        LD      HL,LY_DIR
+        LD      BC,LY_BUF-1
+        LD      DE,MDIRBUF
+        CALL    MAPLINE
+        LD      HL,LY_RSTA
+        LD      BC,LY_DIR-1
+        LD      DE,MRSXTABLE
+        CALL    MAPLINE
+        LD      HL,LY_TAB
+        LD      BC,LY_RSTA-1
+        LD      DE,MDRIVETAB
+        CALL    MAPLINE
+        LD      HL,LY_FILE
+        LD      BC,LY_TAB-1
+        LD      DE,MFILESVC
+        CALL    MAPLINE
+        LD      HL,LY_BIOS
+        LD      BC,LY_FILE-1
+        LD      DE,MBIOS
+        CALL    MAPLINE
+        LD      HL,LY_DISK
+        LD      BC,LY_BIOS-1
+        LD      DE,MDISKSVC
+        CALL    MAPLINE
+        LD      HL,LY_EXT
+        LD      BC,LY_DISK-1
+        LD      DE,MEXTSVC
+        CALL    MAPLINE
+        LD      HL,LY_BDOS
+        LD      BC,LY_EXT-1
+        LD      DE,MBDOS
+        CALL    MAPLINE
+        LD      HL,LY_SYS
+        LD      BC,LY_BDOS-1
+        LD      DE,MSYSGATE
+        CALL    MAPLINE
+        LD      HL,(PM_LOW)
+        LD      BC,LY_SYS-1
+        LD      DE,MPDS
+        CALL    MAPLINE
+        LD      HL,(ECB+16)
+        INC     HL
+        INC     HL
+        INC     HL
+        LD      BC,(PM_LOW)
+        DEC BC                         ; actual PDS, independent of RSX low
+        LD      A,H
+        CP      B
+        JR      C,MRRSX
+        JR      NZ,MRGATE
+        LD      A,L
+        CP      C
+        JR      NC,MRGATE
+
+MRRSX: LD      DE,MRSX                  ; mrrsx
+        CALL    MAPLINE
+
+MRGATE:LD      HL,(ECB+16)              ; mrgate
+        PUSH    HL
+        INC     HL
+        INC     HL
+        LD      B,H
+        LD      C,L
+        POP     HL
+        LD      DE,MGATE
+        CALL    MAPLINE
+        LD      HL,(ECB+12)
+        LD      DE,(ECB+14)
+        ADD     HL,DE
+        LD      (MAPCPX),HL
+        LD      HL,(MAPCPX)
+        LD      BC,(ECB+16)
+        DEC     BC
+        LD      A,H
+        CP      B
+        JR      C,MRCPX
+        JR      NZ,MRTPA
+        LD      A,L
+        CP      C
+        JR      Z,MRCPX
+        JR      NC,MRTPA
+
+MRCPX: LD      DE,MCPX                  ; mrcpx
+        CALL    MAPLINE
+
+MRTPA: LD      HL,(ECB+12)              ; mrtpa
+        PUSH    HL
+        LD      DE,(ECB+14)
+        ADD     HL,DE
+        DEC     HL
+        LD      B,H
+        LD      C,L
+        POP     HL
+        LD      DE,MCCP
+        CALL    MAPLINE
+        LD      HL,0100H
+        LD      BC,(ECB+12)
+        DEC     BC
+        LD      DE,MTRANSIENT
+        CALL    MAPLINE
+        LD      HL,0000H
+        LD      BC,00FFH
+        LD      DE,MPAGEZERO
+        CALL    MAPLINE
+        CALL    CRLF
+        CALL PM_REPORT
+        LD      DE,MMAXCOM
+        CALL    PRINT
+        LD      HL,(0006H)
+        LD      DE,0100H
+        OR      A
+        SBC     HL,DE
+        LD      A,L
+        AND     080H
+        LD      L,A
+        CALL    PWORD
+        LD      DE,MBYTESUNIT
+        CALL    PRINT
+        JP      FINISH
+
+MEMBAD: LD      DE,MMEMBAD              ; membad
+        CALL    PRINT
+        JP      FINISH
+  ; Print one inclusive, non-overlapping range. HL=start, BC=end, DE=label.
+
+; -------------------------------------------------------------------------------
+; Memory Range Output
+; -------------------------------------------------------------------------------
+
+; Print allocations separately from non-overlapping physical map rows.
+PM_REPORT:
+        LD DE,PM_TOTAL
+        LD HL,LY_SYS
+        LD BC,(PM_LOW)
+        OR A
+        SBC HL,BC
+        CALL PM_LINE
+        LD DE,PM_META
+        LD HL,12
+        CALL PM_LINE
+        LD DE,PM_HIST
+        LD HL,(LY_PD2+4)
+        CALL PM_LINE
+        LD DE,PM_MCL
+        LD HL,(LY_PD2+6)
+        CALL PM_LINE
+        LD DE,PM_VAR
+        LD HL,(LY_PD2+8)
+        CALL PM_LINE
+        JP CRLF
+PM_LINE:
+        PUSH HL
+        CALL PRINT
+        POP HL
+        JP PWORD
+PM_LOW: DW 0
+PM_TOTAL: DB 'PDS bytes: total $'
+PM_META: DB '; metadata $'
+PM_HIST: DB '; HISTORY $'
+PM_MCL: DB '; MCL $'
+PM_VAR: DB '; VAR $'
+        INCLUDE pds-directory.inc
+
+MAPLINE:                                ; print one memory-map range
+        LD      (MAPSTART),HL
+        LD      (MAPEND),BC
+        LD      (MAPLABEL),DE
+        CALL    CRLF
+        LD      HL,(MAPEND)
+        CALL    PHEXWORD
+        LD      A,'-'
+        CALL    PCHAR
+        LD      HL,(MAPSTART)
+        CALL    PHEXWORD
+        LD      A,' '
+        CALL    PCHAR
+        LD      HL,(MAPEND)
+        LD      DE,(MAPSTART)
+        OR      A
+        SBC     HL,DE
+        INC     HL
+        CALL    PWORD5
+        LD      A,' '
+        CALL    PCHAR
+        LD      DE,(MAPLABEL)
+        JP      PRINT
+
+; ================================================================================
+; =                         Formatting and Common Output                         =
+; =                                                                              =
+; = Provides hexadecimal/decimal numeric formatting, strings, characters, newlines, and =
+; = common error/finish paths used throughout STAT.                              =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Hexadecimal Output
+; -------------------------------------------------------------------------------
+
+PHEXWORD:                               ; print hexadecimal word
+        LD      A,H
+        CALL    PHEXBYTE
+        LD      A,L
+
+PHEXBYTE:                               ; phexbyte
+        PUSH    AF
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL    PHEXNIB
+        POP     AF
+
+PHEXNIB:                                ; phexnib
+        AND     00FH
+        ADD     A,'0'
+        CP      '9'+1
+        JR      C,PHXDIGIT
+        ADD     A,'A'-'9'-1
+
+PHXDIGIT:                               ; phxdigit
+        JP      PCHAR
+
+  ; Decimal printers.
+
+; -------------------------------------------------------------------------------
+; Decimal Output
+; -------------------------------------------------------------------------------
+
+  ; Print a 24-bit record count, padded to at least five decimal digits.
+P24:    LD      HL,SIZEDIVS
+        LD      (SIZEPTR),HL
+        LD      A,8
+        LD      (SIZECOUNT),A
+        XOR     A
+        LD      (SIZESTART),A
+P24NEXT:
+        LD      HL,(SIZEPTR)
+        LD      DE,SIZEDIV
+        LD      BC,3
+        LDIR
+        LD      (SIZEPTR),HL
+        LD      A,'0'
+        LD      (SIZEDIGIT),A
+P24SUB:
+        LD      HL,(SIZEVAL)
+        LD      DE,(SIZEDIV)
+        OR      A
+        SBC     HL,DE
+        LD      A,(SIZEVAL+2)
+        LD      C,A
+        LD      A,(SIZEDIV+2)
+        LD      B,A
+        LD      A,C
+        SBC     A,B
+        JR      C,P24OUT
+        LD      (SIZEVAL),HL
+        LD      (SIZEVAL+2),A
+        LD      HL,SIZEDIGIT
+        INC     (HL)
+        JR      P24SUB
+P24OUT:
+        LD      A,(SIZEDIGIT)
+        CP      '0'
+        JR      NZ,P24PRINT
+        LD      A,(SIZESTART)
+        OR      A
+        JR      NZ,P24PRINT
+        LD      A,(SIZECOUNT)
+        CP      6
+        JR      NC,P24SKIP
+P24PRINT:
+        LD      A,1
+        LD      (SIZESTART),A
+        LD      A,(SIZEDIGIT)
+        CALL    PCHAR
+P24SKIP:
+        LD      HL,SIZECOUNT
+        DEC     (HL)
+        JR      NZ,P24NEXT
+        RET
+
+PWORD5: LD      C,1                     ; pword5
+        JR      PWSTART
+
+PWORD4: LD      C,2                     ; pword4
+        JR      PWSTART
+
+PWORD:  LD      C,0                     ; pword
+
+PWSTART:LD      DE,10000                ; pwstart
+        CALL    PWDIG
+        LD      DE,1000
+        CALL    PWDIG
+        LD      DE,100
+        CALL    PWDIG
+        LD      DE,10
+        CALL    PWDIG
+        LD      DE,1
+        LD      C,1
+
+PWDIG:  LD      B,'0'                   ; pwdig
+
+PWDLP:  OR      A                       ; pwdlp
+        SBC     HL,DE
+        JR      C,PWDONE
+        INC     B
+        JR      PWDLP
+
+PWDONE: ADD     HL,DE                   ; pwdone
+        LD      A,B
+        CP      '0'
+        JR      NZ,PWPRINT
+        LD      A,C
+        OR      A
+        RET     Z
+        LD      A,B
+
+PWPRINT:CALL    PCHAR                   ; pwprint
+        LD      C,1
+        RET
+
+; -------------------------------------------------------------------------------
+; String and Character Output
+; -------------------------------------------------------------------------------
+
+PRINT:  LD      C,9                     ; print $-terminated string
+        JP      BDOS
+
+PCHAR:  PUSH    HL                      ; pchar
+        PUSH    DE
+        PUSH    BC
+        LD      E,A
+        LD      C,2
+        CALL    BDOS
+        POP     BC
+        POP     DE
+        POP     HL
+        RET
+
+CRLF:   LD      DE,MCRLF                ; crlf
+        JR      PRINT
+
+BADFILE:LD      DE,MBADFILE
+        CALL    PRINT
+        JP      FINISH
+
+BADFORM:LD      DE,MBADFORM             ; badform
+        CALL    PRINT
+
+FINISH: LD      A,(SAVEDRV)             ; restore context and return
+        LD      E,A
+        LD      C,14
+        CALL    BDOS
+        LD      A,(SAVEUSR)
+        LD      E,A
+        LD      C,32
+        CALL    BDOS
+        LD      SP,(OLDSP)
+        LD      C,0
+        JP      BDOS
+
+; ================================================================================
+; =                       STAT Messages and Working State                        =
+; =                                                                              =
+; = Defines keywords, device tables, report strings, memory-map labels, parser state, =
+; = disk/file summary buffers, FCBs, and the private transient stack.            =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Keywords and Device Tables
+; -------------------------------------------------------------------------------
+
+KFSIZE:         DB 'S'
+KFRO:           DB 'R/O'
+KFRW:           DB 'R/W'
+KFSYS:          DB 'SYS'
+KFDIR:          DB 'DIR'
+KMEM:           DB 'MEM'                ; kmem
+KVAL:           DB 'VAL:'               ; kval
+KUSR:           DB 'USR:'               ; kusr
+KDEV:           DB 'DEV:'               ; kdev
+KDSK:           DB 'DSK:'               ; kdsk
+KCON:           DB 'CON:'               ; kcon
+KRDR:           DB 'RDR:'               ; krdr
+KPUN:           DB 'PUN:'               ; kpun
+KLST:           DB 'LST:'               ; klst
+DEVKEYS:        DB 'CON:','RDR:','PUN:','LST:' ; devkeys
+DEVNAMES:       DB 'TTY:','CRT:','BAT:','UC1:' ; devnames
+                DB 'TTY:','PTR:','UR1:','UR2:'
+                DB 'TTY:','PTP:','UP1:','UP2:'
+                DB 'TTY:','CRT:','LPT:','UL1:'
+MQUERYASSIGN:   DB ' assigned to $'
+MQUERYNONE:     DB ' not assigned$'
+MQUERYBAD:      DB 13,10,'Unknown device target',13,10,'$'
+QUERYPTR:       DW 0
+QUERYLEN:       DB 0
+QUERYFOUND:     DB 0
+
+; -------------------------------------------------------------------------------
+; Messages and Memory Labels
+; -------------------------------------------------------------------------------
+
+MCRLF:          DB 13,10,'$'            ; mcrlf
+MLOGGED:        DB 13,10,'Logged-in drives:',13,10,'$'
+MRSLASH:        DB ' R/$'               ; mrslash
+MSPACE:         DB ', Space: $'         ; mspace
+MKFREE:         DB 'K',13,10,'$'        ; mkfree
+MBYTES:         DB 13,10,'Bytes Remaining On $' ; mbytes
+MCOLSP:         DB ': $'                ; mcolsp
+MKCRLF:         DB 'K',13,10,'$'        ; mkcrlf
+MDRIVE:         DB ': Drive Characteristics$' ; mdrive
+MRECCAP:        DB ': 128 Byte Record Capacity$'
+MKCAP:          DB ': Kilobyte Drive Capacity$'
+MCHECKED:       DB ': Checked Directory Entries$'
+MRECEXT:        DB ': Records/Extent$'
+MRECBLOCK:      DB ': Records/Allocation Block$'
+MSPT:           DB ': 128 Byte Records/Track$' ; mspt
+MBLOCKCAP:      DB ': Allocation Blocks$' ; mblockcap
+MDIRENTS:       DB ': 32 Byte Directory Entries$' ; mdirents
+MRESERVED:      DB ': Reserved Tracks$' ; mreserved
+MKREMAIN:       DB ': Kilobytes Remaining$' ; mkremain
+MSIZEFAIL:      DB 'Size unavailable $'
+MRECS:          DB ' Recs  $'           ; mrecs
+MKBYTES:        DB 'K Bytes  $'         ; mkbytes
+MEXTACC:        DB ' Ext R/$'           ; mextacc
+MSUMFULL:       DB 13,10,'Insufficient transient memory for matching files',13,10,'$'
+MNOTFOUND:      DB 13,10,'File Not Found',13,10,'$' ; mnotfound
+MATTRFAIL:      DB ' attribute update failed',13,10,'$'
+MATTRRO:        DB ' attribute update failed: disk is read-only',13,10,'$'
+MSETTO:         DB ' set to $'          ; msetto
+MRO:            DB 'R/O$'               ; mro
+MRW:            DB 'R/W$'               ; mrw
+MSYS:           DB 'SYS$'               ; msys
+MDIR:           DB 'DIR$'               ; mdir
+MIS:            DB ' is $'              ; mis
+MINVALIDASSIGN: DB 13,10,'Invalid Assignment',13,10,'$' ; minvalidassign
+MVALUES1:       DB 13,10,'Temp R/O Disk: d:=R/O',13,10 ; mvalues1
+                DB 'Set Indicator: d:filename.typ $'
+
+MVALUES2:       DB 'R/O $'              ; mvalues2
+MVALUES3:       DB 'R/W $'              ; mvalues3
+MVALUES4:       DB 'SYS $'              ; mvalues4
+MVALUES5:       DB 'DIR',13,10,'File Size    : d:filename.typ $'
+MVALUES6:       DB 'S (logical record count)',13,10
+                DB 'Drive Status : STAT or d:',13,10
+                DB 'Disk Details : DSK: d:DSK:',13,10
+                DB 'User Status  : USR:',13,10
+                DB 'Device Status: DEV:',13,10
+                DB 'Memory Status: MEM',13,10
+                DB 'Iobyte Assignments:$'
+MVALUES7:       DB 13,10,'Separate multiple assignments with spaces.',13,10
+                DB 'BAT: console input uses RDR:; output uses LST:.',13,10,'$'
+
+MACTIVEUSER:    DB 13,10,'Active User : $' ; mactiveuser
+MACTIVEFILES:   DB 13,10,'Active Files:$' ; mactivefiles
+MMEMHEAD:       DB 13,10,'BetterCP/M Memory Map',13,10 ; mmemhead
+                DB 'High-Low    Bytes Owner','$'
+
+MPLATFORM:      DB 'Platform-reserved memory$' ; mplatform
+MBUFFERS:       DB 'Shared physical/module buffers$' ; mbuffers
+MDIRBUF:        DB 'Directory transfer buffer$' ; mdirbuf
+MRSXTABLE:      DB 'Active RSX reconstruction table$' ; mrsxtable
+MDRIVETAB:      DB 'Drive tables and disk workspace$' ; mdrivetab
+MFILESVC:       DB 'Protected file services$' ; mfilesvc
+MBIOS:          DB 'BIOS$'              ; mbios
+MDISKSVC:       DB 'Disk and extension support$' ; mdisksvc
+MEXTSVC:        DB 'Protected loader/extension services$' ; mextsvc
+MBDOS:          DB 'BDOS and private state$' ; mbdos
+MSYSGATE:       DB 'System gateway, ECB and CPX profile$' ; msysgate
+MPDS:           DB 'PDS (persistent command data)$' ; mpds
+MRSX:           DB 'Loaded RSX allocation$' ; mrsx
+MGATE:          DB 'Dynamic CP/M gateway$' ; mgate
+MCPX:           DB 'Loaded CPX allocation$' ; mcpx
+MCCP:           DB 'CCP image$'         ; mccp
+MTRANSIENT:     DB 'Transient area below CCP$' ; mtransient
+MPAGEZERO:      DB 'CP/M page zero$'    ; mpagezero
+MMAXCOM:        DB 'Maximum loadable COM: $' ; mmaxcom
+MBYTESUNIT:     DB ' bytes$'            ; mbytesunit
+MMEMBAD:        DB 13,10,'STAT MEM requires BetterCP/M ECB version 1',13,10,'$' ; mmembad
+MSETMISS:       DB ' unavailable',13,10,'$'
+MBADFILE:       DB 13,10,'Invalid filespec',13,10,'$'
+MBADFORM:       DB 13,10,'Invalid STAT command',13,10,'$' ; mbadform
+
+; -------------------------------------------------------------------------------
+; Utility State and Buffers
+; -------------------------------------------------------------------------------
+
+SIZEDIVS:
+        DB 128,150,152
+        DB 64,66,15
+        DB 160,134,1
+        DB 16,39,0
+        DB 232,3,0
+        DB 100,0,0
+        DB 10,0,0
+        DB 1,0,0
+SIZEVAL:        DS 3
+SIZEDIV:        DS 3
+SIZEPTR:        DW 0
+SIZECOUNT:      DB 0
+SIZEDIGIT:      DB 0
+SIZESTART:      DB 0
+SETMODE:        DB 0
+SETINDEX:       DW 0
+SETDRV:         DB 0
+SETUSR:         DB 0
+SETFCB:         DS 36
+OLDSP:          DW 0                    ; oldsp
+SAVEDRV:        DB 0                    ; savedrv
+SAVEUSR:        DB 0                    ; saveusr
+NEWDRV:         DB 0                    ; newdrv
+NEWUSR:         DB 0                    ; newusr
+ARGPTR:         DW 0                    ; argptr
+ARGLEN:         DB 0                    ; arglen
+NAMECNT:        DB 0                    ; namecnt
+OPTION:         DB 0                    ; option
+MAPSTART:       DW 0                    ; mapstart
+MAPEND:         DW 0                    ; mapend
+MAPLABEL:       DW 0                    ; maplabel
+MAPCPX:         DW 0                    ; mapcpx
+LOGIN:          DW 0                    ; login
+ROVEC:          DW 0                    ; rovec
+DRIVE:          DB 0                    ; drive
+DPB:            DW 0                    ; dpb
+ALV:            DW 0                    ; alv
+BLOCKS:         DW 0                    ; blocks
+FREEKB:         DW 0                    ; freekb
+KSHIFT:         DB 0                    ; kshift
+FOUND:          DB 0                    ; found
+DINDEX:         DB 0                    ; dindex
+DIRENT:         DW 0                    ; dirent
+DASEEN:         DB 0                    ; earlier assignment in this invocation
+DEVNO:          DB 0                    ; devno
+USERNO:         DB 0                    ; userno
+ISSYS:          DB 0                    ; issys
+SUMCAP:         DW 0                    ; available summary slots
+SORTLIMIT:      DW 0                    ; unsorted adjacent-pair count
+SORTINDEX:      DW 0                    ; current adjacent pair
+SUMFULL:        DB 0                    ; collection overflow
+SUMCOUNT:       DW 0                    ; sumcount
+SUMINDEX:       DW 0                    ; sumindex
+SUMCUR:         DW 0                    ; sumcur
+; @utility-version STAT@
+
+FCB:            DS 36                   ; fcb
+STACK:          DS 128                  ; private STAT stack
+
+STACKTOP:                               ; top of private STAT stack
+SUMMARY:                                ; dynamic summaries above the COM image
+
+        .DEPHASE
+        IF BP_CHECKED EQ 1
+P12CONFIG EQU 0
+        INCLUDE private-utility.inc
+        ENDIF
+        END     START

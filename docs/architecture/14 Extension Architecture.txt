@@ -1,0 +1,503 @@
+14 EXTENSION ARCHITECTURE
+=========================
+
+
+BETTERCP/M 1.0 STATUS
+---------------------
+
+This conceptual architecture is refined for 1.0 by Specifications 20, 21, 25,
+27 and 29. Production RSXs use BRSX v2. BRSX v1 is format history, not a 1.0
+compatibility path. Later focused specifications control on conflict.
+
+14.1 Extension Model
+14.2 Extension Principles
+14.3 Compatibility-Preserving Extensions
+14.4 System-Service Extensions
+14.5 Storage Extensions
+14.6 Hardware Extensions
+14.7 Memory Extensions
+14.8 Command-Environment Extensions
+14.9 Development and Debugging Extensions
+14.10 Extension Discovery and Identification
+14.11 Resource and Complexity Constraints
+14.12 Future Architectural Evolution
+
+14.1 EXTENSION MODEL
+--------------------
+
+BetterCP/M is intended to begin as a CP/M 2.2-compatible operating
+system while permitting later development beyond the capabilities of
+CP/M 2.2.
+
+An extension is a capability that is not required by the initial
+CP/M 2.2-compatible environment but is subsequently added to
+BetterCP/M.
+
+Extensions may add capabilities to existing components, introduce new
+components, support additional hardware, or define new interfaces.
+
+The initial architecture shall provide reasonable architectural
+boundaries through which such development can occur.
+
+It shall not attempt to predict the detailed requirements of future
+extensions or implement a generalized extension framework before one
+is required.
+
+Extension capability shall therefore result primarily from clear
+component responsibilities and interfaces rather than from
+speculative infrastructure.
+
+
+14.2 EXTENSION PRINCIPLES
+-------------------------
+
+BetterCP/M extensions shall follow the same architectural principles
+as the initial system.
+
+In particular:
+
+  * Existing CP/M 2.2 compatibility shall be preserved where the
+    extension is intended to coexist with the compatible
+    environment.
+
+  * New functionality shall be placed with the component whose
+    responsibilities naturally include it.
+
+  * Hardware-independent functionality shall not unnecessarily
+    become dependent upon particular hardware.
+
+  * Extensions shall not duplicate existing system mechanisms when
+    those mechanisms can reasonably provide the required service.
+
+  * Resident-memory, code-size, execution-time, and complexity costs
+    shall remain relevant.
+
+  * An extension shall solve an identified requirement rather than
+    exist solely to provide theoretical generality.
+
+  * Extension interfaces shall be no more general than their actual
+    requirements justify.
+
+The existence of an Extension Architecture does not imply that every
+BetterCP/M component must be dynamically replaceable or extensible.
+
+
+14.3 COMPATIBILITY-PRESERVING EXTENSIONS
+----------------------------------------
+
+An extension intended for use within the ordinary CP/M 2.2-compatible
+environment shall not silently alter behavior required by compatible
+software.
+
+Existing CP/M interfaces shall retain their established semantics.
+
+Where an extension provides additional behavior through an existing
+operation, ordinary CP/M software shall continue to receive the
+behavior required by the compatibility contract.
+
+Where incompatible semantics are desirable, they shall be exposed
+through an explicitly different interface, mode, environment, or
+other clearly defined mechanism.
+
+BetterCP/M-specific functionality shall not require modification of
+ordinary CP/M applications unless those applications explicitly wish
+to use that functionality.
+
+Compatibility-preserving extensions may use BetterCP/M-private
+interfaces and state that are invisible to ordinary CP/M software.
+
+
+14.4 SYSTEM-SERVICE EXTENSIONS
+------------------------------
+
+Future BetterCP/M versions may provide System Services beyond those
+defined by CP/M 2.2.
+
+Additional services shall use an extension mechanism that can be
+distinguished from ordinary CP/M service requests.
+
+The mechanism shall avoid changing the meaning of existing CP/M
+function numbers or calling conventions.
+
+The precise mechanism for extended System Services is not defined by
+the initial architecture.
+
+Possible mechanisms shall be evaluated when an actual extended
+service is required.
+
+The initial implementation shall not reserve substantial resident
+code, tables, or interface machinery solely for hypothetical future
+System Services.
+
+Once an extension mechanism is defined and published for application
+use, its interface becomes part of the BetterCP/M compatibility
+contract applicable to that extension.
+
+BetterCP/M shall avoid architectural choices that preclude a future
+CP/M 3-style Resident System Extension (RSX) mechanism or an
+equivalent resident-extension facility.  In particular, the BDOS
+entry and dispatch organization, resident memory layout,
+initialization path, and possible chaining points shall not require
+all service calls permanently to enter the core BDOS directly.
+
+The implementation now includes a versioned BRSX carrier, a movable
+compatibility gateway, an ordered protected chain, arbitrary filename-based
+runtime load/unload control, service metadata, relocation, and payload
+integrity validation.  This executable interface remains provisional rather
+than a stable third-party ABI until initialization, shutdown, saved profiles,
+dependencies, ordering constraints, and bypass services are specified from
+concrete uses.
+
+The eventual extension facility may be compatible in purpose rather than
+binary-identical to CP/M 3 RSXs.
+
+Resident System Extensions and Command Processor Extensions are distinct.
+An RSX may intercept or extend BDOS services, or publish a callable resident
+service used by the CCP or another component. It is part of the resident
+service environment and remains above the command environment when the CCP
+is overwritten and restored. RSXs are dynamically loadable and unloadable,
+but an installed RSX remains protected while transient programs execute.
+
+A callable service publishes a versioned record through the small service
+registry described by `20 Resident Service ABI.txt`. The logical registry is
+derived from validated advertisements in active RSXs; the fixed extension
+subsystem retains registry control and reconstruction state rather than placing
+a duplicate table of absolute entries in the PDS. Clients rediscover the current service after reconstruction
+instead of retaining raw pointers to movable RSXs. This permits optional CCP facilities
+such as HISTORY and NDR to own resident code and data without becoming CPXs or
+enlarging the permanent CCP.
+
+A Command Processor Extension, or CPX, extends command interpretation.  A
+CPX may provide additional commands, aliases, scripting, conditional flow,
+command search, or other command-environment behavior.  It does not become
+an RSX merely because it is temporarily loaded.  CPXs shall use the command
+processor's extension interface rather than intercepting BDOS calls.  Their
+code is reclaimable with the CCP and restored by WBOOT from the active CPX
+reconstruction table in fixed command/gateway state.
+
+Any change to the protected resident layout uses one reconstruction
+transaction.  This includes loading an RSX, unloading an RSX, and changing
+the protected resident layout. For example, if HELLO.RSX is loaded before
+FDF.RSX, unloading HELLO requires FDF and everything below it to be rebuilt
+at new addresses. General PDS expansion is post-1.0 design and is not a 1.0
+transaction cause.
+
+Consequently, the state contract belongs to the general extension
+architecture rather than to PDS expansion.  Every active RSX that may move
+must be reconstructible and declare one of these behaviors:
+
+  STATELESS          reload and initialize
+  STATEFUL           preserve the complete live image under stated pointer rules
+  STATE_PRESERVING   save and restore through a versioned contract
+  COLD_ONLY          do not move while active; defer the layout change
+
+Relocation records repair addresses derived from the linked image.  They do
+not by themselves identify pointers or other mutable values created while a
+module is running. A STATEFUL module may be copied as a complete live image
+only if its ABI forbids untracked runtime absolute pointers, uses relocatable
+offsets/handles, or declares every runtime pointer slot that reconstruction
+must adjust. A module which cannot meet that rule must use the versioned
+STATE_PRESERVING export/import contract. Current HELLO and FDF implementations
+have no private live state that must survive reconstruction and therefore
+follow the stateless case.
+
+The reconstruction class is a required field in the RSX module ABI, even when
+an implementation release supports only a subset of the four behaviors. A
+loader must reject an unsupported class before altering the resident layout.
+Stage-3 acceptance requires a test RSX which stores a runtime-created absolute
+pointer to its own mutable data, moves during reconstruction, and demonstrates
+that both the pointer and the pointed-to state remain valid afterward.
+
+The normative reconstruction contract is `21 Stateful RSX Reconstruction
+ABI.txt`. It introduces these declarations in BRSX version 2. Production
+BetterCP/M 1.0 accepts BRSX-v2 carriers; version 1 remains format history. It
+defines typed metadata, complete-
+allocation preservation, pointer repair, lifecycle behavior, validation, and
+transactional publication.
+
+Optional feature state normally lives in its implementing RSX and moves with
+that RSX. Explicit unload discards it. An owner-scoped PDS allocation is used
+only when state must outlive unloading or replacement of its module. CPXs may
+not own indispensable persistent state because transient execution can destroy
+the entire command environment.
+
+
+14.5 STORAGE EXTENSIONS
+-----------------------
+
+The storage architecture shall permit additional logical disk formats
+and physical storage technologies to be introduced without requiring
+fundamental changes to the CP/M file-system interface.
+
+Future storage extensions may include:
+
+  * Additional CP/M logical disk formats.
+  * User-selectable disk-format configuration.
+  * Additional physical storage devices.
+  * Multiple logical drives on a single physical device.
+  * Storage arrangements appropriate to SD or CompactFlash media.
+  * Other mappings between logical CP/M storage and physical media.
+  * Optional foreign-filesystem translators, such as FAT12 or FAT16.
+
+Disk-format extensions shall operate through the logical disk-format
+and translation boundaries defined by the Storage and File-System
+Architecture.
+
+Physical-device extensions shall operate through the appropriate
+Hardware-Abstraction boundary.
+
+The distinction between logical disk format and physical storage
+shall remain intact as storage capabilities evolve.
+
+A future configuration facility analogous in purpose to Montezuma
+Micro CP/M's CONFIG may permit disk-format parameters to be selected
+or changed without requiring a separately assembled operating system
+for each supported format.
+
+The precise configuration mechanism is deferred until its
+requirements are investigated and specified.
+
+A foreign-filesystem translator should not become permanently
+resident core-BDOS code merely because the filesystem might
+occasionally be mounted.  A future resident-extension facility may
+intercept file-service requests for assigned drives, translate them
+through the normal disk and hardware boundaries, and pass requests
+for ordinary BetterCP/M drives through unchanged.  Networking,
+optional device services, and other service mediation may provide
+additional concrete uses for the same facility.
+
+
+14.6 HARDWARE EXTENSIONS
+------------------------
+
+Future BetterCP/M implementations may support additional Z80-family
+hardware platforms and peripheral devices.
+
+New platform support should primarily require implementation of the
+machine-dependent operations defined by Hardware Abstraction.
+
+Hardware-independent operating-system components should not require
+modification merely because the implementation of a console,
+storage device, or other hardware facility has changed.
+
+This objective does not require every possible hardware difference
+to be representable through the initial Hardware-Abstraction
+interface.
+
+When a new platform exposes a requirement not anticipated by the
+existing interface, the interface may be extended deliberately.
+
+Such extension should preserve existing platform implementations
+where practical and shall not move machine-specific policy into
+hardware-independent components merely to accommodate one target.
+
+
+14.7 MEMORY EXTENSIONS
+----------------------
+
+Future BetterCP/M versions may investigate use of memory beyond the
+ordinary 16-bit Z80 address space.
+
+Such development may include bank-switched memory or other
+processor-family memory facilities.
+
+The initial architecture does not define a bank-management interface.
+
+If additional memory is introduced, its architecture shall define:
+
+  * Which system components may use additional memory.
+  * How memory banks or equivalent resources are selected.
+  * Which state remains permanently addressable.
+  * How additional memory interacts with System Services.
+  * How additional memory interacts with hardware operations.
+  * Whether applications may explicitly request or use additional
+    memory.
+  * How the ordinary CP/M-compatible address space is preserved.
+
+Ordinary CP/M 2.2 applications shall continue to receive their
+required execution environment.
+
+Additional memory shall not require existing applications to become
+bank-aware unless they explicitly use a BetterCP/M extension that
+provides such access.
+
+
+14.8 COMMAND-ENVIRONMENT EXTENSIONS
+-----------------------------------
+
+Future BetterCP/M versions may extend or supplement the initial
+CP/M-compatible Command Environment.
+
+Possible extensions may include:
+
+  * Additional resident commands.
+  * Improved command editing.
+  * Additional command syntax.
+  * Alternative command processors.
+  * BetterCP/M-specific management commands.
+  * Command Processor Extensions (CPXs).
+
+A CPX is a replaceable module associated with the Command Environment.  CPXs
+shall reside below the dynamic CP/M compatibility gateway and above the
+reloadable CCP core.  They shall be restored as part of the reclaimable
+command environment, independently of RSXs.
+The intended high-to-low ordering is:
+
+  * BIOS and hardware-dependent resident state.
+  * Core BDOS and System Services.
+  * The PDS and installed RSXs.
+  * Dynamic CP/M compatibility gateway.
+  * Installed CPXs.
+  * Reloadable CCP core.
+  * Transient Program Area.
+
+RSX and CPX space shall be charged according to the configured modules rather
+than by permanently reserving their maximum possible sizes.  An installed
+RSX lowers the protected boundary and therefore the TPA ceiling.  A CPX uses
+reclaimable command-environment space and does not reduce the TPA available
+while a transient program executes.  Adding either kind shall not require the
+BIOS or core BDOS above it to move.
+
+RSXs are dynamically loadable and unloadable, but remain resident and
+protected while installed so transient programs can use their intercepted or
+extended services.  CPXs are dynamically loadable and unloadable overlays;
+they may be destroyed with the CCP by a transient program. The PDS
+contains the active CPX reconstruction table used by WBOOT to restore the
+ordered CPX set and CCP.
+
+The initial CPX calling contract is deliberately small.  CPXs form a forward
+chain.  Each receives an upper-case command line and its length, returns carry
+set when it has handled the command, and returns carry clear to decline it.
+Core compatibility-resident commands are resolved before CPXs; an unclaimed
+command continues to ordinary transient-program lookup.  Detailed module
+loading, removal, discovery, versioning, and long-lived state rules shall be
+specified as those facilities are implemented.
+
+Additional functionality shall not automatically be made resident.
+
+The memory cost of each resident command or command-environment
+facility shall be justified against the benefit it provides.
+
+Where functionality can reasonably be implemented as a transient
+program, that approach should be considered before increasing the
+resident Command Environment.
+
+An alternative command environment shall not require removal of the
+CP/M 2.2-compatible environment where the latter remains part of the
+supported compatibility contract.
+
+
+14.9 DEVELOPMENT AND DEBUGGING EXTENSIONS
+-----------------------------------------
+
+BetterCP/M may eventually provide facilities intended to assist
+operating-system development, diagnosis, and application debugging.
+
+Development facilities for BetterCP/M itself may include hooks or
+instrumentation useful during implementation without becoming
+permanent user-visible system services.
+
+Such facilities should be removable or disableable where their
+resident-memory or execution cost is inappropriate for a production
+system.
+
+Future application-facing debugging facilities may provide defined
+access to capabilities useful to program developers.
+
+The architecture shall not require those facilities in the initial
+implementation.
+
+Implementation choices should nevertheless avoid unnecessarily
+consuming or closing interfaces that could later provide clean
+debugging hooks.
+
+Debug facilities shall use defined interfaces to observe or control
+system behavior rather than requiring application developers to
+depend upon BetterCP/M-private data structures.
+
+
+14.10 EXTENSION DISCOVERY AND IDENTIFICATION
+--------------------------------------------
+
+If BetterCP/M eventually provides application-visible extensions,
+software may require a means to determine whether a particular
+extension is available.
+
+The initial implementation does not require a generalized extension-
+discovery mechanism.
+
+When the first application-visible extension requiring discovery is
+defined, BetterCP/M shall establish a mechanism sufficient to identify
+that capability.
+
+The mechanism should permit software to distinguish supported
+BetterCP/M functionality from ordinary CP/M 2.2 behavior without
+depending upon accidental implementation characteristics.
+
+Version identification and capability identification should be
+distinguished where necessary.
+
+A program should not be required to infer the presence of a feature
+solely from a BetterCP/M version number if individual capabilities
+can vary independently.
+
+The precise discovery mechanism is deferred until concrete extension
+requirements exist.
+
+
+14.11 RESOURCE AND COMPLEXITY CONSTRAINTS
+-----------------------------------------
+
+Extension mechanisms consume resources and shall be evaluated under
+the same constraints as other BetterCP/M functionality.
+
+The possibility of future extension does not by itself justify:
+
+  * Permanent resident dispatch machinery.
+  * Large reserved tables.
+  * Generalized driver frameworks.
+  * Dynamic module systems.
+  * Complex configuration databases.
+  * Additional memory indirection.
+  * Interfaces substantially broader than current requirements.
+
+Where a future capability can be preserved by choosing a clean
+boundary today at little or no runtime cost, that boundary should be
+preferred.
+
+Where preserving a hypothetical capability would impose substantial
+cost or complexity upon the initial implementation, the future
+capability should normally remain deferred.
+
+BetterCP/M shall remain an operating system for a resource-
+constrained Z80 environment even as its capabilities grow.
+
+
+14.12 FUTURE ARCHITECTURAL EVOLUTION
+------------------------------------
+
+Not every future BetterCP/M capability can or should be implemented
+as an extension to the initial architecture.
+
+Experience gained through implementation may reveal requirements
+that justify architectural revision.
+
+Future versions may therefore revise component boundaries,
+interfaces, memory organization, storage organization, or other
+architectural properties when there is sufficient reason to do so.
+
+Such evolution shall be deliberate and documented.
+
+Where an established interface can be preserved while its internal
+implementation changes, compatibility should normally be maintained.
+
+Where a new capability requires an incompatible environment, that
+difference should be explicitly identified rather than hidden behind
+a claim of unchanged compatibility.
+
+The purpose of the initial architecture is not to predict the final
+form of BetterCP/M.
+
+Its purpose is to provide a simple, comprehensible, CP/M-compatible
+foundation that can evolve without having made unnecessary early
+decisions that prevent reasonable future development.

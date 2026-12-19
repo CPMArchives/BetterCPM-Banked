@@ -1,0 +1,199 @@
+BETTERCP/M CONFIGURATION ARCHITECTURE
+
+1.3 planning correction: HISTORY.RSX was an implementation option, not a
+committed feature. HISTORY remains a PDS owner. The approved 1.3 scope in
+docs/engineering/1.3-IMPLEMENTATION-SCOPE.md supersedes old future directions.
+
+Status: adopted design; implementation is incremental and incomplete.
+
+1. PURPOSE
+
+CONFIG is the system configuration utility for BetterCP/M. It edits portable
+system policy, platform capabilities, saved cold-boot defaults and selected
+session settings without making platform-private BIOS data into a public ABI.
+
+CONFIG shall preserve CP/M compatibility while exposing BetterCP/M facilities
+which did not exist in stock CP/M or Montezuma Micro CP/M. The Montezuma Micro
+CONFIG layout is a behavioral and user-interface reference, not a requirement
+to preserve Model 4 assumptions on every platform.
+
+Detailed editors may remain separate transient utilities. CONFIG may invoke or
+share services with them, but it does not become the owner of every feature's
+private data.
+
+2. CONFIGURATION STATES
+
+CONFIG shall distinguish three states:
+
+  active configuration       settings used by the running system;
+  saved startup defaults     settings read by the next cold boot;
+  pending cold-boot changes  edits which cannot or should not alter the
+                             running resident layout.
+
+Every setting shall say whether it applies immediately, for this session, or
+at the next cold boot. A warm boot shall not silently replace active settings
+with saved defaults.
+
+Saving configuration and installing a system are separate user operations.
+CONFIG saves validated startup settings on the current system disk. SYSGEN
+installs or copies a system image between disks and respects the destination
+format. They may share low-level package-writing code without sharing one
+user-facing meaning.
+
+The two CONFIG save scopes defined in
+`docs/engineering/CONFIG-STARTUP-SETTINGS-DECISIONS.md` remain authoritative:
+
+  save pending cold-boot changes only;
+  save all current settings as startup defaults.
+
+CONFIG shall validate the complete resulting startup configuration before it
+writes anything.
+
+3. CAPABILITY-DRIVEN PLATFORM SETTINGS
+
+The BIOS or platform adapter shall publish which configurable devices and
+fields it supports. CONFIG shall not offer controls which cannot affect the
+selected platform. A real UART, an emulator character stream and a machine
+without a serial device may consequently show different serial panels.
+
+Unsupported fields are omitted or identified as unavailable; they are not
+accepted and silently ignored. Platform-private register layouts and device
+addresses remain behind the BIOS/HAL boundary.
+
+3.1 System device assignments
+
+CONFIG shall retain CP/M logical-device routing for CON:, RDR:, PUN: and LST:
+and preserve applicable IOBYTE compatibility. Available destinations are
+published by the platform. They may include consoles, serial ports, a parallel
+port, host-file or emulator endpoints, and a null device. BetterCP/M shall not
+assume that every platform has a CRT, paper-tape reader, punch and parallel
+printer.
+
+3.2 Keyboard settings
+
+Portable keyboard settings may include arrow, function, BREAK, CLEAR and
+Backspace/Delete mappings and selection of a named keyboard profile. Key-repeat
+settings are displayed only when the active keyboard driver controls repeat;
+host-terminal repeat is not reimplemented merely to reproduce an old CONFIG
+field.
+
+3.3 Terminal/video settings
+
+CONFIG shall eventually select and inspect a terminal-capability profile.
+BetterCP/M-aware software may use that profile for abstract display operations.
+Existing CP/M applications remain free to send terminal-specific bytes through
+CONOUT and shall not be required to use a new API. The BIOS or emulator remains
+responsible for the native console behavior expected by those applications.
+
+A future TCAP-compatible service is a likely implementation, but its file
+format, ABI, resident provider and editor are deferred. CONFIG architecture
+requires only terminal-profile selection and capability inspection. Simple MM
+video-control aliases may remain available on platforms which support them;
+they are not a general translation mechanism between terminal protocols.
+
+3.4 List/printer settings
+
+The MM printer transformations remain useful as LST: output policy regardless
+of whether LST: routes to a parallel port, serial port, emulator endpoint or
+host file. Supported settings may include CR/LF translation, line-feed
+suppression, tab expansion, form-feed handling, page length, character policy
+and output timeout. The selected output provider determines which controls are
+available.
+
+3.5 Serial settings
+
+A serial panel first selects a port and then exposes supported line settings:
+baud rate, parity, word length, stop bits, DTR/RTS, CTS/DSR or named flow-control
+modes, and signal inversion where hardware requires it. Emulator endpoints may
+expose only endpoint selection or flow control. The panel shall not imply that
+changing an irrelevant framing value changed the emulator.
+
+4. DISK CONFIGURATION
+
+CONFIG owns the user interface for:
+
+  physical drive capabilities;
+  logical-drive-to-physical-device bindings;
+  independent formats for configured logical drives;
+  logical-drive capacity and its RAM/TPA consequence;
+  default/reference format selection where applicable;
+  format catalogue selection and the disk-format workbench.
+
+The A-P namespace, gaps, active-versus-saved rules, independent format records
+and cold-boot capacity requirements are specified in
+`docs/engineering/CONFIG-STARTUP-SETTINGS-DECISIONS.md`. DISK.FDF and normalized
+format descriptors remain the source of format definitions. CONFIG shall not
+embed a second divergent catalogue.
+
+Architecture Specification 28 defines the authoritative disk-state model.
+The BIOS-owned physical records and self-contained normalized logical bindings
+are operational authority. FDB identity is provenance, not a cold-boot or I/O
+dependency. CONFIG validates complete affected records before a synchronous
+update and explicitly reports any non-system binding it must unconfigure.
+Media observations remain separate and never select another format.
+
+5. MEMORY AND RESIDENT ENVIRONMENT
+
+The BetterCP/M 1.0 PDS is the fixed 192-byte HISTORY v1 object. CONFIG does not
+resize it. General allocation, configurable PDS sizing, migration and runtime
+growth are later-1.x work. CONFIG may display the measured memory cost and TPA
+effect of saved RSX/CPX startup profiles without becoming their state owner.
+
+6. COMMAND ENVIRONMENT AND STARTUP
+
+The 1.0 command-environment category manages saved RSX and CPX startup profiles
+and one optional startup command. NDR, PATH, HISTORY.RSX and named-directory
+configuration are later-1.x work and are not prerequisites for startup.
+
+6.1 Startup command record
+
+The record contains enabled/disabled state and one ordinary CCP command line.
+An empty command disables execution. The stored line uses the normal CCP input
+limit. `SUBMIT STARTUP` may run a longer sequence. CONFIG permits inspection,
+editing, clearing and an immediate test; testing does not mark cold execution
+complete and does not simulate a cold boot.
+
+6.2 Startup execution semantics
+
+The command runs exactly once after successful true cold initialization and
+after required devices, drives, RSX/CPX profiles and resident services are
+ready. It does not run after WBOOT or reconstruction. The system sets a fixed
+gateway-state `startup executed` flag before dispatch. Cold boot clears the
+flag. Failure or return reaches the normal prompt without automatic retry. A
+documented recovery gesture suppresses execution for that boot without erasing
+the saved command.
+
+7. FEATURE OWNERSHIP
+
+CONFIG selects policy and startup participation; it does not absorb private
+feature state. Providers own provider-specific behavior. RSX/CPX profiles,
+disk state, startup lifecycle state, stacks and workspaces remain with their
+natural owners. NDR.RSX, HISTORY.RSX, terminal profiles and future security
+services are post-1.0 configuration directions.
+
+8. USER INTERFACE ORGANIZATION
+
+The 1.0 CONFIG interface may organize device assignments, physical drives,
+logical bindings and formats, saved configuration, resident startup profiles,
+and the startup command. It marks unavailable, session-only, pending and
+reboot-required values and shows memory consequences before commit. Keyboard,
+printer and serial panels remain capability-driven. Terminal-profile selection,
+NDR/PATH panels and configurable PDS allocation are post-1.0.
+
+9. IMPLEMENTATION ORDER
+
+For 1.0: retain and qualify implemented disk panels; complete versioned saved
+configuration and its two scopes; implement startup storage, once-only dispatch
+and recovery; complete saved RSX/CPX profile handling; and add only platform
+panels supported by frozen capabilities. No menu entry may claim support before
+its active and saved behavior is tested.
+
+1.1 NUMERIC PATH POLICY
+-----------------------
+
+PATH.COM replaces the active command-search list for this boot session.
+A cold boot begins with ". A0:". An installation can put an A0:PATH command
+in its existing STARTUP.SUB to apply a saved preference once at cold startup.
+This is the 1.1 disk persistence mechanism. CONFIG's startup command can select
+that script. CONFIG has no separate PATH field and neither CONFIG save scope
+serializes the live PATH.

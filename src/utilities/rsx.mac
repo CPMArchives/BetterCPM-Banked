@@ -1,0 +1,553 @@
+; ********************************************************************************
+; *                         BetterCP/M BRSX Utility                              *
+; *                                                                              *
+; * General transient manager for the ordered resident-system-extension profile. *
+; * Supersedes the original hard-coded HELLO proof utility and provides LIST,    *
+; * LOAD, UNLOAD, version, service-number, and TPA reporting through Function 177.*
+; ********************************************************************************
+
+
+BDOS            EQU     0005H
+RSXFUNC         EQU     177
+
+        CSEG
+        .PHASE  0103H
+
+; ================================================================================
+; =                         Command Parsing and Dispatch                         =
+; =                                                                              =
+; = Parses the transient command tail and dispatches version, list, load, and unload =
+; = operations for the general BRSX manager.                                     =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Command-Tail Parse
+; -------------------------------------------------------------------------------
+
+START:                                  ; enter BRSX manager utility
+  ; A profile change can allocate across the incoming TPA-top stack. Preserve
+  ; the supplied warm-return address on our own stack below transaction RAM.
+        POP     HL
+        LD      SP,RS_STKTOP
+        PUSH    HL
+        CALL    UV_CHECK                ; standalone utility identity
+        CALL SD_INIT
+        CALL    UT_NORMALIZE
+
+RS_SKIP:                                ; skip leading command-tail spaces
+        LD      A,B
+        OR      A
+        JR      NZ,RS_SKIP1
+        JP      RS_USAGE
+
+RS_SKIP1:                               ; continue leading-space scan
+        LD      A,(HL)
+        CP      ' '
+        JR      NZ,RS_HAVE
+        INC     HL
+        DEC     B
+        JR      RS_SKIP
+
+RS_HAVE:                                ; dispatch parsed manager command
+        LD      (RS_ARG),HL
+        LD      A,B
+        LD      (RS_LEN),A
+        CP      2
+        JR      Z,RS_VERS
+        CP      4
+        JR      Z,RS_LIST
+        CP      6
+        JR      NC,RS_PARSE
+        JP      RS_USAGE
+
+; -------------------------------------------------------------------------------
+; Version Request
+; -------------------------------------------------------------------------------
+
+RS_VERS:                                ; handle version request
+        LD      A,(HL)
+        CP      '/'
+        JP      NZ,RS_USAGE
+        INC     HL
+        LD      A,(HL)
+        CP      'V'
+        JP      NZ,RS_USAGE
+        LD      DE,RS_VERSION
+        CALL    RS_PRINT
+        JP      RS_DONE
+
+RS_PARSE:                               ; parse manager operation
+        LD      DE,RS_KLOAD
+        LD      C,5
+        CALL    RS_PREFIX
+        JR      Z,RS_LOAD
+        LD      DE,RS_KUNLOAD
+        LD      C,7
+        CALL    RS_PREFIX
+        JR      Z,RS_UNLOAD
+        JP      RS_USAGE
+
+; ================================================================================
+; =                             RSX Profile Listing                              =
+; =                                                                              =
+; = Enumerates the configured ordered RSX profile, prints each module and its primary =
+; = experimental service number, and reports the resulting TPA size.             =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Profile Enumeration
+; -------------------------------------------------------------------------------
+
+RS_LIST:                                ; list configured RSX profile
+        LD      DE,RS_KLIST
+        LD      C,4
+        CALL    RS_PREFIX
+        JR      NZ,RS_USAGE
+        XOR     A
+        LD      (RS_INDEX),A
+
+RS_LLOOP:                               ; enumerate next RSX
+        CALL    RS_CLEAR
+        LD      A,(RS_INDEX)
+        LD      (RS_REQ+2),A
+        CALL    RS_CONTROL              ; operation zero enumerates
+        OR      A
+        JR      Z,RS_LDONE
+        LD      DE,RS_NL
+        CALL    RS_PRINT
+        LD      HL,RS_REQ+4
+        LD      B,8
+
+RS_LNAME:                               ; print enumerated RSX name
+        LD      A,(HL)
+        CP      ' '
+        JR      Z,RS_LSP
+        LD      E,A
+        LD      C,2
+        PUSH    HL
+        PUSH    BC
+        CALL    BDOS
+        POP     BC
+        POP     HL
+
+RS_LSP:                                 ; print service-number separator
+        INC     HL
+        DJNZ    RS_LNAME
+        LD      DE,RS_SERVICE
+        CALL    RS_PRINT
+        LD      A,(RS_REQ+12)
+        CALL    RS_DECIMAL
+        LD      HL,RS_INDEX
+        INC     (HL)
+        JR      RS_LLOOP
+
+RS_LDONE:                               ; finish RSX listing
+        LD      A,(RS_INDEX)
+        OR      A
+        JR      NZ,RS_LTPA
+        LD      DE,RS_NONE
+        CALL    RS_PRINT
+
+RS_LTPA:                                ; report TPA after listing
+        LD      DE,RS_NL
+        CALL    RS_PRINT
+        CALL    RS_TPA
+        JR      RS_DONE
+
+; ================================================================================
+; =                             RSX Profile Changes                              =
+; =                                                                              =
+; = Parses LOAD/UNLOAD names, accepts an optional .RSX suffix, and builds the    =
+; = Function-177 request.                                                       =
+; = request, and invokes the protected chain manager.                            =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Load/Unload Dispatch
+; -------------------------------------------------------------------------------
+
+RS_LOAD:                                ; select load operation
+        LD      A,1
+        JR      RS_CHANGE
+
+RS_UNLOAD:                              ; select unload operation
+        LD      A,2
+
+; -------------------------------------------------------------------------------
+; Function-177 Change Request
+; -------------------------------------------------------------------------------
+
+RS_CHANGE:                              ; perform RSX profile change
+        LD      (RS_OP),A
+        CALL    RS_NAME
+        JR      NZ,RS_USAGE
+        LD      A,(RS_OP)
+        LD      (RS_REQ+1),A
+        CALL    RS_CONTROL
+        OR      A
+        JR      Z,RS_DONE
+        LD      DE,RS_ERROR
+        JR      RS_PDONE
+
+RS_USAGE:                               ; print manager usage
+        LD      DE,RS_UMSG
+        CALL    RS_PRINT
+        LD      DE,UH_TEXT
+
+RS_PDONE:                               ; finish parsed operation
+        CALL    RS_PRINT
+
+RS_DONE:                                ; return to CCP
+  ; The CCP installs a warm-boot return frame before entering a transient.
+  ; Use it after Function 177 changes the resident chain: BDOS Function 0
+  ; would discard the newly published profile during reconstruction.
+        RET
+
+  ; Match C bytes at the beginning of the trimmed command tail.
+
+; ================================================================================
+; =                           Command and Name Parsing                           =
+; =                                                                              =
+; = Provides shared command-prefix matching and RSX filename-stem parsing used by the =
+; = manager command dispatcher.                                                  =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Prefix Match
+; -------------------------------------------------------------------------------
+
+RS_PREFIX:                              ; match command prefix
+        LD      HL,(RS_ARG)
+
+RS_PLOOP:                               ; compare prefix character
+        LD      A,(DE)
+        CP      (HL)
+        RET     NZ
+        INC     DE
+        INC     HL
+        DEC     C
+        JR      NZ,RS_PLOOP
+        RET
+
+  ; Parse name after LOAD/UNLOAD. Optional .RSX is accepted, not stored.
+
+; -------------------------------------------------------------------------------
+; RSX Name Parse
+; -------------------------------------------------------------------------------
+
+RS_NAME:                                ; parse RSX filename stem
+        CALL    RS_CLEAR
+        LD      HL,(RS_ARG)
+        LD      A,(RS_OP)
+        CP      1
+        LD      DE,5
+        JR      Z,RS_NPOS
+        LD      DE,7
+
+RS_NPOS:                                ; position name parser
+        ADD     HL,DE
+        LD      A,(RS_LEN)
+        SUB     E
+        JR      C,RS_NBAD
+        JR      Z,RS_NBAD
+        LD B,A
+        CALL SD_PARSE
+        JP NZ,RS_NBAD
+        LD A,(SD_EXPLICIT)
+        OR A
+        JR Z,RS_DEFAULT
+        LD A,(RS_OP)
+        CP 1
+        JP NZ,RS_NBAD
+RS_DEFAULT:
+        LD A,3
+        LD (RS_REQ),A
+        LD A,(SD_EXPLICIT)
+        XOR 1
+        LD (RS_REQ+2),A
+        LD A,(SD_DRIVE)
+        LD (RS_REQ+18),A
+        LD A,(SD_USER)
+        LD (RS_REQ+19),A
+        LD C,B
+        LD      DE,RS_REQ+4
+        XOR     A
+        LD      (RS_NCOUNT),A
+
+RS_NLOOP:                               ; scan RSX name
+        LD      A,C
+        OR      A
+        JR      Z,RS_NDONE
+        LD      A,(HL)
+        CP      '.'
+        JR      Z,RS_NEXT
+        CP      ' '
+        JR      Z,RS_NBAD
+        LD      A,(RS_NCOUNT)
+        CP      8
+        JR      NC,RS_NBAD
+        LD      A,(HL)
+        LD      (DE),A
+        INC     DE
+        INC     HL
+        DEC     C
+        LD      A,(RS_NCOUNT)
+        INC     A
+        LD      (RS_NCOUNT),A
+        JR      RS_NLOOP
+
+RS_NEXT:                                ; advance name scan
+        LD      A,C
+        CP      4
+        JR      NZ,RS_NBAD
+        LD      DE,RS_KEXT
+        LD      B,4
+
+RS_EXLOOP:                              ; validate optional RSX extension
+        LD      A,(DE)
+        CP      (HL)
+        JR      NZ,RS_NBAD
+        INC     DE
+        INC     HL
+        DJNZ    RS_EXLOOP
+
+RS_NDONE:                               ; finish parsed RSX name
+        LD      A,(RS_NCOUNT)
+        OR      A
+        JR      Z,RS_NBAD
+        XOR     A
+        RET
+
+RS_NBAD:                                ; reject invalid RSX name
+        LD      A,1
+        OR      A
+        RET
+
+; -------------------------------------------------------------------------------
+; Request Name Preparation
+; -------------------------------------------------------------------------------
+
+RS_CLEAR:                               ; clear request name field
+        LD      HL,RS_REQ
+        LD      B,18
+        XOR     A
+
+RS_CLOOP:                               ; clear next request byte
+        LD      (HL),A
+        INC     HL
+        DJNZ    RS_CLOOP
+        LD      A,2
+        LD      (RS_REQ),A
+        LD      HL,RS_END
+        LD      (RS_REQ+14),HL
+        LD      HL,RS_REQ+4
+        LD      B,8
+        LD      A,' '
+
+RS_SPLOOP:                              ; pad request name with spaces
+        LD      (HL),A
+        INC     HL
+        DJNZ    RS_SPLOOP
+        RET
+
+RS_CONTROL:                             ; call BRSX control service
+        LD      HL,(0006H)
+
+RS_WHIGH:                               ; own stack lies below workspace low
+        LD      (RS_REQ+16),HL
+        LD      DE,RS_REQ
+        LD      C,RSXFUNC
+        JP      BDOS
+
+; ================================================================================
+; =                                Manager Output                                =
+; =                                                                              =
+; = Provides message, decimal service-number, character, and TPA-size output for the =
+; = transient BRSX manager.                                                      =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Messages and Decimal Output
+; -------------------------------------------------------------------------------
+
+RS_PRINT:                               ; print $-terminated string
+        LD      C,9
+        JP      BDOS
+
+  ; Primary experimental service numbers currently fit in one byte.
+
+RS_DECIMAL:                             ; print service number
+        LD      B,'0'
+
+RS_D100:                                ; emit hundreds digit
+        CP      100
+        JR      C,RS_D10S
+        SUB     100
+        INC     B
+        JR      RS_D100
+
+RS_D10S:                                ; compute decimal tens
+        LD      (RS_DREM),A
+        LD      A,B
+        CP      '0'
+        JR      Z,RS_DTENS
+        CALL    RS_CHAR
+
+RS_DTENS:                               ; emit tens digit
+        LD      A,(RS_DREM)
+        LD      B,'0'
+
+RS_D10:                                 ; compute remaining units
+        CP      10
+        JR      C,RS_DONE10
+        SUB     10
+        INC     B
+        JR      RS_D10
+
+RS_DONE10:                              ; finish decimal conversion
+        LD      (RS_DREM),A
+        LD      A,B
+        CP      '0'
+        JR      NZ,RS_SHOW10
+        LD      A,(RS_REQ+12)
+        CP      100
+        JR      C,RS_UNITS
+        LD      A,'0'
+
+RS_SHOW10:                              ; emit decimal tens when needed
+        CALL    RS_CHAR
+
+RS_UNITS:                               ; emit units digit
+        LD      A,(RS_DREM)
+        ADD     A,'0'
+
+RS_CHAR:                                ; write console character
+        LD      E,A
+        LD      C,2
+        JP      BDOS
+
+; -------------------------------------------------------------------------------
+; TPA Reporting
+; -------------------------------------------------------------------------------
+
+RS_TPA:                                 ; print current TPA size
+        LD      HL,(0006H)
+        LD      DE,0100H
+        OR      A
+        SBC     HL,DE
+        LD      A,H
+        RRCA
+        RRCA
+        AND     03FH
+        LD      B,0
+
+RS_DIV:                                 ; convert TPA kilobytes to decimal
+        CP      10
+        JR      C,RS_DIGITS
+        SUB     10
+        INC     B
+        JR      RS_DIV
+
+RS_DIGITS:                              ; emit TPA decimal digits
+        LD      (RS_UNITV),A
+        LD      A,B
+        LD      (RS_TENS),A
+        LD      DE,RS_TPAM
+        CALL    RS_PRINT
+        LD      A,(RS_TENS)
+        OR      A
+        JR      Z,RS_UNIT
+        ADD     A,'0'
+        CALL    RS_CHAR
+
+RS_UNIT:                                ; print kilobyte suffix
+        LD      A,(RS_UNITV)
+        ADD     A,'0'
+        CALL    RS_CHAR
+        LD      DE,RS_TPAE
+        JP      RS_PRINT
+
+; ================================================================================
+; =                            Manager Data and State                            =
+; =                                                                              =
+; = Defines command keywords, messages, parsing scratch, decimal-conversion state, and =
+; = the Function-177 request block.                                              =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Keywords and Working State
+; -------------------------------------------------------------------------------
+
+RS_KLIST:      DB      'LIST'           ; LIST keyword
+RS_KLOAD:      DB      'LOAD '          ; LOAD keyword
+RS_KUNLOAD:    DB      'UNLOAD '        ; UNLOAD keyword
+RS_KEXT:       DB      '.RSX'           ; RSX extension text
+RS_NL:         DB      13,10,'$'        ; newline string
+RS_SERVICE:    DB      ' : BDOS $'      ; service-number label
+RS_NONE:       DB      13,10,'No RSXs loaded',13,10,'$' ; empty-profile message
+RS_ERROR:      DB      13,10,'RSX module or profile error',13,10,'$' ; manager error message
+RS_UMSG:       DB      13,10,'RSX: Invalid usage.',13,10,'$' ; usage message
+RS_TPAM:       DB      'TPA available: $' ; TPA prefix
+RS_TPAE:       DB      'K',13,10,'$'    ; TPA suffix
+RS_ARG:        DW      0                ; command argument pointer
+RS_LEN:        DB      0                ; command-tail length
+RS_OP:         DB      0                ; requested manager operation
+RS_INDEX:      DB      0                ; enumeration index
+RS_NCOUNT:     DB      0                ; parsed name length
+RS_DREM:       DB      0                ; decimal remainder
+RS_TENS:       DB      0                ; decimal tens scratch
+RS_UNITV:      DB      0                ; decimal units scratch
+RS_REQ:        DS 20 ; version-3 source-qualified request
+
+        INCLUDE rsxvers.inc
+; source parser and query text are included below
+
+; Normalize a private command-tail copy; preserve the caller's page zero.
+UT_NORMALIZE:
+        LD A,(0080H)
+        CP 128
+        JR C,UT_VALID
+        XOR A
+UT_VALID:
+        LD B,A
+        LD HL,0081H
+        LD DE,UT_TAIL
+        OR A
+        JR Z,UT_FINISH
+UT_COPY:
+        LD A,(HL)
+        CP 9
+        JR NZ,UT_CASE
+        LD A,' '
+UT_CASE:
+        CP 'a'
+        JR C,UT_STORE
+        CP 'z'+1
+        JR NC,UT_STORE
+        SUB 32
+UT_STORE:
+        LD (DE),A
+        INC HL
+        INC DE
+        DJNZ UT_COPY
+        LD A,(0080H)
+        LD B,A
+UT_TRIM:
+        DEC DE
+        LD A,(DE)
+        CP ' '
+        JR NZ,UT_FINISH
+        DEC B
+        JR NZ,UT_TRIM
+UT_FINISH:
+        LD HL,UT_TAIL
+        RET
+UT_TAIL:
+        REPT 128
+        DB 0
+        ENDM
+
+; @rsx-source-parser@
+
+; @utility-version RSX@
+
+RS_STACK:
+        DS      512,0
+RS_STKTOP:
+RS_END:
+        .DEPHASE
+        END     START

@@ -1,0 +1,807 @@
+{
+  "schema": 1,
+  "authority": "docs/releases/DISTRIBUTION-MANIFEST.md",
+  "system_disk": [
+    {
+      "name": "README.TXT",
+      "artifact": "src/distribution/README.TXT",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2"
+      ],
+      "user": 0
+    },
+    {
+      "name": "STARTUP.SUB",
+      "artifact": "src/distribution/z80pack/STARTUP.SUB",
+      "status": "implemented",
+      "targets": [
+        "z80pack"
+      ],
+      "user": 0,
+      "role": "editable cold-boot startup script"
+    },
+    {
+      "name": "STARTUP.SUB",
+      "artifact": "src/distribution/STARTUP.SUB",
+      "status": "implemented",
+      "targets": [
+        "trs80m2"
+      ],
+      "user": 0,
+      "role": "editable cold-boot startup script"
+    },
+    {
+      "name": "STARTUP.SUB",
+      "artifact": "src/distribution/trs80gp/STARTUP.SUB",
+      "status": "implemented",
+      "targets": [
+        "trs80gp"
+      ],
+      "user": 0,
+      "role": "editable cold-boot startup script"
+    },
+    {
+      "name": "HELP.COM",
+      "artifact": "build/help/HELP.COM",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0
+    },
+    {
+      "name": "HELP.LBR",
+      "artifact": "build/help/HELP.LBR",
+      "status": "implemented",
+      "targets": [
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0
+    },
+    {
+      "name": "NDR.COM",
+      "artifact": "build/utilities/NDR.COM",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0
+    },
+    {
+      "name": "NDR.RSX",
+      "artifact": "build/rsx/NDR.RSX",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0
+    },
+    {
+      "name": "PATH.COM",
+      "artifact": "build/utilities/PATH.COM",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0
+    },
+    {
+      "name": "DIR.COM",
+      "artifact": "build/utilities/DIR.COM",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0,
+      "features": [
+        "/WHEREIS"
+      ]
+    },
+    {
+      "name": "ERA.COM",
+      "artifact": "build/utilities/ERA.COM",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0
+    },
+    {
+      "name": "TYPE.COM",
+      "artifact": "build/utilities/TYPE.COM",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0
+    },
+    {
+      "name": "REN.COM",
+      "artifact": "build/utilities/REN.COM",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0
+    },
+    {
+      "name": "VER.COM",
+      "artifact": "build/utilities/VER.COM",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0
+    },
+    {
+      "name": "COPY.COM",
+      "artifact": "build/utilities/COPY.COM",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0
+    },
+    {
+      "name": "CONFIG.COM",
+      "artifact": "build/utilities/CONFIG.COM",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0
+    },
+    {
+      "name": "PDSCONF.OVL",
+      "artifact": "build/utilities/PDSCONF.OVL",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0,
+      "role": "Required matching CONFIG command-environment settings overlay"
+    },
+    {
+      "name": "DUP.COM",
+      "artifact": "build/utilities/DUP.COM",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0
+    },
+    {
+      "name": "TIME.COM",
+      "artifact": "build/utilities/TIME.COM",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0
+    },
+    {
+      "name": "SYSGEN.COM",
+      "artifact": "build/utilities/SYSGEN.COM",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0
+    },
+    {
+      "name": "STAT.COM",
+      "artifact": "build/utilities/STAT.COM",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0
+    },
+    {
+      "name": "SUBMIT.COM",
+      "artifact": "build/utilities/SUBMIT.COM",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0
+    },
+    {
+      "name": "CPX.COM",
+      "artifact": "build/utilities/CPX.COM",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0
+    },
+    {
+      "name": "RSX.COM",
+      "artifact": "build/utilities/RSX.COM",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0
+    },
+    {
+      "name": "FDB.COM",
+      "artifact": "build/fdb/FDB.COM",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0,
+      "role": "Native catalogue workbench"
+    },
+    {
+      "name": "FDBVIEW.OVL",
+      "artifact": "build/fdb/FDBVIEW.OVL",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0,
+      "role": "Required matching FDB detail/comparison viewer"
+    },
+    {
+      "name": "DISK.FDB",
+      "artifact": "build/catalog/DISK.FDB",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp"
+      ],
+      "user": 0
+    },
+    {
+      "name": "RCP.CPX",
+      "artifact": "build/cpx/RCP.CPX",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0
+    },
+    {
+      "name": "ZPRTC.RSX",
+      "artifact": "build/rsx/ZPRTC.RSX",
+      "status": "implemented",
+      "targets": [
+        "z80pack"
+      ],
+      "user": 0
+    },
+    {
+      "name": "FREHDCLK.RSX",
+      "artifact": "build/rsx/FREHDCLK.RSX",
+      "status": "implemented",
+      "targets": [
+        "trs80gp"
+      ],
+      "user": 0
+    },
+    {
+      "name": "R3CACHE.RSX",
+      "artifact": "build/system/R3CACHE.RSX",
+      "status": "implemented",
+      "role": "scratch-only RSX carrier-cache and overlay-reader runtime",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0
+    },
+    {
+      "name": "R3PACK.RSX",
+      "artifact": "build/system/R3PACK.RSX",
+      "status": "implemented",
+      "role": "runtime dependency",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0
+    },
+    {
+      "name": "PIP.COM",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "artifact": "build/utilities/PIP.COM",
+      "user": 0
+    },
+    {
+      "name": "ED.COM",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0,
+      "artifact": "build/utilities/ED.COM"
+    },
+    {
+      "name": "BYE.COM",
+      "artifact": "build/z80pack-tools/BYE.COM",
+      "status": "implemented",
+      "targets": [
+        "z80pack"
+      ],
+      "user": 0
+    },
+    {
+      "name": "ADM3A.RSX",
+      "artifact": "build/rsx/ADM3A.RSX",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0,
+      "role": "Integrated TCAP 2.0 personality/renderer; no separate screen backend required"
+    },
+    {
+      "name": "ADMTST.COM",
+      "artifact": "build/utilities/ADMTST.COM",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0,
+      "role": "ADM-3A monitor test utility"
+    },
+    {
+      "name": "VT52.RSX",
+      "artifact": "build/rsx/VT52.RSX",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0,
+      "role": "Integrated TCAP 2.0 personality/renderer; no separate screen backend required"
+    },
+    {
+      "name": "VT52TST.COM",
+      "artifact": "build/utilities/VT52TST.COM",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0,
+      "role": "VT52 monitor test utility"
+    },
+    {
+      "name": "ANSI.RSX",
+      "artifact": "build/rsx/ANSI.RSX",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0,
+      "role": "Integrated TCAP 2.0 personality/renderer; no separate screen backend required"
+    },
+    {
+      "name": "ANSITST.COM",
+      "artifact": "build/utilities/ANSITST.COM",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0,
+      "role": "ANSI/VT100 monitor test utility"
+    },
+    {
+      "name": "M4SCRN.RSX",
+      "artifact": "build/rsx/M4SCRN.RSX",
+      "status": "implemented",
+      "targets": [
+        "trs80gp"
+      ],
+      "user": 0,
+      "role": "Model 4 screen backend for portable monitor personalities"
+    },
+    {
+      "name": "ANSISCRN.RSX",
+      "artifact": "build/rsx/ANSISCRN.RSX",
+      "status": "implemented",
+      "targets": [
+        "z80pack"
+      ],
+      "user": 0,
+      "role": "ANSI-host screen backend for portable monitor personalities"
+    },
+    {
+      "name": "MOUNT.COM",
+      "artifact": "staged-host-tools/MOUNT.COM",
+      "status": "implemented",
+      "targets": [
+        "z80pack"
+      ],
+      "user": 0
+    },
+    {
+      "name": "R.COM",
+      "artifact": "staged-host-tools/R.COM",
+      "status": "implemented",
+      "targets": [
+        "z80pack"
+      ],
+      "user": 0
+    },
+    {
+      "name": "W.COM",
+      "artifact": "staged-host-tools/W.COM",
+      "status": "implemented",
+      "targets": [
+        "z80pack"
+      ],
+      "user": 0
+    },
+    {
+      "name": "P2DOS.RSX",
+      "artifact": "build/rsx/P2DOS.RSX",
+      "status": "implemented",
+      "targets": [
+        "z80pack",
+        "trs80gp",
+        "trs80m2",
+        "altair",
+        "cromemco",
+        "imsai"
+      ],
+      "user": 0,
+      "role": "Optional-to-load P2DOS clock frontend; not loaded by default startup"
+    },
+    {
+      "name": "DISK.FDB",
+      "artifact": "build/trs80m2/DISK.FDB",
+      "status": "implemented",
+      "targets": [
+        "trs80m2"
+      ],
+      "user": 0,
+      "role": "Qualified BCM2SS catalogue only"
+    },
+    {
+      "name": "M2SCRN.RSX",
+      "artifact": "build/rsx/M2SCRN.RSX",
+      "status": "implemented",
+      "targets": [
+        "trs80m2"
+      ],
+      "user": 0,
+      "role": "Separate Model II SCRN/SCX backend; integrated TCAP personalities do not depend on it"
+    },
+    {
+      "name": "SYSTEM.SYS",
+      "artifact": "build/z80pack/system-package/SYSTEM.SYS",
+      "status": "implemented",
+      "targets": [
+        "z80pack"
+      ],
+      "user": 0,
+      "role": "Matching install/export package"
+    },
+    {
+      "name": "SYSTEM.SYS",
+      "artifact": "build/trs80/system-package/SYSTEM.SYS",
+      "status": "implemented",
+      "targets": [
+        "trs80gp"
+      ],
+      "user": 0,
+      "role": "Matching install/export package"
+    },
+    {
+      "name": "SYSTEM.SYS",
+      "artifact": "build/trs80m2/SYSTEM.SYS",
+      "status": "implemented",
+      "targets": [
+        "trs80m2"
+      ],
+      "user": 0,
+      "role": "Matching install/export package"
+    },
+    {
+      "name": "STARTUP.SUB",
+      "artifact": "src/distribution/altair/STARTUP.SUB",
+      "status": "implemented",
+      "targets": [
+        "altair"
+      ],
+      "user": 0
+    },
+    {
+      "name": "DISK.FDB",
+      "artifact": "build/altair/DISK.FDB",
+      "status": "implemented",
+      "targets": [
+        "altair"
+      ],
+      "user": 0
+    },
+    {
+      "name": "SYSTEM.SYS",
+      "artifact": "build/altair/SYSTEM.SYS",
+      "status": "implemented",
+      "targets": [
+        "altair"
+      ],
+      "user": 0
+    },
+    {
+      "name": "BYE.COM",
+      "artifact": "build/altair/BYE.COM",
+      "status": "implemented",
+      "targets": [
+        "altair"
+      ],
+      "user": 0
+    },
+    {
+      "name": "README.TXT",
+      "artifact": "src/distribution/altair/README.TXT",
+      "status": "implemented",
+      "targets": [
+        "altair"
+      ],
+      "user": 0
+    },
+    {
+      "name": "STARTUP.SUB",
+      "artifact": "src/distribution/cromemco/STARTUP.SUB",
+      "status": "implemented",
+      "targets": [
+        "cromemco"
+      ],
+      "user": 0
+    },
+    {
+      "name": "DISK.FDB",
+      "artifact": "build/cromemco/DISK.FDB",
+      "status": "implemented",
+      "targets": [
+        "cromemco"
+      ],
+      "user": 0
+    },
+    {
+      "name": "SYSTEM.SYS",
+      "artifact": "build/cromemco/SYSTEM.SYS",
+      "status": "implemented",
+      "targets": [
+        "cromemco"
+      ],
+      "user": 0
+    },
+    {
+      "name": "BYE.COM",
+      "artifact": "build/cromemco/BYE.COM",
+      "status": "implemented",
+      "targets": [
+        "cromemco"
+      ],
+      "user": 0
+    },
+    {
+      "name": "README.TXT",
+      "artifact": "src/distribution/cromemco/README.TXT",
+      "status": "implemented",
+      "targets": [
+        "cromemco"
+      ],
+      "user": 0
+    },
+    {
+      "name": "STARTUP.SUB",
+      "artifact": "src/distribution/imsai/STARTUP.SUB",
+      "status": "implemented",
+      "targets": [
+        "imsai"
+      ],
+      "user": 0
+    },
+    {
+      "name": "DISK.FDB",
+      "artifact": "build/imsai/DISK.FDB",
+      "status": "implemented",
+      "targets": [
+        "imsai"
+      ],
+      "user": 0
+    },
+    {
+      "name": "SYSTEM.SYS",
+      "artifact": "build/imsai/SYSTEM.SYS",
+      "status": "implemented",
+      "targets": [
+        "imsai"
+      ],
+      "user": 0
+    },
+    {
+      "name": "BYE.COM",
+      "artifact": "build/imsai/BYE.COM",
+      "status": "implemented",
+      "targets": [
+        "imsai"
+      ],
+      "user": 0
+    },
+    {
+      "name": "README.TXT",
+      "artifact": "src/distribution/imsai/README.TXT",
+      "status": "implemented",
+      "targets": [
+        "imsai"
+      ],
+      "user": 0
+    }
+  ],
+  "cold_start_command": "SUBMIT STARTUP"
+}

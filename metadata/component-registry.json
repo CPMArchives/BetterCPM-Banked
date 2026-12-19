@@ -1,0 +1,1356 @@
+{
+  "schema": 1,
+  "tracking_started": "2026-10-24",
+  "stage": "registry import; executable identity migration pending",
+  "components": {
+    "utility:STAT": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "System",
+      "roots": [
+        "src/utilities/stat.mac"
+      ],
+      "builders": [
+        "tools/build_stat.py"
+      ],
+      "revision": 10,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "File, Disk and System Information"
+    },
+    "utility:COPY": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "System",
+      "roots": [
+        "src/cpx/rcp.mac"
+      ],
+      "builders": [
+        "tools/build_rcp_transients.py"
+      ],
+      "revision": 15,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "File Copying"
+    },
+    "utility:DIR": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "System",
+      "roots": [
+        "src/cpx/rcp.mac"
+      ],
+      "builders": [
+        "tools/build_rcp_transients.py"
+      ],
+      "revision": 18,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "Directory Listing"
+    },
+    "utility:CONFIG": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "System",
+      "roots": [
+        "src/utilities/config.mac"
+      ],
+      "builders": [
+        "tools/build_config.py"
+      ],
+      "revision": 21,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "System Configuration"
+    },
+    "utility:DUP": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "System",
+      "roots": [
+        "src/utilities/dup.mac"
+      ],
+      "builders": [
+        "tools/build_dup.py"
+      ],
+      "revision": 11,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "Disk Duplication"
+    },
+    "utility:TIME": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "System",
+      "roots": [
+        "src/utilities/time.mac"
+      ],
+      "builders": [
+        "tools/build_time.py"
+      ],
+      "revision": 6,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "Clock Display and Setting"
+    },
+    "utility:SYSGEN": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "System",
+      "roots": [
+        "src/utilities/sysgen.mac"
+      ],
+      "builders": [
+        "tools/build_disk_utilities.py"
+      ],
+      "revision": 11,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "System Installation"
+    },
+    "utility:SUBMIT": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "System",
+      "roots": [
+        "src/utilities/submit.mac"
+      ],
+      "builders": [
+        "tools/build_batch.py"
+      ],
+      "revision": 6,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "Command File Execution"
+    },
+    "utility:XSUB": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "Utilities",
+      "roots": [
+        "src/utilities/xsub.mac"
+      ],
+      "builders": [
+        "tools/build_batch.py"
+      ],
+      "revision": 8,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "Batch Program Input Support"
+    },
+    "utility:CPX": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "System",
+      "roots": [
+        "src/utilities/cpx.mac"
+      ],
+      "builders": [
+        "tools/build_cpx_utility.py"
+      ],
+      "revision": 8,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "Command Processor Extension Management"
+    },
+    "utility:RSX": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "System",
+      "roots": [
+        "src/utilities/rsx.mac"
+      ],
+      "builders": [
+        "tools/build_rsx_utilities.py"
+      ],
+      "revision": 10,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "Resident Extension Management"
+    },
+    "utility:USER": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "Unassigned/deferred",
+      "roots": [
+        "src/cpx/rcp.mac"
+      ],
+      "builders": [
+        "tools/build_rcp_transients.py"
+      ],
+      "revision": 13,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "User Area Selection"
+    },
+    "utility:CLS": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "Unassigned/deferred",
+      "roots": [
+        "src/cpx/rcp.mac"
+      ],
+      "builders": [
+        "tools/build_rcp_transients.py"
+      ],
+      "revision": 14,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "Clear Screen"
+    },
+    "utility:VER": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "System",
+      "roots": [
+        "src/cpx/rcp.mac"
+      ],
+      "builders": [
+        "tools/build_rcp_transients.py"
+      ],
+      "revision": 15,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "System Version Information"
+    },
+    "utility:RCP": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "System",
+      "roots": [
+        "src/cpx/rcp.mac"
+      ],
+      "builders": [
+        "tools/build_rcp_cpx.py"
+      ],
+      "revision": 21,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "Resident Command Package"
+    },
+    "utility:SYSBUILD": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "Native build",
+      "roots": [
+        "src/utilities/sysbuild.mac"
+      ],
+      "builders": [
+        "tools/build_disk_utilities.py"
+      ],
+      "revision": 7,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "System Image Construction"
+    },
+    "utility:RESPACK": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "Native build",
+      "roots": [
+        "src/utilities/respack.mac"
+      ],
+      "builders": [
+        "tools/build_disk_utilities.py"
+      ],
+      "revision": 5,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "Resident Image Packing"
+    },
+    "utility:RLMBUILD": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "Native build",
+      "roots": [
+        "src/utilities/rlmbuild.mac"
+      ],
+      "builders": [
+        "tools/build_disk_utilities.py"
+      ],
+      "revision": 7,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "Relocatable Module Construction"
+    },
+    "utility:ERA": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "System",
+      "roots": [
+        "src/utilities/era.mac"
+      ],
+      "builders": [
+        "tools/build_era.py"
+      ],
+      "revision": 8,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "File Deletion"
+    },
+    "utility:REN": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "System",
+      "roots": [
+        "src/utilities/ren.mac"
+      ],
+      "builders": [
+        "tools/build_ren.py"
+      ],
+      "revision": 12,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "File Renaming"
+    },
+    "utility:TYPE": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "System",
+      "roots": [
+        "src/utilities/type.mac"
+      ],
+      "builders": [
+        "tools/build_type.py"
+      ],
+      "revision": 10,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "Text File Display"
+    },
+    "utility:PIP": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "System",
+      "roots": [
+        "src/utilities/pip.mac"
+      ],
+      "builders": [
+        "tools/build_pip.py"
+      ],
+      "revision": 33,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "File and Device Transfers"
+    },
+    "utility:ADMTST": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "System",
+      "roots": [
+        "src/utilities/admtst.mac"
+      ],
+      "builders": [
+        "tools/build_adm3a.py"
+      ],
+      "revision": 8,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "ADM-3A Terminal Test"
+    },
+    "utility:VT52TST": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "System",
+      "roots": [
+        "src/utilities/vt52tst.mac"
+      ],
+      "builders": [
+        "tools/build_vt52.py"
+      ],
+      "revision": 8,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "VT52 Terminal Test"
+    },
+    "utility:ANSITST": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "System",
+      "roots": [
+        "src/utilities/ansitst.mac"
+      ],
+      "builders": [
+        "tools/build_ansi.py"
+      ],
+      "revision": 7,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "ANSI Terminal Test"
+    },
+    "utility:ED": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "System",
+      "roots": [
+        "src/utilities/ed.mac"
+      ],
+      "builders": [
+        "tools/build_ed.py"
+      ],
+      "revision": 6,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "Line Text Editor"
+    },
+    "utility:DUMP": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "Utilities",
+      "roots": [
+        "src/utilities/dump.mac"
+      ],
+      "builders": [
+        "tools/build_dump.py"
+      ],
+      "revision": 8,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "Hexadecimal File Display"
+    },
+    "utility:DDT": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "Utilities",
+      "roots": [
+        "src/utilities/ddt.mac"
+      ],
+      "builders": [
+        "tools/build_ddt.py"
+      ],
+      "revision": 5,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending"
+    },
+    "utility:SQ": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "Utilities",
+      "roots": [
+        "src/utilities/sq.mac"
+      ],
+      "builders": [
+        "tools/build_sq.py"
+      ],
+      "revision": 7,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending"
+    },
+    "utility:USQ": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "Utilities",
+      "roots": [
+        "src/utilities/usq.mac"
+      ],
+      "builders": [
+        "tools/build_usq.py"
+      ],
+      "revision": 7,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending"
+    },
+    "utility:CR": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "Utilities",
+      "roots": [
+        "src/utilities/cr.mac"
+      ],
+      "builders": [
+        "tools/build_cr.py"
+      ],
+      "revision": 7,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending"
+    },
+    "utility:UNCR": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "Utilities",
+      "roots": [
+        "src/utilities/uncr.mac"
+      ],
+      "builders": [
+        "tools/build_uncr.py"
+      ],
+      "revision": 7,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending"
+    },
+    "utility:LZH": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "Utilities",
+      "roots": [
+        "src/utilities/lzh.mac"
+      ],
+      "builders": [
+        "tools/build_lzh.py"
+      ],
+      "revision": 7,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending"
+    },
+    "utility:UNLZH": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "Utilities",
+      "roots": [
+        "src/utilities/unlzh.mac"
+      ],
+      "builders": [
+        "tools/build_unlzh.py"
+      ],
+      "revision": 7,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending"
+    },
+    "utility:NOAH": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "Utilities",
+      "roots": [
+        "src/utilities/noah.mac"
+      ],
+      "builders": [
+        "tools/build_noah.py"
+      ],
+      "revision": 22,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "Archive Utility - Development"
+    },
+    "utility:BYE": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "System",
+      "roots": [
+        "src/platform/z80pack/bye.mac"
+      ],
+      "builders": [
+        "tools/build_z80pack_bye.py"
+      ],
+      "revision": 5,
+      "api_version": null,
+      "tracking": "existing",
+      "dependency_status": "roots-only; selected dependency closure pending"
+    },
+    "utility:MOVE": {
+      "kind": "transitional utility",
+      "version": "1.0",
+      "placement": "Unassigned",
+      "roots": [
+        "src/cpx/rcp.mac"
+      ],
+      "builders": [
+        "tools/build_rcp_transients.py"
+      ],
+      "revision": 7,
+      "api_version": null,
+      "tracking": "initial",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "File Moving"
+    },
+    "utility:WARM": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "Development/unassigned",
+      "roots": [
+        "src/utilities/warm.mac"
+      ],
+      "builders": [
+        "tools/build_warm.py",
+        "tools/build_native_warm.py"
+      ],
+      "revision": 2,
+      "api_version": null,
+      "tracking": "initial",
+      "dependency_status": "roots-only; selected dependency closure pending",
+      "display_format": "numeric",
+      "description": "Warm Boot Request"
+    },
+    "subsystem:BDOS": {
+      "kind": "subsystem",
+      "version": "1.10",
+      "placement": "System",
+      "roots": [
+        "src/bdos/unified.mac"
+      ],
+      "builders": [
+        "tools/build_bdos.py",
+        "tools/build_native_bdos.py"
+      ],
+      "revision": 3,
+      "api_version": "1.2",
+      "tracking": "initial",
+      "dependency_status": "roots-only; selected dependency closure pending"
+    },
+    "subsystem:BIOS": {
+      "kind": "subsystem",
+      "version": "1.14",
+      "placement": "System",
+      "roots": [
+        "src/bios/bios.mac",
+        "src/bios/config.mac",
+        "src/bios/disk.mac",
+        "src/bios/tables.mac",
+        "src/platform/trs80m4/boot.mac",
+        "src/platform/trs80m4/stage1.mac",
+        "src/platform/z80pack/boot.mac",
+        "src/platform/z80pack/config.mac",
+        "src/platform/z80pack/romboot.mac",
+        "src/platform/z80pack/rominit.mac"
+      ],
+      "builders": [
+        "tools/build_bios.py",
+        "tools/build_trs80_boot.py",
+        "tools/build_z80pack_boot.py",
+        "tools/build_z80pack_rom_boot.py"
+      ],
+      "revision": 3,
+      "api_version": "1.7",
+      "tracking": "initial",
+      "dependency_status": "roots-only; selected dependency closure pending"
+    },
+    "subsystem:CCP": {
+      "kind": "subsystem",
+      "version": "2.0",
+      "placement": "System",
+      "roots": [
+        "src/ccp/ccp.mac",
+        "src/platform/trs80m4/ccprelod.mac",
+        "src/platform/trs80m4/ccprload.mac",
+        "src/system/command-stage1.mac",
+        "src/system/command-stage2.mac"
+      ],
+      "builders": [
+        "tools/build_ccp.py",
+        "tools/build_ccpreload.py",
+        "tools/build_checked_command_loader.py"
+      ],
+      "revision": 5,
+      "api_version": "2.0",
+      "tracking": "initial",
+      "dependency_status": "roots-only; selected dependency closure pending"
+    },
+    "subsystem:CPX": {
+      "kind": "subsystem",
+      "version": "2.0",
+      "placement": "System",
+      "roots": [
+        "src/system/extens.mac"
+      ],
+      "builders": [
+        "tools/build_system.py",
+        "tools/build_cpx_module.py"
+      ],
+      "revision": 1,
+      "api_version": "2.0",
+      "tracking": "initial",
+      "dependency_status": "roots-only; selected dependency closure pending"
+    },
+    "subsystem:RSX": {
+      "kind": "subsystem",
+      "version": "2.0",
+      "placement": "System",
+      "roots": [
+        "src/system/r3cache.mac",
+        "src/system/r3carr.mac",
+        "src/system/r3comit.mac",
+        "src/system/r3coord.mac",
+        "src/system/r3drop.mac",
+        "src/system/r3entry.mac",
+        "src/system/r3final.mac",
+        "src/system/r3kctx.mac",
+        "src/system/r3keep.mac",
+        "src/system/r3kpre.mac",
+        "src/system/r3meta.mac",
+        "src/system/r3ovload.mac",
+        "src/system/r3prep.mac",
+        "src/system/r3prof.mac",
+        "src/system/r3pst.mac",
+        "src/system/r3snap.mac",
+        "src/system/rsxmover.mac",
+        "src/system/rsxplan.mac",
+        "src/system/rsxresol.mac",
+        "src/system/rsxsched.mac",
+        "src/system/rsxslots.mac",
+        "src/platform/trs80m4/rsxsel.mac",
+        "src/platform/z80pack/rsxsel.mac"
+      ],
+      "builders": [
+        "tools/build_rsxloader.py",
+        "tools/build_rsxresolver.py",
+        "tools/build_rsx_runtime_overlays.py",
+        "tools/build_checked_resident_rsx.py"
+      ],
+      "revision": 3,
+      "api_version": "2.0",
+      "tracking": "initial",
+      "dependency_status": "roots-only; selected dependency closure pending"
+    },
+    "module:ZPRTC": {
+      "kind": "loadable module",
+      "version": "0.2",
+      "placement": "System",
+      "roots": [
+        "src/rsx/zprtc.mac"
+      ],
+      "builders": [
+        "tools/build_zprtc_rsx.py"
+      ],
+      "revision": 1,
+      "api_version": null,
+      "tracking": "initial",
+      "dependency_status": "roots-only; selected dependency closure pending"
+    },
+    "module:FREHDCLK": {
+      "kind": "loadable module",
+      "version": "0.2",
+      "placement": "System",
+      "roots": [
+        "src/rsx/frehdclk.mac"
+      ],
+      "builders": [
+        "tools/build_frehd_time_rsx.py"
+      ],
+      "revision": 1,
+      "api_version": null,
+      "tracking": "initial",
+      "dependency_status": "roots-only; selected dependency closure pending"
+    },
+    "module:ADM3A": {
+      "kind": "loadable module",
+      "version": "1.1",
+      "placement": "System",
+      "roots": [
+        "src/rsx/adm3a.mac"
+      ],
+      "builders": [
+        "tools/build_adm3a.py"
+      ],
+      "revision": 2,
+      "api_version": null,
+      "tracking": "initial",
+      "dependency_status": "roots-only; selected dependency closure pending"
+    },
+    "module:VT52": {
+      "kind": "loadable module",
+      "version": "1.3",
+      "placement": "System",
+      "roots": [
+        "src/rsx/vt52.mac"
+      ],
+      "builders": [
+        "tools/build_vt52.py"
+      ],
+      "revision": 2,
+      "api_version": null,
+      "tracking": "initial",
+      "dependency_status": "roots-only; selected dependency closure pending"
+    },
+    "module:ANSI": {
+      "kind": "loadable module",
+      "version": "1.1",
+      "placement": "System",
+      "roots": [
+        "src/rsx/ansi.mac"
+      ],
+      "builders": [
+        "tools/build_ansi.py"
+      ],
+      "revision": 2,
+      "api_version": null,
+      "tracking": "initial",
+      "dependency_status": "roots-only; selected dependency closure pending"
+    },
+    "module:M4SCRN": {
+      "kind": "loadable module",
+      "version": "1.7",
+      "placement": "System",
+      "roots": [
+        "src/rsx/screen/crt80x24.mac"
+      ],
+      "builders": [
+        "tools/build_screen_backends.py"
+      ],
+      "revision": 2,
+      "api_version": null,
+      "tracking": "initial",
+      "dependency_status": "roots-only; selected dependency closure pending"
+    },
+    "module:M2SCRN": {
+      "kind": "loadable module",
+      "version": "1.0",
+      "placement": "System",
+      "roots": [
+        "src/rsx/screen/crt80x24.mac",
+        "src/platform/trs80m2/console.inc"
+      ],
+      "builders": [
+        "tools/build_screen_backends.py"
+      ],
+      "revision": 1,
+      "api_version": null,
+      "tracking": "initial",
+      "dependency_status": "roots-only; selected dependency closure pending"
+    },
+    "module:ANSISCRN": {
+      "kind": "loadable module",
+      "version": "1.7",
+      "placement": "System",
+      "roots": [
+        "src/rsx/screen/ansi-host.mac"
+      ],
+      "builders": [
+        "tools/build_screen_backends.py"
+      ],
+      "revision": 1,
+      "api_version": null,
+      "tracking": "initial",
+      "dependency_status": "roots-only; selected dependency closure pending"
+    },
+    "module:BATCHIO": {
+      "kind": "loadable module",
+      "version": "1.0",
+      "placement": "Utilities",
+      "roots": [
+        "src/rsx/batchio.mac"
+      ],
+      "builders": [
+        "tools/build_batch.py"
+      ],
+      "revision": 1,
+      "api_version": null,
+      "tracking": "initial",
+      "dependency_status": "roots-only; selected dependency closure pending"
+    },
+    "utility:DASM": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "Utilities",
+      "roots": [
+        "src/utilities/dasm.mac"
+      ],
+      "builders": [
+        "tools/build_dasm.py"
+      ],
+      "revision": 5,
+      "api_version": null,
+      "tracking": "initial",
+      "dependency_status": "tracked-conservative",
+      "display_format": "numeric",
+      "description": "Z80 Disassembler"
+    },
+    "utility:DSYM": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "Utilities",
+      "roots": [
+        "src/utilities/dsym.mac"
+      ],
+      "builders": [
+        "tools/build_dsym.py"
+      ],
+      "revision": 4,
+      "api_version": null,
+      "tracking": "initial",
+      "dependency_status": "tracked-conservative",
+      "display_format": "numeric",
+      "description": "Verified LINK Symbol Conversion"
+    },
+    "utility:DLINK": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "Utilities",
+      "roots": [
+        "src/utilities/dlink.mac"
+      ],
+      "builders": [
+        "tools/build_dlink.py"
+      ],
+      "revision": 3,
+      "api_version": null,
+      "tracking": "initial",
+      "dependency_status": "tracked-conservative",
+      "display_format": "numeric",
+      "description": "Checked LINK Report Capture"
+    },
+    "utility:TED": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "Utilities",
+      "roots": [
+        "src/utilities/ted/cmds.mac",
+        "src/utilities/ted/commands.mac",
+        "src/utilities/ted/cpmio.mac",
+        "src/utilities/ted/fileio.mac",
+        "src/utilities/ted/frontend.mac",
+        "src/utilities/ted/inline.mac",
+        "src/utilities/ted/lines.mac",
+        "src/utilities/ted/main.mac",
+        "src/utilities/ted/operations.mac",
+        "src/utilities/ted/publisher.mac",
+        "src/utilities/ted/scrn.mac",
+        "src/utilities/ted/search.mac",
+        "src/utilities/ted/stack.mac",
+        "src/utilities/ted/termdef.mac",
+        "src/utilities/ted/text.mac",
+        "src/utilities/ted/workspace.mac"
+      ],
+      "builders": [
+        "tools/build_ted.py"
+      ],
+      "revision": 6,
+      "api_version": null,
+      "tracking": "initial",
+      "dependency_status": "tracked-conservative",
+      "display_format": "numeric",
+      "description": "Full-screen Text Editor"
+    },
+    "utility:COMPARE": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "Utilities",
+      "roots": [
+        "src/utilities/compare.mac",
+        "src/utilities/common/compareparse.inc",
+        "src/utilities/common/compareio.inc",
+        "src/utilities/common/comparedisplay.inc"
+      ],
+      "builders": [
+        "tools/build_compare.py"
+      ],
+      "revision": 5,
+      "api_version": null,
+      "tracking": "initial",
+      "dependency_status": "explicit selected dependency closure",
+      "display_format": "numeric",
+      "description": "Binary File Comparison"
+    },
+    "utility:SEARCH": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "Utilities",
+      "roots": [
+        "src/utilities/search.mac",
+        "src/utilities/search/parser.inc",
+        "src/utilities/search/matcher.inc",
+        "src/utilities/search/state.inc",
+        "src/utilities/search/scan.inc",
+        "src/utilities/search/display.inc"
+      ],
+      "builders": [
+        "tools/build_search.py"
+      ],
+      "revision": 3,
+      "api_version": null,
+      "tracking": "initial",
+      "dependency_status": "tracked-conservative; shared FCB builder extracted from RCP",
+      "display_format": "numeric",
+      "description": "File Content Search"
+    },
+    "utility:CRCKSUM": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "Utilities",
+      "roots": [
+        "src/utilities/crc.mac",
+        "src/utilities/crc/algorithms.inc",
+        "src/utilities/crc/command.inc",
+        "src/utilities/crc/list-parser.inc",
+        "src/utilities/crc/lists.inc",
+        "src/utilities/crc/output.inc",
+        "src/utilities/crc/render.inc",
+        "src/utilities/crc/support.inc",
+        "src/utilities/crc/traverse.inc"
+      ],
+      "builders": [
+        "tools/build_crc.py"
+      ],
+      "revision": 11,
+      "api_version": null,
+      "tracking": "initial",
+      "dependency_status": "tracked-conservative; shared DU/filespec/attribute parser and FCB builder",
+      "display_format": "numeric",
+      "description": "File Integrity Checking"
+    },
+    "utility:MD5SUM": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "Utilities",
+      "roots": [
+        "src/utilities/md5sum.mac",
+        "src/utilities/md5sum/algorithms.inc",
+        "src/utilities/md5sum/candidates.inc",
+        "src/utilities/md5sum/command.inc",
+        "src/utilities/md5sum/list-parser.inc",
+        "src/utilities/md5sum/render.inc",
+        "src/utilities/md5sum/reference.inc"
+      ],
+      "builders": [
+        "tools/build_md5sum.py"
+      ],
+      "revision": 5,
+      "api_version": null,
+      "tracking": "initial",
+      "dependency_status": "tracked-conservative; shared CRCKSUM file engine and DU parser",
+      "display_format": "numeric",
+      "description": "MD5 File Digests"
+    },
+    "utility:PATCH": {
+      "version": "1.0",
+      "api_version": null,
+      "revision": 3,
+      "tracking": "initial",
+      "roots": [
+        "src/utilities/patch.mac",
+        "src/utilities/patch/command.inc",
+        "src/utilities/patch/engine.inc",
+        "src/utilities/patch/scan.inc",
+        "src/utilities/patch/transaction.inc"
+      ],
+      "builders": [
+        "tools/build_patch.py"
+      ],
+      "dependency_status": "tracked-conservative; shared DU, file access, arithmetic and MD5 fingerprint routines",
+      "kind": "utility",
+      "placement": "Utilities",
+      "display_format": "numeric",
+      "description": "Verified Binary Patching"
+    },
+    "utility:FDB": {
+      "kind": "utility",
+      "version": "1.01",
+      "placement": "System",
+      "roots": [
+        "src/utilities/fdb.mac",
+        "src/utilities/disk/fdbsession.inc",
+        "src/utilities/disk/fdbquery.inc",
+        "src/utilities/disk/fdbread.inc",
+        "src/utilities/disk/fdbdrive.inc",
+        "src/utilities/disk/fdbexchange.inc",
+        "src/utilities/disk/fdbviewload.inc",
+        "src/utilities/disk/fdbview.inc"
+      ],
+      "builders": [
+        "tools/build_fdb.py"
+      ],
+      "revision": 3,
+      "api_version": null,
+      "tracking": "initial",
+      "dependency_status": "explicit selected dependency closure",
+      "display_format": "numeric",
+      "description": "Disk Format Catalogue Workbench"
+    },
+    "utility:R": {
+      "kind": "utility",
+      "version": "1.0",
+      "revision": 6,
+      "api_version": null,
+      "placement": "System, cpmsim only",
+      "roots": [
+        "tools/build_qualified_cpmsim.py"
+      ],
+      "builders": [
+        "tools/build_qualified_cpmsim.py"
+      ],
+      "tracking": "initial",
+      "dependency_status": "selected pinned guest source, patches, generator and assembler",
+      "display_format": "numeric",
+      "description": "Read Host Files into CP/M"
+    },
+    "utility:W": {
+      "kind": "utility",
+      "version": "1.0",
+      "revision": 6,
+      "api_version": null,
+      "placement": "System, cpmsim only",
+      "roots": [
+        "tools/build_qualified_cpmsim.py"
+      ],
+      "builders": [
+        "tools/build_qualified_cpmsim.py"
+      ],
+      "tracking": "initial",
+      "dependency_status": "selected pinned guest source, patches, generator and assembler",
+      "display_format": "numeric",
+      "description": "Write CP/M Files to the Host"
+    },
+    "utility:MOUNT": {
+      "kind": "utility",
+      "version": "1.0",
+      "revision": 3,
+      "api_version": null,
+      "placement": "System, cpmsim only",
+      "roots": [
+        "tools/build_qualified_cpmsim.py"
+      ],
+      "builders": [
+        "tools/build_qualified_cpmsim.py"
+      ],
+      "tracking": "initial",
+      "dependency_status": "selected pinned guest source, patches, generator and assembler",
+      "display_format": "numeric",
+      "description": "cpmsim Disk Mounting"
+    },
+    "utility:PATH": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "System",
+      "roots": [
+        "src/utilities/path.mac"
+      ],
+      "builders": [
+        "tools/build_path.py"
+      ],
+      "revision": 6,
+      "api_version": null,
+      "tracking": "initial",
+      "dependency_status": "selected input map",
+      "display_format": "numeric",
+      "description": "Numeric Command Search Path"
+    },
+    "utility:NDR": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "System",
+      "roots": [
+        "src/utilities/ndr.mac",
+        "src/utilities/common/ndr-client.inc",
+        "src/utilities/common/ndr-default.inc",
+        "src/rsx/ndr.mac"
+      ],
+      "builders": [
+        "tools/build_ndr.py"
+      ],
+      "revision": 2,
+      "api_version": null,
+      "tracking": "initial",
+      "dependency_status": "unqualified development",
+      "display_format": "numeric",
+      "description": "Named Directory Management"
+    },
+    "module:NDR": {
+      "kind": "loadable module",
+      "version": "1.0",
+      "placement": "System",
+      "roots": [
+        "src/rsx/ndr.mac"
+      ],
+      "builders": [
+        "tools/build_ndr.py"
+      ],
+      "revision": 1,
+      "api_version": "1.0",
+      "tracking": "initial",
+      "dependency_status": "roots-only; selected dependency closure pending"
+    },
+    "utility:HELP": {
+      "kind": "utility",
+      "version": "1.0",
+      "placement": "1.2 development media",
+      "roots": [
+        "src/utilities/help.mac",
+        "src/utilities/help/help-args.inc",
+        "src/utilities/help/help-decode.inc",
+        "src/utilities/help/help-files.inc",
+        "src/utilities/help/help-render.inc",
+        "src/utilities/help/help-screen.inc",
+        "src/utilities/help/help-view.inc",
+        "src/utilities/help/help-work.inc"
+      ],
+      "builders": [
+        "tools/build_help.py"
+      ],
+      "revision": 2,
+      "api_version": null,
+      "tracking": "initial",
+      "dependency_status": "development reader",
+      "display_format": "numeric",
+      "description": "Topic Help Reader"
+    }
+  },
+  "legacy_utility_order": [
+    "STAT",
+    "COPY",
+    "DIR",
+    "CONFIG",
+    "DUP",
+    "TIME",
+    "SYSGEN",
+    "SUBMIT",
+    "XSUB",
+    "CPX",
+    "RSX",
+    "USER",
+    "CLS",
+    "VER",
+    "RCP",
+    "SYSBUILD",
+    "RESPACK",
+    "RLMBUILD",
+    "ERA",
+    "REN",
+    "TYPE",
+    "PIP",
+    "ADMTST",
+    "VT52TST",
+    "ANSITST",
+    "ED",
+    "DUMP",
+    "DDT",
+    "SQ",
+    "USQ",
+    "CR",
+    "UNCR",
+    "LZH",
+    "UNLZH",
+    "NOAH",
+    "BYE",
+    "MOVE",
+    "WARM",
+    "DASM",
+    "DSYM",
+    "DLINK",
+    "TED",
+    "COMPARE",
+    "SEARCH",
+    "CRCKSUM",
+    "MD5SUM",
+    "PATCH",
+    "FDB",
+    "R",
+    "W",
+    "MOUNT",
+    "PATH",
+    "NDR",
+    "HELP"
+  ],
+  "legacy_subsystem_rows": [
+    {
+      "component": "BetterCP/M",
+      "identity": "Core OS",
+      "interface_version": "-",
+      "implementation_version": "1.3",
+      "status": "release candidate",
+      "notes": "Core OS 1.3 candidate: PDS 2.0, optional MCL and VAR. Focused release acceptance pending; not a qualified or published release."
+    },
+    {
+      "component": "CCP",
+      "identity": "Command environment",
+      "status": "completed",
+      "notes": "Checked BCM2 carrier and streaming command reload; command calling convention unchanged; legacy format retained in default profile",
+      "component_ref": "subsystem:CCP"
+    },
+    {
+      "component": "CPX",
+      "identity": "Command Processor Extension facility",
+      "status": "completed",
+      "notes": "Checked BCPX2 carrier admission with CRC and public/private build binding; BCPX1 retained in default profile",
+      "component_ref": "subsystem:CPX"
+    },
+    {
+      "component": "BDOS",
+      "identity": "Basic Disk Operating System",
+      "status": "completed",
+      "notes": "Make distinguishes physical extents by EXM/S2; sequential writes eagerly prepare the next extent at CR=128 for DRI LINK; public interface unchanged",
+      "component_ref": "subsystem:BDOS"
+    },
+    {
+      "component": "RSX",
+      "identity": "Resident System Extension facility",
+      "status": "completed",
+      "notes": "Checked BRSX3/BMET2 admission, streamed reconstruction and private pack binding; BRSX2 retained in default profile",
+      "component_ref": "subsystem:RSX"
+    },
+    {
+      "component": "BIOS",
+      "identity": "Basic Input/Output System",
+      "status": "completed",
+      "notes": "Checked cpmsim reload, CRC and private identity services; public BIOS and disk ABI unchanged",
+      "component_ref": "subsystem:BIOS"
+    },
+    {
+      "component": "TIME provider",
+      "identity": "Optional callable resident clock service",
+      "interface_version": "1.0",
+      "implementation_version": "-",
+      "status": "planned",
+      "notes": "Hardware providers use the adopted TIME ABI; implementation version begins with the first qualified provider"
+    },
+    {
+      "component": "Extended Services RSX",
+      "identity": "BetterCP/M extended-services namespace",
+      "interface_version": "-",
+      "implementation_version": "-",
+      "status": "planned",
+      "notes": "Assign separate API and implementation versions when completed"
+    }
+  ]
+}

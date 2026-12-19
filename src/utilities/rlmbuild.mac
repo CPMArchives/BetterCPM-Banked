@@ -1,0 +1,462 @@
+; ********************************************************************************
+; *                     BetterCP/M CCP RLM Builder                              *
+; *                                                                              *
+; * Constructs CCP.RLM from three native absolute CCP links at BB00H, BC01H,    *
+; * and BD37H. A word is relocatable only when the alternate images equal the   *
+; * base word plus 0101H and 0237H respectively.                                *
+; ********************************************************************************
+
+        INCLUDE layout.inc
+        INCLUDE profile.inc
+        INCLUDE ccpmeta.inc
+        ASEG
+        ORG     0100H
+BDOS    EQU     5
+BASEBUF EQU     04000H
+ALTBUF  EQU     05800H
+CHKBUF  EQU     07000H
+HEADER  EQU     08800H
+HDRSIZE EQU     1024
+LINKBASE EQU    0BB00H
+
+; ================================================================================
+; =                    Linked Image Load and Relocation Scan                     =
+; =                                                                              =
+; = Loads the three independently linked CCP images and compares corresponding words =
+; = to identify the relocation set proven by both alternate origins.             =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Input Image Setup
+; -------------------------------------------------------------------------------
+
+START:  CALL    UV_CHECK
+        IF BP_CHECKED EQ 1
+        LD SP,03F00H
+        LD DE,P12NO
+        LD C,9
+        CALL 5
+        JP 0
+        ENDIF
+        IF CCP_SIZE GT 6144
+        ERROR 'CCP exceeds native input slot'
+        ENDIF
+        IF CCP_RELOCS GT (CCP_HEADERS*512-16)/2
+        ERROR 'CCP fixups exceed header'
+        ENDIF
+        LD      HL,(6)                  ; include all three images and RLM header
+        LD      DE,HEADER+HDRSIZE
+        OR      A
+        SBC     HL,DE
+        JR      NC,STARTMEM
+        LD      DE,NOMEM
+        CALL    PRINT
+        RET                             ; retain caller stack on rejection
+NOMEM:  DB      'RLMBUILD: insufficient active TPA.',13,10,'$'
+STARTMEM:
+        LD      SP,03F00H               ; enter CCP relocatable-module builder
+        LD      DE,BANNER
+        CALL    PRINT
+        LD      HL,BASEBUF
+        LD      DE,BASEBUF+1
+        LD      BC,04BFFH
+        XOR     A
+        LD      (HL),A
+        LDIR
+        LD      DE,BASEFCB
+        LD      HL,BASEBUF
+        CALL    LOAD
+        JP      NZ,FAIL
+        LD      DE,ALTFCB
+        LD      HL,ALTBUF
+        CALL    LOAD
+        JP      NZ,FAIL
+        LD      DE,CHKFCB
+        LD      HL,CHKBUF
+        CALL    LOAD
+        JP      NZ,FAIL
+
+        LD      HL,HEADER
+        LD      DE,HEADER+1
+        LD      BC,HDRSIZE-1
+        XOR     A
+        LD      (HL),A
+        LDIR
+        LD      HL,MAGIC
+        LD      DE,HEADER
+        LD      BC,16
+        LDIR
+        XOR     A
+        LD      (OFFSET),A
+        LD      (OFFSET+1),A
+        LD      (RELOCS),A
+        LD      (RELOCS+1),A
+
+; ================================================================================
+; =                             Relocation Detection                             =
+; =                                                                              =
+; = Scans the linked images word by word, records offsets whose alternate values match =
+; = both expected origin deltas, and rejects relocation-table overflow.          =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Three-Origin Word Comparison
+; -------------------------------------------------------------------------------
+
+SCAN:   LD      HL,(OFFSET)             ; scan linked images for relocation words
+        LD      DE,CCP_SIZE-1
+        OR      A
+        SBC     HL,DE
+        JR      NC,SCANDONE
+        LD      HL,BASEBUF
+        LD      DE,(OFFSET)
+        ADD     HL,DE
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        LD      (OLDWORD),DE
+        LD      HL,00101H
+        ADD     HL,DE
+        LD      (EXPECT),HL
+        LD      HL,ALTBUF
+        LD      DE,(OFFSET)
+        ADD     HL,DE
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        LD      HL,(EXPECT)
+        OR      A
+        SBC     HL,DE
+        JR      NZ,SCANNEXT
+        LD      DE,(OLDWORD)
+        LD      HL,00237H
+        ADD     HL,DE
+        LD      (EXPECT),HL
+        LD      HL,CHKBUF
+        LD      DE,(OFFSET)
+        ADD     HL,DE
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        LD      HL,(EXPECT)
+        OR      A
+        SBC     HL,DE
+        JR      NZ,SCANNEXT
+        LD      HL,(RELOCS)
+        LD      DE,CCP_RELOCS
+        OR      A
+        SBC     HL,DE
+        JP      NC,RELOCBAD
+        LD      HL,(RELOCS)
+        ADD     HL,HL
+        LD      DE,HEADER+16
+        ADD     HL,DE
+        LD      DE,(OFFSET)
+        LD      (HL),E
+        INC     HL
+        LD      (HL),D
+        LD      HL,(RELOCS)
+        INC     HL
+        LD      (RELOCS),HL
+
+SCANNEXT:                               ; advance relocation scan
+        LD      HL,(OFFSET)
+        INC     HL
+        LD      (OFFSET),HL
+        JR      SCAN
+
+SCANDONE:                               ; finish relocation scan
+        LD      HL,(RELOCS)
+        LD      DE,CCP_RELOCS
+        OR      A
+        SBC     HL,DE
+        JP      NZ,RELOCBAD
+        LD      DE,00101H
+        CALL    REBASE
+        LD      HL,BASEBUF
+        LD      DE,ALTBUF
+        CALL    COMPARE
+        JP      NZ,RELOCBAD
+        LD      DE,00136H
+        CALL    REBASE
+        LD      HL,BASEBUF
+        LD      DE,CHKBUF
+        CALL    COMPARE
+        JP      NZ,RELOCBAD
+        LD      DE,0FDC9H
+        CALL    REBASE                  ; restore canonical BB00H payload
+        LD      HL,BASEBUF+CCP_SIZE
+        LD      DE,BASEBUF+CCP_SIZE+1
+        LD      BC,CCP_RECORDS*128-CCP_SIZE
+        LD      A,B
+        OR      C
+        JR      Z,PADDONE
+        DEC     BC
+        XOR     A
+        LD      (HL),A
+        LD      A,B
+        OR      C
+        JR      Z,PADDONE
+        LDIR
+PADDONE:
+        LD      DE,OUTFCB
+        LD      C,19
+        CALL    BDOS
+        LD      DE,OUTFCB
+        LD      C,22
+        CALL    BDOS
+        INC     A
+        JP      Z,CREATEBAD
+        LD      HL,HEADER
+        LD      B,CCP_HEADERS*4
+        CALL    WRITE
+        JP      NZ,WRITEBAD
+        LD      HL,BASEBUF
+        LD      B,CCP_RECORDS
+        CALL    WRITE
+        JP      NZ,WRITEBAD
+        LD      DE,OUTFCB
+        LD      C,16
+        CALL    BDOS
+        INC     A
+        JP      Z,CLOSEBAD
+        LD      DE,DONE
+        CALL    PRINT
+        JP      0
+
+ ; Apply the discovered table, then compare every byte, including constants.
+REBASE: LD      (DELTA),DE
+        LD      IX,HEADER+16
+        LD      BC,CCP_RELOCS
+        LD      A,B
+        OR      C
+        RET     Z
+REBASELP:
+        PUSH    BC
+        LD      E,(IX+0)
+        LD      D,(IX+1)
+        LD      HL,BASEBUF
+        ADD     HL,DE
+        PUSH    HL
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        LD      HL,(DELTA)
+        ADD     HL,DE
+        EX      DE,HL
+        POP     HL
+        LD      (HL),E
+        INC     HL
+        LD      (HL),D
+        INC     IX
+        INC     IX
+        POP     BC
+        DEC     BC
+        LD      A,B
+        OR      C
+        JR      NZ,REBASELP
+        RET
+COMPARE:LD      BC,CCP_SIZE
+COMPARELP:
+        LD      A,(DE)
+        CP      (HL)
+        RET     NZ
+        INC     HL
+        INC     DE
+        DEC     BC
+        LD      A,B
+        OR      C
+        JR      NZ,COMPARELP
+        RET
+DELTA:  DW      0
+
+  ; DE=FCB, HL=destination. Require exactly CCP_RECORDS records.
+
+; ================================================================================
+; =                              Linked Image Input                              =
+; =                                                                              =
+; = Loads one absolute CCP image through CP/M file services and requires exactly the =
+; = configured CCP record count.                                                 =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Exact-Length Image Load
+; -------------------------------------------------------------------------------
+
+LOAD:   LD      (CURFCB),DE             ; load one linked CCP image
+        LD      (CURPTR),HL
+        LD      C,15
+        CALL    BDOS
+        INC     A
+        JR      Z,LOADMISS
+        XOR     A
+        LD      (COUNT),A
+
+LOADLP: LD      A,(COUNT)               ; read next linked-image record
+        CP      CCP_RECORDS+1
+        JR      NC,LOADBAD
+        LD      DE,(CURPTR)
+        LD      A,(COUNT)
+        CP      CCP_RECORDS
+        JR      NZ,LOADDMA
+        LD      DE,HEADER            ; extra-record probe never crosses a slot
+LOADDMA:LD      C,26
+        CALL    BDOS
+        LD      DE,(CURFCB)
+        LD      C,20
+        CALL    BDOS
+        OR      A
+        JR      NZ,LOADEOF
+        LD      HL,(CURPTR)
+        LD      DE,128
+        ADD     HL,DE
+        LD      (CURPTR),HL
+        LD      HL,COUNT
+        INC     (HL)
+        JR      LOADLP
+
+LOADEOF:CP      1                       ; finish exact-length input
+        JR      NZ,LOADBAD
+        LD      A,(COUNT)
+        CP      CCP_RECORDS
+        JR      NZ,LOADBAD
+        XOR     A
+        JR      LOADCLOSE
+
+LOADMISS:LD     A,1                     ; no open FCB to close
+        OR      A
+        RET
+
+LOADBAD:LD      A,2                     ; report linked-image read failure
+
+LOADCLOSE:                              ; handle linked-image close failure
+        PUSH    AF
+        LD      DE,(CURFCB)
+        LD      C,16
+        CALL    BDOS
+        INC     A
+        JR      NZ,LDCLOSED
+        POP     AF
+        LD      A,2
+        OR      A
+        RET
+LDCLOSED:
+        POP     AF
+        OR      A
+        RET
+
+  ; HL=source, B=record count.
+
+; ================================================================================
+; =                              RLM Carrier Output                              =
+; =                                                                              =
+; = Creates CCP.RLM and writes its carrier header, base payload, and relocation data, =
+; = reporting create, write, close, or relocation-capacity failures.             =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Carrier Write
+; -------------------------------------------------------------------------------
+
+WRITE:  PUSH    BC                      ; write CCP.RLM output
+        PUSH    HL
+        EX      DE,HL
+        LD      C,26
+        CALL    BDOS
+        LD      DE,OUTFCB
+        LD      C,21
+        CALL    BDOS
+        POP     HL
+        POP     BC
+        OR      A
+        RET     NZ
+        LD      DE,128
+        ADD     HL,DE
+        DJNZ    WRITE
+        XOR     A
+        RET
+
+RELOCBAD:LD     A,3                     ; report relocation-table overflow
+        JR      FAIL
+
+CREATEBAD:LD    A,4                     ; report output-create failure
+        JR      FAIL
+
+WRITEBAD:LD     A,5                     ; report output-write failure
+        JR      FAIL
+
+CLOSEBAD:LD     A,6                     ; report output-close failure
+
+FAIL:   PUSH    AF                      ; return build failure
+        LD      DE,ERRMSG
+        CALL    PRINT
+        POP     AF
+        CALL    HEXBYTE
+        LD      DE,CRLF
+        CALL    PRINT
+        JP      0
+
+; ================================================================================
+; =                             Builder Diagnostics                              =
+; =                                                                              =
+; = Provides message and hexadecimal output used by the native RLM build utility. =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Messages and Hex Output
+; -------------------------------------------------------------------------------
+
+PRINT:  LD      C,9                     ; print $-terminated message
+        JP      BDOS
+
+HEXBYTE:PUSH    AF                      ; print byte as hexadecimal
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL    HEXDIG
+        POP     AF
+
+HEXDIG: AND     0FH                     ; convert hexadecimal digit
+        ADD     A,'0'
+        CP      '9'+1
+        JR      C,HEXOUT
+        ADD     A,7
+
+HEXOUT: LD      E,A                     ; emit hexadecimal digit
+        LD      C,2
+        JP      BDOS
+
+BANNER: DB      'BetterCP/M CCP relocation builder',13,10,'$' ; builder banner
+DONE:   DB      'CCP.RLM created and verified.',13,10,'$' ; success message
+ERRMSG: DB      'RLMBUILD failed; status $' ; generic error prefix
+CRLF:   DB      13,10,'$'               ; newline string
+
+; ================================================================================
+; =                        Builder Data and Working State                        =
+; =                                                                              =
+; = Defines carrier magic, input/output FCBs, current pointers, counters, relocation =
+; = state, and comparison scratch used by the builder.                           =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Files and Build State
+; -------------------------------------------------------------------------------
+
+MAGIC:  DB      'BCM1',1,CCP_HEADERS              ; RLM carrier magic
+        DW      LINKBASE,CCP_SIZE,CCP_ALLOC,0,CCP_RELOCS
+
+BASEFCB:DB 0,'CCPBASE BIN',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 ; BB00H-linked CCP input FCB
+
+ALTFCB: DB 0,'CCPALT  BIN',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 ; BC01H-linked CCP input FCB
+CHKFCB: DB 0,'CCPCHK  BIN',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 ; BD37H-linked CCP input FCB
+OUTFCB: DB 0,'CCP     RLM',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 ; CCP.RLM output FCB
+CURFCB: DW 0                            ; current input FCB pointer
+CURPTR: DW 0                            ; current input destination
+COUNT:  DB 0                            ; record counter
+OFFSET: DW 0                            ; current scan offset
+RELOCS: DW 0                            ; relocation entry count
+
+OLDWORD:DW 0                            ; base linked word
+
+EXPECT: DW 0                            ; expected alternate linked word
+; @utility-version RLMBUILD@
+
+        IF BP_CHECKED EQ 1
+P12NO: DB 'Native packaging tool unavailable in checked cpmsim build.',13,10,'$'
+        ENDIF
+        END

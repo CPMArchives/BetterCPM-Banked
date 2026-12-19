@@ -1,0 +1,98 @@
+        INCLUDE layout.inc
+        INCLUDE bootfmt.inc
+
+; ********************************************************************************
+; *                       z80pack CPMSIM First-Record Boot                       *
+; *                                                                              *
+; * CPMSIM loads exactly one 128-byte record at address zero. This bootstrap     *
+; * fetches the packed BetterCP/M resident image and then transfers control to   *
+; * the ordinary BIOS BOOT entry.                                                *
+; ********************************************************************************
+
+        ASEG
+        ORG 0
+        DI
+  ; Keep the bootstrap stack above page zero.  ZB_MAP occupies the end of the
+  ; first record, so the former 0080H stack destroyed its final entries.
+        LD SP,0100H
+        XOR A
+        OUT (10),A
+  ; During bootstrap, present the raw image as 128-byte slots. The full BIOS
+  ; installs the selected physical geometry after the resident image is loaded.
+        OUT (18),A
+        LD A,ZB_TRACKS
+        OUT (19),A
+        LD A,2
+        OUT (18),A
+        LD A,ZB_SLOTS
+        OUT (19),A
+        LD HL,LY_SYS
+        LD DE,8                         ; D remains zero throughout bootstrap
+        LD B,52
+
+; ================================================================================
+; =                         Resident Image Bootstrap                            =
+; =                                                                              =
+; = Reads the packed resident image as 128-byte bootstrap slots, advances the    =
+; = destination through memory, and enters BIOS BOOT after the image is loaded.  =
+; ================================================================================
+
+ZB_NEXT:                                ; load next resident-image record
+        LD A,E
+        LD C,D
+
+ZB_DIV: CP ZB_SLOTS                     ; divide record number by sectors per track
+        JR C,ZB_POS
+        SUB ZB_SLOTS
+        INC C
+        JR ZB_DIV
+
+ZB_POS: PUSH DE                         ; position and read resident-image record
+        PUSH HL
+        LD E,A
+        LD HL,ZB_MAP
+        ADD HL,DE
+        LD A,(HL)
+        POP HL
+        POP DE
+        INC A
+        OUT (12),A
+        LD A,C
+        OUT (11),A
+        LD A,L
+        OUT (15),A
+        LD A,H
+        OUT (16),A
+        XOR A
+        OUT (13),A
+        IN A,(14)
+        OR A
+        JR NZ,ZB_FAIL
+        LD A,L
+        ADD A,128
+        LD L,A
+        JR NC,ZB_ADV
+        INC H
+
+ZB_ADV: INC E                           ; advance resident-image destination
+        DJNZ ZB_NEXT
+  ; Cold reconstruction must not interpret bootstrap bytes at 0048H as
+  ; interrupted-lookup state and restore the byte at 0046H as a saved user.
+  ; Clear only after the last read: page zero still holds executing boot code.
+        XOR A
+        LD (0048H),A
+        JP LY_BIOS
+
+ZB_FAIL:LD A,'!'                        ; halt after bootstrap read failure
+        OUT (1),A
+  ; Interrupts remain disabled and CPMSIM has no bootstrap NMI source.
+  ; This terminal HALT needs no restart loop; retain the 128-byte boot limit.
+        HALT
+
+; -------------------------------------------------------------------------------
+; Bootstrap Disk Mapping
+; -------------------------------------------------------------------------------
+
+ZB_MAP:                                 ; bootstrap disk mapping table
+        DB ZB_MAP_BYTES
+        END

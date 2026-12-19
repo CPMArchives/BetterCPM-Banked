@@ -1,0 +1,642 @@
+; ********************************************************************************
+; *                    BetterCP/M Protected-System Builder                       *
+; *                                                                              *
+; * Composes canonical SYSTEM.SYS from newly assembled BetterCP/M binaries. The  *
+; * 20 KiB TRS-80 protected-system package zero-fills unused space, enforces     *
+; * fixed component capacities, and is reopened and verified record by record.   *
+; ********************************************************************************
+
+        INCLUDE layout.inc
+        INCLUDE profile.inc
+        INCLUDE sysmeta.inc
+        ASEG
+        ORG     0100H
+BDOS    EQU     5
+BUFFER  EQU     04000H
+SYSRECS EQU     160                     ; 20 KiB / 128
+SYSBASE EQU     LY_SYS
+
+; ================================================================================
+; =                           System Component Packing                           =
+; =                                                                              =
+; = Walks the canonical component table and loads each native build product into its =
+; = fixed SYSTEM.SYS destination while enforcing assigned record capacity.       =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Component Table Walk
+; -------------------------------------------------------------------------------
+
+START:  CALL    UV_CHECK
+        IF BP_CHECKED EQ 1
+        LD SP,03F00H
+        LD DE,P12NO
+        LD C,9
+        CALL 5
+        JP 0
+        ENDIF
+        LD      HL,(6)                  ; active gateway is the exclusive TPA end
+        LD      DE,BUFFER+SYSRECS*128
+        OR      A
+        SBC     HL,DE
+        JR      NC,STARTMEM
+        LD      DE,NOMEM
+        CALL    PRINT
+        RET                             ; retain caller stack on rejection
+NOMEM:  DB      'SYSBUILD: insufficient active TPA.',13,10,'$'
+STARTMEM:
+        LD      SP,03F00H               ; enter protected-system builder
+        LD      DE,BANNER
+        CALL    PRINT
+        LD      HL,BUFFER
+        LD      DE,BUFFER+1
+        LD      BC,SYSRECS*128-1
+        XOR     A
+        LD      (HL),A
+        LDIR
+        LD      HL,PARTS
+
+NEXT:   LD      A,(HL)                  ; process next system component
+        OR      A
+        JP      Z,WRITEOUT
+        INC     HL
+        LD      (CURFCB),HL
+        LD      DE,36
+        ADD     HL,DE
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        INC     HL
+        LD      (CURDST),DE
+        LD      C,(HL)
+        INC     HL
+        LD      B,(HL)
+        INC     HL
+        LD      (CURCAP),BC
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        INC     HL
+        LD      (CURSIZE),DE
+        LD      (NEXTPART),HL
+        CALL    LOADPART
+        JP      NZ,FAIL
+        LD      HL,(NEXTPART)
+        JR      NEXT
+
+  ; Table entry: conventional 36-byte FCB, destination, capacity in records.
+
+; ================================================================================
+; =                             Component File Input                             =
+; =                                                                              =
+; = Reads one component through CP/M file services, requires it to fit its assigned =
+; = region, and reports missing/read/close failures.                             =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Open and Read Component
+; -------------------------------------------------------------------------------
+
+LOADPART:                               ; load one component file
+        LD      DE,(CURFCB)
+        LD      C,15
+        CALL    BDOS
+        INC     A
+        JP      Z,MISSING
+        XOR     A
+        LD      (COUNT),A
+        LD      (COUNT+1),A
+
+READLP: LD      HL,(COUNT)              ; read next component record
+        LD      DE,(CURCAP)
+        OR      A
+        SBC     HL,DE
+        JR      NC,FULLCHK
+        LD      HL,(CURDST)
+        LD      DE,(COUNT)
+        SLA     E
+        RL      D
+        SLA     E
+        RL      D
+        SLA     E
+        RL      D
+        SLA     E
+        RL      D
+        SLA     E
+        RL      D
+        SLA     E
+        RL      D
+        SLA     E
+        RL      D
+        ADD     HL,DE
+        EX      DE,HL
+        LD      C,26
+        CALL    BDOS
+        LD      DE,(CURFCB)
+        LD      C,20
+        CALL    BDOS
+        OR      A
+        JR      NZ,READEOF
+        LD      HL,(COUNT)
+        INC     HL
+        LD      (COUNT),HL
+        JR      READLP
+
+READEOF:                                ; finish component at EOF
+        CP      1
+        JR      NZ,READBAD
+        LD      HL,(COUNT)
+        LD      A,H
+        OR      L
+        JR      Z,MISSING
+        JR      CLOSEOK
+
+; -------------------------------------------------------------------------------
+; Capacity and Close
+; -------------------------------------------------------------------------------
+
+FULLCHK:                                ; check component capacity
+        LD      DE,SCRATCH
+        LD      C,26
+        CALL    BDOS
+        LD      DE,(CURFCB)
+        LD      C,20
+        CALL    BDOS
+        CP      1
+        JR      Z,CLOSEOK
+        LD      A,3
+        JR      CLOSEERR
+
+CLOSEOK:                                ; accept component close
+        XOR     A
+
+CLOSEERR:                               ; handle component close failure
+        PUSH    AF
+        LD      DE,(CURFCB)
+        LD      C,16
+        CALL    BDOS
+        POP     AF
+        OR      A
+        RET     NZ
+  ; CP/M records contain linker fill beyond the measured component bytes.
+  ; Remove only that padding; the package contract requires zero-filled slack.
+        LD      HL,(CURCAP)
+        ADD     HL,HL
+        ADD     HL,HL
+        ADD     HL,HL
+        ADD     HL,HL
+        ADD     HL,HL
+        ADD     HL,HL
+        ADD     HL,HL
+        LD      DE,(CURSIZE)
+        OR      A
+        SBC     HL,DE
+        RET     Z
+        LD      B,H
+        LD      C,L
+        LD      HL,(CURDST)
+        ADD     HL,DE
+        XOR     A
+        LD      (HL),A
+        DEC     BC
+        LD      A,B
+        OR      C
+        RET     Z
+        LD      D,H
+        LD      E,L
+        INC     DE
+        LDIR
+        XOR     A
+        RET
+
+MISSING:                                ; report missing component
+        LD      A,1
+        OR      A
+        RET
+
+READBAD:                                ; report component read failure
+        LD      A,2
+        JR      CLOSEERR
+
+; ================================================================================
+; =                              SYSTEM.SYS Output                               =
+; =                                                                              =
+; = Creates and writes the complete protected-system package from the assembled in-memory =
+; = image.                                                                       =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Package Write
+; -------------------------------------------------------------------------------
+
+WRITEOUT:                               ; write SYSTEM.SYS package
+        CALL    FINALIZE
+        JP      NZ,FAIL
+        CALL    MAKEHEADER
+        JP      NZ,FAIL
+        LD      DE,OUTFCB
+        LD      C,19
+        CALL    BDOS
+        LD      DE,OUTFCB
+        LD      C,22
+        CALL    BDOS
+        INC     A
+        JP      Z,CREATEBAD
+        LD      DE,HEADER
+        LD      C,26
+        CALL    BDOS
+        LD      DE,OUTFCB
+        LD      C,21
+        CALL    BDOS
+        OR      A
+        JP      NZ,WRITEBAD
+        LD      HL,BUFFER
+        LD      B,SYSRECS
+
+WRLP:   PUSH    BC                      ; write next package record
+        PUSH    HL
+        EX      DE,HL
+        LD      C,26
+        CALL    BDOS
+        LD      DE,OUTFCB
+        LD      C,21
+        CALL    BDOS
+        POP     HL
+        POP     BC
+        OR      A
+        JP      NZ,WRITEBAD
+        LD      DE,128
+        ADD     HL,DE
+        DJNZ    WRLP
+        LD      DE,OUTFCB
+        LD      C,16
+        CALL    BDOS
+        INC     A
+        JP      Z,CLOSEBAD
+        CALL    VERIFY
+        JP      NZ,FAIL
+        LD      DE,DONE
+        CALL    PRINT
+        JP      0
+
+; ================================================================================
+; =                             Output Verification                              =
+; =                                                                              =
+; = Reopens SYSTEM.SYS, validates its header, compares every record against the in-memory =
+; = package, and rejects mismatches or unexpected extra data.                    =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Reopen and Compare
+; -------------------------------------------------------------------------------
+
+VERIFY: LD      HL,OUTFCB+12            ; verify completed SYSTEM.SYS
+        LD      B,24
+        XOR     A
+
+VFCLR:  LD      (HL),A                  ; clear verification FCB
+        INC     HL
+        DJNZ    VFCLR
+        LD      DE,OUTFCB
+        LD      C,15
+        CALL    BDOS
+        INC     A
+        JP      Z,VERIFYBAD
+        LD      DE,SCRATCH
+        LD      C,26
+        CALL    BDOS
+        LD      DE,OUTFCB
+        LD      C,20
+        CALL    BDOS
+        OR      A
+        JP      NZ,VERIFYBAD
+        LD      HL,HEADER
+        LD      DE,SCRATCH
+        LD      B,128
+
+VFHDR:  LD      A,(DE)                  ; verify package header
+        CP      (HL)
+        JP      NZ,VERIFYBAD
+        INC     DE
+        INC     HL
+        DJNZ    VFHDR
+        LD      HL,BUFFER
+        LD      B,SYSRECS
+
+VFLP:   PUSH    BC                      ; read next verification record
+        PUSH    HL
+        LD      DE,SCRATCH
+        LD      C,26
+        CALL    BDOS
+        LD      DE,OUTFCB
+        LD      C,20
+        CALL    BDOS
+        OR      A
+        JR      NZ,VFIO
+        POP     HL
+        PUSH    HL
+        LD      DE,SCRATCH
+        LD      B,128
+
+VFCMP:  LD      A,(DE)                  ; compare verification record
+        CP      (HL)
+        JR      NZ,VFMISMATCH
+        INC     DE
+        INC     HL
+        DJNZ    VFCMP
+        POP     HL
+        POP     BC
+        LD      DE,128
+        ADD     HL,DE
+        DJNZ    VFLP
+        LD      DE,OUTFCB
+        LD      C,20
+        CALL    BDOS
+        CP      1
+        JR      NZ,VFEXTRA
+        LD      DE,OUTFCB
+        LD      C,16
+        CALL    BDOS
+        XOR     A
+        RET
+
+  ; The selector shares the last 92 bytes of the reloader carrier. Resident
+  ; overlay carriers end with the live system gateway jump, just as the host
+  ; composer constructs them.
+
+; ================================================================================
+; =                         Overlay Carrier Finalization                         =
+; =                                                                              =
+; = Finishes shared reloader/selector and resident overlay carrier tails with the live =
+; = system gateway jump required by the runtime loaders.                         =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Carrier Tail Finalization
+; -------------------------------------------------------------------------------
+
+FINALIZE:                               ; finalize overlay carriers
+        LD      HL,STARTDEF
+        LD      DE,BUFFER+128
+        LD      BC,256
+        LDIR                            ; install canonical disabled startup record
+        LD      HL,BDOSJUMP
+        LD      DE,BUFFER+9728+1021
+        LD      BC,3
+        LDIR
+        LD      HL,BDOSJUMP
+        LD      DE,BUFFER+11776+1021
+        LD      BC,3
+        LDIR
+        LD      HL,BDOSJUMP
+        LD      DE,BUFFER+12800+1021
+        LD      BC,3
+        LDIR
+        XOR     A
+        RET
+
+VFIO:   POP     HL                      ; advance finalization record
+        POP     BC
+        LD      A,5
+        OR      A
+        RET
+
+VFMISMATCH:                             ; report verification mismatch
+        POP     HL
+        POP     BC
+        LD      A,6
+        OR      A
+        RET
+
+VFEXTRA:LD      A,7                     ; report extra output data
+        OR      A
+        RET
+
+VERIFYBAD:                              ; report verification failure
+        LD      A,4
+        OR      A
+        RET
+
+  ; Find the built resident's disk ABI descriptor and copy its A: binding into
+  ; the package header. This makes SYSTEM.SYS self-describing; SYSGEN need not
+  ; assume that the running system and newly built system use the same format.
+
+; ================================================================================
+; =                         Package Header Construction                          =
+; =                                                                              =
+; = Finds the built resident disk-ABI descriptor and copies its drive-A binding into =
+; = the package header so SYSGEN need not assume the running system's format.    =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Disk-ABI Header Scan
+; -------------------------------------------------------------------------------
+
+MAKEHEADER:                             ; build package header
+        LD      HL,BUFFER+1024
+        LD      BC,52*128-12
+
+MHSCAN: LD      A,(HL)                  ; scan resident image for disk ABI
+        CP      'B'
+        JR      NZ,MHNEXT
+        INC     HL
+        LD      A,(HL)
+        CP      'D'
+        JR      NZ,MHBACK1
+        INC     HL
+        LD      A,(HL)
+        CP      'C'
+        JR      NZ,MHBACK2
+        INC     HL
+        LD      A,(HL)
+        CP      'F'
+        JR      NZ,MHBACK3
+        DEC     HL
+        DEC     HL
+        DEC     HL
+        PUSH    HL
+        LD      DE,10
+        ADD     HL,DE
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)                  ; absolute address of logical-record table
+        EX      DE,HL
+        LD      DE,SYSBASE
+        OR      A
+        SBC     HL,DE
+        LD      DE,BUFFER+1024+16
+        ADD     HL,DE                   ; first binding follows A:'s 16-byte DPH
+        LD      DE,HEADER+16
+        LD      BC,64
+        LDIR
+        POP     HL
+        XOR     A
+        RET
+
+MHBACK3:DEC     HL                      ; backtrack three bytes
+
+MHBACK2:DEC     HL                      ; backtrack two bytes
+
+MHBACK1:DEC     HL                      ; backtrack one byte
+
+MHNEXT:INC     HL                       ; advance header scan
+        DEC     BC
+        LD      A,B
+        OR      C
+        JR      NZ,MHSCAN
+        LD      A,11
+        OR      A
+        RET
+
+CREATEBAD:LD    A,8                     ; report output-create failure
+        JR      FAIL
+
+WRITEBAD:LD     A,9                     ; report output-write failure
+        JR      FAIL
+
+CLOSEBAD:LD     A,10                    ; report output-close failure
+
+FAIL:   PUSH    AF                      ; return build failure
+        LD      DE,ERRMSG
+        CALL    PRINT
+        POP     AF
+        CALL    HEXBYTE
+        LD      DE,CRLF
+        CALL    PRINT
+        JP      0
+
+; ================================================================================
+; =                             Builder Diagnostics                              =
+; =                                                                              =
+; = Provides message and hexadecimal output for native build failures and status. =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Messages and Hex Output
+; -------------------------------------------------------------------------------
+
+PRINT:  LD      C,9                     ; print $-terminated message
+        JP      BDOS
+
+HEXBYTE:PUSH    AF                      ; print byte as hexadecimal
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL    HEXDIG
+        POP     AF
+
+HEXDIG: AND     0FH                     ; convert hexadecimal digit
+        ADD     A,'0'
+        CP      '9'+1
+        JR      C,HEXOUT
+        ADD     A,7
+
+HEXOUT: LD      E,A                     ; emit hexadecimal digit
+        LD      C,2
+        JP      BDOS
+
+BANNER: DB      'BetterCP/M system builder',13,10,'$' ; builder banner
+DONE:   DB      'SYSTEM.SYS created and verified (161 records).',13,10,'$' ; success message
+ERRMSG: DB      'SYSBUILD failed; status $' ; generic error prefix
+CRLF:   DB      13,10,'$'               ; newline string
+
+  ; Keep these filenames stable: they are the native build-product ABI.
+
+; ================================================================================
+; =                      Component Table and Working State                       =
+; =                                                                              =
+; = Defines the stable native build-product filenames, package header, output FCB, =
+; = gateway template, component pointers, counters, and scratch buffer.          =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Native Component Table
+; -------------------------------------------------------------------------------
+
+PARTS:                                  ; system component table
+        DB 1
+        DB 0,'BOOT    BIN',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+        DW BUFFER
+        DW 4
+        DW BOOT_SIZE
+        DB 1
+        DB 0,'STAGE1  BIN',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+        DW BUFFER+512
+        DW 4
+        DW STAGE1_SIZE
+        DB 1
+        DB 0,'RESIDENTBIN',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+        DW BUFFER+1024
+        DW 52
+        DW RESIDENT_SIZE
+        DB 1
+        DB 0,'CCPRELODBIN',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+        DW BUFFER+7680
+        DW 8
+        DW CCPRELOD_SIZE
+        DB 1
+        DB 0,'RSXSEL  BIN',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+        DW BUFFER+8612
+        DW 1
+        DW RSXSEL_SIZE
+        DB 1
+        DB 0,'CONFIG  BIN',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+        DW BUFFER+8704
+        DW 8
+        DW CONFIG_SIZE
+        DB 1
+        DB 0,'RSXLOAD BIN',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+        DW BUFFER+9728
+        DW 8
+        DW RSXLOAD_SIZE
+        DB 1
+        DB 0,'PDSWORK BIN',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+        DW BUFFER+10752
+        DW 16
+        DW PDSWORK_SIZE
+        DB 1
+        DB 0,'RSXRESOLBIN',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+        DW BUFFER+12800
+        DW 8
+        DW RSXRESOL_SIZE
+        DB 1
+        DB 0,'CCP     RLM',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+        DW BUFFER+13824
+        DW 52
+        DW CCP_SIZE
+        DB 0
+
+; -------------------------------------------------------------------------------
+; Output Header and State
+; -------------------------------------------------------------------------------
+
+  ; A full 36-byte FCB is required: VERIFY clears bytes 12-35 before reopening.
+  ; Shortening this object overwrites the adjacent expected package header.
+OUTFCB: DB 0,'SYSTEM  SYS'               ; SYSTEM.SYS output FCB
+        REPT 24
+        DB 0
+        ENDM
+HEADER: DB 'BCSY',1,1                   ; SYSTEM.SYS package header
+        DW SYSRECS
+        DW SYSBASE
+        REPT 118
+        DB 0
+        ENDM
+
+BDOSJUMP:DB 0C3H,0BCH,0D6H              ; live gateway jump template
+
+  ; Version-1 startup record. The 16-bit little-endian word sum, including the
+  ; checksum word, is zero. CONFIG replaces this two-record default only after
+  ; validating the complete saved configuration.
+STARTDEF:
+; @startup-default@
+
+CURFCB: DW 0                            ; current component FCB pointer
+CURDST: DW 0                            ; current component destination
+CURCAP: DW 0                            ; current component capacity
+CURSIZE:DW 0                            ; measured component payload size
+
+NEXTPART:DW 0                           ; next component-table pointer
+
+COUNT:  DW 0                            ; record counter
+
+SCRATCH:DS 128                          ; component scratch buffer
+; @utility-version SYSBUILD@
+
+        IF BP_CHECKED EQ 1
+P12NO: DB 'Native packaging tool unavailable in checked cpmsim build.',13,10,'$'
+        ENDIF
+        END

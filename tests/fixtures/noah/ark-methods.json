@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "scope": "Production NOAH ARC methods 1-9 reading and native method-2/4/8 creation and update; reusable reader exposes bounded raw streams",
+  "reference_pins_sha256": "bec79cad8bfcbeb59bc6991915f0c41d87cc33783e812ebea194521eb0f786d2",
+  "methods": [
+    {
+      "id": 1,
+      "description": "stored, obsolete 25-byte header",
+      "header_bytes": 25,
+      "enumerate": true,
+      "raw_stored_read": true,
+      "decoded_read": true,
+      "integrity_test": true,
+      "encode": false
+    },
+    {
+      "id": 2,
+      "description": "stored",
+      "header_bytes": 29,
+      "enumerate": true,
+      "raw_stored_read": true,
+      "decoded_read": true,
+      "integrity_test": true,
+      "encode": true
+    },
+    {
+      "id": 3,
+      "description": "packed RLE",
+      "header_bytes": 29,
+      "enumerate": true,
+      "raw_stored_read": true,
+      "decoded_read": true,
+      "integrity_test": true,
+      "encode": false
+    },
+    {
+      "id": 4,
+      "description": "squeezed RLE/Huffman",
+      "header_bytes": 29,
+      "enumerate": true,
+      "raw_stored_read": true,
+      "decoded_read": true,
+      "integrity_test": true,
+      "encode": true
+    },
+    {
+      "id": 5,
+      "description": "crunched static LZW",
+      "header_bytes": 29,
+      "enumerate": true,
+      "raw_stored_read": true,
+      "decoded_read": true,
+      "integrity_test": true,
+      "encode": false,
+      "decode_workspace_bytes": 24576,
+      "decode_workspace_end_offset": 28672,
+      "dictionary": "4096-entry static hash table"
+    },
+    {
+      "id": 6,
+      "description": "crunched RLE/static LZW",
+      "header_bytes": 29,
+      "enumerate": true,
+      "raw_stored_read": true,
+      "decoded_read": true,
+      "integrity_test": true,
+      "encode": false,
+      "decode_workspace_bytes": 24576,
+      "decode_workspace_end_offset": 28672,
+      "dictionary": "4096-entry static hash table plus RLE"
+    },
+    {
+      "id": 7,
+      "description": "crunched ARC 4.6 hash variant",
+      "header_bytes": 29,
+      "enumerate": true,
+      "raw_stored_read": true,
+      "decoded_read": true,
+      "integrity_test": true,
+      "encode": false,
+      "decode_workspace_bytes": 24576,
+      "decode_workspace_end_offset": 28672,
+      "dictionary": "4096-entry ARC 4.6 hash table"
+    },
+    {
+      "id": 8,
+      "description": "crunched RLE/dynamic LZW",
+      "header_bytes": 29,
+      "enumerate": true,
+      "raw_stored_read": true,
+      "decoded_read": true,
+      "integrity_test": true,
+      "encode": true,
+      "decode_workspace_bytes": 24576,
+      "decode_workspace_end_offset": 28672,
+      "dictionary": "4096-entry dynamic dictionary plus RLE"
+    },
+    {
+      "id": 9,
+      "description": "squashed dynamic LZW",
+      "header_bytes": 29,
+      "enumerate": true,
+      "raw_stored_read": true,
+      "decoded_read": true,
+      "integrity_test": true,
+      "encode": false,
+      "decode_workspace_bytes": 24576,
+      "decode_workspace_end_offset": 28672,
+      "dictionary": "8192-entry 13-bit dynamic dictionary"
+    }
+  ],
+  "planned_native_selectors": {
+    "/SQ": {
+      "method": 4,
+      "implemented": true
+    },
+    "/CR": {
+      "method": 8,
+      "implemented": true
+    }
+  },
+  "unknown_method_policy": "reject AS_UNSUPPORTED; do not guess a header length",
+  "trailer_policy": {
+    "0": "exact end",
+    "1": "all trailing bytes 00h/1Ah",
+    "2": "opaque trailer: unvalidated; preserve complete physical suffix on ordinary updates, refuse COMPACT before staging"
+  },
+  "not_supported": [
+    "self-extracting prefixes or header resynchronization",
+    "encrypted/Spark high-bit methods",
+    "extended headers including methods 10/11/20+",
+    "date conversion",
+    "method 9 encoding; new CR output uses native method 8"
+  ]
+}

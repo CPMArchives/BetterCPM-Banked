@@ -1,0 +1,764 @@
+; Bank 2. Each successful admission consumes one fresh ordinal, page and
+; public gate until cold boot. Retiring a page never retargets a stale gate.
+; IX addresses a private record: page, references, pending callback, DMA,
+; argument, entry offset, code CRC, original carrier and deferred 128-byte copy.
+        ASEG
+        ORG 01000H
+STRIDE  EQU 264
+FIRST   EQU 032H
+        CP 4
+        JP Z,DIRECT
+        CP 17
+        JP Z,CHUNK
+        LD (OP),A
+        XOR A
+        LD (NITEMS),A
+        PUSH BC
+        PUSH DE
+        CALL VERIFY
+        POP DE
+        POP BC
+        JP NZ,BROKEN
+        LD A,(OP)
+        CP 16
+        JR NZ,NORMAL
+        XOR A
+        RET
+NORMAL: CP 18
+        JP NC,PACKAGE
+        CP 5
+        JP Z,PROJECT
+        CP 6
+        JP Z,SINGLE
+        CP 7
+        JP Z,SINGLE
+        CP 9
+        JP Z,SINGLE
+; B is the ordinal selected by the public gate or the last lookup.
+; An unqualified management request requires exactly one active leaf.
+        LD A,B
+        OR A
+        JR NZ,SELECTED
+        CALL SCAN
+        JP Z,ERROR
+        LD C,0
+ONLY:   LD A,(IX+0)
+        OR A
+        JR Z,SKIP
+        LD A,C
+        OR A
+        JP NZ,ERROR
+        LD A,(IX+0)
+        CALL ORDINAL
+        LD C,A
+SKIP:   CALL ADVANCE
+        DJNZ ONLY
+        LD A,C
+SELECTED:
+        OR A
+        JP Z,ERROR
+        LD C,A
+        LD A,(SERIAL)
+        CP C
+        JP C,ERROR
+        LD A,C
+        CALL LOCATE
+        LD A,(IX+0)
+        OR A
+        JP Z,ERROR
+        LD A,(OP)
+        CP 8
+        JP Z,REMOVE
+        CP 10
+        JR Z,HOLD
+        CP 11
+        JR Z,RELEASE
+        CP 12
+        JR Z,QUEUE
+        CP 13
+        JR Z,DELIVER
+        CP 14
+        JR Z,SUBMIT
+        CP 15
+        JP NZ,ERROR
+        LD A,(IX+3)
+        OR A
+        JP Z,ERROR
+        CALL BUFFER
+        EX DE,HL
+        LD A,(IX+0)
+        CALL STATEPTR
+        EX DE,HL
+        LD BC,128
+        LDIR
+        LD (IX+3),0
+        JR COMMIT
+SUBMIT: LD A,(IX+3)
+        OR A
+        JP NZ,ERROR
+        CALL BUFFER
+        EX DE,HL
+        LD HL,WINDOW
+        LD BC,128
+        LDIR
+        LD (IX+3),1
+        JR COMMIT
+HOLD:   LD A,(IX+1)
+        CP 255
+        JP Z,ERROR
+        INC (IX+1)
+        JR COMMIT
+RELEASE:
+        LD A,(IX+1)
+        OR A
+        JP Z,ERROR
+        DEC (IX+1)
+        JR COMMIT
+QUEUE:  LD A,(IX+2)
+        OR A
+        JP NZ,ERROR
+        LD (IX+4),E
+        LD (IX+2),1
+        JR COMMIT
+DELIVER:
+        LD A,(IX+2)
+        OR A
+        JP Z,ERROR
+        LD (IX+2),0
+        CALL SEAL
+        LD E,(IX+4)
+INVOKE: LD H,(IX+0)
+        LD L,(IX+5)
+        LD D,0
+        CALL ENTER
+        PUSH HL
+        CALL VERIFY
+        POP HL
+        JP NZ,BROKEN
+        XOR A
+        RET
+ENTER:  JP (HL)
+COMMIT: CALL SEAL
+        XOR A
+        RET
+
+; Only an ordinary gate call arrives here. Bank 0 already checked the
+; grant. Management, callback delivery and warm return retain VERIFY.
+; B = ordinal, E = input. No scan, publication or directory mutation.
+DIRECT: LD A,(SERIAL)
+        CP 8
+        JP NC,BROKEN
+        CP B
+        JP C,ERROR
+        LD A,B
+        OR A
+        JP Z,ERROR
+        ; (ordinal - 1) * 264 = index * 256 + index * 8.
+        DEC A
+        LD B,A
+        ADD A,A
+        ADD A,A
+        ADD A,A
+        LD C,A
+        LD IX,SLOTS
+        ADD IX,BC
+        LD C,B
+        LD A,(IX+0)
+        OR A
+        JP Z,ERROR
+        ; Each ordinal has two possible base pages. Select the exact
+        ; one recorded by the original carrier size (offsets 60-61).
+        LD A,(IX+69)
+        OR A
+        JR NZ,D_WIDE
+        LD A,(IX+68)
+        CP 128
+        JP NZ,BROKEN
+        LD A,C
+        ADD A,FIRST
+        JR PAGEOK
+D_WIDE: CP 2
+        JP NZ,BROKEN
+        LD A,(IX+68)
+        OR A
+        JP NZ,BROKEN
+        LD A,C
+        ADD A,A
+        ADD A,C
+        ADD A,WIDE
+PAGEOK: CP (IX+0)
+        JP NZ,BROKEN
+        LD H,A
+        ; Entry must follow the fixed header and the saved imports.
+        LD A,(IX+58)
+        CP 6
+        JP NC,BROKEN
+        ADD A,A
+        ADD A,A
+        ADD A,A
+        ADD A,76
+        CP (IX+5)
+        JP NZ,BROKEN
+        LD L,A
+        LD D,0
+        CALL ENTER
+        XOR A
+        RET
+
+BUFFER: PUSH IX
+        POP HL
+        LD DE,136
+        ADD HL,DE
+        RET
+SCAN:   LD IX,SLOTS
+        LD A,(SERIAL)
+        LD B,A
+        OR A
+        RET
+ADVANCE:
+        PUSH DE
+        LD DE,STRIDE
+        ADD IX,DE
+        POP DE
+        RET
+LOCATE: LD IX,SLOTS
+        LD C,A
+FIND:   DEC C
+        RET Z
+        CALL ADVANCE
+        JR FIND
+
+; The 128-byte window fits seven 18-byte provider records and a head
+; link. Each active entry links back to the preceding active entry.
+; Publish in installation order by walking the slots in reverse.
+PROJECT:
+        LD HL,WINDOW
+        LD DE,WINDOW+1
+        LD BC,127
+        LD (HL),0
+        LDIR
+        LD HL,5
+        LD (WINDOW+126),HL
+        LD A,(SERIAL)
+        OR A
+        RET Z
+        LD B,A
+        LD IY,WINDOW
+        LD HL,PROJ+18
+        LD (BASE),HL
+PLOOP:  PUSH BC
+        LD A,B
+        CALL LOCATE
+        LD A,(IX+0)
+        OR A
+        JR Z,PNEXT
+        LD HL,(WINDOW+126)
+        LD (IY+0),L
+        LD (IY+1),H
+        LD HL,(BASE)
+        LD DE,8
+        ADD HL,DE
+        LD (IY+2),L
+        LD (IY+3),H
+        LD (WINDOW+126),HL
+        LD (IY+4),1
+        LD (IY+6),8
+        LD H,(IX+0)
+        LD L,66
+        PUSH IY
+        POP DE
+        EX DE,HL
+        LD BC,8
+        ADD HL,BC
+        EX DE,HL
+        LD BC,6
+        LDIR
+        INC L
+        INC L
+        LD A,(HL)
+        LD (IY+16),A
+        INC L
+        LD A,(HL)
+        LD (IY+17),A
+        LD A,(IX+0)
+        CALL ORDINAL
+        LD B,A
+        LD HL,GATE0
+        LD DE,7
+PGATE:  ADD HL,DE
+        DJNZ PGATE
+        LD DE,(BASE)
+        OR A
+        SBC HL,DE
+        LD (IY+14),L
+        LD (IY+15),H
+        LD HL,18
+        ADD HL,DE
+        LD (BASE),HL
+        LD DE,18
+        ADD IY,DE
+PNEXT:  POP BC
+        DJNZ PLOOP
+        XOR A
+        RET
+
+IDLE:   LD A,(IX+1)
+        OR (IX+2)
+        OR (IX+3)
+        RET NZ
+        LD H,(IX+0)
+        LD L,6
+        LD A,(HL)
+        XOR 1
+        RET
+REMOVE: CALL IDLE
+        JP NZ,ERROR
+        ; Verify the proposed registry without mutating its current owner.
+        LD A,(IX+0)
+        PUSH IX
+        CALL GRAPH
+        POP IX
+        JP NZ,ERROR
+        LD (IX+0),0
+        JP COMMIT
+
+; Name and service ID must each be unique across all live carriers.
+; A replacement must match both and preserve the original recipe.
+        INCLUDE rsx-package.inc
+
+LOAD:   LD A,(SERIAL)
+        CP 7
+        JP NC,ERROR
+        CALL CHECKFILE
+        JP NZ,ERROR
+        XOR A
+        LD (EXCLUDE),A
+        LD HL,IMAGE
+        CALL IMPORTS
+        JP NZ,ERROR
+        LD HL,0
+        LD (OLD),HL
+        CALL SCAN
+        JP Z,ADMIT
+COLLIDE:
+        LD A,(IX+0)
+        OR A
+        JP Z,CONTINUE
+        PUSH BC
+        LD H,A
+        LD L,8
+        LD DE,IMAGE+8
+        LD B,8
+        CALL MATCH
+        JR Z,SAMENAME
+        LD H,(IX+0)
+        LD L,66
+        LD DE,IMAGE+66
+        LD B,4
+        CALL MATCH
+        POP BC
+        JP Z,ERROR
+        JR CONTINUE
+SAMENAME:
+        POP BC
+        LD A,(OP)
+        CP 9
+        JP NZ,ERROR
+        CALL IDLE
+        JP NZ,ERROR
+        ; Do not replace a member twice in the same transaction.
+        LD A,(IX+0)
+        CALL ORDINAL
+        LD C,A
+        LD A,(NITEMS)
+        LD D,A
+        LD A,(SERIAL)
+        SUB D
+        CP C
+        JP C,ERROR
+        PUSH IX
+        POP HL
+        LD (OLD),HL
+        ; Compare all bytes at the old relocation, including any tail.
+        LD A,(IX+0)
+        LD C,A
+        LD A,(FILELEN+1)
+        OR A
+        LD A,C
+        JR Z,COMPACT
+        CP WIDE
+        JP C,ERROR
+        JR SAME
+COMPACT: CP WIDE
+        JP NC,ERROR
+SAME:   CALL RELOC
+        LD H,(IX+0)
+        LD L,0
+        LD DE,IMAGE
+        LD BC,(FILELEN)
+        CALL EQUAL
+        JP NZ,ERROR
+        ; Verified identity implies no further ID collisions.
+        LD A,(SERIAL)
+        INC A
+        CALL LOCATE
+        JR ADMIT
+CONTINUE:
+        CALL ADVANCE
+        DEC B
+        JP NZ,COLLIDE
+ADMIT:  LD HL,(OLD)
+        LD A,H
+        OR L
+        JR NZ,STAGE
+        LD A,(OP)
+        CP 9
+        JP Z,ERROR
+STAGE:  PUSH IX
+        POP HL
+        LD D,H
+        LD E,L
+        INC DE
+        LD (HL),0
+        LD BC,STRIDE-1
+        LDIR
+        CALL NEWPAGE
+        LD (IX+0),A
+        ; Keep the original prefix in the unpublished record.
+        PUSH IX
+        POP HL
+        LD DE,8
+        ADD HL,DE
+        EX DE,HL
+        LD HL,(FIXPTR)
+        LD BC,(RELATIVE)
+        LD (HL),C
+        INC HL
+        LD (HL),B
+        LD HL,IMAGE
+        LD BC,128
+        LDIR
+        LD A,(ENTRYOFF)
+        LD (IX+5),A
+        LD A,(IX+0)
+        CALL RELOC
+        LD D,(IX+0)
+        LD E,0
+        LD HL,IMAGE
+        LD BC,(FILELEN)
+        LDIR
+        LD HL,(OLD)
+        LD A,H
+        OR L
+        JR Z,ZERO
+        LD A,(HL)
+        CALL STATEPTR
+        LD BC,128
+        LDIR
+        JR PRECOMMIT
+ZERO:   XOR A
+        LD B,128
+FILL:   LD (DE),A
+        INC E
+        DJNZ FILL
+; Only the private candidate has changed. Check both halves before
+; retiring anything. SERIAL still excludes this record from the live CRC.
+PRECOMMIT:
+        LD H,(IX+0)
+        LD L,0
+        LD DE,IMAGE
+        LD BC,(FILELEN)
+        CALL EQUAL
+        JP NZ,ERROR
+        LD DE,(OLD)
+        LD A,D
+        OR E
+        LD B,128
+        JR Z,EMPTYDATA
+        LD A,(DE)
+        EX DE,HL
+        CALL STATEPTR
+        CALL MATCH
+        JP NZ,ERROR
+        JR CONFIRMED
+EMPTYDATA:
+        OR (HL)
+        INC HL
+        DJNZ EMPTYDATA
+        JP NZ,ERROR
+CONFIRMED:
+        LD A,(IX+0)
+        CALL PAGECRC
+        LD (IX+6),L
+        LD (IX+7),H
+        LD HL,(OLD)
+        LD A,H
+        OR L
+        JR Z,ACTIVATE
+        LD (HL),0
+ACTIVATE:
+        LD HL,SERIAL
+        INC (HL)
+        JP COMMIT
+
+; Two exact-length profiles. All fixed fields are checked, including
+; reserved bytes, export count, entry, stack, target binding and flags.
+CHECKFILE:
+        LD HL,IMAGE
+        LD DE,MAGIC
+        LD B,6
+        CALL MATCH
+        RET NZ
+        LD A,(OP)
+        CP 6
+        LD A,1
+        JR NZ,POLICY
+        LD A,3
+POLICY: CP (HL)
+        RET NZ
+        INC HL
+        LD A,(HL)
+        OR A
+        RET NZ
+        INC HL
+        LD B,8
+        CALL NAME
+        RET NZ
+        ; Every eight-byte import trades eight bytes of payload. The
+        ; expected high bytes in FIXED remain zero for both word fields.
+        LD A,(IMAGE+50)
+        CP 6
+        JP NC,ERROR
+        LD (WANTCOUNT),A
+        ADD A,A
+        ADD A,A
+        ADD A,A
+        ADD A,76
+        LD (ENTRYOFF),A
+        PUSH HL
+        LD E,A
+        LD D,0
+        LD HL,(FILELEN)
+        OR A
+        SBC HL,DE
+        LD (WANTSIZE),HL
+        POP HL
+        LD DE,FIXED
+        LD B,46
+        CALL MATCH
+        RET NZ
+        LD HL,IMAGE+66
+        LD B,4
+        CALL NAME
+        RET NZ
+        LD A,(HL)
+        OR A
+        JP Z,ERROR
+        LD HL,(IMAGE+72)
+        LD A,H
+        OR L
+        RET NZ
+        LD HL,IMAGE+66
+        LD DE,NDRID
+        LD B,4
+        CALL MATCH
+        JP Z,ERROR
+        LD HL,IMAGE+8
+        LD DE,NDRID
+        LD B,8
+        CALL MATCH
+        JP Z,ERROR
+        LD DE,(IMAGE+64)
+        LD HL,(WANTSIZE)
+        DEC HL
+        OR A
+        SBC HL,DE
+        JP C,ERROR
+        JP Z,ERROR
+        LD A,(ENTRYOFF)
+        LD H,IMAGE/256
+        LD L,A
+        ADD HL,DE
+        LD (FIXPTR),HL
+        LD E,(HL)
+        INC HL
+        LD D,(HL)
+        LD (RELATIVE),DE
+        LD HL,(WANTSIZE)
+        LD BC,128
+        ADD HL,BC
+        OR A
+        SBC HL,DE
+        JP C,ERROR
+        JP Z,ERROR
+        LD HL,(IMAGE+62)
+        PUSH HL
+        LD HL,0
+        LD (IMAGE+62),HL
+        LD DE,IMAGE
+        LD BC,(FILELEN)
+        LD HL,0FFFFH
+        CALL CRC16
+        POP DE
+        LD (IMAGE+62),DE
+        OR A
+        SBC HL,DE
+        RET
+NAME:   LD A,(HL)
+        CP ' '
+        JP Z,ERROR
+LETTER: LD A,(HL)
+        CP ' '
+        JR Z,PAD
+        CP 'A'
+        JP C,ERROR
+        CP 'Z'+1
+        JP NC,ERROR
+        INC HL
+        DJNZ LETTER
+        XOR A
+        RET
+PAD:    LD A,(HL)
+        CP ' '
+        RET NZ
+        INC HL
+        DJNZ PAD
+        RET
+MATCH:  LD A,(DE)
+        CP (HL)
+        RET NZ
+        INC HL
+        INC DE
+        DJNZ MATCH
+        RET
+MAGIC:  DB 'BRSX',4,64
+FIXED:  DB 'BCPM-CPMSIM-LF0'
+BINDING: DB '1'
+WANTSIZE: DW 52
+ALLOCATION: DW 256,0,0FFFFH,0FFFFH,1,0,0,1
+WANTCOUNT: DW 0,64,0,0,0
+FILELEN: DW 128
+NDRID:  DB 'NDR     '
+
+        INCLUDE rsx-imports.inc
+
+; Bound the checksum span before following any private routing fields.
+VERIFY: LD A,(SERIAL)
+        CP 8
+        JP NC,ERROR
+        CALL SUM
+        LD DE,(CHECKSUM)
+        OR A
+        SBC HL,DE
+        RET NZ
+        CALL SCAN
+        RET Z
+        LD C,FIRST
+VLOOP:  LD A,(IX+0)
+        OR A
+        JR Z,VNEXT
+        CP WIDE
+        JR C,VCHECK
+        LD A,C
+        SUB FIRST
+        LD D,A
+        ADD A,A
+        ADD A,D
+        ADD A,WIDE
+        CP (IX+0)
+        JR VRESULT
+VCHECK: CP C
+VRESULT: RET NZ
+        PUSH BC
+        CALL PAGECRC
+        LD E,(IX+6)
+        LD D,(IX+7)
+        OR A
+        SBC HL,DE
+        POP BC
+        RET NZ
+VNEXT:  CALL ADVANCE
+        INC C
+        DJNZ VLOOP
+        XOR A
+        JP GRAPH
+PAGECRC:
+        LD D,A
+        LD E,0
+        LD BC,128
+        CP WIDE
+        JR C,PCALC
+        LD BC,512
+PCALC:  LD HL,0FFFFH
+        JP CRC16
+SEAL:   CALL SUM
+        LD (CHECKSUM),HL
+        RET
+; Cover the high-water mark and each initialized 264-byte record.
+; With at most seven generations BC = SERIAL*256 + SERIAL*8 + 1.
+SUM:    LD A,(SERIAL)
+        LD B,A
+        ADD A,A
+        ADD A,A
+        ADD A,A
+        INC A
+        LD C,A
+        LD HL,0FFFFH
+        LD DE,SERIAL
+        JP CRC16
+BROKEN: LD A,254
+        OR A
+        RET
+ERROR:  LD A,255
+        OR A
+        RET
+; Same CRC-16/1021 and register contract as crc.inc, using one byte
+; per iteration. Management and warm validation check the directory and
+; live carriers. Ordinary calls only check the selected binding.
+; x = high XOR input, folded once with x >> 4. The new CRC is
+; (low << 8) XOR (x << 12) XOR (x << 5) XOR x, truncated to 16 bits.
+CRC16:  PUSH BC
+        LD A,(DE)
+        INC DE
+        XOR H
+        LD B,A
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        AND 15
+        XOR B
+        LD B,A                          ; folded x
+        RLCA
+        RLCA
+        RLCA
+        RLCA
+        LD C,A                          ; rotate x left four
+        AND 0F0H
+        XOR L
+        LD H,A
+        LD A,C
+        RLCA                            ; rotate x left five
+        LD C,A
+        AND 01FH
+        XOR H
+        LD H,A
+        LD A,C
+        AND 0E0H
+        XOR B
+        LD L,A
+        POP BC
+        DEC BC
+        LD A,B
+        OR C
+        JR NZ,CRC16
+        RET
+OP:     DB 0
+BASE:   DW 0
+OLD:    DW 0
+CHECKSUM: DW INITIAL
+SERIAL: DB 0
+; Records are initialized immediately before first use.
+SLOTS   EQU SERIAL+1
+LIMIT   EQU SLOTS+7*STRIDE
+        END

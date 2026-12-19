@@ -1,0 +1,2227 @@
+        INCLUDE layout.inc
+
+; ********************************************************************************
+; *                     BetterCP/M Resident Command Package                      *
+; *                                                                              *
+; * Command-processor extension providing DIR, ERA, TYPE, REN, USER, CLS, VER,   *
+; * COPY, and MOVE through the common CPX command interface.                     *
+; ********************************************************************************
+
+
+CPXBASE         EQU     08000H
+BDOS            EQU     00005H
+
+        CSEG
+        .PHASE  CPXBASE
+
+  ; Required CPX header: WBOOT supplies NEXT and relocates the three entries.
+
+; ================================================================================
+; =                        CPX Entry and Command Dispatch                        =
+; =                                                                              =
+; = Defines the RCP CPX header and recognizes the resident command set before    =
+; = dispatching each accepted command to its implementation.                     =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; CPX Header
+; -------------------------------------------------------------------------------
+
+BC_NEXT:        DW      0               ; next CPX descriptor pointer
+BC_ENTRY:       DW      BC_COMMAND      ; RCP command entry pointer
+BC_INIT:        DW      0               ; no initialization entry
+BC_SHUT:        DW      0               ; no shutdown entry
+
+; -------------------------------------------------------------------------------
+; Command Recognition
+; -------------------------------------------------------------------------------
+
+BC_COMMAND:                             ; recognize resident command
+        LD      (BC_CMDPTR),DE
+        LD      A,B
+        LD      (BC_CMDLEN),A
+        LD      HL,BC_KDIR
+        LD      C,3
+        CALL    BC_MATCH
+        JP      NC,BC_TRYERA
+        LD      DE,UV_RDIR
+        CALL    UV_QUERY
+        RET     C
+        CALL    BC_DIR
+        SCF
+        RET
+
+BC_TRYERA:                              ; tryera
+        LD      HL,BC_KERA
+        LD      C,3
+        CALL    BC_MATCH
+        JP      NC,BC_TRYTYP
+        LD      DE,UV_RERA
+        CALL    UV_QUERY
+        RET     C
+        CALL    BC_ERA
+        SCF
+        RET
+
+BC_TRYTYP:                              ; trytyp
+        LD      HL,BC_KTYPE
+        LD      C,4
+        CALL    BC_MATCH
+        JP      NC,BC_TRYREN
+        LD      DE,UV_RTYPE
+        CALL    UV_QUERY
+        RET     C
+        CALL    BC_TYPE
+        SCF
+        RET
+
+BC_TRYREN:                              ; tryren
+        LD      HL,BC_KREN
+        LD      C,3
+        CALL    BC_MATCH
+        JP      NC,BC_TRYCLS
+        LD      DE,UV_RREN
+        CALL    UV_QUERY
+        RET     C
+        CALL    BC_REN
+        SCF
+        RET
+
+BC_TRYCLS:                              ; trycls
+        LD      HL,BC_KCLS
+        LD      C,3
+        CALL    BC_MATCH
+        JP      NC,BC_TRYUSER
+        LD      DE,UV_RCLS
+        CALL    UV_QUERY
+        RET     C
+        CALL    BC_CLR
+        SCF
+        RET
+
+BC_TRYUSER:                             ; tryuser
+        LD      HL,BC_KUSER
+        LD      C,4
+        CALL    BC_MATCH
+        JP      NC,BC_TRYVER
+        LD      DE,UV_RUSER
+        CALL    UV_QUERY
+        RET     C
+        CALL    BC_USER
+        SCF
+        RET
+
+BC_TRYVER:                              ; tryver
+        LD      HL,BC_KVER
+        LD      C,3
+        CALL    BC_MATCH
+        JP      NC,BC_TRYCOPY
+        LD      DE,UV_RVER
+        CALL    UV_QUERY
+        RET     C
+        CALL    BC_VER
+        SCF
+        RET
+
+BC_TRYCOPY:                             ; trycopy
+        LD      HL,BC_KCOPY
+        LD      C,4
+        CALL    BC_MATCH
+        JP      NC,BC_TRYMOVE
+        LD      DE,UV_RCOPY
+        CALL    UV_QUERY
+        RET     C
+        XOR     A
+        LD      (BC_MVFLAG),A
+        CALL    BC_COPY
+        SCF
+        RET
+
+BC_TRYMOVE:                             ; trymove
+        LD      HL,BC_KMOVE
+        LD      C,4
+        CALL    BC_MATCH
+        RET     NC
+        LD      DE,UV_RMOVE
+        CALL    UV_QUERY
+        RET     C
+        CALL    BC_MOVE
+        SCF
+        RET
+
+  ; Match keyword HL/C. On success carry is set and HL/B describe arguments.
+
+; ================================================================================
+; =                    Command and File-Specification Parsing                    =
+; =                                                                              =
+; = Provides shared keyword matching, argument handling, and CP/M FCB parsing used =
+; = by the resident command implementations.                                     =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Keyword Matching
+; -------------------------------------------------------------------------------
+
+BC_MATCH:                               ; match command keyword
+        LD      A,C
+        LD      (BC_KEYLEN),A
+        LD      A,(BC_CMDLEN)
+        CP      C
+        JR      NC,BC_MLENOK
+        OR      A                       ; too short is a decline, not a handled call
+        RET
+
+BC_MLENOK:                              ; mlenok
+  ; Keep the proof module on the exercised 8080-compatible instruction floor.
+  ; Subtract the short keyword length without depending on SUB C.
+
+BC_MSUB:                                ; msub
+        DEC     A
+        DEC     C
+        JR      NZ,BC_MSUB
+        LD      (BC_ARGLEN),A
+        LD      DE,(BC_CMDPTR)
+        LD      A,(BC_KEYLEN)
+        LD      C,A
+
+BC_MLOOP:                               ; mloop
+        LD      A,(DE)
+        CP      (HL)
+        JR      NZ,BC_MFAIL
+        INC     DE
+        INC     HL
+        DEC     C
+        JR      NZ,BC_MLOOP
+        LD      A,(BC_ARGLEN)
+        OR      A
+        JR      Z,BC_MOK0
+        LD      A,(DE)
+        CP      ' '
+        JR      NZ,BC_MFAIL
+        LD      A,(BC_ARGLEN)
+        LD      B,A
+
+BC_MSKIP:                               ; mskip
+        LD      A,B
+        OR      A
+        JR      Z,BC_MOK
+        LD      A,(DE)
+        CP      ' '
+        JR      NZ,BC_MOK
+        INC     DE
+        DEC     B
+        JR      BC_MSKIP
+
+BC_MOK0:                                ; mok0
+        LD      B,0
+
+BC_MOK:                                 ; mok
+        EX      DE,HL
+        SCF
+        RET
+
+BC_MFAIL:                               ; mfail
+        OR      A
+        RET
+
+  ; Parse HL/B into a 36-byte FCB at DE. Supports drive prefixes and * / ?.
+
+; -------------------------------------------------------------------------------
+; FCB Parser
+; -------------------------------------------------------------------------------
+
+BC_PFCB:                                ; parse filespec into FCB
+        LD      (BC_INPTR),HL
+        LD      A,B
+        LD      (BC_INLEN),A
+        LD      (BC_FCBPTR),DE
+        PUSH    DE
+        XOR     A
+        LD      C,36
+
+BC_PZERO:                               ; pzero
+        LD      (DE),A
+        INC     DE
+        DEC     C
+        JR      NZ,BC_PZERO
+        POP     DE
+        INC     DE
+        LD      A,' '
+        LD      C,11
+
+BC_PSPACE:                              ; pspace
+        LD      (DE),A
+        INC     DE
+        DEC     C
+        JR      NZ,BC_PSPACE
+        LD      HL,(BC_INPTR)
+        LD      A,(BC_INLEN)
+        LD      B,A
+        LD      DE,(BC_FCBPTR)
+        LD      A,B
+        CP      2
+        JR      C,BC_PNAME
+        LD      A,(HL)
+        SUB     'A'-1
+        CP      17
+        JR      NC,BC_PNAME
+        LD      C,A
+        INC     HL
+        LD      A,(HL)
+        DEC     HL
+        CP      ':'
+        JR      NZ,BC_PNAME
+        LD      A,C
+        LD      (DE),A
+        INC     HL
+        INC     HL
+        DEC     B
+        DEC     B
+
+BC_PNAME:                               ; pname
+        INC     DE
+        LD      C,8
+
+BC_PNLOOP:                              ; pnloop
+        LD      A,B
+        OR      A
+        JR      Z,BC_PDOK
+        LD      A,(HL)
+        CP      '.'
+        JR      Z,BC_PDOT
+        CP      '*'
+        JR      Z,BC_PNSTAR
+        CP      ' '
+        JR      Z,BC_PDOK
+        LD      (DE),A
+        INC     DE
+        INC     HL
+        DEC     B
+        DEC     C
+        JR      NZ,BC_PNLOOP
+        JR      BC_PSKIPN
+
+BC_PNSTAR:                              ; pnstar
+        LD      A,'?'
+
+BC_PNSLP:                               ; pnslp
+        LD      (DE),A
+        INC     DE
+        DEC     C
+        JR      NZ,BC_PNSLP
+
+BC_PSKIPN:                              ; pskipn
+        LD      A,B
+        OR      A
+        JR      Z,BC_PDOK
+        LD      A,(HL)
+        INC     HL
+        DEC     B
+        CP      '.'
+        JR      NZ,BC_PSKIPN
+        JR      BC_PEXT0
+
+BC_PDOT:                                ; pdot
+        INC     HL
+        DEC     B
+
+BC_PEXT0:                               ; pext0
+        LD      DE,(BC_FCBPTR)
+        LD      A,E
+        ADD     A,9
+        LD      E,A
+        JR      NC,BC_PEXT
+        INC     D
+
+BC_PEXT:                                ; pext
+        LD      C,3
+
+BC_PELOOP:                              ; peloop
+        LD      A,B
+        OR      A
+        JR      Z,BC_PDOK
+        LD      A,(HL)
+        CP      '*'
+        JR      Z,BC_PESTAR
+        CP      ' '
+        JR      Z,BC_PDOK
+        LD      (DE),A
+        INC     DE
+        INC     HL
+        DEC     B
+        DEC     C
+        JR      NZ,BC_PELOOP
+        JR      BC_PDOK
+
+BC_PESTAR:                              ; pestar
+        LD      A,'?'
+
+BC_PESLP:                               ; peslp
+        LD      (DE),A
+        INC     DE
+        DEC     C
+        JR      NZ,BC_PESLP
+
+BC_PDOK:                                ; pdok
+        LD      A,(BC_INLEN)
+        OR      A
+        RET
+
+; ================================================================================
+; =                                 DIR Command                                  =
+; =                                                                              =
+; = Implements CP/M-style directory listing with temporary drive/user selection, =
+; = wildcard parsing, extent-group filtering, and four-column output.            =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Directory Setup
+; -------------------------------------------------------------------------------
+
+BC_DIR:                                 ; execute DIR command
+        CALL    BC_DUSEL
+        JP      C,BC_BDERR
+        LD      C,31                    ; selected drive's DPB supplies EXM
+        CALL    BDOS
+        LD      DE,4
+        ADD     HL,DE
+        LD      A,(HL)
+        CPL
+        LD      (BC_EXMASK),A
+        XOR     A
+        LD      (BC_DCOL),A
+        LD      (BC_DFOUND),A
+        LD      HL,(BC_DARGP)           ; Function 31 does not preserve arguments
+        LD      A,(BC_DARGL)
+        LD      B,A
+        LD      A,B
+        OR      A
+        JR      NZ,BC_DPARSE
+        LD      HL,BC_ALL
+        LD      B,3
+
+; -------------------------------------------------------------------------------
+; Directory Search and Display
+; -------------------------------------------------------------------------------
+
+BC_DPARSE:                              ; dparse
+  ; Validate before FCB expansion so a star cannot conceal malformed suffixes.
+  ; DIR uses COPY's bounded 8.3 lexer, with wildcard source mode enabled.
+        LD      DE,BC_FCB
+        LD      (BC_COFCP),DE
+        XOR     A
+        LD      (BC_MVFLAG),A
+        PUSH    HL
+        PUSH    BC
+        CALL    BC_CVALID
+        POP     BC
+        POP     HL
+        JP      C,BC_DBAD
+        LD      DE,BC_FCB
+        CALL    BC_PFCB
+  ; Search all physical directory extents. On EXM>0 disks a file between 16K
+  ; and one allocation-map group can have its first and only entry at EX=1,
+  ; so an EX=0 search silently loses the file. BC_EXMASK below still selects
+  ; only the first physical extent group for display.
+        LD      A,'?'
+        LD      (BC_FCB+12),A
+        LD      DE,0080H
+        LD      C,26
+        CALL    BDOS
+        LD      C,17
+
+BC_DNEXT:                               ; dnext
+        LD      DE,BC_FCB
+        CALL    BDOS
+        CP      0FFH
+        JP      Z,BC_DDONE
+        ADD     A,A
+        ADD     A,A
+        ADD     A,A
+        ADD     A,A
+        ADD     A,A
+        ADD     A,080H
+        LD      L,A
+        LD      H,0
+        LD      (BC_DIREP),HL
+        LD      A,1                     ; stock NO FILE depends on search, not display
+        LD      (BC_DFOUND),A           ; a matching SYS entry still counts as found
+  ; Patch 2026-09-02: the proof DIR printed one name per line and exposed every
+  ; matching extent. Preserve this old path in history here: stock CCP output is
+  ; a four-column directory of DIR-status filenames, once per physical extent
+  ; group. EXM determines which low EX bits belong to the first group.
+        LD      DE,12
+        ADD     HL,DE
+        LD      A,(HL)
+        LD      HL,BC_EXMASK
+        AND     (HL)
+        JR      NZ,BC_DSKIP
+        LD      HL,(BC_DIREP)
+        LD      DE,10
+        ADD     HL,DE
+        LD      A,(HL)
+        AND     080H                    ; T2 high bit marks a SYS, not DIR, file
+        JR      NZ,BC_DSKIP
+        LD      A,(BC_DCOL)
+        OR      A
+        JR      NZ,BC_DSEP
+        LD      DE,BC_NL
+        LD      C,9
+        CALL    BDOS
+  ; Patch 2026-09-07: print the drive BDOS is actually searching.  The old
+  ; tentative-prefix value made DIR ONE.TXT on B: print O:.  A filename can
+  ; start with a drive letter without being a drive-qualified filespec.
+        LD      C,25
+        CALL    BDOS
+
+BC_DDRIVE:                              ; ddrive
+        ADD     A,'A'
+        CALL    BC_PCHAR
+        LD      A,':'
+        CALL    BC_PCHAR
+        LD      A,' '
+        CALL    BC_PCHAR
+        JR      BC_DNAME
+
+BC_DSEP:                                ; dsep
+        LD      DE,BC_SEP
+        LD      C,9
+        CALL    BDOS
+
+BC_DNAME:                               ; dname
+        LD      HL,(BC_DIREP)
+        INC     HL
+        LD      B,8
+        CALL    BC_FFIX
+        LD      A,' '
+        CALL    BC_PCHAR
+        LD      HL,(BC_DIREP)
+        LD      DE,9
+        ADD     HL,DE
+        LD      B,3
+        CALL    BC_FFIX
+        LD      A,(BC_DCOL)
+        INC     A
+        AND     3
+        LD      (BC_DCOL),A
+
+BC_DMORE:                               ; dmore
+
+BC_DSKIP:                               ; dskip
+        LD      C,18
+        JP      BC_DNEXT
+
+BC_DDONE:                               ; ddone
+        LD      A,(BC_DFOUND)
+        OR      A
+        JR      Z,BC_DNOFILE
+        LD      DE,BC_NL
+        LD      C,9
+        CALL    BDOS
+        JP      BC_DURST
+
+BC_DNOFILE:                             ; dnofile
+        LD      DE,BC_NOFILE
+        LD      C,9
+        CALL    BDOS
+        JP      BC_DURST
+
+BC_DBAD:
+        LD      DE,BC_IFSPEC
+        CALL    BC_PRINT
+        JP      BC_DURST
+
+BC_FFIX:                                ; ffix
+        LD      A,(HL)
+        AND     07FH
+        PUSH    HL
+        PUSH    BC
+        CALL    BC_PCHAR
+        POP     BC
+        POP     HL
+        INC     HL
+        DJNZ    BC_FFIX
+        RET
+
+BC_PCHAR:                               ; pchar
+        LD      E,A
+        LD      C,2
+        JP      BDOS
+
+  ; DIR accepts the CCP's complete DU selector before an optional filespec:
+  ; A:, 5:, or C3:.  The selected DU is deliberately temporary; this preserves
+  ; the historical distinction between "DIR B:" and the navigation command B:.
+
+; -------------------------------------------------------------------------------
+; Temporary Drive/User Selection
+; -------------------------------------------------------------------------------
+
+BC_DUSEL:                               ; parse temporary drive/user selector
+        LD      (BC_DARGP),HL
+        LD      A,B
+        LD      (BC_DARGL),A
+        LD      C,25
+        CALL    BDOS
+        LD      (BC_DSAVE),A
+        LD      E,0FFH
+        LD      C,32
+        CALL    BDOS
+        LD      (BC_USAVE),A
+        LD      A,0FFH
+        LD      (BC_DTARG),A
+        LD      (BC_UTARG),A
+        LD      HL,(BC_DARGP)
+        LD      A,(BC_DARGL)
+        LD      B,A
+        OR      A
+        RET     Z
+        LD      A,(HL)
+        CP      'A'
+        JR      C,BC_DUNUM
+        CP      'P'+1
+        JP      NC,BC_DUNONE
+        SUB     'A'
+        LD      (BC_DTARG),A
+        INC     HL
+        DEC     B
+        LD      A,B
+        OR      A
+        JP      Z,BC_DUNONE
+        LD      A,(HL)
+        CP      ':'
+        JR      Z,BC_DUCOL
+  ; BetterCP/M's combined DU form is an additive extension to CP/M's D: form.
+  ; After a drive letter, accept one or two decimal user digits before the colon.
+        CP      '0'
+        JP      C,BC_DUNONE
+        CP      '9'+1
+        JP      NC,BC_DUNONE
+        SUB     '0'
+        LD      C,A
+        INC     HL
+        DEC     B
+        LD      A,B
+        OR      A
+        JP      Z,BC_DUNONE
+        LD      A,(HL)
+        CP      ':'
+        JR      Z,BC_DUDONE
+        CP      '0'
+        JP      C,BC_DUNONE
+        CP      '9'+1
+        JP      NC,BC_DUNONE
+        LD      A,C
+        ADD     A,A
+        LD      D,A
+        ADD     A,A
+        ADD     A,A
+        ADD     A,D
+        LD      C,A
+        LD      A,(HL)
+        SUB     '0'
+        ADD     A,C
+        CP      32
+        JP      NC,BC_DUNONE
+        LD      C,A
+        INC     HL
+        DEC     B
+        LD      A,B
+        OR      A
+        JR      Z,BC_DUNONE
+        LD      A,(HL)
+        CP      ':'
+        JR      NZ,BC_DUNONE
+
+BC_DUDONE:                              ; dudone
+        LD      A,C
+        LD      (BC_UTARG),A
+        JR      BC_DUCOL
+
+BC_DUNUM:                               ; dunum
+        LD      A,B
+        OR      A
+        JR      Z,BC_DUNONE
+        LD      A,(HL)
+        CP      '0'
+        JR      C,BC_DUNONE
+        CP      '9'+1
+        JR      NC,BC_DUNONE
+        SUB     '0'
+        LD      C,A
+        INC     HL
+        DEC     B
+        LD      A,B
+        OR      A
+        JR      Z,BC_DUNONE
+        LD      A,(HL)
+        CP      '0'
+        JR      C,BC_DUONE
+        CP      '9'+1
+        JR      NC,BC_DUONE
+        LD      A,C
+        ADD     A,A
+        LD      D,A
+        ADD     A,A
+        ADD     A,A
+        ADD     A,D
+        LD      C,A
+        LD      A,(HL)
+        SUB     '0'
+        ADD     A,C
+        CP      32
+        JR      NC,BC_DUNONE
+        LD      C,A
+        INC     HL
+        DEC     B
+
+BC_DUONE:                               ; duone
+        LD      A,(HL)
+        CP      ':'
+        JR      NZ,BC_DUNONE
+        LD      A,C
+        LD      (BC_UTARG),A
+
+BC_DUCOL:                               ; ducol
+        LD      A,(BC_DTARG)
+        CP      0FFH
+        JR      Z,BC_DUVALID
+        CP      4
+        JP      NC,BC_DUBAD
+
+BC_DUVALID:                             ; duvalid
+        INC     HL
+        DEC     B
+        LD      (BC_DARGP),HL
+        LD      A,B
+        LD      (BC_DARGL),A
+        LD      A,(BC_DTARG)
+        CP      0FFH
+        JR      Z,BC_DUUSER
+        LD      E,A
+        LD      C,14
+        CALL    BDOS
+
+BC_DUUSER:                              ; duuser
+        LD      A,(BC_UTARG)
+        CP      0FFH
+        JR      Z,BC_DUOUT
+        LD      E,A
+        LD      C,32
+        CALL    BDOS
+
+BC_DUOUT:                               ; duout
+        LD      HL,(BC_DARGP)
+        LD      A,(BC_DARGL)
+        LD      B,A
+        OR      A                       ; normal return clears carry
+        RET
+
+BC_DUNONE:                              ; dunone
+        LD      HL,(BC_DARGP)
+        LD      A,(BC_DARGL)
+        LD      B,A
+        OR      A
+        RET
+
+BC_DUBAD:                               ; dubad
+        LD      HL,(BC_DARGP)
+        LD      A,(BC_DARGL)
+        LD      B,A
+        SCF
+        RET
+
+BC_BDERR:                               ; bderr
+        LD      DE,BC_BDMSG
+        LD      C,9
+        CALL    BDOS
+        JP      BC_DURST
+
+BC_DURST:                               ; durst
+        LD      A,(BC_DSAVE)
+        LD      E,A
+        LD      C,14
+        CALL    BDOS
+        LD      A,(BC_USAVE)
+        LD      E,A
+        LD      C,32
+        JP      BDOS
+
+; -------------------------------------------------------------------------------
+; Directory Field Formatting
+; -------------------------------------------------------------------------------
+
+BC_FIELD:                               ; print directory field
+        LD      A,(HL)
+        AND     07FH
+        CP      ' '
+        JR      Z,BC_DFSKIP
+        PUSH    HL
+        PUSH    BC
+        LD      E,A
+        LD      C,2
+        CALL    BDOS
+        POP     BC
+        POP     HL
+
+BC_DFSKIP:                              ; dfskip
+        INC     HL
+        DJNZ    BC_FIELD
+        RET
+
+; ================================================================================
+; =                                 ERA Command                                  =
+; =                                                                              =
+; = Implements file erasure, including the stock CP/M confirmation rule for an   =
+; = all-wildcard erase and restoration of temporary drive/user context.          =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Erase Setup and Confirmation
+; -------------------------------------------------------------------------------
+
+BC_ERA:                                 ; execute ERA command
+        CALL    BC_DUSEL
+        JP      C,BC_BDERR
+        LD      A,B
+        OR      A
+        JR      Z,BC_ENOFILE
+        LD      DE,BC_FCB
+        CALL    BC_PFCB
+        LD      HL,BC_FCB+1
+        LD      B,11
+
+BC_EALLQ:                               ; eallq
+        LD      A,(HL)
+        CP      '?'
+        JR      NZ,BC_EDELETE
+        INC     HL
+        DJNZ    BC_EALLQ
+  ; Stock CP/M asks before an all-wildcard erase. Its buffered reply must contain
+  ; exactly one Y; extra characters cancel just as an N or empty line does.
+        LD      DE,BC_ECONF
+        LD      C,9
+        CALL    BDOS
+        XOR     A
+        LD      (BC_EBUFFER+1),A
+        LD      DE,BC_EBUFFER
+        LD      C,10
+        CALL    BDOS
+        LD      A,(BC_EBUFFER+1)
+        CP      1
+        JR      NZ,BC_ERET
+        LD      A,(BC_EBUFFER+2)
+        AND     05FH
+        CP      'Y'
+        JR      NZ,BC_ERET
+
+BC_EDELETE:                             ; edelete
+        LD      DE,BC_FCB
+        LD      C,19
+        CALL    BDOS
+        CP      0FFH
+        JR      NZ,BC_ERET
+
+BC_ENOFILE:                             ; enofile
+        LD      DE,BC_NOFILE
+        LD      C,9
+        CALL    BDOS
+
+BC_ERET:                                ; eret
+        JP      BC_DURST
+
+; ================================================================================
+; =                                 TYPE Command                                 =
+; =                                                                              =
+; = Displays a text file with optional paging, console-abort handling, and CP/M  =
+; = file/error semantics.                                                        =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; TYPE Setup
+; -------------------------------------------------------------------------------
+
+BC_TYPE:                                ; execute TYPE command
+        CALL    BC_DUSEL
+        JP      C,BC_BDERR
+        LD      A,B
+        OR      A
+        JP      Z,BC_TSYNTAX
+  ; Separate the exact filename from the optional /P extension.
+        LD      (BC_INPTR),HL
+        LD      C,0
+
+BC_TSCAN:                               ; tscan
+        LD      A,(HL)
+        CP      ' '
+        JR      Z,BC_TOPTION
+        INC     HL
+        INC     C
+        DJNZ    BC_TSCAN
+        XOR     A
+        LD      (BC_TPAGE),A
+        JR      BC_TPARSE
+
+BC_TOPTION:                             ; toption
+        PUSH    BC
+
+BC_TOSKIP:                              ; toskip
+        INC     HL
+        DEC     B
+        JR      Z,BC_TSYPOP
+        LD      A,(HL)
+        CP      ' '
+        JR      Z,BC_TOSKIP
+        LD      A,B
+        CP      2
+        JR      NZ,BC_TSYPOP
+        LD      A,(HL)
+        CP      '/'
+        JR      NZ,BC_TSYPOP
+        INC     HL
+        LD      A,(HL)
+        CP      'P'
+        JR      NZ,BC_TSYPOP
+        POP     BC
+        LD      A,1
+        LD      (BC_TPAGE),A
+        JR      BC_TPARSE
+
+BC_TSYPOP:                              ; tsypop
+        POP     BC
+        JP      BC_TSYNTAX
+
+BC_TPARSE:                              ; tparse
+        LD      HL,(BC_INPTR)
+        LD      B,C
+        LD      DE,BC_FCB
+        CALL    BC_PFCB
+        LD      HL,BC_FCB+1
+        CALL    BC_RNOQ
+        JP      Z,BC_TSYNTAX
+        LD      DE,BC_FCB
+        LD      C,15
+        CALL    BDOS
+        INC     A
+        JP      Z,BC_TSYNTAX
+        LD      DE,BC_DMA
+        LD      C,26
+        CALL    BDOS
+        XOR     A
+        LD      (BC_TLCNT),A
+        LD      DE,BC_NL
+        LD      C,9
+        CALL    BDOS
+
+; -------------------------------------------------------------------------------
+; File Display and Paging
+; -------------------------------------------------------------------------------
+
+BC_TREAD:                               ; tread
+        LD      DE,BC_FCB
+        LD      C,20
+        CALL    BDOS
+        OR      A
+        JR      Z,BC_TBLOCK
+        CP      1
+        JP      Z,BC_DURST
+        LD      DE,BC_READERR
+        JR      BC_TERROR
+
+BC_TBLOCK:                              ; tblock
+        LD      HL,BC_DMA
+        LD      B,128
+
+BC_TCHAR:                               ; tchar
+        LD      A,(HL)
+        CP      01AH
+        JP      Z,BC_DURST
+        PUSH    HL
+        PUSH    BC
+        LD      E,A
+        LD      C,2
+        CALL    BDOS
+        POP     BC
+        POP     HL
+        LD      A,(HL)
+        CP      10
+        JR      NZ,BC_TNEXT
+        PUSH    HL
+        CALL    BC_TLINE
+        POP     HL
+
+BC_TNEXT:                               ; tnext
+        INC     HL
+        DJNZ    BC_TCHAR
+        JR      BC_TREAD
+
+BC_TLINE:                               ; tline
+        LD      A,(BC_TPAGE)
+        OR      A
+        RET     Z
+        LD      HL,BC_TLCNT
+        INC     (HL)
+        LD      A,(HL)
+        CP      23
+        RET     C
+        XOR     A
+        LD      (HL),A
+        PUSH    BC
+        PUSH    DE
+        LD      DE,BC_MORE
+        LD      C,9
+        CALL    BDOS
+
+BC_TWAIT:                               ; twait
+        LD      E,0FFH
+        LD      C,6
+        CALL    BDOS
+        OR      A
+        JR      Z,BC_TWAIT
+        CP      3
+        JR      Z,BC_TABORT
+        CP      ' '
+        JR      NZ,BC_TWAIT
+        LD      DE,BC_MERASE
+        LD      C,9
+        CALL    BDOS
+        POP     DE
+        POP     BC
+        RET
+
+BC_TABORT:                              ; tabort
+        LD      C,0
+        JP      BDOS
+
+BC_TSYNTAX:                             ; tsyntax
+        LD      DE,BC_RQMARK
+
+BC_TERROR:                              ; terror
+        LD      C,9
+        CALL    BDOS
+        JP      BC_DURST
+
+; ================================================================================
+; =                                 REN Command                                  =
+; =                                                                              =
+; = Parses and validates CP/M rename syntax, rejects ambiguous names, checks the =
+; = destination first, and performs the rename through BDOS.                     =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Rename Parsing and Validation
+; -------------------------------------------------------------------------------
+
+BC_REN:                                 ; execute REN command
+        CALL    BC_DUSEL
+        JP      C,BC_BDERR
+        LD      A,B
+        OR      A
+        JP      Z,BC_RSYNTAX
+        LD      (BC_INPTR),HL
+        LD      A,B
+        LD      (BC_INLEN),A
+        LD      C,0
+
+BC_RFIND:                               ; rfind
+        LD      A,(HL)
+        CP      '='
+        JR      Z,BC_RFOUND
+        CP      '_'
+        JR      Z,BC_RFOUND
+        INC     HL
+        INC     C
+        DJNZ    BC_RFIND
+        JP      BC_RSYNTAX
+
+BC_RFOUND:                              ; rfound
+        LD      A,C
+        OR      A
+        JP      Z,BC_RSYNTAX
+        PUSH    HL
+        PUSH    BC
+        LD      HL,(BC_INPTR)
+        LD      B,C
+        LD      DE,BC_NEWFCB
+        CALL    BC_PFCB
+        POP     BC
+        POP     HL
+        INC     HL
+        LD      A,(BC_INLEN)
+        SUB     C
+        DEC     A
+        JP      Z,BC_RSYNTAX
+        LD      B,A
+
+BC_RSKIP:                               ; rskip
+        LD      A,(HL)
+        CP      ' '
+        JR      NZ,BC_ROLD
+        INC     HL
+        DJNZ    BC_RSKIP
+        JP      BC_RSYNTAX
+
+BC_ROLD:                                ; rold
+  ; The old name is the final operand. Stock CCP rejects another token rather
+  ; than silently ignoring it, so trim only trailing blanks.
+        PUSH    HL
+        PUSH    BC
+
+BC_RTAIL:                               ; rtail
+        LD      A,(HL)
+        CP      ' '
+        JR      Z,BC_RZ1
+        INC     HL
+        DJNZ    BC_RTAIL
+        JR      BC_RZ3
+
+BC_RZ1:                                 ; rz1
+        LD      A,B
+        LD      C,A
+        INC     HL
+        DEC     C
+
+BC_RZ2:                                 ; rz2
+        LD      A,C
+        OR      A
+        JR      Z,BC_RZ3
+        LD      A,(HL)
+        CP      ' '
+        JP      NZ,BC_RZ4
+        INC     HL
+        DEC     C
+        JR      BC_RZ2
+
+BC_RZ4:                                 ; rz4
+        POP     BC
+        POP     HL
+        JP      BC_RSYNTAX
+
+BC_RZ3:                                 ; rz3
+        POP     BC
+        POP     HL
+        LD      DE,BC_FCB
+        CALL    BC_PFCB
+        LD      A,(BC_NEWFCB+1)
+        CP      ' '
+        JP      Z,BC_RSYNTAX
+        LD      A,(BC_FCB+1)
+        CP      ' '
+        JP      Z,BC_RSYNTAX
+  ; Neither half of a CP/M rename FCB may be ambiguous.
+        LD      HL,BC_NEWFCB+1
+        CALL    BC_RNOQ
+        JP      Z,BC_RSYNTAX
+        LD      HL,BC_FCB+1
+        CALL    BC_RNOQ
+        JP      Z,BC_RSYNTAX
+  ; An explicit drive on the old name must denote the already selected drive.
+        LD      A,(BC_FCB)
+        OR      A
+        JR      Z,BC_RSAME
+        LD      (BC_RDRIVE),A
+        LD      C,25
+        CALL    BDOS
+        INC     A
+        LD      HL,BC_RDRIVE
+        CP      (HL)
+        JP      NZ,BC_RSYNTAX
+        XOR     A
+        LD      (BC_FCB),A
+
+BC_RSAME:                               ; rsame
+  ; Stock REN checks the destination before checking the source.
+        LD      DE,BC_NEWFCB
+        LD      C,17
+        CALL    BDOS
+        CP      0FFH
+        JR      NZ,BC_REXISTS
+        LD      DE,BC_FCB
+        LD      C,17
+        CALL    BDOS
+        CP      0FFH
+        JR      Z,BC_RNOFILE
+        LD      HL,BC_NEWFCB
+        LD      DE,BC_FCB+16
+        LD      BC,12
+        LDIR
+        LD      DE,BC_FCB
+        LD      C,23
+        CALL    BDOS
+        CP      0FFH
+        JP      NZ,BC_DURST
+
+BC_RNOFILE:                             ; rnofile
+        LD      DE,BC_NOFILE
+        JR      BC_RPRINT
+
+BC_REXISTS:                             ; rexists
+        LD      DE,BC_REXMSG
+        JR      BC_RPRINT
+
+BC_RSYNTAX:                             ; rsyntax
+        LD      DE,BC_RQMARK
+
+BC_RPRINT:                              ; rprint
+        LD      C,9
+        CALL    BDOS
+        JP      BC_DURST
+
+  ; Return NZ when the eleven-byte 8.3 field at HL contains no question mark.
+
+BC_RNOQ:                                ; rnoq
+        LD      B,11
+
+BC_RNQL:                                ; rnql
+        LD      A,(HL)
+        CP      '?'
+        RET     Z
+        INC     HL
+        DJNZ    BC_RNQL
+        LD      A,1
+        OR      A
+        RET
+
+  ; COPY and MOVE share one record-copy engine.  Both accepted spellings are
+  ; normalized before either disk is touched:
+  ;
+  ;       COPY source destination
+  ;       COPY destination=source
+  ;
+  ; MOVE erases its source only after the new file has closed successfully.
+
+; ================================================================================
+; =                            COPY and MOVE Commands                            =
+; =                                                                              =
+; = Normalizes both supported COPY syntaxes and shares one record-copy engine; MOVE =
+; = erases the source only after the destination closes successfully.            =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; MOVE Entry
+; -------------------------------------------------------------------------------
+
+BC_MOVE:                                ; execute MOVE command
+        LD      A,1
+        LD      (BC_MVFLAG),A
+        JR      BC_COPY
+
+; -------------------------------------------------------------------------------
+; COPY Entry and Syntax Normalization
+; -------------------------------------------------------------------------------
+
+BC_COPY:                                ; execute COPY command
+        LD      A,(BC_MVFLAG)
+        AND     1
+        LD      (BC_MVFLAG),A
+        XOR     A
+        LD      (BC_CMADE),A
+        LD      (BC_CWILD),A
+        LD      (BC_WACTIVE),A
+        LD      (BC_OVER),A
+  ; Save the command cursor before asking BDOS for the caller's DU.  Function
+  ; calls own the ordinary registers; the first draft accidentally tried to
+  ; parse whatever HL and B happened to contain after Function 32.
+        LD      (BC_CBASE),HL
+        LD      A,B
+        LD      (BC_CBLEN),A
+        LD      C,25
+        CALL    BDOS
+        LD      (BC_CDSAV),A
+        LD      E,0FFH
+        LD      C,32
+        CALL    BDOS
+        LD      (BC_CUSAV),A
+        LD      HL,(BC_CBASE)
+        LD      A,(BC_CBLEN)
+        LD      B,A
+        LD      A,B
+        OR      A
+        JP      Z,BC_CSYNT
+        CALL    BC_COPT
+        JP      C,BC_CSYNT
+        LD      A,B
+        LD      (BC_CBLEN),A
+        LD      C,0
+
+BC_CFIND:                               ; locate assignment separator
+        LD      A,B
+        OR      A
+        JR      Z,BC_CSPACE
+        LD      A,(HL)
+        CP      '='
+        JR      Z,BC_CASSIGN
+
+BC_CFNXT:
+        INC     HL
+        INC     C
+        DEC     B
+        JR      BC_CFIND
+
+BC_CASSIGN:
+        LD      E,1                    ; COPY and MOVE split on equals; keep DU colons
+BC_CAEQUAL:
+        LD      A,C
+        OR      A
+        JP      Z,BC_CSYNT
+        LD      HL,(BC_CBASE)
+        LD      (BC_CDPTR),HL
+        LD      (BC_CDLEN),A
+        LD      D,0
+        ADD     A,E
+        LD      E,A
+        ADD     HL,DE
+        LD      A,(BC_CBLEN)
+        SUB     E
+        JP      Z,BC_CSYNT
+        LD      (BC_CSPTR),HL
+        LD      (BC_CSLEN),A
+        JR      BC_CPARSE
+
+BC_CSPACE:                              ; cspace
+        LD      HL,(BC_CBASE)
+        LD      A,(BC_CBLEN)
+        LD      B,A
+        LD      C,0
+
+BC_CSWORD:                              ; csword
+        LD      A,B
+        OR      A
+        JP      Z,BC_CSYNT
+        LD      A,(HL)
+        CP      ' '
+        JR      Z,BC_CSSEP
+        INC     HL
+        INC     C
+        DEC     B
+        JR      BC_CSWORD
+
+BC_CSSEP:                               ; cssep
+        LD      A,C
+        OR      A
+        JP      Z,BC_CSYNT
+        LD      DE,(BC_CBASE)
+        LD      (BC_CSPTR),DE
+        LD      (BC_CSLEN),A
+
+BC_CSSKIP:                              ; csskip
+        INC     HL
+        DEC     B
+        JP      Z,BC_CSYNT
+        LD      A,(HL)
+        CP      ' '
+        JR      Z,BC_CSSKIP
+        LD      (BC_CDPTR),HL
+        LD      C,0
+
+BC_CDWORD:                              ; cdword
+        LD      A,B
+        OR      A
+        JR      Z,BC_CDEND
+        LD      A,(HL)
+        CP      ' '
+        JR      Z,BC_CDTAIL
+        INC     HL
+        INC     C
+        DEC     B
+        JR      BC_CDWORD
+
+BC_CDTAIL:                              ; cdtail
+        INC     HL
+        DEC     B
+
+BC_CDTRIM:                              ; cdtrim
+        LD      A,B
+        OR      A
+        JR      Z,BC_CDEND
+        LD      A,(HL)
+        CP      ' '
+        JP      NZ,BC_CSYNT
+        INC     HL
+        DEC     B
+        JR      BC_CDTRIM
+
+BC_CDEND:                               ; cdend
+        LD      A,C
+        OR      A
+        JP      Z,BC_CSYNT
+        LD      (BC_CDLEN),A
+
+; -------------------------------------------------------------------------------
+; Source/Destination Parsing
+; -------------------------------------------------------------------------------
+
+BC_CPARSE:                              ; cparse
+        LD      HL,(BC_CSPTR)
+        LD      A,(BC_CSLEN)
+        LD      B,A
+        LD      DE,BC_FCB
+        CALL    BC_COPAR
+        JR      C,BC_CSOK
+        OR      A
+        JP      NZ,BC_BDERR
+        JP      BC_CSYNT
+
+BC_CSOK:                                ; csok
+        LD      A,(BC_CODRV)
+        LD      (BC_CSDRV),A
+        LD      A,(BC_COUSE)
+        LD      (BC_CSUSR),A
+        LD      HL,(BC_CDPTR)
+        LD      A,(BC_CDLEN)
+        LD      B,A
+        LD      DE,BC_NEWFCB
+        CALL    BC_COPAR
+        JR      C,BC_CDOK
+        OR      A
+        JP      NZ,BC_BDERR
+        JP      BC_CSYNT
+
+BC_CDOK:                                ; cdok
+        LD      A,(BC_CODRV)
+        LD      (BC_CDDRV),A
+        LD      A,(BC_COUSE)
+        LD      (BC_CDUSR),A
+        LD      A,(BC_CWILD)
+        OR      A
+        JP      NZ,BC_WSTART
+  ; Refuse an exact self-copy.  Apart from being useless, deleting it during a
+  ; failed MOVE cleanup would destroy the source.
+        LD      A,(BC_CSDRV)
+        LD      HL,BC_CDDRV
+        CP      (HL)
+        JR      NZ,BC_COPEN
+        LD      A,(BC_CSUSR)
+        LD      HL,BC_CDUSR
+        CP      (HL)
+        JR      NZ,BC_COPEN
+        LD      HL,BC_FCB+1
+        LD      DE,BC_NEWFCB+1
+        LD      B,11
+
+BC_CSAME:                               ; csame
+        LD      A,(DE)
+        CP      (HL)
+        JR      NZ,BC_COPEN
+        INC     DE
+        INC     HL
+        DJNZ    BC_CSAME
+        JP      BC_CEXIST
+
+; -------------------------------------------------------------------------------
+; Record Copy Engine
+; -------------------------------------------------------------------------------
+
+BC_COPEN:                               ; copen
+        CALL    BC_CSELS
+        LD      DE,BC_FCB
+        LD      C,15
+        CALL    BDOS
+        INC     A
+        JP      Z,BC_CNOFILE
+        CALL    BC_CSELD
+        LD      DE,BC_NEWFCB
+        LD      C,15                    ; Open handles grouped physical extents
+        CALL    BDOS
+        CP      0FFH
+        JR      Z,BC_CMAKE
+        LD      A,(BC_OVER)
+        OR      A
+        JP      Z,BC_CEXIST
+        LD      A,(BC_NEWFCB+9)
+        AND     80H
+        JP      NZ,BC_CRO
+        LD      DE,BC_NEWFCB
+        LD      C,19
+        CALL    BDOS
+        CP      0FFH
+        JP      Z,BCCLERR
+  ; Open copied the old attributes/map. Make must start with a clean FCB.
+        LD      HL,BC_NEWFCB+1
+        LD      B,11
+BC_CONAME:
+        LD      A,(HL)
+        AND     7FH
+        LD      (HL),A
+        INC     HL
+        DJNZ    BC_CONAME
+        LD      B,24
+        XOR     A
+BC_COZERO:
+        LD      (HL),A
+        INC     HL
+        DJNZ    BC_COZERO
+BC_CMAKE:
+        LD      DE,BC_NEWFCB
+        LD      C,22
+        CALL    BDOS
+        CP      0FFH
+        JP      Z,BCNOSPC
+        LD      A,1
+        LD      (BC_CMADE),A
+
+BC_CLOOP:                               ; cloop
+        CALL    BC_CSELS
+        LD      DE,BC_DMA
+        LD      C,26
+        CALL    BDOS
+        LD      DE,BC_FCB
+        LD      C,20
+        CALL    BDOS
+        OR      A
+        JR      Z,BC_CWRITE
+        CP      1
+        JR      Z,BC_CCLOSE
+        LD      DE,BC_READERR
+        JP      BC_CFAIL
+
+BC_CWRITE:                              ; cwrite
+        CALL    BC_CSELD
+        LD      DE,BC_DMA
+        LD      C,26
+        CALL    BDOS
+        LD      DE,BC_NEWFCB
+        LD      C,21
+        CALL    BDOS
+        OR      A
+        JR      Z,BC_CLOOP
+        LD      DE,BC_NOSPACE
+        JP      BC_CFAIL
+
+BC_CCLOSE:                              ; cclose
+        CALL    BC_CSELD
+        LD      DE,BC_NEWFCB
+        LD      C,16
+        CALL    BDOS
+        CP      0FFH
+        JR      Z,BCCLERR
+  ; Apply attributes only after closing the complete destination. Setting R/O
+  ; earlier would prevent its writes. Open returned the source attributes in
+  ; BC_FCB; transfer their high bits without changing the destination name.
+        LD      HL,BC_FCB+1
+        LD      DE,BC_NEWFCB+1
+        LD      B,11
+BC_CATTR:
+        LD      A,(DE)
+        AND     7FH
+        LD      C,A
+        LD      A,(HL)
+        AND     80H
+        OR      C
+        LD      (DE),A
+        INC     HL
+        INC     DE
+        DJNZ    BC_CATTR
+        LD      DE,BC_NEWFCB
+        LD      C,30
+        CALL    BDOS
+        OR      A
+        JR      NZ,BCCLERR
+        XOR     A
+        LD      (BC_CMADE),A
+        LD      A,(BC_MVFLAG)
+        OR      A
+        JR      Z,BC_COK
+        CALL    BC_CSELS
+        LD      DE,BC_FCB
+        LD      C,19
+        CALL    BDOS
+        CP      0FFH
+        JR      NZ,BC_COK
+        LD      DE,BC_MVERR
+        JR      BC_CPRINT
+
+BCCLERR:                                ; bcclerr
+        LD      DE,BC_WRITEERR
+        JR      BC_CFAIL
+
+BCNOSPC:                                ; bcnospc
+        LD      DE,BC_NOSPACE
+        JR      BC_CFAIL
+
+BC_CNOFILE:                             ; cnofile
+        LD      DE,BC_NOFILE
+        JR      BC_CPRINT
+
+BC_CRO:
+        LD      DE,BC_ROMESS
+        JR      BC_CPRINT
+
+BC_CEXIST:                              ; cexist
+        LD      DE,BC_REXMSG
+        JR      BC_CPRINT
+
+BC_CSYNT:                               ; csynt
+        LD      DE,BC_CUSAGE
+        JR      BC_CPRINT
+
+BC_CFAIL:                               ; cfail
+        PUSH    DE
+        LD      A,(BC_CMADE)
+        OR      A
+        JR      Z,BC_CFP
+        CALL    BC_CSELD
+        LD      DE,BC_NEWFCB
+        LD      C,19
+        CALL    BDOS
+        XOR     A
+        LD      (BC_CMADE),A
+
+BC_CFP:                                 ; cfp
+        POP     DE
+
+BC_CPRINT:                              ; cprint
+        LD      A,1
+        LD      (BC_WERROR),A
+        LD      C,9
+        CALL    BDOS
+
+BC_COK:                                 ; cok
+        LD      A,(BC_WACTIVE)
+        OR      A
+        RET     NZ
+        LD      DE,0080H
+        LD      C,26
+        CALL    BDOS
+        LD      A,(BC_CDSAV)
+        LD      E,A
+        LD      C,14
+        CALL    BDOS
+        LD      A,(BC_CUSAV)
+        LD      E,A
+        LD      C,32
+        JP      BDOS
+
+  ; Parse one exact DU-qualified operand into the supplied FCB, while capturing
+  ; the effective drive and user selected by the qualifier.
+
+; -------------------------------------------------------------------------------
+; Qualified Copy Operand Parser
+; -------------------------------------------------------------------------------
+
+BC_COPAR:                               ; copar
+        LD      (BC_COFCP),DE
+        CALL    BC_DUSEL
+        JR      C,BC_COPDRV
+        LD      (BC_COPTR),HL
+        LD      A,B
+        LD      (BC_COLEN),A
+        OR      A
+        JR      Z,BC_COPDU
+        CALL    BC_CVALID
+        JR      C,BC_COPBAD
+        JR      BC_COPGET
+BC_COPDU:
+        LD      HL,(BC_COFCP)
+        LD      DE,BC_NEWFCB
+        OR      A
+        SBC     HL,DE
+        JR      NZ,BC_COPBAD
+BC_COPGET:
+        LD      C,25
+        CALL    BDOS
+        LD      (BC_CODRV),A
+        LD      E,0FFH
+        LD      C,32
+        CALL    BDOS
+        LD      (BC_COUSE),A
+        LD      HL,(BC_COPTR)
+        LD      A,(BC_COLEN)
+        LD      B,A
+        LD      DE,(BC_COFCP)
+        CALL    BC_PFCB
+        LD      DE,(BC_COFCP)
+        INC     DE
+        LD      A,(DE)
+        CP      ' '
+        JR      NZ,BC_COPNAME
+        ; A destination DU alone inherits the exact source filename.
+        LD      HL,BC_FCB+1
+        LD      DE,BC_NEWFCB+1
+        LD      BC,11
+        LDIR
+        JR      BC_COPDONE
+BC_COPNAME:
+        EX      DE,HL
+        LD      A,(BC_CWILD)
+        OR      A
+        JR      NZ,BC_COPDONE
+        CALL    BC_RNOQ
+        JR      Z,BC_COPBAD
+BC_COPDONE:
+        CALL    BC_DURST
+        SCF
+        RET
+
+BC_COPBAD:                              ; copbad
+        CALL    BC_DURST
+        OR      A
+        RET
+
+BC_COPDRV:                              ; copdrv
+        CALL    BC_DURST
+        LD      A,1
+        OR      A
+        RET
+
+  ; Trim whitespace and remove one trailing /O before either grammar parses.
+  ; MOVE retains its existing refusal to overwrite.
+BC_COPT:
+        PUSH    HL
+        LD      E,B
+        LD      D,0
+        ADD     HL,DE
+BC_COTRIM:
+        DEC     HL
+        LD      A,(HL)
+        CP      ' '
+        JR      NZ,BC_COTEST
+        DJNZ    BC_COTRIM
+        JR      BC_COBAD
+BC_COTEST:
+        LD      A,(BC_OVER)
+        OR      A
+        JR      NZ,BC_COEND
+        LD      A,B
+        CP      4
+        JR      C,BC_COEND
+        LD      A,(HL)
+        CP      'O'
+        JR      NZ,BC_COEND
+        DEC     HL
+        LD      A,(HL)
+        CP      '/'
+        JR      NZ,BC_COEND
+        DEC     HL
+        LD      A,(HL)
+        CP      ' '
+        JR      NZ,BC_COEND
+        LD      A,(BC_MVFLAG)
+        OR      A
+        JR      NZ,BC_COBAD
+        LD      A,1
+        LD      (BC_OVER),A
+        DEC     B
+        DEC     B
+        DEC     B
+        JR      BC_COTRIM
+BC_COEND:
+        POP     HL
+        OR      A
+        RET
+BC_COBAD:
+        POP     HL
+        SCF
+        RET
+
+  ; COPY operands must fit 8.3; never silently truncate to another file.
+  ; DU is consumed. Only COPY sources permit ? and terminal star runs.
+BC_CVALID:
+        PUSH    HL
+        PUSH    BC
+        LD      HL,(BC_COFCP)
+        LD      DE,BC_FCB
+        OR      A
+        SBC     HL,DE
+        JR      NZ,BC_CVDMODE
+        LD      A,(BC_MVFLAG)
+        OR      A
+        LD      A,0
+        JR      NZ,BC_CVMODE
+        INC     A
+        JR      BC_CVMODE
+BC_CVDMODE:
+        XOR     A
+BC_CVMODE:
+        POP     BC
+        POP     HL
+        CALL    FP_VALIDATE
+        RET     C
+        OR      A
+        RET     Z
+        PUSH    HL
+        PUSH    DE
+        LD      HL,(BC_COFCP)
+        LD      DE,BC_FCB
+        OR      A
+        SBC     HL,DE
+        POP     DE
+        POP     HL
+        RET     NZ
+        LD      A,1
+        LD      (BC_CWILD),A
+        OR      A
+        RET
+
+; @bounded-filespec@
+
+; Wildcard COPY rescans the directory between copies: ordinary file calls
+; invalidate BDOS search state. Select the least name after the last completed
+; name, ignoring duplicate physical extents, with fixed-size workspace.
+BC_WSTART:
+        LD      A,(BC_COLEN)
+        OR      A
+        JP      NZ,BC_CSYNT             ; wildcard targets must be a DU alone
+        LD      A,(BC_CSDRV)
+        LD      HL,BC_CDDRV
+        CP      (HL)
+        JR      NZ,BC_WINIT
+        LD      A,(BC_CSUSR)
+        LD      HL,BC_CDUSR
+        CP      (HL)
+        JP      Z,BC_CEXIST             ; reject source/destination DU alias
+BC_WINIT:
+        LD      HL,BC_FCB
+        LD      DE,BC_WFCB
+        LD      BC,36
+        LDIR
+        LD      HL,BC_WLAST
+        LD      B,11
+        XOR     A
+BC_WZERO:
+        LD      (HL),A
+        INC     HL
+        DJNZ    BC_WZERO
+        INC     A
+        LD      (BC_WACTIVE),A
+BC_WNEXT:
+        CALL    BC_CSELS
+        LD      DE,BC_DMA
+        LD      C,26
+        CALL    BDOS
+        XOR     A
+        LD      (BC_WBEST),A
+        LD      A,'?'
+        LD      (BC_WFCB+12),A
+        LD      DE,BC_WFCB
+        LD      C,17
+BC_WSEARCH:
+        CALL    BDOS
+        CP      0FFH
+        JR      Z,BC_WFOUND
+        ADD     A,A
+        ADD     A,A
+        ADD     A,A
+        ADD     A,A
+        ADD     A,A
+        LD      E,A
+        LD      D,0
+        LD      HL,BC_DMA+1
+        ADD     HL,DE
+        LD      DE,BC_WNAME
+        LD      B,11
+BC_WNCP:
+        LD      A,(HL)
+        AND     07FH
+        LD      (DE),A
+        INC     HL
+        INC     DE
+        DJNZ    BC_WNCP
+        LD      HL,BC_WNAME
+        LD      DE,BC_WLAST
+        CALL    BC_WCMP
+        JR      C,BC_WCONT
+        JR      Z,BC_WCONT
+        LD      A,(BC_WBEST)
+        OR      A
+        JR      Z,BC_WSAVE
+        LD      HL,BC_WNAME
+        LD      DE,BC_WBEST
+        CALL    BC_WCMP
+        JR      NC,BC_WCONT
+BC_WSAVE:
+        LD      HL,BC_WNAME
+        LD      DE,BC_WBEST
+        LD      BC,11
+        LDIR
+BC_WCONT:
+        LD      DE,BC_WFCB
+        LD      C,18
+        JR      BC_WSEARCH
+BC_WFOUND:
+        LD      A,(BC_WBEST)
+        OR      A
+        JR      NZ,BC_WCOPY
+        LD      A,(BC_WLAST)
+        OR      A
+        JR      NZ,BC_WEND
+        LD      DE,BC_NOFILE
+        CALL    BC_PRINT
+        JR      BC_WEND
+BC_WCOPY:
+        LD      HL,BC_FCB
+        LD      DE,BC_FCB+1
+        LD      BC,35
+        LD      (HL),0
+        LDIR
+        LD      HL,BC_NEWFCB
+        LD      DE,BC_NEWFCB+1
+        LD      BC,35
+        LD      (HL),0
+        LDIR
+        LD      HL,BC_WBEST
+        LD      DE,BC_FCB+1
+        LD      BC,11
+        LDIR
+        LD      HL,BC_WBEST
+        LD      DE,BC_NEWFCB+1
+        LD      BC,11
+        LDIR
+        XOR     A
+        LD      (BC_WERROR),A
+        LD      (BC_CMADE),A
+        CALL    BC_COPEN
+        LD      A,(BC_WERROR)
+        OR      A
+        JR      NZ,BC_WEND
+        LD      HL,BC_WBEST
+        LD      DE,BC_WLAST
+        LD      BC,11
+        LDIR
+        JP      BC_WNEXT
+BC_WEND:
+        XOR     A
+        LD      (BC_WACTIVE),A
+        JP      BC_COK
+BC_WCMP:
+        LD      B,11
+BC_WCMPLOOP:
+        LD      A,(DE)
+        LD      C,A
+        LD      A,(HL)
+        CP      C
+        RET     NZ
+        INC     HL
+        INC     DE
+        DJNZ    BC_WCMPLOOP
+        RET
+
+BC_CSELS:                               ; csels
+        LD      A,(BC_CSDRV)
+        LD      B,A
+        LD      A,(BC_CSUSR)
+        LD      E,A
+        JR      BC_CSETDU
+
+BC_CSELD:                               ; cseld
+        LD      A,(BC_CDDRV)
+        LD      B,A
+        LD      A,(BC_CDUSR)
+        LD      E,A
+
+BC_CSETDU:                              ; csetdu
+        LD      A,E
+        LD      (BC_CUTMP),A
+        LD      E,B
+        LD      C,14
+        CALL    BDOS
+        LD      A,(BC_CUTMP)
+        LD      E,A
+        LD      C,32
+        JP      BDOS
+
+  ; CLS uses the explicit monitor clear/home operation rather than a personality's
+  ; byte. Preserve this platform fact visibly until BetterCP/M defines a
+  ; portable terminal-capability service for CPXs.
+
+; ================================================================================
+; =                         CLS, USER, and VER Commands                          =
+; =                                                                              =
+; = Implements the remaining small resident commands: platform clear-screen, CP/M =
+; = user selection, and BetterCP/M version reporting.                            =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; CLS
+; -------------------------------------------------------------------------------
+
+BC_CLR:                                 ; execute CLS command
+        LD      A,B
+        OR      A
+        JR      NZ,BC_CLRBAD
+        LD      A,4
+        JP      LY_BIOS+66             ; internal clear/home, independent of personality
+
+BC_CLRBAD:                              ; clrbad
+        LD      DE,BC_RQMARK
+        JP      BC_PRINT
+
+  ; USER remains a stock command even though direct 5: and C3: navigation makes
+  ; it optional for interactive use. Function 32 is the sole owner of user state.
+
+; -------------------------------------------------------------------------------
+; USER
+; -------------------------------------------------------------------------------
+
+BC_USER:                                ; execute USER command
+        LD      A,B
+        OR      A
+        JR      Z,BC_USERBAD
+        LD      A,(HL)
+        SUB     '0'
+        JR      C,BC_USERBAD
+        CP      10
+        JR      NC,BC_USERBAD
+        LD      E,A
+        DEC     B
+        JR      Z,BC_USERSET
+        LD      A,E
+        ADD     A,A
+        LD      D,A
+        ADD     A,A
+        ADD     A,A
+        ADD     A,D
+        LD      E,A
+        INC     HL
+        LD      A,(HL)
+        SUB     '0'
+        JR      C,BC_USERBAD
+        CP      10
+        JR      NC,BC_USERBAD
+        ADD     A,E
+        CP      32
+        JR      NC,BC_USERBAD
+        LD      E,A
+        DEC     B
+        JR      NZ,BC_USERBAD
+
+BC_USERSET:                             ; userset
+        LD      C,32
+        JP      BDOS
+
+BC_USERBAD:                             ; userbad
+        LD      DE,BC_RQMARK
+        JP      BC_PRINT
+
+  ; VER is a BetterCP/M default command rather than a DRI compatibility command.
+  ; Keep its CPX and transient presentations byte-for-byte shared for now.
+
+; -------------------------------------------------------------------------------
+; VER
+; -------------------------------------------------------------------------------
+
+BC_VER:                                 ; execute VER command
+        LD      A,B
+        OR      A
+        JR      NZ,BC_VERLONG
+
+BC_VERSHORT:                            ; vershort
+        LD      DE,BC_VERSION
+        JP      BC_PRINT
+
+BC_VERLONG:                             ; verlong
+        CP      2
+        JR      Z,BC_VERCHECK
+
+BC_VERBAD:                              ; verbad
+        LD      DE,BC_RQMARK
+        JP      BC_PRINT
+
+BC_VERCHECK:                            ; vercheck
+        LD      A,(HL)
+        CP      '/'
+        JR      NZ,BC_VERBAD
+        INC     HL
+        LD      A,(HL)
+        CP      'V'
+        JR      NZ,BC_VERBAD
+        LD      C,180
+        CALL    BDOS
+        LD      A,(HL)
+        CP      'B'
+        JR      NZ,BC_VERBAD
+        INC     HL
+        LD      A,(HL)
+        CP      'V'
+        JR      NZ,BC_VERBAD
+        INC     HL
+        LD      A,(HL)
+        CP      1
+        JR      NZ,BC_VERBAD
+        INC     HL
+        LD      A,(HL)
+        INC     HL
+        INC     HL                      ; system identity is already in concise banner
+        INC     HL
+        INC     HL
+        INC     HL                      ; skip system release pointer
+        PUSH    AF                      ; count and cursor survive public BDOS calls
+        PUSH    HL
+        LD      DE,BC_VERSION
+        LD      C,9
+        CALL    BDOS
+        POP     HL
+        POP     AF
+
+BC_VLOOP:                               ; vloop
+        OR      A
+        RET     Z
+        DEC     A
+        PUSH    AF
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        INC     HL
+        PUSH    HL
+        LD      C,9
+        CALL    BDOS
+        POP     HL
+        LD      DE,BC_VAPI
+        PUSH    HL
+        LD      C,9
+        CALL    BDOS
+        POP     HL
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        INC     HL
+        PUSH    HL
+        LD      C,9
+        CALL    BDOS
+        POP     HL
+        LD      DE,BC_VIMPL
+        PUSH    HL
+        LD      C,9
+        CALL    BDOS
+        POP     HL
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        INC     HL
+        PUSH    HL
+        LD      C,9
+        CALL    BDOS
+        POP     HL
+        PUSH    HL
+        LD      E,13
+        LD      C,2
+        CALL    BDOS
+        LD      E,10
+        LD      C,2
+        CALL    BDOS
+        POP     HL
+        POP     AF
+        JR      BC_VLOOP
+
+; ================================================================================
+; =                          RCP Data and Working State                          =
+; =                                                                              =
+; = Defines command keywords, messages, parser state, file-copy state, FCBs, and =
+; = DMA workspace used by the resident command package.                          =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Command Strings and Messages
+; -------------------------------------------------------------------------------
+
+BC_PRINT:                               ; print $-terminated string
+        LD      C,9
+        JP      BDOS
+
+BC_IFSPEC:     DB      13,10,'Invalid filespec.',13,10,'$'
+BC_KDIR:       DB      'DIR'            ; DIR keyword
+BC_KERA:       DB      'ERA'            ; ERA keyword
+BC_KTYPE:      DB      'TYPE'           ; TYPE keyword
+BC_KREN:       DB      'REN'            ; REN keyword
+BC_KCLS:       DB      'CLS'            ; CLS keyword
+BC_KUSER:      DB      'USER'           ; USER keyword
+BC_KVER:       DB      'VER'            ; VER keyword
+BC_KCOPY:      DB      'COPY'           ; COPY keyword
+BC_KMOVE:      DB      'MOVE'           ; MOVE keyword
+BC_ALL:        DB      '*.*'            ; all-files wildcard
+BC_NL:         DB      13,10,'$'        ; newline string
+BC_SEP:        DB      ' : ','$'        ; directory separator
+BC_NOFILE:     DB      13,10,'NO FILE',13,10,'$' ; file-not-found message
+BC_BDMSG:      DB      13,10,'INVALID DRIVE',13,10,'$' ; bad-drive message
+BC_ECONF:      DB      13,10,'ALL (Y/N)? $' ; erase confirmation prompt
+BC_READERR:    DB      13,10,'READ ERROR',13,10,'$' ; read-error message
+BC_MORE:       DB      '--More--$'      ; paging prompt
+BC_MERASE:     DB      8,' ',8,8,' ',8,8,' ',8,8,' ',8 ; MOVE erase-error message
+                DB      8,' ',8,8,' ',8,8,' ',8,8,' ',8,'$'
+
+BC_REXMSG:     DB      13,10,'FILE EXISTS',13,10,'$' ; rename target-exists message
+BC_WRITEERR:   DB      13,10,'WRITE ERROR',13,10,'$' ; write-error message
+BC_MVERR:      DB      13,10,'COPY MADE; SOURCE NOT ERASED',13,10,'$' ; MOVE error message
+BC_CUSAGE:     DB      13,10,'COPY source destination OR destination=source [/O]',13,10,'$' ; COPY/MOVE usage message
+BC_RQMARK:     DB      13,10,'?',13,10,'$' ; rename wildcard-error message
+BC_NOSPACE:    DB      13,10,'NO SPACE',13,10,'$' ; disk-full message
+BC_VERSION:    ; @release-heading@
+BC_VAPI:       DB      ': API ','$'     ; API-version label
+BC_VIMPL:      DB      '; implementation ','$' ; implementation-version label
+
+; -------------------------------------------------------------------------------
+; Parser and DIR State
+; -------------------------------------------------------------------------------
+
+BC_CMDPTR:     DW      0                ; command pointer
+BC_CMDLEN:     DB      0                ; command length
+BC_KEYLEN:     DB      0                ; keyword length
+BC_ARGLEN:     DB      0                ; argument length
+BC_INPTR:      DW      0                ; input pointer
+BC_INLEN:      DB      0                ; input length
+BC_FCBPTR:     DW      0                ; working FCB pointer
+BC_DIREP:      DW      0080H            ; DIR entries-per-line
+BC_DARGP:      DW      0                ; DIR argument pointer
+BC_DARGL:      DB      0                ; DIR argument length
+BC_DSAVE:      DB      0                ; saved default drive
+BC_USAVE:      DB      0                ; saved user
+BC_DTARG:      DB      0FFH             ; target drive
+BC_UTARG:      DB      0FFH             ; target user
+BC_EXMASK:     DB      0FFH             ; extent mask
+BC_DCOL:       DB      0                ; DIR output column
+BC_DFOUND:     DB      0                ; DIR match-found flag
+BC_EBUFFER:    DB      2,0,0,0          ; ERA reply buffer
+BC_RDRIVE:     DB      0                ; rename drive
+BC_TPAGE:      DB      0                ; TYPE paging flag
+BC_TLCNT:      DB      0                ; TYPE line count
+
+; -------------------------------------------------------------------------------
+; COPY/MOVE State
+; -------------------------------------------------------------------------------
+
+BC_ROMESS:     DB      13,10,'READ ONLY',13,10,'$'
+BC_OVER:       DB      0                ; COPY explicit replacement flag
+BC_MVFLAG:     DB      0                ; MOVE-operation flag
+BC_CDSAV:      DB      0                ; COPY saved drive
+BC_CUSAV:      DB      0                ; COPY saved user
+BC_CBASE:      DW      0                ; COPY command base
+BC_CBLEN:      DB      0                ; COPY command length
+BC_CSPTR:      DW      0                ; COPY source pointer
+BC_CSLEN:      DB      0                ; COPY source length
+BC_CDPTR:      DW      0                ; COPY destination pointer
+BC_CDLEN:      DB      0                ; COPY destination length
+BC_CSDRV:      DB      0                ; COPY source drive
+BC_CSUSR:      DB      0                ; COPY source user
+BC_CDDRV:      DB      0                ; COPY destination drive
+BC_CDUSR:      DB      0                ; COPY destination user
+BC_CODRV:      DB      0                ; COPY original drive
+BC_COUSE:      DB      0                ; COPY original user
+BC_COPTR:      DW      0                ; COPY operand pointer
+BC_COLEN:      DB      0                ; COPY operand length
+BC_COFCP:      DW      0                ; COPY operand FCB pointer
+BC_CUTMP:      DB      0                ; COPY temporary user
+BC_CMADE:      DB      0                ; destination-created flag
+
+; -------------------------------------------------------------------------------
+; Working FCBs and DMA
+; -------------------------------------------------------------------------------
+
+BC_FCB:                                 ; primary working FCB
+        REPT    36
+        DB      0
+        ENDM
+
+BC_NEWFCB:                              ; secondary working FCB
+        REPT    36
+        DB      0
+        ENDM
+
+BC_DMA:                                 ; COPY/TYPE DMA buffer
+        REPT    128
+        DB      0
+        ENDM
+
+BC_CWILD:      DB      0
+BC_WACTIVE:    DB      0
+BC_WERROR:     DB      0
+BC_WFCB:       DS      36
+BC_WLAST:      DS      11
+BC_WBEST:      DS      11
+BC_WNAME:      DS      11
+
+; @rcp-shared-selector@
+
+; @rcp-version@
+
+        .DEPHASE
+        END

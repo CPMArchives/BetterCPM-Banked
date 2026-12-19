@@ -1,0 +1,18 @@
+
+# Preserve exact historical CP/M source bytes, including CRLF.
+third_party/dri-dump/DUMP.ASM -text -whitespace
+third_party/ted/** -text -whitespace
+
+# Preserve CP/M distribution text with CRLF and terminal EOF bytes.
+src/distribution/TED.TXT -text whitespace=cr-at-eol
+src/distribution/TEDCOPY.TXT -text whitespace=cr-at-eol
+
+# CP/M text retains CRLF line endings.
+src/distribution/NOAH.TXT whitespace=cr-at-eol
+src/distribution/PATCH.TXT -text whitespace=cr-at-eol
+src/distribution/COMPARE.TXT -text whitespace=cr-at-eol
+
+src/distribution/README.TXT -text whitespace=cr-at-eol
+src/distribution/SUPPDISK.TXT -text whitespace=cr-at-eol
+src/distribution/**/STARTUP.SUB -text whitespace=cr-at-eol
+src/distribution/cromemco/README.TXT -text whitespace=cr-at-eol

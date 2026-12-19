@@ -1,0 +1,375 @@
+; ********************************************************************************
+; *                       BetterCP/M Resident Packer                             *
+; *                                                                              *
+; * Composes the packed resident payload from native absolute linked modules.    *
+; * Destination offsets and capacities come from the canonical memory map;       *
+; * unused bytes, including the initial reconstruction table, remain zero.       *
+; ********************************************************************************
+
+        INCLUDE layout.inc
+        INCLUDE profile.inc
+        INCLUDE partmeta.inc
+        ASEG
+        ORG     0100H
+BDOS    EQU     5
+BUFFER  EQU     04000H
+RECS    EQU     52
+
+; ================================================================================
+; =                           Resident Module Packing                            =
+; =                                                                              =
+; = Walks the canonical resident-module table, loads each absolute binary into its assigned =
+; = payload region, and enforces the memory-map capacity of every component.     =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Module Table Walk
+; -------------------------------------------------------------------------------
+
+START:  CALL    UV_CHECK
+        IF BP_CHECKED EQ 1
+        LD SP,03F00H
+        LD DE,P12NO
+        LD C,9
+        CALL 5
+        JP 0
+        ENDIF
+        LD      SP,03F00H               ; enter resident payload packer
+        LD      DE,BANNER
+        CALL    PRINT
+        LD      HL,BUFFER
+        LD      DE,BUFFER+1
+        LD      BC,RECS*128-1
+        XOR     A
+        LD      (HL),A
+        LDIR
+        LD      HL,PARTS
+
+NEXT:   LD      A,(HL)                  ; process next resident module
+        OR      A
+        JP      Z,WRITEOUT
+        INC     HL
+        LD      (CURFCB),HL
+        LD      DE,36
+        ADD     HL,DE
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        INC     HL
+        LD      (CURDST),DE
+        LD      C,(HL)
+        INC     HL
+        LD      B,(HL)
+        INC     HL
+        LD      (CURCAP),BC
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        INC     HL
+        LD      (CURSIZE),DE
+        LD      (NEXTPART),HL
+        CALL    LOADPART
+        JP      NZ,FAIL
+        LD      HL,(NEXTPART)
+        JR      NEXT
+
+; ================================================================================
+; =                              Input Module Load                               =
+; =                                                                              =
+; = Opens one native linked module, reads it into the assigned destination, checks EOF =
+; = and capacity, and closes the source before continuing.                       =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Open and Read Module
+; -------------------------------------------------------------------------------
+
+LOADPART:                               ; load one resident module
+        LD      DE,(CURFCB)
+        LD      C,15
+        CALL    BDOS
+        INC     A
+        JP      Z,MISSING
+        XOR     A
+        LD      (COUNT),A
+        LD      (COUNT+1),A
+
+READLP: LD      HL,(COUNT)              ; read next input record
+        LD      DE,(CURCAP)
+        OR      A
+        SBC     HL,DE
+        JR      NC,FULLCHK
+        LD      HL,(CURDST)
+        LD      DE,(COUNT)
+        SLA     E
+        RL      D
+        SLA     E
+        RL      D
+        SLA     E
+        RL      D
+        SLA     E
+        RL      D
+        SLA     E
+        RL      D
+        SLA     E
+        RL      D
+        SLA     E
+        RL      D
+        ADD     HL,DE
+        EX      DE,HL
+        LD      C,26
+        CALL    BDOS
+        LD      DE,(CURFCB)
+        LD      C,20
+        CALL    BDOS
+        OR      A
+        JR      NZ,READEOF
+        LD      HL,(COUNT)
+        INC     HL
+        LD      (COUNT),HL
+        JR      READLP
+
+READEOF:                                ; finish input at EOF
+        CP      1
+        JR      NZ,READBAD
+        LD      HL,(COUNT)
+        LD      A,H
+        OR      L
+        JR      Z,MISSING
+        JR      CLOSEOK
+
+; -------------------------------------------------------------------------------
+; Capacity and Close
+; -------------------------------------------------------------------------------
+
+FULLCHK:                                ; check final module capacity
+        LD      DE,SCRATCH
+        LD      C,26
+        CALL    BDOS
+        LD      DE,(CURFCB)
+        LD      C,20
+        CALL    BDOS
+        CP      1
+        JR      Z,CLOSEOK
+        LD      A,3
+        JR      CLOSEERR
+
+CLOSEOK:                                ; accept input close
+        XOR     A
+
+CLOSEERR:                               ; handle input close failure
+        PUSH    AF
+        LD      DE,(CURFCB)
+        LD      C,16
+        CALL    BDOS
+        POP     AF
+        OR      A
+        RET     NZ
+        LD      HL,(CURCAP)
+        ADD     HL,HL
+        ADD     HL,HL
+        ADD     HL,HL
+        ADD     HL,HL
+        ADD     HL,HL
+        ADD     HL,HL
+        ADD     HL,HL
+        LD      DE,(CURSIZE)
+        OR      A
+        SBC     HL,DE
+        RET     Z
+        LD      B,H
+        LD      C,L
+        LD      HL,(CURDST)
+        ADD     HL,DE
+        XOR     A
+        LD      (HL),A
+        DEC     BC
+        LD      A,B                    ; DEC BC does not set Z; test remaining bytes
+        OR      C
+        RET     Z
+        LD      D,H
+        LD      E,L
+        INC     DE
+        LDIR
+        XOR     A
+        RET
+
+MISSING:                                ; report missing input module
+        LD      A,1
+        OR      A
+        RET
+
+READBAD:                                ; report input read failure
+        LD      A,2
+        JR      CLOSEERR
+
+; ================================================================================
+; =                             Packed Image Output                              =
+; =                                                                              =
+; = Creates the resident payload file and writes the completed packed image as CP/M =
+; = records, reporting create, write, or close failures.                         =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Create and Write Output
+; -------------------------------------------------------------------------------
+
+WRITEOUT:                               ; write packed resident image
+        LD      DE,OUTFCB
+        LD      C,19
+        CALL    BDOS
+        LD      DE,OUTFCB
+        LD      C,22
+        CALL    BDOS
+        INC     A
+        JP      Z,CREATEBAD
+        LD      HL,BUFFER
+        LD      B,RECS
+
+WRLP:   PUSH    BC                      ; write next output record
+        PUSH    HL
+        EX      DE,HL
+        LD      C,26
+        CALL    BDOS
+        LD      DE,OUTFCB
+        LD      C,21
+        CALL    BDOS
+        POP     HL
+        POP     BC
+        OR      A
+        JP      NZ,WRITEBAD
+        LD      DE,128
+        ADD     HL,DE
+        DJNZ    WRLP
+        LD      DE,OUTFCB
+        LD      C,16
+        CALL    BDOS
+        INC     A
+        JP      Z,CLOSEBAD
+        LD      DE,DONE
+        CALL    PRINT
+        JP      0
+
+CREATEBAD:LD    A,4                     ; report output-create failure
+        JR      FAIL
+
+WRITEBAD:LD     A,5                     ; report output-write failure
+        JR      FAIL
+
+CLOSEBAD:LD     A,6                     ; report output-close failure
+
+FAIL:   PUSH    AF                      ; return pack failure
+        LD      DE,ERRMSG
+        CALL    PRINT
+        POP     AF
+        CALL    HEXBYTE
+        LD      DE,CRLF
+        CALL    PRINT
+        JP      0
+
+; ================================================================================
+; =                              Diagnostic Output                               =
+; =                                                                              =
+; = Provides message and hexadecimal output used to identify packing errors and module =
+; = sizes during the build.                                                      =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Messages and Hex Output
+; -------------------------------------------------------------------------------
+
+PRINT:  LD      C,9                     ; print $-terminated message
+        JP      BDOS
+
+HEXBYTE:PUSH    AF                      ; print byte as hexadecimal
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL    HEXDIG
+        POP     AF
+
+HEXDIG: AND     0FH                     ; convert hexadecimal digit
+        ADD     A,'0'
+        CP      '9'+1
+        JR      C,HEXOUT
+        ADD     A,7
+
+HEXOUT: LD      E,A                     ; emit hexadecimal digit
+        LD      C,2
+        JP      BDOS
+
+BANNER: DB      'BetterCP/M resident packer',13,10,'$' ; packer banner
+DONE:   DB      'RESIDENT.BIN created (52 records).',13,10,'$' ; success message
+ERRMSG: DB      'RESPACK failed; status $' ; generic error prefix
+CRLF:   DB      13,10,'$'               ; newline string
+
+  ; FCB, destination and maximum record count.  Keep these names synchronized
+  ; with BUILD.SUB; capacities are the assigned memory-map regions.
+
+; ================================================================================
+; =                       Resident Module Table and State                        =
+; =                                                                              =
+; = Defines each input FCB, destination, and capacity together with the output FCB and =
+; = working pointers/counters used by the packer.                                =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Canonical Module Table
+; -------------------------------------------------------------------------------
+
+PARTS:                                  ; resident module table
+        DB 1
+        DB 0,'GATEWAY BIN',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+        DW BUFFER+(LY_SYS-LY_SYS)
+        DW (LY_BDOS-LY_SYS+127)/128
+        DW GATEWAY_SIZE
+        DB 1
+        DB 0,'BDOS    BIN',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+        DW BUFFER+(LY_BDOS-LY_SYS)
+        DW (LY_EXT-LY_BDOS+127)/128
+        DW BDOS_SIZE
+        DB 1
+        DB 0,'EXTENS  BIN',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+        DW BUFFER+(LY_EXT-LY_SYS)
+        DW (LY_DISK-LY_EXT+127)/128
+        DW EXTENS_SIZE
+        DB 1
+        DB 0,'DISK    BIN',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+        DW BUFFER+(LY_DISK-LY_SYS)
+        DW (LY_BIOS-LY_DISK+127)/128
+        DW DISK_SIZE
+        DB 1
+        DB 0,'BIOS    BIN',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+        DW BUFFER+(LY_BIOS-LY_SYS)
+        DW (LY_FILE-LY_BIOS+127)/128
+        DW BIOS_SIZE
+        DB 1
+        DB 0,'FILELOADBIN',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+        DW BUFFER+(LY_FILE-LY_SYS)
+        DW (LY_TAB-LY_FILE+127)/128
+        DW FILELOAD_SIZE
+        DB 1
+        DB 0,'TABLES  BIN',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+        DW BUFFER+(LY_TAB-LY_SYS)
+        DW (LY_RSTA-LY_TAB+127)/128
+        DW TABLES_SIZE
+        DB 0
+
+; -------------------------------------------------------------------------------
+; Output and Working State
+; -------------------------------------------------------------------------------
+
+OUTFCB: DB 0,'RESIDENTBIN',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 ; output-image FCB
+CURFCB: DW 0                            ; current input FCB pointer
+CURDST: DW 0                            ; current destination pointer
+CURCAP: DW 0                            ; current module capacity
+
+CURSIZE:DW 0                            ; current module size
+
+NEXTPART:DW 0                           ; next module-table pointer
+
+COUNT:  DW 0                            ; record counter
+
+SCRATCH:DS 128                          ; input scratch buffer
+; @utility-version RESPACK@
+
+        IF BP_CHECKED EQ 1
+P12NO: DB 'Native packaging tool unavailable in checked cpmsim build.',13,10,'$'
+        ENDIF
+        END

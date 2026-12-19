@@ -1,0 +1,2694 @@
+        INCLUDE layout.inc
+
+; MEMORY_SAVINGS_V1: qualified shared helpers; preserve public call contracts.
+; RANDOM_SAME_EXTENT_V1: retain populated active FCBs without close/reopen.
+
+; ********************************************************************************
+; *                           BetterCP/M Unified BDOS                            *
+; *                                                                              *
+; * Compact production CP/M-compatible BDOS using one filesystem engine. Character, *
+; * disk, directory, allocation, sequential, and random-record services converge *
+; * through shared resident state and common filesystem paths.                   *
+; ********************************************************************************
+
+UB_BASE         EQU     LY_BDOS
+BIO_WBOOT       EQU     LY_BIOS+3
+BIO_CONST       EQU     LY_BIOS+6
+BIO_CONIN       EQU     LY_BIOS+9
+BIO_CONOUT      EQU     LY_BIOS+12
+BIO_LIST        EQU     LY_BIOS+15
+BIO_PUNCH       EQU     LY_BIOS+18
+BIO_RDRIN       EQU     LY_BIOS+21
+BIO_SELDSK      EQU     LY_BIOS+27
+BIO_SETTRK      EQU     LY_BIOS+30
+BIO_SETSEC      EQU     LY_BIOS+33
+BIO_SETDMA      EQU     LY_BIOS+36
+BIO_READ        EQU     LY_BIOS+39
+BIO_WRITE       EQU     LY_BIOS+42
+BIO_SECTRAN     EQU     LY_BIOS+48
+
+        CSEG
+        .PHASE  UB_BASE
+
+  ; U01 -- one public call frame and one 0..40 dispatch convention.
+
+; ================================================================================
+; =                       Unified BDOS Entry and Dispatch                        =
+; =                                                                              =
+; = Implements the single resident CP/M-compatible BDOS call frame and the       =
+; = complete standard 0..40 function-dispatch surface.                           =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Public Call Frame
+; -------------------------------------------------------------------------------
+
+UB_ENTRY:                               ; enter unified BDOS
+        LD      A,C
+        SUB     176
+        CP      8
+        JP      C,LY_EXT                ; route only the frozen production range
+        RRA                             ; 200/201 reduce to relative pair 12
+        CP      12
+        JP      Z,LY_EXT                ; route the P2DOS fallback pair
+
+UB_STANDARD:                            ; dispatch ordinary function
+        LD      (UB_OLDSP),SP
+        LD      SP,UB_STKTOP
+        LD      (UB_OLDIX),IX           ; nonlocal error exits can unwind any helper depth
+  ; 08-Sep-2026: do not carry a clean directory cache across public calls.
+  ; The disk may have changed while the application owned the console.
+  ; A dirty record is retained until its normal synchronous flush.
+        LD      A,(UB_DIRTY)
+        OR      A
+        JR      NZ,UB_KEEPDIR
+        LD      (UBS_COK),A
+
+UB_KEEPDIR:                             ; retain dirty directory cache
+        PUSH    DE
+        POP     IX
+        LD      A,C
+        CP      41
+        JR      NC,UB_ZERO
+        LD      L,A
+        LD      H,0
+        ADD     HL,HL
+        LD      DE,UB_TABLE
+        ADD     HL,DE
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        LD      HL,UB_RETA
+        PUSH    HL
+        PUSH    DE
+        PUSH    IX
+        POP     DE
+        RET
+
+; -------------------------------------------------------------------------------
+; Standard Function Table
+; -------------------------------------------------------------------------------
+
+UB_TABLE:                               ; standard BDOS function table
+        DW      BIO_WBOOT               ; 0
+        DW      UB_CONIN,UB_CONOUT,UB_READER,UB_PUNCH,UB_LIST
+        DW      UB_DCIO,UB_GETIO,UB_SETIO,UB_PRINT,UB_READLN
+        DW      UB_CONST,UB_VERSION
+        DW      UB_RESET,UB_SELECT
+        DW      UB_OPEN,UB_CLOSE,UB_SFIRST,UB_SNEXT,UB_DELETE
+        DW      UB_READ,UB_WRITE,UB_MAKE,UB_RENAME
+        DW      UB_LOGINV,UB_CURDSK,UB_SETDMA,UB_GETALV,UB_WRPROT
+        DW      UB_ROVEC,UB_ATTR,UB_GETDPB,UB_USER
+        DW      UB_RREAD,UB_RWRITE,UB_SIZE,UB_SETRR,UB_RSTDRV
+        DW      UB_ZERO,UB_ZERO,UB_RZERO
+
+UB_ZERO:                                ; return zero
+        XOR     A
+
+UB_RETA:                                ; return value in A
+        LD      L,A
+        LD      H,0
+
+UB_RETHL:                               ; return value in HL
+        LD      A,L                     ; CP/M normal-return aliases A=L, B=H
+        LD      B,H
+        LD      IX,(UB_OLDIX)
+        LD      SP,(UB_OLDSP)
+        RET
+
+; ================================================================================
+; =                        Character and Console Services                        =
+; =                                                                              =
+; = Implements the CP/M 2.2 character-I/O surface, including cooked and direct   =
+; = console I/O, printer echo, flow control, string output, and buffered input.  =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Basic Character I/O
+; -------------------------------------------------------------------------------
+
+UB_VERSION:                             ; return CP/M version
+        LD      A,022H
+        RET
+
+  ; U10 -- the complete CP/M 2.2 character-I/O surface.  All cooked output
+  ; converges here, so console echo, Function 2 and Function 9 share tab,
+  ; column, printer-echo and flow-control behavior without a second layer.
+
+UB_READER:                              ; read reader device
+        JP      BIO_RDRIN
+
+UB_PUNCH:                               ; write punch device
+        LD      C,E
+        CALL    BIO_PUNCH
+        JR      UB_OUTOK
+
+UB_LIST:                                ; write list device
+        LD      C,E
+        CALL    BIO_LIST
+
+UB_OUTOK:                               ; outok
+        XOR     A
+        RET
+
+UB_GETIO:                               ; return I/O byte
+        LD      A,(0003H)
+        RET
+
+UB_SETIO:                               ; set I/O byte
+        LD      A,E
+        LD      (0003H),A
+        JR      UB_OUTOK
+
+UB_CONST:                               ; return console status
+        LD      A,(UB_PENDING)
+        OR      A
+        JR      NZ,UB_READY
+        JP      BIO_CONST
+
+UB_READY:                               ; report ready state
+        LD      A,0FFH
+        RET
+
+  ; Direct console I/O bypasses cooked echo and control interpretation.
+
+; -------------------------------------------------------------------------------
+; Direct Console I/O
+; -------------------------------------------------------------------------------
+
+UB_DCIO:                                ; perform direct console I/O
+        LD      A,E
+        CP      0FFH
+        JR      Z,UB_DIN
+        LD      C,A
+        CALL    BIO_CONOUT
+        JR      UB_OUTOK
+
+UB_DIN:                                 ; din
+        LD      A,(UB_PENDING)
+        OR      A
+        JR      NZ,UB_DGET
+        CALL    BIO_CONST
+        OR      A
+        RET     Z
+
+UB_DGET:                                ; direct input shares the ordinary getter
+UB_GETIN:                               ; getin
+        LD      A,(UB_PENDING)
+        OR      A
+        JP      Z,BIO_CONIN
+        XOR     A
+        LD      (UB_PENDING),A
+        LD      A,(UB_PENDCH)
+        RET
+
+; -------------------------------------------------------------------------------
+; Cooked Console Input
+; -------------------------------------------------------------------------------
+
+UB_CONIN:                               ; read cooked console character
+        CALL    UB_GETIN
+        CP      3
+        JP      Z,UB_MABORT
+        CP      16                      ; ^P toggles printer echo and is consumed
+        JR      Z,UB_TOGGLE
+        CP      19                      ; ^S waits for one key and is consumed
+        JR      Z,UB_PAUSE
+        JP      UB_ECHO
+
+UB_TOGGLE:                              ; toggle control state
+        LD      A,(UB_LISTE)
+        CPL
+        LD      (UB_LISTE),A
+        JR      UB_CONIN
+
+UB_PAUSE:                               ; pause output
+        CALL    BIO_CONIN
+        CP      3
+        JP      Z,UB_MABORT
+        JR      UB_CONIN
+
+; -------------------------------------------------------------------------------
+; Cooked Console Output
+; -------------------------------------------------------------------------------
+
+UB_CONOUT:                              ; write cooked console character
+        LD      A,E
+        CALL    UB_COCHAR
+        JR      UB_OUTOK
+
+; -------------------------------------------------------------------------------
+; String Output
+; -------------------------------------------------------------------------------
+
+UB_PRINT:                               ; print $-terminated string
+        PUSH    IX
+        POP     HL
+
+UB_PRLOOP:                              ; prloop
+        LD      A,(HL)
+        CP      '$'
+        JR      Z,UB_OUTOK
+        INC     HL
+        PUSH    HL
+        CALL    UB_COCHAR
+        POP     HL
+        JR      UB_PRLOOP
+
+UB_COCHAR:                              ; cochar
+        CP      9
+        JR      Z,UB_TAB
+        CP      13
+        JR      Z,UB_CR
+        CP      8
+        JR      Z,UB_BS
+        LD      C,A
+        PUSH    AF
+        CALL    UB_PUT
+        POP     AF
+        CP      10
+        RET     Z
+        LD      HL,UB_COLUMN
+        INC     (HL)
+        RET
+
+UB_TAB:                                 ; tab
+        LD      A,(UB_COLUMN)
+        CPL
+        AND     7
+        INC     A
+        LD      B,A
+
+UB_TABLP:                               ; tablp
+        PUSH    BC
+        LD      C,' '
+        CALL    UB_PUT
+        POP     BC
+        LD      HL,UB_COLUMN
+        INC     (HL)
+        DJNZ    UB_TABLP
+        RET
+
+UB_CR:                                  ; cr
+        LD      C,A
+        XOR     A
+        LD      (UB_COLUMN),A
+        JR      UB_PUT
+
+UB_BS:                                  ; bs
+        LD      HL,UB_COLUMN
+        LD      A,(HL)
+        OR      A
+        JR      Z,UB_RAWCHAR
+        DEC     (HL)
+
+UB_RAWCHAR:                             ; rawchar
+        LD      C,8                     ; A now contains the column, not the input byte
+
+  ; Polling during output implements ^S/^P/^C and preserves ordinary typeahead.
+
+; -------------------------------------------------------------------------------
+; Output Flow and Printer Control
+; -------------------------------------------------------------------------------
+
+UB_PUT:                                 ; put
+        PUSH    BC
+        LD      A,(UB_PENDING)
+        OR      A
+        JR      NZ,UB_PUTNOW
+        CALL    BIO_CONST
+        OR      A
+        JR      Z,UB_PUTNOW
+        CALL    BIO_CONIN
+        CP      3
+        JP      Z,UB_MABORT
+        CP      16
+        JR      Z,UB_PUTTOG
+        CP      19
+        JR      Z,UB_PUTPAUSE
+        LD      (UB_PENDCH),A
+        LD      A,0FFH
+        LD      (UB_PENDING),A
+        JR      UB_PUTNOW
+
+UB_PUTTOG:                              ; puttog
+        LD      A,(UB_LISTE)
+        CPL
+        LD      (UB_LISTE),A
+        JR      UB_PUTNOW
+
+UB_PUTPAUSE:                            ; putpause
+        CALL    BIO_CONIN
+        CP      3
+        JP      Z,UB_MABORT
+
+UB_PUTNOW:                              ; putnow
+        POP     BC
+        PUSH    BC
+        CALL    BIO_CONOUT
+        POP     BC
+        LD      A,(UB_LISTE)
+        OR      A
+        RET     Z
+        JP      BIO_LIST
+
+; -------------------------------------------------------------------------------
+; Cooked Echo
+; -------------------------------------------------------------------------------
+
+UB_ECHO:                                ; echo
+        CP      8
+        JR      Z,UB_ECHOUT
+        CP      9
+        JR      Z,UB_ECHOUT
+        CP      10
+        JR      Z,UB_ECHOUT
+        CP      13
+        JR      Z,UB_ECHOUT
+        CP      32
+        RET     C
+        CP      127
+        RET     NC
+
+UB_ECHOUT:                              ; echout
+        PUSH    AF
+        CALL    UB_COCHAR
+        POP     AF
+        RET
+
+  ; Counted input buffer: [maximum][count][characters].  This deliberately
+  ; keeps only CP/M's essential editing contract in the fixed BDOS; the richer
+  ; interactive editor remains a reclaimable CCP facility.
+
+; -------------------------------------------------------------------------------
+; Buffered Line Input
+; -------------------------------------------------------------------------------
+
+UB_READLN:                              ; read counted console line
+        LD      (IX+1),0
+        PUSH    IX
+        POP     HL
+        INC     HL
+        INC     HL
+
+UB_RLLOOP:                              ; rlloop
+        LD      A,(IX+1)
+        CP      (IX+0)
+        JP      Z,UB_RLDONE
+        PUSH    HL
+        CALL    UB_GETIN
+        POP     HL
+        AND     07FH
+        CP      13
+        JP      Z,UB_RLDONE
+        CP      10
+        JP      Z,UB_RLDONE
+        CP      3
+        JR      Z,UB_RLCTRL
+        CP      5                       ; ^E: continue on a fresh physical line
+        JR      Z,UB_RLNEW
+        CP      18                      ; ^R: redisplay retained input
+        JR      Z,UB_RLREDIS
+        CP      16                      ; ^P: toggle printer echo
+        JR      Z,UB_RLP
+        CP      21                      ; ^U and ^X clear the current line
+        JR      Z,UB_RLU
+        CP      24
+        JP      Z,UB_RLX
+        CP      8
+        JR      Z,UB_RLBS
+        CP      127
+        JR      Z,UB_RLBS
+
+UB_RLSTORE:                             ; rlstore
+        LD      (HL),A
+        INC     HL
+        INC     (IX+1)
+        PUSH    HL
+        CALL    UB_CLECHO
+        POP     HL
+        JR      UB_RLLOOP
+
+UB_RLCTRL:                              ; rlctrl
+        LD      A,(IX+1)
+        OR      A
+        JP      Z,UB_MABORT
+        LD      A,3
+        JR      UB_RLSTORE
+
+UB_RLP:                                 ; rlp
+        LD      A,(UB_LISTE)
+        CPL
+        LD      (UB_LISTE),A
+        JR      UB_RLLOOP
+
+UB_RLNEW:                               ; rlnew
+        PUSH    HL
+        CALL    UB_NEWLINE
+        POP     HL
+        JR      UB_RLLOOP
+
+UB_RLREDIS:                             ; rlredis
+        PUSH    HL
+        LD      A,'#'
+        CALL    UB_COCHAR
+        CALL    UB_NEWLINE
+        PUSH    IX
+        POP     HL
+        INC     HL
+        INC     HL
+        LD      A,(IX+1)
+        LD      B,A
+
+UB_RLRLP:                               ; rlrlp
+        LD      A,B
+        OR      A
+        JR      Z,UB_RLRDONE
+        LD      A,(HL)
+        INC     HL
+        PUSH    HL
+        PUSH    BC
+        CALL    UB_CLECHO
+        POP     BC
+        POP     HL
+        DJNZ    UB_RLRLP
+
+UB_RLRDONE:                             ; rlrdone
+        POP     HL
+        JP      UB_RLLOOP
+
+UB_RLBS:                                ; rlbs
+        LD      A,(IX+1)
+        OR      A
+        JP      Z,UB_RLLOOP
+        DEC     HL
+        DEC     (IX+1)
+        CALL    UB_RLERASE
+        JP      UB_RLLOOP
+
+UB_RLERASE:                             ; rlerase
+        PUSH    HL
+        LD      A,8
+        CALL    UB_COCHAR
+        LD      A,' '
+        CALL    UB_COCHAR
+        LD      A,8
+        CALL    UB_COCHAR
+        POP     HL
+        RET
+
+UB_RLU:                                 ; rlu
+        PUSH    HL
+        LD      A,'#'
+        CALL    UB_COCHAR
+        CALL    UB_NEWLINE
+        POP     HL
+        JR      UB_RLCLEAR
+
+UB_RLX:                                 ; rlx
+        LD      A,(IX+1)
+        OR      A
+        JR      Z,UB_RLCLEAR
+        DEC     HL
+        DEC     (IX+1)
+        CALL    UB_RLERASE
+        JR      UB_RLX
+
+UB_RLCLEAR:                             ; rlclear
+        LD      (IX+1),0
+        PUSH    IX
+        POP     HL
+        INC     HL
+        INC     HL
+        JP      UB_RLLOOP
+
+UB_RLDONE:                              ; rldone
+        LD      A,13
+        CALL    UB_COCHAR
+        JP      UB_OUTOK
+
+UB_NEWLINE:                             ; newline
+        LD      A,13
+        CALL    UB_COCHAR
+        LD      A,10
+        JP      UB_COCHAR
+
+  ; Accepted, non-editing controls use CP/M caret notation.
+
+UB_CLECHO:                              ; clecho
+        CP      9
+        JP      Z,UB_COCHAR
+        CP      32
+        JP      NC,UB_COCHAR
+        PUSH    AF
+        LD      A,'^'
+        CALL    UB_COCHAR
+        POP     AF
+        ADD     A,'@'
+        JP      UB_COCHAR
+
+  ; U03 -- authoritative disk/user/DMA state.
+
+; ================================================================================
+; =                           BDOS Disk and User State                           =
+; =                                                                              =
+; = Maintains the authoritative default-drive, user, DMA, login, read-only, and  =
+; = active-drive context shared by every filesystem operation.                   =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Disk Reset and Selection
+; -------------------------------------------------------------------------------
+
+UB_RESET:                               ; reset disk system
+        LD      HL,0080H
+        LD      (UB_DMA),HL
+        XOR     A
+        LD      (UB_DRIVE),A
+        LD      (UB_VALID),A
+        LD      H,A
+        LD      L,A
+        LD      (UBS_LOGIN),HL
+        LD      (UB_RDONLY),HL
+        LD      C,A
+        CALL    UB_CONTEXT
+        JR      NZ,UB_BAD
+        XOR     A
+        RET
+
+UB_SELECT:                              ; select default drive
+        LD      A,E
+        CP      4                       ; this build exposes only logical drives A-D
+        JR      NC,UB_BAD              ; local target: one-byte protected-memory saving
+        LD      C,A
+        CALL    UB_CONTEXT
+        JR      NZ,UB_BAD              ; local target: one-byte protected-memory saving
+        LD      A,C
+        LD      (UB_DRIVE),A
+        XOR     A
+        RET
+
+UB_LOGINV:                              ; return login vector
+        LD      HL,(UBS_LOGIN)
+        JP      UB_RETHL
+
+UB_CURDSK:                              ; return default drive
+        LD      A,(UB_DRIVE)
+        RET
+
+UB_SETDMA:                              ; set DMA address
+        LD      (UB_DMA),DE
+        XOR     A
+        RET
+
+UB_GETALV:                              ; return allocation-vector pointer
+        CALL    UB_CURRENT
+        JR      NZ,UB_PTRBAD
+        LD      HL,(UB_ALVP)           ; UB_CONTEXT already loaded the DPH ALV
+        JP      UB_RETHL
+
+UB_WRPROT:                              ; write-protect current drive
+        LD      A,(UB_DRIVE)
+        LD      C,A
+        LD      HL,UB_RDONLY
+        CALL    UB_SETBIT
+        XOR     A
+        RET
+
+UB_ROVEC:                               ; return read-only vector
+        LD      HL,(UB_RDONLY)
+        JP      UB_RETHL
+
+UB_GETDPB:                              ; return DPB pointer
+        CALL    UB_CURRENT
+        JR      NZ,UB_PTRBAD
+        LD      HL,(UB_DPB)
+        JP      UB_RETHL
+
+UB_PTRBAD:                              ; ptrbad
+        XOR     A
+        RET
+
+UB_USER:                                ; get or set user number
+        LD      A,E
+        CP      0FFH
+        JR      Z,UB_GETUSR
+        AND     01FH                    ; CP/M public BDOS user byte is modulo 32
+        LD      (UB_USERNO),A
+
+UB_GETUSR:                              ; getusr
+        LD      A,(UB_USERNO)
+        RET
+
+UB_RSTDRV:                              ; reset selected drives
+        LD      HL,(UBS_LOGIN)
+        LD      A,E                     ; complement caller reset mask once
+        CPL
+        LD      C,A
+        AND     L
+        LD      L,A
+        LD      A,D
+        CPL
+        LD      B,A
+        AND     H
+        LD      H,A
+        LD      (UBS_LOGIN),HL
+        LD      HL,(UB_RDONLY)
+        LD      A,L
+        AND     C
+        LD      L,A
+        LD      A,H
+        AND     B
+        LD      H,A
+        LD      (UB_RDONLY),HL
+        XOR     A
+        LD      (UB_VALID),A            ; next file/pointer call reselects as needed
+        RET
+
+UB_BAD:                                 ; reject invalid request
+        LD      A,0FFH
+        JP      UB_RETA
+
+  ; U02 -- the sole drive resolver and active DPH context.
+
+; -------------------------------------------------------------------------------
+; Active Drive Context
+; -------------------------------------------------------------------------------
+
+UB_CURRENT:                             ; select current drive context
+        LD      A,(UB_DRIVE)
+        LD      C,A
+
+UB_CONTEXT:                             ; load drive context
+        LD      A,C
+        CP      16
+        JR      NC,UB_CTXBAD
+        LD      A,(UB_VALID)
+        OR      A
+        JR      Z,UB_CTXLOAD
+        LD      A,(UB_CTXDRV)
+        CP      C
+        RET     Z
+
+UB_CTXLOAD:                             ; ctxload
+        XOR     A
+        LD      (UB_VALID),A            ; a failed BIOS selection leaves no context
+        LD      (UBS_COK),A
+        PUSH    BC
+        CALL    BIO_SELDSK
+        POP     BC
+        LD      A,H
+        OR      L
+        JR      Z,UB_CTXBAD
+        LD      (UB_DPH),HL
+        LD      A,C
+        LD      (UB_CTXDRV),A
+        LD      A,1
+        LD      (UB_VALID),A
+        XOR     A
+        LD      (UBS_COK),A
+        PUSH    BC
+        CALL    UB_ALLOGIN
+        POP     BC
+        JR      NZ,UB_CTXBAD
+        LD      HL,UBS_LOGIN
+        CALL    UB_SETBIT
+        XOR     A
+        RET
+
+UB_CTXBAD:                              ; ctxbad
+        XOR     A
+        LD      (UB_VALID),A
+        LD      (UBS_COK),A
+        INC     A
+        RET
+
+  ; Set bit C (0..15) in the two-byte vector at HL.
+
+; -------------------------------------------------------------------------------
+; Login/Read-Only Bit Vectors
+; -------------------------------------------------------------------------------
+
+UB_SETBIT:
+        CALL    UA_MASK
+        OR      (HL)
+        LD      (HL),A
+        RET
+UB_TESTBIT:
+        CALL    UA_MASK
+        AND     (HL)
+        RET
+UA_MASK:
+        LD      A,C
+        ; Public logical drives are A-D; all callers validate C < 4.
+UB_BTLOW:
+        PUSH    BC
+        CALL    UB_LOMASK
+        POP     BC
+        RET
+
+UB_LOMASK:                              ; lomask
+        LD      B,A
+        LD      A,080H
+        INC     B
+
+UB_LOMLP:                               ; lomlp
+        RLCA
+        DJNZ    UB_LOMLP
+        RET
+
+  ; U04 -- common FCB drive view. More accessors join this block as file calls
+  ; move in; no public operation receives a private FCB decoder.
+  ; DE=FCB. Return C=zero-based drive, carry and NZ for an invalid drive byte.
+
+; ================================================================================
+; =                         Common File-Service Context                          =
+; =                                                                              =
+; = Resolves FCB drive selection and applies the common selected-drive and       =
+; = software write-protection policy used by public file operations.             =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; FCB Drive Resolution
+; -------------------------------------------------------------------------------
+
+UB_FCBDRV:                              ; resolve FCB drive
+        LD      A,(DE)
+        OR      A
+        JR      Z,UB_FCBCUR
+        CP      '?'
+        JR      NZ,UB_FCBEXP
+
+UB_FCBCUR:                              ; fcbcur
+        LD      A,(UB_DRIVE)
+        LD      C,A
+        OR      A                       ; clear carry
+        RET
+
+UB_FCBEXP:                              ; fcbexp
+        DEC     A
+        CP      4                       ; FCB drive bytes 1-4 denote A-D
+        JR      NC,UB_FCBBAD
+        LD      C,A
+        OR      A
+        RET
+
+UB_FCBBAD:                              ; fcbbad
+        OR      A                       ; A=4..254: reject NZ context callers too
+        SCF
+        RET
+
+  ; One file-service prologue. All directory clients publish the caller FCB,
+  ; resolve its drive, and select that drive through this path. Mutation
+  ; clients extend it with the common software write-protect test.
+
+; -------------------------------------------------------------------------------
+; Common File-Service Prologue
+; -------------------------------------------------------------------------------
+
+UB_FCTX:                                ; prepare file-service context
+        LD      (UB_ITFCB),DE
+        CALL    UB_FCBDRV
+        RET     C
+        JP      UB_CONTEXT
+
+UB_MCTX:                                ; mctx
+        CALL    UB_FCTX
+        RET     NZ
+  ; Patch 2026-09-07: one R/O gate for directory changes, ordinary writes,
+  ; and new extents.  The former tests protected the disk, but returned FF
+  ; to programs which expected the CP/M diagnostic and warm restart.
+
+; -------------------------------------------------------------------------------
+; Write-Protection Gate
+; -------------------------------------------------------------------------------
+
+UB_CHECKRO:                             ; enforce software write protection
+        LD      HL,UB_RDONLY
+        CALL    UB_TESTBIT
+        RET     Z
+        LD      HL,UB_DROMESSAGE
+        JP      UB_FROLOOP
+
+  ; U05 -- one directory iterator. Search First/Next are the first public users;
+  ; Open, mutation, allocation reconstruction, and Size will configure this same
+  ; state instead of acquiring private scan loops.
+
+; ================================================================================
+; =                      Directory Search and File Metadata                      =
+; =                                                                              =
+; = Uses the unified directory iterator for Search First/Next, Open, Close, Make, =
+; = Delete, Rename, attributes, file size, and sequential-position conversion.   =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Search First and Search Next
+; -------------------------------------------------------------------------------
+
+UB_SFIRST:                              ; search first
+        LD      (UB_ITFCB),DE
+        CALL    UB_FCBDRV
+        JP      C,UB_BAD
+        CALL    UB_CONTEXT
+        JP      NZ,UB_BAD
+        LD      DE,(UB_ITFCB)
+        LD      A,(DE)
+        CP      '?'
+        JR      Z,UB_SFALL
+        LD      HL,(UB_ITFCB)
+        LD      DE,14
+        ADD     HL,DE
+        LD      (HL),0                  ; CP/M Search First clears S2
+
+UB_SFALL:                               ; sfall
+        XOR     A
+
+UB_SFINIT:                              ; sfinit
+        LD      C,12
+        CALL    UB_ITINIT
+        LD      HL,(UB_ITFCB)
+        LD      A,(HL)
+        CP      '?'
+        JR      NZ,UB_SFLIVE
+        LD      A,0FFH
+        LD      (UB_ITUSER),A
+
+UB_SFLIVE:                              ; sflive
+        JR      UB_SEARCH
+
+UB_SNEXT:                               ; search next
+
+UB_SEARCH:                              ; search
+        CALL    UB_ITER
+        JP      C,UB_BAD
+        LD      (UB_ITRET),A
+        LD      HL,(UB_DIRBUF)
+        LD      DE,(UB_DMA)
+        LD      BC,128
+        LDIR
+        LD      A,(UB_ITRET)
+        RET
+
+  ; Return A=slot and HL=entry for the next configured match. NZ means end/error.
+
+; -------------------------------------------------------------------------------
+; Unified Directory Iterator
+; -------------------------------------------------------------------------------
+
+UB_ITER:                                ; return next iterator match
+        LD      HL,(UB_ITPOS)
+        SRL     H
+        RR      L
+        SRL     H
+        RR      L
+        LD      A,L
+        CALL    UB_DIRLOAD
+        JP      NZ,UB_ITDONE
+        LD      A,(UB_ITPOS)
+        AND     3
+        LD      E,A
+        LD      D,0
+        SLA     E
+        SLA     E
+        SLA     E
+        SLA     E
+        SLA     E
+        ADD     HL,DE
+        LD      A,(UB_ITMODE)
+        OR      A
+        JR      Z,UB_IUSED
+        CP      2
+        JR      Z,UB_IALIVE
+        LD      A,(HL)
+        CP      0E5H
+        JR      Z,UB_ITFOUND
+        JR      UB_ITADV
+
+UB_IUSED:                               ; iused
+        LD      A,(HL)
+        CP      32
+        JR      NC,UB_ITADV
+        LD      A,(UB_ITUSER)
+        CP      0FFH
+        JR      Z,UB_ITNAME
+        CP      (HL)
+        JR      NZ,UB_ITADV
+
+UB_ITNAME:                              ; itname
+        PUSH    HL
+        INC     HL
+        LD      DE,(UB_ITFCB)
+        INC     DE
+        LD      A,(UB_ITLEN)
+        LD      B,A
+
+UB_ITCMP:                               ; itcmp
+        LD      A,(DE)
+        AND     07FH
+        CP      '?'
+        JR      Z,UB_ITCHAR
+
+UB_ITLIT:                               ; itlit -- A is already seven-bit pattern
+        LD      C,A
+        LD      A,(UB_ITLEN)
+        SUB     B                       ; zero-based field index; EX follows 11 chars
+        CP      11
+        JR      NZ,UB_ITBASE
+  ; CP/M 2.2 Search First compares physical extent groups, not literal EX.
+  ; V001: EX=0 must find EX=1 when EXM=1 (e.g. a 17K file in 2K blocks).
+  ; XOR first so both FCB and directory EX have EXM/high bits masked equally.
+        LD      A,(HL)
+        XOR     C
+        LD      C,A
+        LD      A,(UB_DPBC+4)
+        CPL
+        AND     C
+        AND     01FH
+        JR      NZ,UB_ITMISS
+        JR      UB_ITCHAR
+
+UB_ITBASE:                              ; itbase
+        LD      A,(HL)
+        AND     07FH
+
+UB_ITEQ:                                ; iteq
+        CP      C
+        JR      NZ,UB_ITMISS
+
+UB_ITCHAR:                              ; itchar
+        INC     HL
+        INC     DE
+        DJNZ    UB_ITCMP
+        POP     HL
+
+UB_ITFOUND:                             ; itfound
+        LD      A,(UB_ITPOS)
+        AND     3
+        LD      (UB_ITRET),A
+        CALL    UB_ITSTEP
+        LD      A,(UB_ITRET)
+        OR      A                       ; preserve slot and clear carry
+        RET
+
+UB_IALIVE:                              ; ialive
+        LD      A,(HL)
+        CP      32
+        JR      C,UB_ITFOUND
+        JR      UB_ITADV
+
+UB_ITMISS:                              ; itmiss
+        POP     HL
+
+UB_ITADV:                               ; itadv
+        CALL    UB_ITSTEP
+        JP      UB_ITER
+
+UB_ITSTEP:                              ; shared iterator advance
+        PUSH    HL
+        LD      HL,(UB_ITPOS)
+        INC     HL
+        LD      (UB_ITPOS),HL
+        POP     HL
+        RET
+
+UB_ITDONE:                              ; itdone
+        OR      0FFH
+        SCF
+        RET
+
+  ; Initialize the common iterator. A=mode, C=match length. Question marks are
+  ; always wildcards; exact-name callers reject them before entry.
+
+; -------------------------------------------------------------------------------
+; Iterator Initialization
+; -------------------------------------------------------------------------------
+
+UB_ITINIT:                              ; initialize directory iterator
+        LD      (UB_ITMODE),A
+        LD      A,(UB_USERNO)
+        LD      (UB_ITUSER),A
+        XOR     A
+        LD      (UB_ITPOS),A
+        LD      (UB_ITPOS+1),A
+        LD      A,C
+        LD      (UB_ITLEN),A
+        RET
+
+  ; Function 15 configures the same iterator for an exact 8.3 name, then filters
+  ; by the EXM-grouped logical extent. On success directory bytes 1..31 activate
+  ; the caller FCB while its drive byte and current-record byte remain private.
+
+; -------------------------------------------------------------------------------
+; Open
+; -------------------------------------------------------------------------------
+
+UB_OPEN:                                ; open file
+        CALL    UB_ACTIVATE
+        JP      C,UB_BAD
+        RET
+
+UB_ACTIVATE:                            ; activate
+        CALL    UB_OPENCORE
+        RET     C
+  ; A directory entry can cover several logical extents. Keep the caller's
+  ; requested EX; the entry's EX/RC describe only its last populated subextent.
+        LD      B,(IX+12)
+        PUSH    BC
+        LD      HL,(UB_OPENENT)
+        INC     HL
+        LD      DE,(UB_ITFCB)
+        INC     DE
+        LD      BC,31
+        LDIR
+        POP     BC
+        LD      A,(IX+12)
+        SUB     B
+        LD      (IX+12),B
+        JR      Z,UB_ACTCLEAN
+        SBC     A,A                    ; earlier subextent: 128; later: zero
+        INC     A
+        RRCA
+        LD      (IX+15),A
+UB_ACTCLEAN:
+        SET     7,(IX+14)               ; freshly activated FCB is clean
+        LD      A,(UB_ITRET)
+        OR      A
+        RET
+
+UB_OPENCORE:                            ; opencore
+        CALL    UB_FCTX
+        JP      NZ,UB_BAD
+
+UB_OPENSCAN:                            ; context already prepared by Open/Make
+        XOR     A
+        LD      C,12                    ; iterator compares names and EXM groups
+        CALL    UB_ITINIT
+
+UB_OPNEXT:                              ; opnext
+        CALL    UB_ITER
+        RET     C
+        LD      (UB_ITRET),A
+        PUSH    HL
+        LD      DE,14
+        ADD     HL,DE
+        LD      A,(IX+14)
+        AND     03FH
+        LD      C,A                     ; requested S2, excluding private dirty bit
+        LD      A,(HL)
+        AND     03FH
+        CP      C
+        JR      NZ,UB_OPMISS
+        POP     HL
+        LD      (UB_OPENENT),HL
+        LD      A,(UB_ITRET)
+        OR      A                       ; successful lookup always clears carry
+        RET
+
+UB_OPMISS:                              ; opmiss
+        POP     HL
+        JR      UB_OPNEXT
+
+  ; Function 16 commits an FCB only when a successful write cleared S2 bit 7.
+  ; Its non-copying Open lookup leaves the caller intact while locating the
+  ; canonical entry. Strict allocation-map authentication is optional SAFEFS
+  ; policy; the compatibility core publishes the active FCB as CP/M does.
+
+; -------------------------------------------------------------------------------
+; Close
+; -------------------------------------------------------------------------------
+
+UB_CLOSE:                               ; close file
+
+UB_CCORE:                               ; ccore
+        LD      (UB_ITFCB),DE
+        BIT     7,(IX+14)               ; active FCB, including internal Close
+        JR      NZ,UB_CLCLEAN
+        CALL    UB_MCTX
+        JP      NZ,UB_BAD
+        LD      BC,0140CH               ; copy 20 bytes from FCB offset 12
+        CALL    UB_PUBLISH
+        JP      NZ,UB_BAD
+        SET     7,(IX+14)               ; Close/Make leave the active FCB clean
+
+UB_CLCLEAN:                             ; clclean
+        LD      A,(UB_ITRET)
+        RET
+
+  ; All drives share one ALV, rebuilt from the directory on drive changes.
+  ; Publish new block ownership before a change can forget an unclosed FCB.
+  ; BC packs byte count in B and FCB offset in C: Close copies bytes 12-31;
+  ; allocation copies only 16-31, leaving EX/RC publication to normal Close.
+  ; Both ranges end at byte 32, so DE then locates S2 at a fixed -18 offset.
+
+UB_PUBLISH:                             ; publish FCB range without changing caller
+        PUSH    BC
+        LD      DE,(UB_ITFCB)
+        CALL    UB_OPENCORE
+        POP     BC
+        JP      C,UB_BAD
+        LD      E,C
+        LD      D,0
+        PUSH    IX
+        POP     HL
+        ADD     HL,DE
+        PUSH    HL
+        LD      HL,(UB_OPENENT)
+        ADD     HL,DE
+        EX      DE,HL
+        POP     HL
+        LD      C,B
+        LD      B,0
+        LDIR
+        EX      DE,HL
+        LD      DE,-18
+        ADD     HL,DE
+        LD      A,(HL)
+        AND     03FH
+        LD      (HL),A
+        JP      UB_DIRWRITE
+
+  ; Function 22 rejects an existing physical extent, not every matching name.
+  ; DRI LINK creates additional extents explicitly on EXM=0 media. Reuse Open
+  ; lookup so EXM grouping and S2 are identical to normal extent activation.
+  ; A successful free-entry flush publishes the initialized new extent.
+
+; -------------------------------------------------------------------------------
+; Make
+; -------------------------------------------------------------------------------
+
+UB_MAKE:                                ; make file
+
+UB_MAKECORE:                            ; makecore
+        CALL    UB_MCTX
+        JR      NZ,UB_MBAD
+        LD      HL,(UB_ITFCB)
+        INC     HL
+        CALL    UA_NAME
+        JR      Z,UB_MBAD
+        CALL    UB_OPENSCAN
+        JR      NC,UB_MBAD              ; reject a duplicate physical extent
+        CALL    UB_MKFREE
+        JR      C,UB_MBAD
+        RET
+
+UB_MKFREE:                              ; mkfree
+        LD      A,1
+        LD      C,11
+        CALL    UB_ITINIT
+        CALL    UB_ITER
+        LD      A,5                     ; random-write directory-full status
+        RET     C                       ; let rollover restore its caller FCB
+        ; UB_ITER already retained the successful directory slot.
+        ; Reused FCB maps may contain rename text, not allocation numbers.
+        PUSH    HL
+        PUSH    IX
+        POP     HL
+        LD      DE,15
+        ADD     HL,DE
+        XOR     A
+        LD      B,17
+
+UB_NEWCLR:                              ; newclr
+        LD      (HL),A
+        INC     HL
+        DJNZ    UB_NEWCLR
+        POP     HL
+        LD      A,(UB_USERNO)
+        LD      (HL),A
+        INC     HL
+        EX      DE,HL
+        LD      HL,(UB_ITFCB)
+        INC     HL
+        LD      BC,31
+        LDIR                            ; name, extent state, allocation map
+        CALL    UB_DIRWRITE
+        JR      NZ,UB_MBAD
+        SET     7,(IX+14)               ; Close/Make leave the active FCB clean
+        LD      A,(UB_ITRET)
+  ; UB_DIRWRITE cleared carry; SET and LD preserve it.
+        RET
+
+UB_MBAD:                                ; mbad
+        JP      UB_BAD
+
+  ; Function 19 follows the CP/M single-pass rule.  Stronger all-or-nothing
+  ; preflight is optional policy for SAFEFS.RSX, not fixed-core compatibility.
+
+; -------------------------------------------------------------------------------
+; Delete
+; -------------------------------------------------------------------------------
+
+UB_DELETE:                              ; delete file
+        CALL    UB_MCTX
+        JP      NZ,UB_BAD
+        CALL    UB_DSETUP
+        XOR     A
+        LD      (UB_FOUND),A
+
+UB_DPASS:                               ; dpass
+        CALL    UB_ITER
+        JR      C,UB_DDONE
+        PUSH    HL
+        LD      DE,9
+        ADD     HL,DE
+        LD      A,(HL)
+        POP     HL
+        AND     080H
+        JP      NZ,UB_BAD
+        LD      (HL),0E5H
+        LD      A,1
+        LD      (UB_FOUND),A
+        LD      (UB_DIRTY),A
+        JR      UB_DPASS
+
+UB_DDONE:                               ; ddone
+        LD      A,(UB_FOUND)
+        OR      A
+        JP      Z,UB_BAD
+        CALL    UB_DIRFLUSH
+        JP      NZ,UB_BAD
+        CALL    UB_ALLOGIN              ; rebuild ownership after releasing extents
+        JP      NZ,UB_BAD
+        XOR     A
+        RET
+
+  ; Configure an all-extent, wildcard-name scan for the caller's current user.
+
+UB_DSETUP:                              ; dsetup
+        XOR     A
+        LD      C,11
+        JP      UB_ITINIT
+
+  ; Function 23 rejects an existing target, then changes source entries in one
+  ; CP/M-compatible pass. Transactional source preflight belongs in SAFEFS.RSX.
+
+; -------------------------------------------------------------------------------
+; Rename
+; -------------------------------------------------------------------------------
+
+UB_RENAME:                              ; rename file
+        CALL    UB_MCTX
+        JP      NZ,UB_BAD
+        LD      A,C
+        LD      (UB_TMPDRV),A
+        PUSH    IX
+        POP     HL
+        LD      DE,16
+        ADD     HL,DE
+        LD      A,(HL)                  ; new-name drive must be default or same drive
+        OR      A
+        JR      Z,UB_RNAMES
+        DEC     A
+        LD      C,A
+        LD      A,(UB_TMPDRV)
+        CP      C
+        JP      NZ,UB_BAD
+
+UB_RNAMES:
+        PUSH    IX
+        POP     HL
+        INC     HL
+        PUSH    HL
+        CALL    UA_NAME
+        JP      Z,UB_BAD
+        POP     HL
+        LD      DE,16
+        ADD     HL,DE
+        CALL    UA_NAME
+        JP      Z,UB_BAD
+        PUSH    IX
+        POP     HL
+        ADD     HL,DE
+        LD      (UB_ITFCB),HL           ; reject an already-existing target name
+        XOR     A
+        LD      C,11
+        CALL    UB_ITINIT
+        CALL    UB_ITER
+        JP      NC,UB_BAD
+        LD      (UB_ITFCB),IX
+        CALL    UB_DSETUP
+        XOR     A
+        LD      (UB_FOUND),A
+
+UB_RNPASS:                              ; rnpass
+        CALL    UB_ITER
+        JR      C,UB_RNDONE
+        PUSH    HL
+        LD      DE,9
+        ADD     HL,DE
+        LD      A,(HL)
+        POP     HL
+        AND     080H
+        JP      NZ,UB_BAD
+        PUSH    HL
+        INC     HL
+        PUSH    IX
+        POP     DE
+        LD      BC,17
+        EX      DE,HL
+        ADD     HL,BC
+        EX      DE,HL
+        LD      B,11
+
+        LD      C,07FH
+        CALL    UA_MERGE
+        POP     HL
+        LD      A,1
+        LD      (UB_FOUND),A
+        LD      (UB_DIRTY),A
+        JR      UB_RNPASS
+
+UB_RNDONE:
+        JR      UB_ATDONE
+
+  ; Function 30 applies only the FCB's high attribute bits to all matching
+  ; extents. Low seven-bit name/type characters and bytes 12..31 are untouched.
+
+; -------------------------------------------------------------------------------
+; File Attributes
+; -------------------------------------------------------------------------------
+
+UB_ATTR:                                ; set file attributes
+        CALL    UB_MCTX
+        JP      NZ,UB_BAD
+        CALL    UB_DSETUP
+        XOR     A
+        LD      (UB_FOUND),A
+
+UB_ATPASS:                              ; atpass
+        CALL    UB_ITER
+        JR      C,UB_ATDONE
+        PUSH    HL
+        INC     HL
+        LD      DE,(UB_ITFCB)
+        INC     DE
+        LD      B,11
+
+        LD      C,080H
+        CALL    UA_MERGE
+        POP     HL
+        LD      A,1
+        LD      (UB_FOUND),A
+        LD      (UB_DIRTY),A
+        JR      UB_ATPASS
+
+UB_ATDONE:                              ; atdone
+        LD      A,(UB_FOUND)
+        OR      A
+        JP      Z,UB_BAD
+        CALL    UB_DIRFLUSH
+        JP      NZ,UB_BAD
+        XOR     A
+        RET
+
+  ; Function 35 reduces every exact-name extent to its exclusive logical end
+  ; record: ((S2*32 + EX)*128 + RC). The largest candidate becomes FCB R0..R2.
+
+; -------------------------------------------------------------------------------
+; File Size
+; -------------------------------------------------------------------------------
+
+UB_SIZE:                                ; compute file size
+        CALL    UB_FCTX
+        JP      NZ,UB_BAD
+        LD      HL,(UB_ITFCB)
+        INC     HL
+        CALL    UA_NAME
+        JP      Z,UB_BAD
+        CALL    UB_DSETUP
+        XOR     A
+        LD      (UB_FOUND),A
+        LD      (UB_MAXREC),A
+        LD      (UB_MAXREC+1),A
+        LD      (UB_MAXREC+2),A
+
+UB_SZPASS:                              ; szpass
+        CALL    UB_ITER
+        JR      C,UB_SZDONE
+        LD      A,1
+        LD      (UB_FOUND),A
+        LD      C,15                    ; directory RC supplies the end-record offset
+        CALL    UB_EXTREC
+        CALL    UB_MAXIMUM
+        JR      UB_SZPASS
+
+UB_SZDONE:                              ; szdone
+        LD      A,(UB_FOUND)
+        OR      A
+        JP      Z,UB_BAD
+        LD      HL,UB_MAXREC
+        LD      DE,(UB_ITFCB)
+        LD      BC,33
+        EX      DE,HL
+        ADD     HL,BC
+        EX      DE,HL
+        LD      BC,3
+        LDIR
+        XOR     A
+        RET
+
+  ; Function 36 and Size share this conversion from S2:EX plus an 8-bit record
+  ; field into the 24-bit random-record form. HL=FCB/entry and C=record offset.
+
+; -------------------------------------------------------------------------------
+; Extent/Record Conversion
+; -------------------------------------------------------------------------------
+
+UB_EXTREC:                              ; convert extent position to random record
+        PUSH    HL
+        LD      DE,12
+        ADD     HL,DE
+        LD      A,(HL)
+        AND     01FH
+        LD      E,A
+        INC     HL
+        INC     HL
+        LD      A,(HL)
+        AND     03FH
+        LD      H,0
+        LD      L,A
+        ADD     HL,HL
+        ADD     HL,HL
+        ADD     HL,HL
+        ADD     HL,HL
+        ADD     HL,HL
+        LD      D,0
+        ADD     HL,DE
+        LD      A,L
+        AND     1
+        JR      Z,UB_EXLOW
+        LD      A,080H
+
+UB_EXLOW:                               ; exlow
+        LD      B,A
+        EX      (SP),HL
+        LD      E,C
+        LD      D,0
+        ADD     HL,DE
+        LD      A,(HL)
+        EX      (SP),HL
+        ADD     A,B
+        LD      (UB_CANREC),A
+        ; D is still zero from the extent-byte lookup.
+        JR      NC,UB_EXNC0
+        INC     D
+
+UB_EXNC0:                               ; exnc0
+        SRL     H
+        RR      L
+        LD      A,L
+        ADD     A,D
+        LD      (UB_CANREC+1),A
+        LD      A,H
+        ADC     A,0
+        LD      (UB_CANREC+2),A
+        POP     HL
+        RET
+
+; -------------------------------------------------------------------------------
+; Set Random Record
+; -------------------------------------------------------------------------------
+
+UB_SETRR:                               ; set random record from sequential position
+        EX      DE,HL
+        LD      C,32
+        CALL    UB_EXTREC
+        LD      HL,UB_CANREC
+        PUSH    IX
+        POP     DE
+        LD      BC,33
+        EX      DE,HL
+        ADD     HL,BC
+        EX      DE,HL
+        LD      BC,3
+        LDIR
+        XOR     A
+        RET
+
+  ; Function 20 is the first U09 client. EOF is an ordinary result (1); invalid
+  ; mapping or physical failure uses the provisional FF error result.
+
+UB_RBAD:                                ; rbad
+        JP      UB_BAD
+
+; ================================================================================
+; =                       Record I/O and Extent Management                       =
+; =                                                                              =
+; = Implements sequential and random record I/O, allocation on write, zero-fill, =
+; = extent rollover, and logical-record-to-disk mapping through one shared engine. =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Sequential Read
+; -------------------------------------------------------------------------------
+
+UB_READ:                                ; read sequential record
+
+UB_READCORE:                            ; readcore
+        CALL    UB_FCBDRV
+        JR      C,UB_RBAD
+        CALL    UB_CONTEXT
+        JR      NZ,UB_RBAD
+        LD      A,(IX+32)
+        CP      128
+        JR      NZ,UB_RDCUR
+        XOR     A
+        CALL    UB_NEXTEX
+        JR      C,UB_REOF
+
+UB_RDCUR:                               ; rdcur
+        LD      A,(IX+32)
+        CP      (IX+15)
+        JR      NC,UB_REOF
+        CALL    UB_RECMAP
+        JR      C,UB_RBAD
+        LD      BC,(UB_DMA)
+        CALL    BIO_SETDMA
+        CALL    UB_IOREAD
+        INC     (IX+32)
+        XOR     A
+        RET
+
+UB_REOF:                                ; reof
+        LD      A,1
+        RET
+
+  ; Function 21 shares U09 with Read.  A missing allocation-map element is
+  ; satisfied through U07, installed in the caller FCB, and then mapped again.
+  ; Close remains the single directory commit point for the changed RC/map.
+
+; -------------------------------------------------------------------------------
+; Sequential Write
+; -------------------------------------------------------------------------------
+
+UB_WRITE:                               ; write sequential record
+        XOR     A
+        LD      (UB_ZMODE),A
+        CALL    UB_WCORE
+        OR      A
+        RET     NZ
+  ; Prepare the following extent immediately after a successful full write,
+  ; as stock CP/M does. LINK explicitly closes/reopens that next extent.
+  ; Random writes enter WCORE directly and must not advance their extent.
+        LD      A,(IX+32)
+        CP      128
+        CALL    Z,UB_NEXTEX             ; A=128 is a nonzero write selector
+        XOR     A                       ; this record succeeded even if growth cannot
+        RET
+
+UB_WCORE:                               ; wcore
+        CALL    UB_MCTX                 ; same drive selection and R/O gate as Make
+        JP      NZ,UB_BAD
+        LD      A,(IX+9)
+        AND     080H
+        JP      NZ,UB_FRO
+        LD      A,(IX+32)
+        CP      128
+        JR      NZ,UB_WCUR
+        CALL    UB_NEXTEX               ; CR=128 already selects write mode
+        JR      NC,UB_WCUR
+        AND     3                       ; extent-full 5 -> sequential-full 1; blocks-full stays 2
+        RET
+
+UB_WCUR:                                ; wcur
+        CALL    UB_RECMAP
+        JR      NC,UB_WMAPPED
+        JP      NZ,UB_BAD               ; only an empty allocation element is repairable
+        LD      A,(UB_DSM+1)
+        OR      A
+        LD      A,(UB_RBNO)
+        JR      Z,UB_WCHK8
+        CP      8
+        JP      NC,UB_BAD
+        JR      UB_WALLOC
+
+UB_WCHK8:                               ; wchk8
+        CP      16
+        JP      NC,UB_BAD
+
+UB_WALLOC:                              ; walloc
+        CALL    UB_ALFREE
+        JR      NZ,UB_FULL
+        PUSH    DE
+        CALL    UB_ALMARK
+        POP     DE
+        JP      NZ,UB_BAD
+        PUSH    IX
+        POP     HL
+        LD      BC,16                   ; B stays zero in both map-index paths
+        ADD     HL,BC
+        LD      A,(UB_DSM+1)
+        OR      A
+        LD      A,(UB_RBNO)
+        JR      Z,UB_WPUT8
+        ADD     A,A
+        LD      C,A
+        ADD     HL,BC
+        LD      (HL),E
+        INC     HL
+        LD      (HL),D
+        JR      UB_WREMAP
+
+UB_WPUT8:                               ; wput8
+        LD      C,A
+        ADD     HL,BC
+        LD      (HL),E
+
+UB_WREMAP:                              ; wremap
+        LD      BC,01010H               ; publish allocation map only
+        CALL    UB_PUBLISH
+        JR      NZ,UB_WBAD
+        CALL    UB_RECMAP
+        JR      C,UB_WBAD
+        LD      A,(UB_ZMODE)
+        OR      A
+        JR      NZ,UB_WZERO
+        LD      A,2                     ; first write to a new allocation block
+        JR      UB_WXFER
+
+UB_WZERO:                               ; wzero
+        CALL    UB_ZBLOCK
+        JR      NZ,UB_WBAD
+
+UB_WMAPPED:                             ; wmapped
+        XOR     A                       ; ordinary write to an allocated block
+
+UB_WXFER:                               ; wxfer
+        PUSH    AF
+        LD      BC,(UB_DMA)
+        CALL    BIO_SETDMA
+        POP     AF
+        LD      C,A
+        CALL    UB_IOWR
+        INC     (IX+32)
+        LD      A,(IX+32)
+        CP      (IX+15)
+        JR      C,UB_WDONE
+        LD      (IX+15),A
+
+UB_WDONE:                               ; complete one shared record write
+        RES     7,(IX+14)               ; mark allocation/record state dirty
+        XOR     A
+        RET
+
+UB_WBAD:                                ; wbad
+        JP      UB_BAD
+
+UB_FULL:                                ; report disk full
+        LD      A,2                     ; CP/M allocation-full result, not general FF
+        JP      UB_RETA
+
+UB_FRO:                                 ; fro
+        LD      HL,UB_FROMESSAGE
+
+UB_FROLOOP:                             ; froloop
+        LD      A,(HL)
+        OR      A
+        JP      Z,UB_MABORT
+        INC     HL
+        PUSH    HL
+        CALL    UB_COCHAR
+        POP     HL
+        JR      UB_FROLOOP
+
+UB_FROMESSAGE:                          ; fromessage
+        DB      13,10,'File R/O',13,10,0
+
+UB_DROMESSAGE:                          ; dromessage
+        DB      13,10,'Disk R/O',13,10,0
+
+  ; Function 33 decodes R0..R2 into the ordinary extent position, activates
+  ; that extent, and then enters the exact same read core as Function 20.
+
+; -------------------------------------------------------------------------------
+; Random Read
+; -------------------------------------------------------------------------------
+
+UB_RREAD:                               ; read random record
+        CALL    UB_RDECODE
+        LD      A,0
+        CALL    C,UB_EXTENT
+        JP      C,UB_BAD
+        PUSH    IX
+        POP     DE
+        CALL    UB_READCORE
+        JR      UB_RRETURN
+
+  ; Function 34 differs only in its final shared transfer core.
+
+; -------------------------------------------------------------------------------
+; Random Write
+; -------------------------------------------------------------------------------
+
+UB_RWRITE:                              ; write random record
+        XOR     A
+        LD      (UB_ZMODE),A
+
+UB_RWCOMMON:                            ; rwcommon
+        CALL    UB_RDECODE
+        LD      A,1
+        CALL    C,UB_EXTENT
+        JP      C,UB_RETA               ; preserve allocation/directory-full distinction
+        PUSH    IX
+        POP     DE
+        CALL    UB_WCORE
+
+UB_RRETURN:                             ; rreturn
+        PUSH    AF
+        LD      A,(IX+33)
+        AND     07FH
+        LD      (IX+32),A               ; random I/O positions CR; only sequential advances it
+        POP     AF
+        RET
+
+  ; Function 40 zeroes every record of a newly allocated block before the
+  ; requested random write.  The flushed directory buffer is reusable scratch,
+  ; avoiding another permanent 128-byte buffer in the fixed core.
+
+; -------------------------------------------------------------------------------
+; Random Write with Zero Fill
+; -------------------------------------------------------------------------------
+
+UB_RZERO:                               ; write random record with zero fill
+        LD      A,1
+        LD      (UB_ZMODE),A
+        JR      UB_RWCOMMON
+
+UB_ZBLOCK:                              ; zblock
+        CALL    UB_DIRFLUSH
+        RET     NZ
+        XOR     A
+        LD      (UBS_COK),A
+        LD      HL,(UB_DIRBUF)
+        LD      B,128
+
+UB_ZCLEAR:                              ; zclear
+        LD      (HL),A
+        INC     HL
+        DJNZ    UB_ZCLEAR
+        LD      A,(IX+32)
+        LD      (UB_RRCR),A
+        LD      A,(UB_DPBC+3)           ; BLM
+        LD      C,A
+        CPL
+        AND     (IX+32)
+        LD      (IX+32),A               ; first record in the allocated block
+        LD      A,C
+        INC     A
+        LD      C,A
+
+UB_ZLOOP:                               ; zloop
+        PUSH    BC
+        CALL    UB_RECMAP
+        JR      C,UB_ZFAIL
+        LD      BC,(UB_DIRBUF)
+        CALL    BIO_SETDMA
+        LD      A,(UB_DPBC+3)
+        AND     (IX+32)
+        LD      C,0
+        JR      NZ,UB_ZWRITE
+        LD      C,2                     ; first zero record starts the new block
+
+UB_ZWRITE:                              ; zwrite
+        CALL    UB_IOWR
+        INC     (IX+32)
+        POP     BC
+        DEC     C
+        JR      NZ,UB_ZLOOP
+        LD      A,(UB_RRCR)
+        LD      (IX+32),A
+        JP      UB_RECMAP
+
+UB_ZFAIL:                               ; zfail
+        POP     BC
+        XOR     A
+        INC     A
+        RET
+
+; -------------------------------------------------------------------------------
+; Random-Record Decode
+; -------------------------------------------------------------------------------
+
+UB_RDECODE:                             ; decode random-record position
+  ; R2 is a range check, not another pair of extent bits.  Accepting it
+  ; used to wrap very large requests into the directory.  Leave the FCB alone.
+        LD      A,(IX+35)
+        OR      A
+        JR      Z,UB_RVALID
+        LD      A,6
+        JP      UB_RETA
+
+UB_RVALID:
+  ; R1:R0 >> 7 supplies logical EX/S2. RLA consumes
+  ; R0 bit 7 carried by ADD; AND discards the unrelated high EX bits.
+        LD      A,(IX+33)
+        ADD     A,A
+        LD      A,(IX+34)
+        LD      H,A
+  ; A zero-RC FCB may be a bare search FCB, not an activated empty file.
+  ; Keep its normal lookup. Upper EX flags conservatively take that path too.
+        RLA
+        AND     01FH
+        LD      L,A
+        LD      A,H
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        AND     0FH
+        LD      H,A
+        LD      A,(IX+15)
+        OR      A
+        JR      Z,UR_DECODE
+        LD      A,(IX+14)
+        AND     03FH
+        CP      H
+        JR      NZ,UR_SWITCH
+        LD      A,(IX+12)
+        CP      L
+        JR      Z,UR_POSITION
+UR_SWITCH:
+  ; RC is nonzero on both incoming branches; preserve the decoded target
+  ; across Close. A genuine extent change must still commit dirty state.
+        PUSH    HL
+        CALL    UB_CCORE
+        POP     HL
+UR_DECODE:
+        LD      (IX+14),H
+        LD      (IX+12),L
+        SCF
+UR_POSITION:
+  ; RES changes the position without changing the carry result: NC keeps
+  ; the live FCB, C asks the random caller to activate the decoded extent.
+        LD      A,(IX+33)
+        RES     7,A
+        LD      (IX+32),A
+        RET
+
+  ; Activate the requested extent, creating it only for a write. A=0 read,
+  ; A nonzero write. This is shared by random access and sequential rollover.
+
+; -------------------------------------------------------------------------------
+; Extent Activation
+; -------------------------------------------------------------------------------
+
+UB_EXTENT:                              ; activate requested extent
+        LD      (UB_IOMODE),A
+        PUSH    IX
+        POP     DE
+        CALL    UB_ACTIVATE
+        RET     NC
+        LD      A,(UB_IOMODE)
+        OR      A
+        JR      NZ,UB_EXTMAKE
+        SCF
+        RET
+
+UB_EXTMAKE:                             ; extmake
+        CALL    UB_CHECKRO
+  ; Do not publish an empty new extent when there is no room for its data.
+  ; Otherwise a failed growth write appears to have lengthened the file.
+        CALL    UB_ALFREE
+        LD      A,2
+        SCF                             ; preserve ALFREE Z: full returns NZ
+        RET     NZ
+UB_EXTFREE:
+  ; A new extent owns no blocks yet. The common Make publisher clears its
+  ; map for both random seeks and sequential rollover, avoiding old-data aliases.
+        JP      UB_MKFREE
+
+  ; Close a dirty write extent, advance EX/S2, clear CR, then use UB_EXTENT.
+
+; -------------------------------------------------------------------------------
+; Sequential Extent Rollover
+; -------------------------------------------------------------------------------
+
+UB_NEXTEX:                              ; advance to next sequential extent
+  ; A failed activation must retain EX, S2 (including its clean bit), and CR.
+  ; Keep the snapshot on the bounded private stack, never in caller scratch.
+        LD      H,(IX+12)
+        LD      L,(IX+14)
+        PUSH    HL
+        LD      (UB_IOMODE),A
+        OR      A
+        JR      Z,UB_NXCALC
+        PUSH    IX
+        POP     DE
+        CALL    UB_CCORE
+
+UB_NXCALC:                              ; nxcalc
+        LD      A,(IX+12)
+        INC     A
+        AND     01FH
+        LD      (IX+12),A
+        JR      NZ,UB_NXOPEN
+        LD      A,(IX+14)
+        AND     03FH
+        INC     A
+        CP      64
+        JR      NC,UB_NXBAD
+        LD      (IX+14),A
+
+UB_NXOPEN:                              ; nxopen
+        XOR     A
+        LD      (IX+32),A
+        LD      A,(UB_IOMODE)
+        CALL    UB_EXTENT
+        JR      UB_NXRETURN
+
+UB_NXBAD:                               ; nxbad
+        LD      A,5
+        SCF
+UB_NXRETURN:
+        POP     HL
+        RET     NC
+        LD      (IX+12),H
+        LD      (IX+14),L
+        LD      (IX+32),128
+        RET                             ; LD preserves the activation-failure carry
+
+  ; Map the current sequential record in UB_RFCB through EXM, BSH/BLM, the
+  ; 8/16-bit allocation map, SPT/OFF, and BIOS sector translation.
+
+; -------------------------------------------------------------------------------
+; Logical Record Mapping
+; -------------------------------------------------------------------------------
+
+UB_RECMAP:                              ; map logical record to disk
+        LD      C,(IX+12)               ; EX
+        LD      A,(UB_DPBC+4)           ; EXM
+        AND     C
+        LD      H,A
+        LD      L,0
+        SRL     H
+        RR      L                       ; grouped subextent * 128
+        LD      C,(IX+32)               ; CR
+        LD      B,0
+        ADD     HL,BC
+        LD      C,L
+        LD      A,(UB_DPBC+2)           ; BSH
+        LD      B,A
+        LD      A,(UB_DPBC+3)           ; BLM
+        AND     C
+        LD      (UB_RREM),A
+        LD      A,B
+
+UB_RBSH:                                ; rbsh
+        OR      A
+        JR      Z,UB_RBIX
+        SRL     H
+        RR      L
+        DEC     A
+        JR      UB_RBSH
+
+UB_RBIX:                                ; rbix
+        LD      A,H
+        OR      A
+        JR      NZ,UB_RMBAD
+        LD      A,L
+        LD      (UB_RBNO),A
+        PUSH    IX
+        POP     HL
+        LD      DE,16
+        ADD     HL,DE
+        LD      A,(UB_DSM+1)
+        OR      A
+        LD      A,(UB_RBNO)
+        JR      Z,UB_RGET8
+        ADD     A,A
+        LD      E,A
+        LD      D,0
+        ADD     HL,DE
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        JR      UB_RBLOCK
+
+UB_RGET8:                               ; rget8
+        LD      E,A
+        LD      D,0
+        ADD     HL,DE
+        LD      E,(HL)                 ; D remains zero from the byte-index setup
+
+UB_RBLOCK:                              ; rblock
+        LD      A,D
+        OR      E
+        JR      Z,UB_RMBAD
+        EX      DE,HL
+        LD      DE,(UB_DSM)
+        OR      A
+        SBC     HL,DE
+        JR      C,UB_RMVALID
+        JR      NZ,UB_RMBAD
+
+UB_RMVALID:                             ; rmvalid
+        ADD     HL,DE
+        LD      A,(UB_DPBC+2)
+
+UB_RMSH:                                ; rmsh
+        OR      A
+        JR      Z,UB_RMREM
+        ADD     HL,HL
+        DEC     A
+        JR      UB_RMSH
+
+UB_RMREM:                               ; rmrem
+        LD      A,(UB_RREM)
+        LD      E,A
+        LD      D,0
+        ADD     HL,DE
+        JP      UB_POSITION
+
+UB_RMBAD:                               ; rmbad
+        SCF
+        RET
+
+UB_MAXIMUM:                             ; maximum
+        LD      HL,UB_MAXREC+2
+        LD      DE,UB_CANREC+2
+        LD      B,3
+
+UB_MXCMP:                               ; mxcmp
+        LD      A,(DE)
+        CP      (HL)
+        JR      C,UB_MXNO
+        JR      NZ,UB_MXTAKE
+        DEC     DE
+        DEC     HL
+        DJNZ    UB_MXCMP
+
+UB_MXNO:                                ; mxno
+        RET
+
+UB_MXTAKE:                              ; mxtake
+        LD      HL,UB_CANREC
+        LD      DE,UB_MAXREC
+        LD      BC,3
+        LDIR
+        RET
+
+  ; U07 -- reconstruct the active allocation vector from DPB reserved blocks and
+  ; every live directory entry. The iterator's all-live mode is also available
+  ; to later allocation repair and diagnostic clients.
+
+; ================================================================================
+; =                            Allocation Management                             =
+; =                                                                              =
+; = Reconstructs the live allocation vector, validates allocation blocks, finds  =
+; = free blocks, and translates block numbers into allocation-vector positions.  =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Allocation-Vector Reconstruction
+; -------------------------------------------------------------------------------
+
+UB_ALLOGIN:                             ; rebuild allocation vector
+        LD      HL,(UB_DPH)
+        LD      DE,10
+        ADD     HL,DE
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        LD      (UB_DPB),DE
+        EX      DE,HL
+        LD      DE,UB_DPBC
+        LD      BC,15
+        LDIR
+        LD      HL,(UB_DPH)
+        LD      DE,14
+        ADD     HL,DE
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        LD      (UB_ALVP),DE
+        LD      HL,(UB_DSM)
+        LD      DE,8
+        ADD     HL,DE
+        LD      B,3
+UA_DIV1:
+        SRL     H
+        RR      L
+        DJNZ    UA_DIV1
+        LD      B,L
+        LD      HL,(UB_ALVP)
+        XOR     A
+
+UB_ALCLR:                               ; alclr
+        LD      (HL),A
+        INC     HL
+        DJNZ    UB_ALCLR
+        LD      HL,UB_DPBC+9
+        LD      A,(HL)                  ; AL0/AL1 reserve directory blocks
+        LD      DE,(UB_ALVP)
+        LD      (DE),A
+        INC     HL
+        INC     DE
+        LD      A,(HL)
+        LD      (DE),A
+        LD      A,2
+        LD      (UB_ITMODE),A
+        XOR     A
+        LD      (UB_ITPOS),A
+        LD      (UB_ITPOS+1),A
+
+UB_ALSCAN:                              ; alscan
+        CALL    UB_ITER
+        JR      C,UB_ALDONE
+        LD      DE,16
+        ADD     HL,DE
+        LD      A,(UB_DSM+1)
+        OR      A
+        LD      B,16
+        JR      Z,UB_ALLP
+        LD      B,8
+
+UB_ALLP:                                ; allp
+        LD      E,(HL)
+        INC     HL
+        LD      D,0
+        LD      A,(UB_DSM+1)
+        OR      A
+        JR      Z,UB_ALCHK
+        LD      D,(HL)
+        INC     HL
+
+UB_ALCHK:                               ; alchk
+        LD      A,D
+        OR      E
+        JR      Z,UB_ALNEXT
+        CALL    UB_ALMARK
+        RET     NZ
+
+UB_ALNEXT:                              ; alnext
+        DJNZ    UB_ALLP
+        JR      UB_ALSCAN
+
+UB_ALDONE:                              ; aldone
+        LD      HL,(UB_DPBC+7)
+        INC     HL
+        LD      DE,(UB_ITPOS)
+        OR      A
+        SBC     HL,DE
+        JR      Z,UB_ALOK               ; only actual directory exhaustion is successful
+        XOR     A
+        INC     A
+        RET
+
+UB_ALOK:                                ; alok
+        XOR     A
+        RET
+
+  ; Mark allocation block DE, rejecting any nonzero block beyond DSM.
+
+; -------------------------------------------------------------------------------
+; Allocation Validation
+; -------------------------------------------------------------------------------
+
+UB_ALMARK:                              ; mark allocation block
+        PUSH    BC
+        PUSH    DE
+        PUSH    HL
+        CALL    UB_ALADDR
+        JR      C,UB_ALMERR
+        OR      (HL)
+        LD      (HL),A
+        XOR     A
+        JR      UB_ALRET
+
+UB_ALMERR:                              ; almerr
+        SBC     A,A                     ; ALADDR failure carries: nonzero error
+
+UB_ALRET:                               ; alret
+        POP     HL
+        POP     DE
+        POP     BC
+        RET
+
+  ; Return DE=the first free block. Reserved directory blocks are already set.
+
+; -------------------------------------------------------------------------------
+; Free-Block Search
+; -------------------------------------------------------------------------------
+
+UB_ALFREE:                              ; find free allocation block
+        LD      HL,(UB_ALVP)
+        LD      DE,0
+        LD      C,080H
+
+UB_AFLP:                                ; aflp
+        LD      A,(HL)
+        AND     C
+        JR      Z,UB_AFOUND
+        INC     DE
+        PUSH    HL
+        LD      HL,(UB_DSM)
+        OR      A
+        SBC     HL,DE                   ; one unsigned word check includes high DSM
+        POP     HL
+        JR      C,UB_AFFULL
+        SRL     C
+        JR      NZ,UB_AFLP
+        LD      C,080H
+        INC     HL
+        JR      UB_AFLP
+
+UB_AFOUND:                              ; afound
+        XOR     A
+        RET
+
+UB_AFFULL:                              ; affull
+        SBC     A,A                     ; DSM comparison carried: nonzero full result
+        RET
+
+  ; Translate block DE into allocation-vector byte HL and high-first mask A.
+
+; -------------------------------------------------------------------------------
+; Allocation-Vector Addressing
+; -------------------------------------------------------------------------------
+
+UB_ALADDR:                              ; locate allocation-vector bit
+        LD      HL,(UB_DSM)
+        OR      A
+        SBC     HL,DE
+        JR      C,UB_AABAD
+
+UB_AAVAL:                               ; aaval
+        LD      A,E
+        AND     7
+        LD      C,A
+        LD      H,D
+        LD      L,E
+        LD      B,3
+UA_DIV2:
+        SRL     H
+        RR      L
+        DJNZ    UA_DIV2
+        LD      DE,(UB_ALVP)
+        ADD     HL,DE
+        LD      B,C
+        INC     B
+        LD      A,1
+
+UB_AAROT:                               ; aarot
+        RRCA
+        DJNZ    UB_AAROT
+        OR      A                       ; mask is nonzero and carry is clear
+        RET
+
+UB_AABAD:                               ; aabad
+        SCF
+        RET
+
+  ; U06 -- a single cache backed by the DPH-published directory buffer. Caching
+  ; state names the directory record currently represented; mutation clients
+  ; will set UB_DIRTY and commit through UB_DIRFLUSH.
+
+; ================================================================================
+; =                     Directory Cache and Disk Positioning                     =
+; =                                                                              =
+; = Maintains the single DPH-backed directory cache, positions logical records,  =
+; = flushes mutations, and applies CP/M directory checksum protection.           =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Directory Cache Load
+; -------------------------------------------------------------------------------
+
+UB_DIRLOAD:                             ; load directory record
+        LD      C,A
+        CALL    UB_DIRCOUNT
+        LD      A,C
+        CP      B
+        JR      NC,UB_DIRBAD
+        LD      A,(UBS_COK)
+        OR      A
+        JR      Z,UB_DIRMISS
+        LD      A,(UBS_CREC)
+        CP      C
+        JR      Z,UB_DIRHIT
+  ; 08-Sep-2026: retain the requested record while flushing the old one.
+  ; BIOS WRITE uses BC.  Losing C here skipped entries during a wildcard
+  ; erase spanning directory records, although single-record tests passed.
+        PUSH    BC
+        CALL    UB_DIRFLUSH
+        POP     BC
+        RET     NZ
+
+UB_DIRMISS:                             ; dirmiss
+        LD      A,C
+        LD      (UBS_CREC),A
+        LD      HL,(UB_DPH)
+        LD      DE,8
+        ADD     HL,DE
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        LD      (UB_DIRBUF),DE
+        CALL    UB_DIRPOS
+        LD      BC,(UB_DIRBUF)
+        CALL    BIO_SETDMA
+        CALL    UB_IOREAD
+        XOR     A
+        CALL    UB_CSUM                 ; compare a logged disk, seed a new login
+        LD      A,1
+        LD      (UBS_COK),A
+
+UB_DIRHIT:                              ; dirhit
+        LD      HL,(UB_DIRBUF)
+        XOR     A
+        RET
+
+UB_DIRBAD:                              ; dirbad
+        XOR     A
+        INC     A
+        RET
+
+  ; Directory sectors, not entries, fit in one byte for the FDF catalogue.
+  ; 07-Sep-2026: an 8-bit ENTRY cursor wrapped at entry 256. Keep the
+  ; complete entry number; the same 128-byte buffer still serves every size.
+
+; -------------------------------------------------------------------------------
+; Directory Geometry
+; -------------------------------------------------------------------------------
+
+UB_DIRCOUNT:                            ; compute directory record count
+        LD      HL,(UB_DPBC+7)
+        INC     HL
+        SRL     H
+        RR      L
+        SRL     H
+        RR      L
+        LD      B,L
+        RET
+
+  ; Position BIOS at directory record C through the same logical-record engine
+  ; used for file data. This is the sole SPT/OFF division and translation path.
+
+UB_DIRPOS:                              ; dirpos
+        LD      L,C
+        LD      H,0
+
+; -------------------------------------------------------------------------------
+; Logical Record Positioning
+; -------------------------------------------------------------------------------
+
+UB_POSITION:                            ; position BIOS for logical record
+        LD      DE,(UB_DPBC)            ; SPT
+        LD      BC,0FFFFH
+        OR      A
+UB_POSDIV:
+        INC     BC
+        SBC     HL,DE
+        JR      NC,UB_POSDIV
+
+UB_POSDONE:                             ; posdone
+        ADD     HL,DE                   ; HL=remainder sector, BC=track
+        PUSH    HL
+        LD      HL,(UB_DPBC+13)         ; OFF
+        ADD     HL,BC
+        LD      B,H
+        LD      C,L
+        CALL    BIO_SETTRK
+        POP     BC
+        LD      DE,0
+        CALL    BIO_SECTRAN
+        LD      B,H
+        LD      C,L
+        CALL    BIO_SETSEC
+        XOR     A                       ; mapped OK: both carry and result must be zero
+        RET
+
+; -------------------------------------------------------------------------------
+; Directory Cache Flush
+; -------------------------------------------------------------------------------
+
+UB_DIRWRITE:                            ; publish changed directory cache
+        LD      A,1
+        LD      (UB_DIRTY),A
+
+UB_DIRFLUSH:                            ; flush dirty directory cache
+        LD      A,(UB_DIRTY)
+        OR      A
+        RET     Z
+        LD      A,(UBS_CREC)
+        LD      C,A
+        CALL    UB_DIRPOS
+        LD      BC,(UB_DIRBUF)
+        CALL    BIO_SETDMA
+        LD      A,(UB_CTXDRV)
+        LD      C,A
+        CALL    UB_CHECKRO              ; a directory read may just have found a change
+        LD      C,1
+        CALL    UB_IOWR
+        LD      A,1
+        CALL    UB_CSUM                 ; our successful write becomes the new baseline
+        XOR     A
+        LD      (UB_DIRTY),A
+        RET
+
+  ; Directory checksum service. A=0 checks a read; A=1 records our write.
+  ; Use the DPH CSV and DPB CKS, not a private drive-number/address formula.
+  ; CP/M sums each checked 128-byte directory record modulo 256. A mismatch
+  ; protects the logged drive; it does NOT adopt the new allocation map as
+  ; permission to write. Function 13/37 clears login before a fresh baseline.
+
+; -------------------------------------------------------------------------------
+; Directory Checksum Service
+; -------------------------------------------------------------------------------
+
+UB_CSUM:                                ; service directory checksum
+        PUSH    AF
+        LD      A,(UBS_CREC)
+        LD      E,A
+        LD      A,(UB_DPBC+11)
+        CP      E
+        JR      Z,UB_CSOUT
+        JR      C,UB_CSOUT
+        LD      D,0
+        LD      HL,(UB_DPH)
+        LD      BC,12
+        ADD     HL,BC
+        LD      C,(HL)
+        INC     HL
+        LD      B,(HL)
+        EX      DE,HL
+        ADD     HL,BC
+        PUSH    HL
+        LD      HL,(UB_DIRBUF)
+        LD      B,128
+        XOR     A
+
+UB_CSSUM:                               ; cssum
+        ADD     A,(HL)
+        INC     HL
+        DJNZ    UB_CSSUM
+        LD      E,A
+        POP     HL
+        POP     AF
+        OR      A
+        JR      NZ,UB_CSSET
+        PUSH    HL
+        LD      A,(UB_CTXDRV)
+        LD      C,A
+        LD      HL,UBS_LOGIN
+        CALL    UB_TESTBIT
+        POP     HL
+        JR      Z,UB_CSSET
+        LD      A,(HL)
+        CP      E
+        RET     Z
+        LD      HL,UB_RDONLY
+        JP      UB_SETBIT
+
+UB_CSSET:                               ; csset
+        LD      (HL),E
+        RET
+
+UB_CSOUT:                               ; csout
+        POP     AF
+        RET
+
+  ; 08-Sep-2026 -- The BIOS has already tried the transfer again.  Do not
+  ; turn a hard error into EOF (or disk full) at the application interface.
+  ; Like CP/M 2.2, ^C abandons the call; any other key ignores this error.
+  ; Save the interrupted registers: console drivers need not preserve them.
+
+; ================================================================================
+; =                         BIOS Transfer Error Handling                         =
+; =                                                                              =
+; = Handles terminal BIOS read/write failures at the BDOS boundary and preserves =
+; = the CP/M retry/ignore/abort interaction without disguising hard errors.      =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Read/Write Error Recovery
+; -------------------------------------------------------------------------------
+
+UB_IOREAD:                              ; handle BIOS read failure
+        CALL    BIO_READ
+        JR      UB_IORET
+
+UB_IOWR:                                ; handle BIOS write failure
+        CALL    BIO_WRITE
+
+UB_IORET:                               ; ioret
+        OR      A
+        RET     Z
+        PUSH    BC
+        PUSH    DE
+        PUSH    HL
+        PUSH    IX
+        LD      HL,UB_SECMESSAGE
+
+UB_SECOUT:                              ; secout
+        LD      A,(HL)
+        OR      A
+        JR      Z,UB_SECKEY
+        INC     HL
+        LD      C,A
+        PUSH    HL
+        CALL    BIO_CONOUT
+        POP     HL
+        JR      UB_SECOUT
+
+UB_SECKEY:                              ; seckey
+        CALL    BIO_CONIN
+        CP      3
+        JR      NZ,UB_IGNOR
+  ; Never flush a failed directory write while reconstructing the CCP.
+        XOR     A
+        LD      (UB_DIRTY),A
+        JP      UB_MABORT
+
+UB_IGNOR:                               ; ignor
+        POP     IX
+        POP     HL
+        POP     DE
+        POP     BC
+        XOR     A
+        RET
+
+UB_SECMESSAGE:                          ; secmessage
+        DB      13,10,'Bad Sector',13,10,0
+
+; ================================================================================
+; =                          Unified BDOS Working State                          =
+; =                                                                              =
+; = Defines the resident call, drive, iterator, directory-cache, record-I/O,     =
+; = console, allocation, and private-stack state used by the unified BDOS.       =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Core BDOS State
+; -------------------------------------------------------------------------------
+
+UA_MERGE:
+        LD      A,(DE)
+        XOR     (HL)
+        AND     C
+        XOR     (HL)
+        LD      (HL),A
+        INC     HL
+        INC     DE
+        DJNZ    UA_MERGE
+        RET
+
+UA_NAME:
+        LD      B,11
+UA_NLOOP:
+        LD      A,(HL)
+        AND     07FH
+        CP      '?'
+        RET     Z
+        INC     HL
+        DJNZ    UA_NLOOP
+        RET
+
+
+ ; Known aborts latch cancellation in the existing private command flags.
+ ; Warm reconstruction validates PDS and clears MCL before command acquisition.
+UB_MABORT:
+        LD HL,LY_SYS+095H
+        SET 2,(HL)
+        JP 0000H                       ; DRI abort honors public WBOOT interception
+
+UB_OLDSP:       DW      0               ; caller stack pointer
+UB_OLDIX:       DW      0               ; saved caller IX
+UB_DRIVE:       DB      0               ; default drive
+UB_USERNO:      DB      0               ; current user number
+UB_DMA:         DW      0080H           ; current DMA address
+UBS_LOGIN:      DW      0               ; login vector
+UB_RDONLY:      DW      0               ; read-only vector
+UB_VALID:       DB      0               ; active-context valid flag
+UB_CTXDRV:      DB      0               ; active context drive
+UB_DPH:         DW      0               ; active DPH pointer
+
+; -------------------------------------------------------------------------------
+; Iterator State
+; -------------------------------------------------------------------------------
+
+UB_ITFCB:       DW      0               ; iterator FCB pointer
+UB_ITUSER:      DB      0               ; iterator user
+UB_ITPOS:       DW      0               ; iterator position
+UB_ITRET:       DB      0               ; iterator return slot
+UB_ITLEN:       DB      0               ; iterator match length
+UB_ITMODE:      DB      0               ; iterator mode
+
+; -------------------------------------------------------------------------------
+; Directory Cache State
+; -------------------------------------------------------------------------------
+
+UB_DIRBUF:      DW      0               ; directory cache buffer
+UBS_CREC:       DB      0               ; cached directory record
+UBS_COK:        DB      0               ; directory-cache valid flag
+UB_DIRTY:       DB      0               ; directory-cache dirty flag
+UB_FOUND:       DB      0               ; match-found flag
+UB_TMPDRV:      DB      0               ; temporary drive
+UB_CANREC:      DB      0,0,0           ; candidate record
+UB_MAXREC:      DB      0,0,0           ; maximum record
+UB_DPB:         DW      0               ; active DPB pointer
+UB_DSM          EQU     $+5
+
+UB_DPBC:        DB      0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 ; active DPB copy
+UB_ALVP:        DW      0               ; allocation-vector pointer
+UB_OPENENT:     DW      0               ; opened directory entry
+
+; -------------------------------------------------------------------------------
+; Record-I/O State
+; -------------------------------------------------------------------------------
+
+UB_RREM:        DB      0               ; records remaining
+UB_RBNO:        DB      0               ; allocation block number
+UB_RRCR:        DB      0               ; random-record scratch
+UB_ZMODE:       DB      0               ; zero-fill mode
+UB_IOMODE:      DB      0               ; I/O mode
+
+; -------------------------------------------------------------------------------
+; Console State
+; -------------------------------------------------------------------------------
+
+UB_COLUMN:      DB      0               ; console column
+UB_LISTE:       DB      0               ; printer-echo flag
+UB_PENDING:     DB      0               ; pending-input flag
+UB_PENDCH:      DB      0               ; pending input character
+
+; -------------------------------------------------------------------------------
+; Private Stack
+; -------------------------------------------------------------------------------
+
+UB_STACK:                               ; private BDOS stack
+        REPT    40
+        DB      0
+        ENDM
+
+UB_STKTOP:                              ; exclusive top, stack grows downward
+
+  ; This protected allocation belongs to command processing. Emitting the
+  ; cold template here also makes native and cross packers check the boundary.
+        IF $ LT LY_LERR
+        REPT    LY_LERR-$
+        DB      0
+        ENDM
+        ENDIF
+        IF $ GT LY_LERR
+        .ERROR  BDOS stack overlaps protected command state
+        ENDIF
+COM_ERR:        DB      0
+COM_PATH:       DB      0               ; zero count selects the built-in default
+        REPT    2*PATHMAX
+        DB      0
+        ENDM
+
+COM_END:
+        .DEPHASE
+        END

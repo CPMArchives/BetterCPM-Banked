@@ -1,0 +1,242 @@
+{
+  "ansi/abi1/8000": {
+    "aliasboot": {
+      "steps": 7,
+      "transcript": "328a09fe1fd83bc6da615c790644a3f84498e956b24b6478d0e8c67eb0a98b6b"
+    },
+    "aliases": {
+      "steps": 45,
+      "transcript": "ac6ec30b7e5d95937da7e1a3c09ed5daaa2de016ff91889cbe6832fed067cb47"
+    },
+    "boundaries": {
+      "steps": 46,
+      "transcript": "f511b49d60dc42df180a0a2288901d199df50f6b17f2381d29360d767b641fd5"
+    },
+    "errors": {
+      "steps": 32,
+      "transcript": "b2739e0d99e28f06fb8e829b1e1c3981f2b729c155edbf9541f465c78afbcdfc"
+    },
+    "helper": {
+      "steps": 5,
+      "transcript": "bb766741831b2e8b6e652c237268f12cd53e644a09abe04491b3fd202d004e62"
+    },
+    "roundtrip": {
+      "steps": 36,
+      "transcript": "f15ed61088879fc6d8752f04d98b02babc7d830aff134b876a925485d56efdaa"
+    },
+    "startup": {
+      "steps": 9,
+      "transcript": "307a22855a47296e5f469b16a5dc8087264c42df66faa9b9c650e2c103ff4b20"
+    }
+  },
+  "ansi/abi1/C000": {
+    "aliasboot": {
+      "steps": 7,
+      "transcript": "328a09fe1fd83bc6da615c790644a3f84498e956b24b6478d0e8c67eb0a98b6b"
+    },
+    "aliases": {
+      "steps": 45,
+      "transcript": "ac6ec30b7e5d95937da7e1a3c09ed5daaa2de016ff91889cbe6832fed067cb47"
+    },
+    "boundaries": {
+      "steps": 46,
+      "transcript": "f511b49d60dc42df180a0a2288901d199df50f6b17f2381d29360d767b641fd5"
+    },
+    "errors": {
+      "steps": 32,
+      "transcript": "b2739e0d99e28f06fb8e829b1e1c3981f2b729c155edbf9541f465c78afbcdfc"
+    },
+    "helper": {
+      "steps": 5,
+      "transcript": "bb766741831b2e8b6e652c237268f12cd53e644a09abe04491b3fd202d004e62"
+    },
+    "roundtrip": {
+      "steps": 36,
+      "transcript": "f15ed61088879fc6d8752f04d98b02babc7d830aff134b876a925485d56efdaa"
+    },
+    "startup": {
+      "steps": 9,
+      "transcript": "307a22855a47296e5f469b16a5dc8087264c42df66faa9b9c650e2c103ff4b20"
+    }
+  },
+  "ansi/abi2/8000": {
+    "aliasboot": {
+      "steps": 7,
+      "transcript": "328a09fe1fd83bc6da615c790644a3f84498e956b24b6478d0e8c67eb0a98b6b"
+    },
+    "aliases": {
+      "steps": 45,
+      "transcript": "ac6ec30b7e5d95937da7e1a3c09ed5daaa2de016ff91889cbe6832fed067cb47"
+    },
+    "boundaries": {
+      "steps": 46,
+      "transcript": "f511b49d60dc42df180a0a2288901d199df50f6b17f2381d29360d767b641fd5"
+    },
+    "errors": {
+      "steps": 32,
+      "transcript": "b2739e0d99e28f06fb8e829b1e1c3981f2b729c155edbf9541f465c78afbcdfc"
+    },
+    "helper": {
+      "steps": 5,
+      "transcript": "bb766741831b2e8b6e652c237268f12cd53e644a09abe04491b3fd202d004e62"
+    },
+    "roundtrip": {
+      "steps": 36,
+      "transcript": "f15ed61088879fc6d8752f04d98b02babc7d830aff134b876a925485d56efdaa"
+    },
+    "startup": {
+      "steps": 9,
+      "transcript": "307a22855a47296e5f469b16a5dc8087264c42df66faa9b9c650e2c103ff4b20"
+    }
+  },
+  "ansi/abi2/C000": {
+    "aliasboot": {
+      "steps": 7,
+      "transcript": "328a09fe1fd83bc6da615c790644a3f84498e956b24b6478d0e8c67eb0a98b6b"
+    },
+    "aliases": {
+      "steps": 45,
+      "transcript": "ac6ec30b7e5d95937da7e1a3c09ed5daaa2de016ff91889cbe6832fed067cb47"
+    },
+    "boundaries": {
+      "steps": 46,
+      "transcript": "f511b49d60dc42df180a0a2288901d199df50f6b17f2381d29360d767b641fd5"
+    },
+    "errors": {
+      "steps": 32,
+      "transcript": "b2739e0d99e28f06fb8e829b1e1c3981f2b729c155edbf9541f465c78afbcdfc"
+    },
+    "helper": {
+      "steps": 5,
+      "transcript": "bb766741831b2e8b6e652c237268f12cd53e644a09abe04491b3fd202d004e62"
+    },
+    "roundtrip": {
+      "steps": 36,
+      "transcript": "f15ed61088879fc6d8752f04d98b02babc7d830aff134b876a925485d56efdaa"
+    },
+    "startup": {
+      "steps": 9,
+      "transcript": "307a22855a47296e5f469b16a5dc8087264c42df66faa9b9c650e2c103ff4b20"
+    }
+  },
+  "basic/abi1/8000": {
+    "aliasboot": {
+      "steps": 7,
+      "transcript": "bf7f7223c6678f6cf59667ef4f039a2bbd9ae5205ec808e89dca8939aea97d3a"
+    },
+    "aliases": {
+      "steps": 45,
+      "transcript": "3af5fa4a398a617a4b8fbedfc0fa2fbef79db606493be12eba8f0fcbcfbfd993"
+    },
+    "boundaries": {
+      "steps": 46,
+      "transcript": "36bdbd33a0bdc6559c646c9d0b7df1a46b8e00d623fd38fcec9631b9cfcb76a7"
+    },
+    "errors": {
+      "steps": 32,
+      "transcript": "cd7e3f371f7488f3a97cb0227422f1bf0c443368091bd3a1644a42b152036a03"
+    },
+    "helper": {
+      "steps": 5,
+      "transcript": "7bd1c7893795265c94c1a30f9a7383d019c5f248527292960c65c5c62be2b38a"
+    },
+    "roundtrip": {
+      "steps": 36,
+      "transcript": "05bba7f3a6df60182e810dae027ad47ed48430310bc1b5646ed16f658c70c50e"
+    },
+    "startup": {
+      "steps": 9,
+      "transcript": "3e142064beaef69bfd07fbb0de77c1e39e8f1b8b90cc6272950f7b3033e5711b"
+    }
+  },
+  "basic/abi1/C000": {
+    "aliasboot": {
+      "steps": 7,
+      "transcript": "bf7f7223c6678f6cf59667ef4f039a2bbd9ae5205ec808e89dca8939aea97d3a"
+    },
+    "aliases": {
+      "steps": 45,
+      "transcript": "3af5fa4a398a617a4b8fbedfc0fa2fbef79db606493be12eba8f0fcbcfbfd993"
+    },
+    "boundaries": {
+      "steps": 46,
+      "transcript": "36bdbd33a0bdc6559c646c9d0b7df1a46b8e00d623fd38fcec9631b9cfcb76a7"
+    },
+    "errors": {
+      "steps": 32,
+      "transcript": "cd7e3f371f7488f3a97cb0227422f1bf0c443368091bd3a1644a42b152036a03"
+    },
+    "helper": {
+      "steps": 5,
+      "transcript": "7bd1c7893795265c94c1a30f9a7383d019c5f248527292960c65c5c62be2b38a"
+    },
+    "roundtrip": {
+      "steps": 36,
+      "transcript": "05bba7f3a6df60182e810dae027ad47ed48430310bc1b5646ed16f658c70c50e"
+    },
+    "startup": {
+      "steps": 9,
+      "transcript": "3e142064beaef69bfd07fbb0de77c1e39e8f1b8b90cc6272950f7b3033e5711b"
+    }
+  },
+  "basic/abi2/8000": {
+    "aliasboot": {
+      "steps": 7,
+      "transcript": "bf7f7223c6678f6cf59667ef4f039a2bbd9ae5205ec808e89dca8939aea97d3a"
+    },
+    "aliases": {
+      "steps": 45,
+      "transcript": "3af5fa4a398a617a4b8fbedfc0fa2fbef79db606493be12eba8f0fcbcfbfd993"
+    },
+    "boundaries": {
+      "steps": 46,
+      "transcript": "36bdbd33a0bdc6559c646c9d0b7df1a46b8e00d623fd38fcec9631b9cfcb76a7"
+    },
+    "errors": {
+      "steps": 32,
+      "transcript": "cd7e3f371f7488f3a97cb0227422f1bf0c443368091bd3a1644a42b152036a03"
+    },
+    "helper": {
+      "steps": 5,
+      "transcript": "7bd1c7893795265c94c1a30f9a7383d019c5f248527292960c65c5c62be2b38a"
+    },
+    "roundtrip": {
+      "steps": 36,
+      "transcript": "05bba7f3a6df60182e810dae027ad47ed48430310bc1b5646ed16f658c70c50e"
+    },
+    "startup": {
+      "steps": 9,
+      "transcript": "3e142064beaef69bfd07fbb0de77c1e39e8f1b8b90cc6272950f7b3033e5711b"
+    }
+  },
+  "basic/abi2/C000": {
+    "aliasboot": {
+      "steps": 7,
+      "transcript": "bf7f7223c6678f6cf59667ef4f039a2bbd9ae5205ec808e89dca8939aea97d3a"
+    },
+    "aliases": {
+      "steps": 45,
+      "transcript": "3af5fa4a398a617a4b8fbedfc0fa2fbef79db606493be12eba8f0fcbcfbfd993"
+    },
+    "boundaries": {
+      "steps": 46,
+      "transcript": "36bdbd33a0bdc6559c646c9d0b7df1a46b8e00d623fd38fcec9631b9cfcb76a7"
+    },
+    "errors": {
+      "steps": 32,
+      "transcript": "cd7e3f371f7488f3a97cb0227422f1bf0c443368091bd3a1644a42b152036a03"
+    },
+    "helper": {
+      "steps": 5,
+      "transcript": "7bd1c7893795265c94c1a30f9a7383d019c5f248527292960c65c5c62be2b38a"
+    },
+    "roundtrip": {
+      "steps": 36,
+      "transcript": "05bba7f3a6df60182e810dae027ad47ed48430310bc1b5646ed16f658c70c50e"
+    },
+    "startup": {
+      "steps": 9,
+      "transcript": "3e142064beaef69bfd07fbb0de77c1e39e8f1b8b90cc6272950f7b3033e5711b"
+    }
+  }
+}

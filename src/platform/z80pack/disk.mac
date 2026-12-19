@@ -1,0 +1,813 @@
+        INCLUDE layout.inc
+        INCLUDE profile.inc
+        INCLUDE bioslinks.inc
+        INCLUDE bootfmt.inc
+
+; ********************************************************************************
+; *                       z80pack CPMSIM Raw-Disk Adapter                        *
+; *                                                                              *
+; * Variable-geometry disk adapter for CPMSIM raw images. BetterCP/M continues to *
+; * present 128-byte logical records while this layer maps runtime/FDF geometry  *
+; * to complete physical-sector transfers and direct raw-track byte addressing.  *
+; ********************************************************************************
+
+  ; cpmsim ports:
+  ;   10 drive
+  ;   11 track
+  ;   12 sector low
+  ;   13 command: 0 read, 1 write
+  ;   14 status
+  ;   15 DMA low
+  ;   16 DMA high
+  ;   17 sector high
+  ;   18 geometry-register selector
+  ;   19 geometry-register value
+  ;
+  ; Geometry registers:
+  ;   00 tracks low
+  ;   01 tracks high
+  ;   02 sectors/track low
+  ;   03 sectors/track high
+  ;   04 sector size low
+  ;   05 sector size high (legacy mode)
+  ;   06/07 raw track byte size
+  ;   08/09 selected sector byte offset
+  ;   0A/0B selected transfer byte count
+  ;   0C raw direct-address mode
+  ;   7F interface version = 2
+  ;
+  ; BetterCP/M continues to present 128-byte logical records.  The common BIOS
+  ; performs deblocking through LY_BUF using BIO_QUART.  This adapter transfers
+  ; one complete physical sector.
+  ;
+
+        ASEG
+        ORG LY_DISK
+ZP_BOOT_CAP EQU 0                       ; builder enables only the checked RAM adapter
+
+        JP Z_API
+        JP Z_MAP
+        JP Z_SELECT
+        JP Z_READ
+        JP Z_WRITE
+        JP Z_BOOTREAD
+
+  ; Select logical drive and return its DPH.
+
+; ================================================================================
+; =                           Logical Drive Selection                            =
+; =                                                                              =
+; = Selects a z80pack logical drive, resolves its resident DPH, and publishes the =
+; = active CPMSIM raw-disk context used by subsequent mapping and transfer calls. =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Drive Selection and DPH Lookup
+; -------------------------------------------------------------------------------
+
+Z_SELECT:                               ; select logical drive
+        LD A,C
+        CP 4
+        JR NC,Z_NODISK
+        LD (BIO_DRIVE),A
+        CALL Z_DPH
+        RET
+
+Z_NODISK:                               ; reject unavailable logical drive
+        LD HL,0
+        RET
+
+Z_DPH:                                  ; locate drive DPH
+        LD HL,LY_TAB
+        LD DE,80
+        OR A
+        RET Z
+
+Z_DPHLP:                                ; scan DPH table
+        ADD HL,DE
+        DEC A
+        JR NZ,Z_DPHLP
+        RET
+
+  ; Map CP/M logical track/record to canonical raw-image position.
+  ;
+  ; Raw images use cylinder-major physical ordering: cylinder 0 side 0,
+  ; cylinder 0 side 1, cylinder 1 side 0, ... .  FDF.RSX resolves optional
+  ; Montezuma track/side/ID conventions; this adapter converts its result to
+  ; a byte offset within that canonical raw track.  Mixed sector sizes are
+  ; therefore supported without teaching cpmsim anything about DISK.FDF.
+
+; ================================================================================
+; =                       Logical-to-Raw Geometry Mapping                        =
+; =                                                                              =
+; = Maps BetterCP/M 128-byte logical records through runtime/FDF geometry to the =
+; = canonical raw-image track, sector slot, byte offset, and transfer size.      =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Geometry Decode
+; -------------------------------------------------------------------------------
+
+Z_MAP:                                  ; map logical record to raw-image sector
+        PUSH IX
+
+        LD A,(BIO_DRIVE)
+        CP 4
+        JP NC,Z_BADIX
+        CALL Z_DPH
+        LD DE,16
+        ADD HL,DE
+        PUSH HL
+        POP IX
+
+        LD A,(IX+0)
+        CP 16
+        JP NC,Z_BADIX
+        LD (ZP_DRIVE),A
+
+        LD A,(IX+19)
+        LD (ZP_FLAGS),A
+
+        LD HL,(BIO_SECTOR)
+        LD E,(IX+1)
+        LD D,(IX+2)
+        OR A
+        SBC HL,DE
+        JP NC,Z_BADIX
+
+  ; Low-nibble conventions and explicit mixed-size maps belong to FDF.RSX.
+        LD A,(IX+19)
+        AND 00FH
+        OR (IX+52)
+        JR Z,Z_COMMON
+
+        LD DE,(BIO_TRACK)
+        LD HL,(BIO_SECTOR)
+        LD BC,001B7H                  ; production FDF Function 183, operation 1
+        CALL 5
+        BIT 7,B
+        JP Z,Z_BADIX
+
+        LD A,B
+        AND 7
+        LD (BIO_QUART),A
+        LD A,B
+        RRCA
+        RRCA
+        RRCA
+        AND 3
+        LD (ZP_SIZE),A
+        LD A,L
+        LD (ZP_CYL),A
+        LD A,D
+        LD (ZP_SIDE),A
+
+  ; FDF bit 3 continues side-one sector IDs after side zero.  The raw image
+  ; still stores sectors by their slot in the FDF skew list, so normalize the
+  ; returned ID before finding that slot.
+        LD A,E
+        LD C,A
+        LD A,(ZP_SIDE)
+        OR A
+        JR Z,Z_FINDID
+        BIT 3,(IX+19)
+        JR Z,Z_FINDID
+        LD A,C
+        SUB (IX+17)
+        JP C,Z_BADIX
+        LD C,A
+
+; -------------------------------------------------------------------------------
+; Sector-ID Normalization
+; -------------------------------------------------------------------------------
+
+Z_FINDID:                               ; normalize and locate sector ID
+        LD A,C
+        LD (ZP_ID),A
+        JP Z_MAPPED
+
+  ; Built-in common mapping.  Density is irrelevant to a raw byte stream.
+  ; Bit 6 alternates sides by logical track.  Bit 5 is the normalized
+  ; cylinder-track form whose logical SPT spans both sides.
+
+; -------------------------------------------------------------------------------
+; Built-In Geometry Mapping
+; -------------------------------------------------------------------------------
+
+Z_COMMON:                               ; apply built-in geometry mapping
+        LD HL,(BIO_TRACK)
+        LD A,H
+        OR A
+        JP NZ,Z_BADIX
+        XOR A
+        LD (ZP_SIDE),A
+        LD A,L
+        BIT 5,(IX+19)
+        JR NZ,Z_CYLOK
+        BIT 6,(IX+19)
+        JR Z,Z_CYLOK
+        SRL A
+        PUSH AF
+        LD A,0
+        ADC A,0
+        LD (ZP_SIDE),A
+        POP AF
+
+Z_CYLOK:                                ; accept mapped cylinder
+        CP (IX+16)
+        JP NC,Z_BADIX
+        LD (ZP_CYL),A
+
+        LD A,(IX+18)
+        CP 4
+        JP NC,Z_BADIX
+        LD (ZP_SIZE),A
+
+        LD HL,(BIO_SECTOR)
+        LD A,(ZP_SIZE)
+        OR A
+        JR Z,Z_QZERO
+        LD B,A
+        LD A,1
+
+Z_QMASK:                                ; derive quarter-sector mask
+        ADD A,A
+        DJNZ Z_QMASK
+        DEC A
+        AND L
+        JR Z_QSAVE
+
+Z_QZERO:                                ; handle zero quarter index
+        XOR A
+
+Z_QSAVE:                                ; save quarter-sector index
+        LD (BIO_QUART),A
+
+        LD A,(ZP_SIZE)
+        OR A
+        JR Z,Z_DIVDONE
+        LD B,A
+
+Z_DIV:                                  ; divide logical sector by physical size
+        SRL H
+        RR L
+        DJNZ Z_DIV
+
+Z_DIVDONE:                              ; finish sector division
+        LD A,H
+        OR A
+        JP NZ,Z_BADIX
+        LD A,L
+        CP (IX+17)
+        JR C,Z_INDEXOK
+        SUB (IX+17)
+        LD B,A
+        LD A,1
+        LD (ZP_SIDE),A
+        LD A,B
+
+Z_INDEXOK:                              ; accept sector-slot index
+        CP (IX+17)
+        JP NC,Z_BADIX
+        LD E,A
+        LD D,0
+        PUSH IX
+        POP HL
+        ADD HL,DE
+        LD DE,20
+        ADD HL,DE
+        LD A,(HL)
+        LD (ZP_ID),A
+
+Z_MAPPED:                               ; publish mapped physical transfer
+  ; Convert cylinder/side to canonical raw linear track.
+        LD A,(ZP_FLAGS)
+        AND 060H
+        LD A,(ZP_CYL)
+        JR Z,Z_TRACKONE
+        ADD A,A
+        LD B,A
+        LD A,(ZP_SIDE)
+        ADD A,B
+
+; -------------------------------------------------------------------------------
+; Canonical Raw Track Addressing
+; -------------------------------------------------------------------------------
+
+Z_TRACKONE:                             ; linearize cylinder and side
+        LD (ZP_TRACK),A
+        IF ZP_BOOT_CAP EQ 1
+        OR A
+        JR NZ,Z_BOOTOK
+        BIT 0,(IX+61)
+        JP NZ,Z_BADIX                   ; never access canonical boot padding as media
+Z_BOOTOK:
+        ENDIF
+
+  ; Compute total bytes in one raw track.  ZP_BYTES returns DE = size of
+  ; physical slot A, honoring a packed mixed map.
+        LD HL,0
+        XOR A
+
+; -------------------------------------------------------------------------------
+; Raw Track Size
+; -------------------------------------------------------------------------------
+
+Z_TBYTES:                               ; compute raw track byte size
+        LD C,A
+        CALL ZP_BYTES
+        ADD HL,DE
+        LD A,C
+        INC A
+        CP (IX+17)
+        JR C,Z_TBYTES
+        LD (ZP_TBYT),HL
+
+  ; Raw sector dumps have no ID fields.  Canonical raw order is ascending sector
+  ; ID, so the FDF skew table determines the byte position.  With mixed sizes,
+  ; sum the sizes belonging to every lower-numbered ID.
+        LD HL,0
+        LD (ZP_OFFSET),HL
+        XOR A
+
+; -------------------------------------------------------------------------------
+; Sector Byte Offset
+; -------------------------------------------------------------------------------
+
+Z_OBYTES:                               ; compute sector byte offset
+        LD C,A
+        LD E,A
+        LD D,0
+        PUSH IX
+        POP HL
+        ADD HL,DE
+        LD DE,20
+        ADD HL,DE
+        LD A,(HL)
+        LD B,A
+        LD A,(ZP_ID)
+        CP B
+        JR C,Z_ONOADD
+        JR Z,Z_ONOADD
+        LD A,C
+        CALL ZP_BYTES
+        LD HL,(ZP_OFFSET)
+        ADD HL,DE
+        LD (ZP_OFFSET),HL
+
+Z_ONOADD:                               ; finish sector-offset accumulation
+        LD A,C
+        INC A
+        CP (IX+17)
+        JR C,Z_OBYTES
+
+  ; cpmsim geometry interface v2 adds direct raw-track byte addressing.
+        LD A,07FH
+        OUT (18),A
+        IN A,(19)
+        CP 2
+        JP C,Z_BADIX
+
+        LD A,(ZP_DRIVE)
+        OUT (10),A
+
+  ; Track byte size.
+        LD DE,(ZP_TBYT)
+        LD A,6
+        OUT (18),A
+        LD A,E
+        OUT (19),A
+        LD A,7
+        OUT (18),A
+        LD A,D
+        OUT (19),A
+
+  ; Byte offset of selected physical sector within the track.
+        LD DE,(ZP_OFFSET)
+        LD A,8
+        OUT (18),A
+        LD A,E
+        OUT (19),A
+        LD A,9
+        OUT (18),A
+        LD A,D
+        OUT (19),A
+
+  ; Transfer byte count for the selected sector.
+        LD A,(ZP_SIZE)
+        CALL ZP_CODEBYTES
+        LD A,10
+        OUT (18),A
+        LD A,E
+        OUT (19),A
+        LD A,11
+        OUT (18),A
+        LD A,D
+        OUT (19),A
+
+  ; Direct raw-track addressing on.
+        LD A,12
+        OUT (18),A
+        LD A,1
+        OUT (19),A
+
+        POP IX
+        XOR A
+        RET
+
+  ; A = physical slot index.  Return DE = 128/256/512/1024 byte size.
+
+; -------------------------------------------------------------------------------
+; Physical Slot Size
+; -------------------------------------------------------------------------------
+
+ZP_BYTES:                               ; return physical slot byte size
+        PUSH HL
+        PUSH BC
+        LD C,A
+        LD A,(IX+52)
+        OR A
+        LD A,(IX+18)
+        JR Z,ZP_BCODE
+        LD A,C
+        SRL A
+        SRL A
+        LD E,A
+        LD D,0
+        PUSH IX
+        POP HL
+        ADD HL,DE
+        LD DE,53
+        ADD HL,DE
+        LD B,(HL)
+        LD A,C
+        AND 3
+        LD C,A
+        JR Z,ZP_PAIRREADY
+
+ZP_PAIR:                                ; read packed size-code pair
+        SRL B
+        SRL B
+        DEC C
+        JR NZ,ZP_PAIR
+
+ZP_PAIRREADY:                           ; select packed size code
+        LD A,B
+        AND 3
+
+ZP_BCODE:                               ; convert size code to bytes
+        CALL ZP_CODEBYTES
+        POP BC
+        POP HL
+        RET
+
+  ; A=size code -> DE=byte count.
+
+ZP_CODEBYTES:                           ; return decoded byte count
+        LD DE,128
+        OR A
+        RET Z
+
+ZP_BSHIFT:                              ; scale physical byte count
+        SLA E
+        RL D
+        DEC A
+        JR NZ,ZP_BSHIFT
+        RET
+
+Z_BADIX:                                ; reject invalid slot index
+        POP IX
+
+Z_BAD:                                  ; return mapping failure
+        LD A,1
+        OR A
+        RET
+
+  ; Transfer one complete decoded physical sector.  A raw cpmtools image stores
+  ; logical sector bytes, so controller-specific inverted-data polarity does not
+  ; appear in this host representation.
+
+; ================================================================================
+; =                       CPMSIM Physical Sector Transfer                        =
+; =                                                                              =
+; = Transfers one decoded physical sector to or from the CPMSIM raw image using  =
+; = geometry-interface v2 direct byte addressing where available.                =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Read/Write Entry
+; -------------------------------------------------------------------------------
+
+Z_READ:                                 ; read physical sector
+        XOR A
+        JR Z_TRANSFER
+
+Z_WRITE:                                ; write physical sector
+        LD A,1
+
+; -------------------------------------------------------------------------------
+; Host Transfer Setup
+; -------------------------------------------------------------------------------
+
+Z_TRANSFER:                             ; perform CPMSIM physical transfer
+        LD (ZP_COMMAND),A
+        LD (ZP_BUFFER),HL
+
+        LD A,(ZP_DRIVE)
+        OUT (10),A
+        LD A,(ZP_TRACK)
+        OUT (11),A
+
+        LD A,L
+        OUT (15),A
+        LD A,H
+        OUT (16),A
+
+        LD A,(ZP_COMMAND)
+        OUT (13),A
+        IN A,(14)
+        PUSH AF
+
+        LD A,(ZP_COMMAND)
+        OR A
+        JR NZ,Z_WRESTORE
+        POP AF
+        OR A
+        RET NZ
+        XOR A
+        RET
+
+Z_WRESTORE:                             ; restore write-side state
+        POP AF
+        OR A
+        RET
+
+  ; Read B consecutive absolute 128-byte system records from A:.  The system
+  ; carrier follows the selected FDF sector order just like the first-record
+  ; bootstrap.
+
+; ================================================================================
+; =                        Bootstrap System-Record Input                         =
+; =                                                                              =
+; = Reads consecutive absolute 128-byte system records from drive A using the same =
+; = selected FDF sector order as the first-record bootstrap.                     =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; System Record Mapping
+; -------------------------------------------------------------------------------
+
+Z_BOOTREAD:                             ; read bootstrap system records
+        PUSH BC
+        PUSH DE
+
+        LD A,E
+        LD D,0
+
+ZP_BDIV:                                ; divide bootstrap record index
+        CP ZB_SLOTS
+        JR C,ZP_BDONE
+        SUB ZB_SLOTS
+        INC D
+        JR ZP_BDIV
+
+ZP_BDONE:                               ; finish bootstrap mapping
+        PUSH HL
+        LD E,A
+        LD A,D
+        LD D,0
+        LD HL,ZP_BOOTMAP
+        ADD HL,DE
+        LD E,(HL)
+        INC E
+        LD D,A
+        POP HL
+
+        LD C,0
+        XOR A
+        CALL Z_BOOTIO
+
+        POP DE
+        POP BC
+        RET NZ
+
+        INC DE
+        DJNZ Z_BOOTREAD
+        RET
+
+ZP_BOOTMAP:                             ; map bootstrap record
+        DB ZB_MAP_BYTES
+
+  ; A=command, C=drive, D=track, E=1-based 128-byte sector, HL=DMA.
+
+; -------------------------------------------------------------------------------
+; Bootstrap Host Transfer
+; -------------------------------------------------------------------------------
+
+Z_BOOTIO:                               ; perform bootstrap host transfer
+        PUSH AF
+
+        LD A,C
+        OUT (10),A
+        LD A,12
+        OUT (18),A
+        XOR A
+        OUT (19),A
+        LD A,D
+        OUT (11),A
+        LD A,E
+        OUT (12),A
+        XOR A
+        OUT (17),A
+
+        LD A,L
+        OUT (15),A
+        LD A,H
+        OUT (16),A
+
+        POP AF
+        OUT (13),A
+
+        LD DE,128
+        ADD HL,DE
+
+        IN A,(14)
+        OR A
+        RET
+
+  ; BDOS 181 disk-configuration interface. Setters execute through the
+  ; reloadable z80pack control overlay at LY_CFG.
+
+; ================================================================================
+; =                         Disk Configuration Interface                         =
+; =                                                                              =
+; = Implements the resident BDOS 181 control surface and delegates profile      =
+; = setters and formatting to the reloadable z80pack configuration overlay.      =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; BDOS 181 Dispatch
+; -------------------------------------------------------------------------------
+
+Z_API:                                  ; dispatch disk-control request
+        LD A,B
+        OR A
+        LD HL,Z_INFO
+        RET Z
+
+        PUSH IX
+        PUSH DE
+        POP IX
+
+        LD A,D
+        OR A
+        JR Z,Z_REQBAD
+
+        LD HL,80
+        ADD HL,DE
+        JR C,Z_REQBAD
+        LD DE,LY_TPA
+        OR A
+        SBC HL,DE
+        JR NC,Z_REQBAD
+
+        LD A,(IX+0)
+        CP 4
+        JR NC,Z_REQBAD
+
+        LD A,B
+        CP 1
+        JR Z,Z_GETPH
+        CP 2
+        JR Z,Z_SETPH
+        CP 3
+        JR Z,Z_GETLOG
+        CP 4
+        JR Z,Z_SETLOG
+        CP 5
+        JR Z,Z_FORMAT
+        IF ZP_BOOT_CAP EQ 1
+        CP 6
+        JR Z,Z_CAPS
+        ENDIF
+
+        LD HL,2
+        JP Z_RETURN
+
+        IF ZP_BOOT_CAP EQ 1
+Z_CAPS:
+        LD A,18
+        JR Z_CTL
+        ENDIF
+
+Z_SETPH:                                ; set physical profile
+        XOR A
+        JR Z_CTL
+
+Z_SETLOG:                               ; set logical profile
+        LD A,3
+        JR Z_CTL
+
+Z_FORMAT:                               ; format raw-image surface
+        LD A,6
+
+Z_CTL:                                  ; call configuration overlay
+        PUSH AF
+        CALL LY_BIOS+57
+        POP BC
+        OR A
+        JP NZ,Z_CTLFAIL
+        LD H,0
+        LD L,B
+        LD DE,LY_CFG
+        ADD HL,DE
+        JP (HL)
+
+Z_CTLFAIL:                              ; handle overlay failure
+        LD HL,1
+        JP Z_RETURN
+
+Z_REQBAD:                               ; reject invalid control request
+        LD HL,1
+        JP Z_RETURN
+
+; -------------------------------------------------------------------------------
+; Physical Profile Query
+; -------------------------------------------------------------------------------
+
+Z_GETPH:                                ; return physical profile
+        LD A,(IX+0)
+        LD E,A
+        ADD A,A
+        ADD A,A
+        ADD A,E
+        ADD A,E
+        LD E,A
+        LD D,0
+        LD HL,Z_PHYSICAL
+        ADD HL,DE
+        LD BC,6
+        JR Z_COPY
+
+; -------------------------------------------------------------------------------
+; Logical Profile Query
+; -------------------------------------------------------------------------------
+
+Z_GETLOG:                               ; return logical profile
+        LD A,(IX+0)
+        CALL Z_DPH
+        LD DE,16
+        ADD HL,DE
+        LD BC,64
+
+Z_COPY:                                 ; copy profile to caller
+        PUSH IX
+        POP DE
+        INC DE
+        LDIR
+        LD HL,0
+
+Z_RETURN:                               ; return disk-control result
+        LD A,L
+        POP IX
+        OR A
+        RET
+
+; ================================================================================
+; =                          Disk Adapter Working State                          =
+; =                                                                              =
+; = Defines resident disk information and physical-transfer state used by geometry =
+; = mapping, CPMSIM I/O, bootstrap reads, and configuration queries.             =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Published Disk Information
+; -------------------------------------------------------------------------------
+
+Z_INFO:                                 ; published disk information
+        DB 'BDCF',5,4,4,64
+        DW Z_PHYSICAL,LY_TAB
+        ; Deblocking stages different sector sizes at different offsets.
+        ; Do not advertise one address as a stable complete-sector buffer.
+        DW 0,0
+
+; -------------------------------------------------------------------------------
+; Physical Transfer State
+; -------------------------------------------------------------------------------
+
+Z_PHYSICAL:                             ; physical profile table
+        REPT 4
+        DB 8,80,2,0,0,0
+        ENDM
+
+ZP_DRIVE:      DB 0                     ; physical drive
+ZP_TRACK:      DB 0                     ; physical track
+ZP_CYL:        DB 0                     ; physical cylinder
+ZP_SIDE:       DB 0                     ; physical side
+ZP_ID:         DB 0                     ; physical sector ID
+ZP_SIZE:       DB 0                     ; physical sector size
+ZP_FLAGS:      DB 0                     ; geometry flags
+ZP_COMMAND:    DB 0                     ; host transfer command
+ZP_BUFFER:     DW 0                     ; host transfer buffer
+ZP_OFFSET:     DW 0                     ; raw-track byte offset
+ZP_TBYT:       DW 0                     ; raw-track byte count
+ZP_END:                                ; exclusive end of mutable disk state
+
+        IF BP_CHECKED EQ 1
+        INCLUDE checked-identity.inc
+        ENDIF
+        END

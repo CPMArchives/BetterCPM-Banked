@@ -1,0 +1,203 @@
+; Check the fixed Stage 5C CCS map from an ordinary bank 1 application.
+; TABLE supplies a zero for a hole or the expected ASCII drive letter.
+        ASEG
+        ORG 0100H
+        LD SP,04000H
+        LD DE,SPLIT-64
+        LD C,26
+        CALL 5
+        LD DE,0FFFFH
+        CALL RESET
+        CALL MASKS
+; The public DPH follows the map. Selection leaves the default intact.
+        LD HL,(1)
+        LD DE,24
+        ADD HL,DE
+        LD (SELDSK+1),HL
+        LD BC,15
+        LD E,0
+SELDSK: CALL 0
+        LD A,(TABLE+15)
+        OR A
+        JR Z,HOLE
+        CALL VISIBLE
+        JR CHECKB
+HOLE:   LD A,H
+        OR L
+        JP NZ,BAD
+CHECKB:
+        CALL ISB
+NEXT:   LD A,(NUMBER)
+        ADD A,'A'
+        LD (STEP),A
+        LD HL,TABLE
+        LD A,(NUMBER)
+        LD E,A
+        LD D,0
+        ADD HL,DE
+        LD A,(HL)
+        OR A
+        JR NZ,PRESENT
+        CALL ABSENT
+        JR ADVANCE
+PRESENT:
+        LD A,(NUMBER)
+        INC A
+        CALL PREP
+        CALL FETCH                 ; explicit FCB while B remains default
+        CALL CLOSE
+        CALL ISB
+        LD A,(NUMBER)
+        CALL SELECT
+        OR A
+        JP NZ,BAD
+        LD C,25
+        CALL 5
+        LD HL,NUMBER
+        CP (HL)
+        JP NZ,BAD
+        LD C,31
+        CALL 5
+        CALL VISIBLE
+        LD A,(HL)
+        CP 36
+        JP NZ,BAD
+        LD C,27
+        CALL 5
+        CALL VISIBLE
+        BIT 7,(HL)
+        JP Z,BAD
+        XOR A
+        CALL PREP
+        CALL FETCH                 ; same file using the new default
+        LD DE,FCB
+        LD C,21                    ; duplicate record zero into record one
+        CALL 5
+        OR A
+        JP NZ,BAD
+        CALL CLOSE
+        LD C,28
+        CALL 5
+        LD HL,(BITVAL)
+        LD DE,(SEEN)
+        ADD HL,DE
+        LD (SEEN),HL
+        CALL MASKS
+        LD A,1
+        CALL SELECT
+        OR A
+        JP NZ,BAD
+ADVANCE:
+        LD HL,(BITVAL)
+        ADD HL,HL
+        LD (BITVAL),HL
+        LD HL,NUMBER
+        INC (HL)
+        LD A,(HL)
+        CP 16
+        JP C,NEXT
+        LD A,'Q'
+        LD (STEP),A
+        CALL ABSENT
+        LD DE,08000H
+        CALL RESET
+        LD HL,SEEN+1
+        RES 7,(HL)
+        CALL MASKS
+        LD HL,0
+        LD (SEEN),HL
+        LD DE,0FFFFH
+        CALL RESET
+        CALL MASKS
+        LD DE,OK
+        JP PRINT
+
+; Login includes B again after returning there. Compare both vectors
+; before returning to B, and after a targeted high-bit reset at the end.
+MASKS:  LD C,29
+        CALL MATCH
+        LD C,24
+MATCH:  CALL 5
+        LD DE,(SEEN)
+        OR A
+        SBC HL,DE
+        JP NZ,BAD
+        RET
+RESET:  LD C,37
+        CALL 5
+        OR A
+        JP NZ,BAD
+        RET
+VISIBLE:
+        LD A,H
+        CP 0F9H
+        JP C,BAD
+        RET
+ABSENT: LD A,(NUMBER)
+        CALL SELECT
+        INC A
+        JP NZ,BAD
+        LD A,(NUMBER)
+        INC A
+        CALL PREP
+        LD DE,FCB
+        LD C,15
+        CALL 5
+        INC A
+        JP NZ,BAD
+ISB:    LD C,25
+        CALL 5
+        CP 1
+        JP NZ,BAD
+        RET
+SELECT: LD E,A
+        LD C,14
+        JP 5
+CLOSE:  LD DE,FCB
+        LD C,16
+        CALL 5
+        CP 4
+        JP NC,BAD
+        RET
+PREP:   LD (FCB),A
+        LD HL,FCB+12
+        LD B,24
+CLEAR:  LD (HL),0
+        INC HL
+        DJNZ CLEAR
+        RET
+FETCH:  LD DE,FCB
+        LD C,15
+        CALL 5
+        CP 4
+        JP NC,BAD
+        XOR A
+        LD (SPLIT-64),A
+        LD DE,FCB
+        LD C,20
+        CALL 5
+        OR A
+        JR NZ,BAD
+        LD HL,SPLIT-64
+        LD A,(STEP)
+        LD B,128
+VERIFY: CP (HL)
+        JR NZ,BAD
+        INC HL
+        DJNZ VERIFY
+        RET
+BAD:    LD DE,FAIL
+PRINT:  LD C,9
+        CALL 5
+        JP 0
+OK:     DB 'Drive map passed',13,10,'$'
+FAIL:   DB 'Drive map failed on '
+STEP:   DB '?',13,10,'$'
+NUMBER: DB 0
+BITVAL: DW 1
+SEEN:   DW 0
+FCB:    DB 0,'LETTER  DAT'
+        DS 24,0
+TABLE:
+        INCLUDE letters.inc
+        END

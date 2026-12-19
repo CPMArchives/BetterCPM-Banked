@@ -1,0 +1,1674 @@
+; ********************************************************************************
+; *                         BetterCP/M DUP Disk Utility                          *
+; *                                                                              *
+; * Transient FORMAT, COPY, and CHECK utility. Uses the selected BIOS binding and *
+; * public disk-control services; the common physical track walker keeps all disk *
+; * work transient and avoids adding resident buffers or machine-specific I/O.   *
+; ********************************************************************************
+
+        ASEG
+        ORG 0100H
+FDBMODE EQU 1
+        CALL    UV_CHECK                ; standalone utility identity
+        LD SP,04000H
+        CALL DCPARSE
+        JP C,DCBAD
+        CALL INIT
+        LD B,0
+        CALL API
+        LD DE,12
+        ADD HL,DE
+        LD E,(HL)
+        INC HL
+        LD D,(HL)
+        LD (PHYBUF),DE
+        INC HL
+        LD E,(HL)
+        INC HL
+        LD D,(HL)
+        LD (FASTFMT),DE
+        LD HL,(6)
+        LD DE,0CD00H
+        OR A
+        SBC HL,DE
+        JP C,DSMALL
+        LD HL,(1)                       ; CP/M page zero points at the WBOOT vector
+        DEC HL
+        DEC HL
+        DEC HL
+        LD (BIOBASE),HL
+        CALL FDBLOAD
+  ; MM kept the formatter at hand. Save our adapter's control image once,
+  ; instead of visiting drive A and restoring the head on every track.
+        LD HL,(FASTFMT)
+        LD A,H
+        OR L
+        JR Z,DMAIN
+        XOR A
+        LD (REQ),A
+        LD DE,REQ
+        LD B,3                          ; GET LOGICAL leaves the control image available
+        CALL API
+        JR Z,DSAVE
+        CALL ERROR
+        JP DONE                         ; never enter the menu with an unfilled code cache
+
+; ================================================================================
+; =                           DUP Main Menu and Setup                            =
+; =                                                                              =
+; = Initializes the transient disk utility, preserves the platform control image, and =
+; = dispatches FORMAT, COPY, CHECK, and related disk operations.                 =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Utility Entry
+; -------------------------------------------------------------------------------
+
+DSAVE:  LD HL,(PHYBUF)                  ; save platform control image
+        LD DE,CTRLBUF
+        LD BC,1024
+        LDIR
+
+; -------------------------------------------------------------------------------
+; Main Menu
+; -------------------------------------------------------------------------------
+
+DMAIN:  LD SP,04000H                    ; enter DUP main menu
+        CALL CLEANUP
+        JP NZ,RESTFAIL
+        LD A,(DCMODE)
+        OR A
+        JR Z,DCMENU
+        LD A,(DCRUN)
+        OR A
+        JP NZ,DONE
+        INC A
+        LD (DCRUN),A
+        LD A,(DCMODE)
+        CP 1
+        JP Z,DFORMAT
+        CP 2
+        JP Z,DCOPY
+        JP DCHECK
+DCMENU:
+        LD HL,DTITLE
+        CALL HEADER
+        LD HL,DMENU
+        CALL PUTS
+        CALL DP_MENU
+        CP 3
+        JP Z,DONE
+        CP 'A'
+        JP Z,DFORMAT
+        CP 'B'
+        JP Z,DCOPY
+        CP 'C'
+        JP Z,DCHECK
+        JP DMAIN
+
+; ================================================================================
+; =                               Disk Formatting                                =
+; =                                                                              =
+; = Builds and validates a complete physical track stream from the selected BIOS binding, =
+; = confirms destructive action, formats each surface, and verifies completion.  =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Format Setup
+; -------------------------------------------------------------------------------
+
+DFORMAT:XOR A                           ; format selected disk
+        LD (MODE),A
+        LD HL,DFHEAD
+        CALL HEADER
+        LD HL,DFASK
+        CALL ASKDRV
+        CP 0FFH
+        JP Z,DMAIN
+        LD (DLOG),A
+        LD (REQ),A
+        LD DE,REQ
+        LD B,3
+        CALL API
+        JP NZ,DERR
+        LD A,(REQ+1)
+        OR A
+        JP Z,DPROTECT
+        CP 4
+        JP NC,DERR
+        LD (DPHYS),A
+        LD HL,REQ+1
+        LD DE,CURB
+        LD BC,64
+        LDIR
+        LD A,(CURB+19)
+        AND 0FH
+        LD B,A
+        LD A,(CURB+52)
+        OR B
+        JR Z,DFKNOWN
+        LD BC,000B7H                  ; production FDF Function 183, operation 0
+        CALL BDOS
+        LD DE,04644H
+        OR A
+        SBC HL,DE
+        JP NZ,DUNSUP
+
+DFKNOWN:                                ; dfknown
+        LD A,(CURB+18)
+        CP 4
+        JP NC,DUNSUP
+        LD A,(CURB+17)
+        OR A
+        JP Z,DUNSUP
+        CP 33
+        JP NC,DUNSUP
+        LD HL,DLOGMSG
+        CALL PUTS
+        LD A,(DLOG)
+        ADD A,'A'
+        CALL PUTC
+        LD HL,DPHYMSG
+        CALL PUTS
+        LD A,(DPHYS)
+        CALL DECOUT
+        CALL CRLF
+        CALL FDBCURNAME
+        CALL CRLF
+        XOR A
+        LD (DCYL),A
+        LD (DSIDE),A
+        LD HL,0
+        LD (VERIFIED),HL
+  ; Build and check track capacity BEFORE asking permission to erase.
+        CALL STREAM
+        JP C,DUNSUP
+        LD HL,CONFIRM
+        CALL PUTS
+        CALL DP_ASK
+        CP 'Y'
+        JP NZ,DMAIN
+
+; -------------------------------------------------------------------------------
+; Format Track Loop
+; -------------------------------------------------------------------------------
+
+DTRACK: LD HL,PROGRESS                  ; format next physical track
+        CALL FPROGRESS
+        CALL STREAM
+        JP C,DUNSUP
+        CALL WRTRY
+        JP NZ,DIOERR
+        LD HL,VPROGRESS
+        CALL FPROGRESS
+        CALL TRACKPOS
+        LD A,1                          ; read and compare with erased E5 records
+        LD (PASSMODE),A
+        CALL WALK
+        JP NZ,DABORT
+        LD HL,(VERIFIED)
+        INC HL
+        LD (VERIFIED),HL
+        CALL BREAKCK
+        JP Z,DABORT
+        LD A,(CURB+19)
+        AND 060H
+        JR Z,DCYLIN
+        LD A,(DSIDE)
+        XOR 1
+        LD (DSIDE),A
+        JP NZ,DTRACK
+
+DCYLIN: LD A,(DCYL)                     ; dcylin
+        INC A
+        LD (DCYL),A
+        LD B,A
+        LD A,(CURB+16)
+        CP B
+        JP NZ,DTRACK
+  ; Never report success merely because the cylinder loop ended. Account
+  ; separately for every successfully verified physical surface.
+        LD A,(CURB+16)
+        LD E,A
+        LD D,0
+        LD A,(CURB+19)
+        AND 060H
+        JR Z,FCOUNTEND
+        SLA E
+        RL D
+
+FCOUNTEND:LD HL,(VERIFIED)              ; fcountend
+        OR A
+        SBC HL,DE
+        JP NZ,DABORT
+        LD C,13
+        CALL BDOS
+        LD HL,VCOUNTMSG
+        CALL PUTS
+        LD HL,(VERIFIED)
+        CALL WORDOUT
+        CALL CRLF
+        LD HL,COMPLETE
+        JR DREPORT
+
+DPROTECT:LD HL,PROTECTED                ; dprotect
+        JR DREPORT
+
+DUNSUP: LD HL,UNSUPPORTED               ; dunsup
+        JR DREPORT
+
+DABORT: LD HL,ABORTMSG                  ; dabort
+        JR DREPORT
+
+DIOERR: LD (STATUS),A                   ; dioerr
+        CALL CLEANUP
+        JP NZ,RESTFAIL
+        LD HL,IOERR
+        CALL PUTS
+        LD A,(STATUS)
+        CALL DECOUT
+        CALL WHYERR
+        CALL CRLF
+        CALL LOCATION
+        CALL CRLF
+        CALL DCPAUSE
+        JP DMAIN
+
+DERR:   LD A,(DCMODE)
+        OR A
+        JR Z,DCERR
+        LD HL,ERRMSG
+        CALL PUTS
+        JP DMAIN
+DCERR:  CALL ERROR                      ; derr
+        JP DMAIN
+
+DREPORT:PUSH HL                         ; dreport
+        CALL CLEANUP
+        POP HL
+        JP NZ,RESTFAIL
+        CALL PUTS
+        CALL DCPAUSE
+        JP DMAIN
+
+  ; Common exit housekeeping. No warm boot is allowed to strand a temporary
+  ; binding. Restore through the checked setter, then forget all alias caches.
+
+; ================================================================================
+; =                          Temporary Binding Cleanup                           =
+; =                                                                              =
+; = Restores temporary logical bindings and clears alias state so no utility exit or =
+; = warm boot leaves the running disk configuration altered.                     =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Common Exit Cleanup
+; -------------------------------------------------------------------------------
+
+CLEANUP:LD A,(CHANGED)                  ; restore temporary disk state
+        OR A
+        JR Z,CLRESET
+        LD HL,SAVED
+        LD DE,REQ+1
+        LD BC,64
+        LDIR
+        LD A,(DEST)
+        LD (REQ),A
+  ; Normalized cylinder-SPT records carry an internal bit. The setter will
+  ; reconstruct it from SPT with FDF loaded; callers must not submit it.
+        LD A,(REQ+20)
+        AND 0DFH
+        LD (REQ+20),A
+        LD DE,REQ
+        LD B,4
+        CALL API
+        RET NZ
+        XOR A
+        LD (CHANGED),A
+        LD HL,RESTORED
+        CALL PUTS
+
+CLRESET:LD DE,0FFFFH                    ; clreset
+        LD C,37
+        CALL BDOS
+        XOR A
+        RET
+
+RESTFAIL:LD HL,RESTBAD                  ; restfail
+        CALL PUTS
+        CALL PAUSE
+        JP DMAIN                        ; retain saved record and retry, never claim success
+
+  ; Select a logical binding without logging in its filesystem. Reserved
+  ; tracks and deleted directory entries belong to a disk copy too.
+
+; ================================================================================
+; =                        Disk Binding and Compatibility                        =
+; =                                                                              =
+; = Selects logical bindings without filesystem login, validates source/destination =
+; = hardware compatibility, and prepares temporary bindings for raw disk work.   =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Binding Query
+; -------------------------------------------------------------------------------
+
+GETBIND:LD (REQ),A                      ; get logical disk binding
+        LD DE,REQ
+        LD B,3
+        CALL API
+        RET NZ
+        LD A,(REQ+1)
+        CP 4
+        JR NC,GETBAD
+        LD HL,REQ+1
+        LD DE,CURB
+        LD BC,64
+        LDIR
+        XOR A
+        RET
+
+GETBAD: LD A,1                          ; getbad
+        OR A
+        RET
+
+; -------------------------------------------------------------------------------
+; Drive Selection
+; -------------------------------------------------------------------------------
+
+ASKDRV: LD A,(DCMODE)
+        OR A
+        JR Z,DCASK
+        LD A,(DCNEXT)
+        INC A
+        LD (DCNEXT),A
+        CP 1
+        LD A,(DCFIRST)
+        RET Z
+        LD A,(DCSECOND)
+        RET
+DCASK:  CALL PUTS                       ; askdrv
+        CALL DP_DRIVE
+        CP 3
+        JR Z,ASKBAD
+        SUB 'A'
+        CP 4
+        JR NC,ASKBAD
+        OR A
+        RET
+
+ASKBAD: LD A,0FFH                       ; askbad
+        RET
+
+; -------------------------------------------------------------------------------
+; Copy Compatibility
+; -------------------------------------------------------------------------------
+
+DCHECK: LD A,2                          ; dcheck
+        LD (MODE),A
+        LD HL,CHEAD
+        CALL HEADER
+        LD HL,DFASK
+        CALL ASKDRV
+        CP 0FFH
+        JP Z,DMAIN
+        LD (DLOG),A
+        CALL GETBIND
+        JP NZ,DERR
+        CALL STARTDISK
+
+CHECKLP:CALL TRACKPOS                   ; checklp
+        CALL LOCATION
+        XOR A
+        LD (PASSMODE),A
+        CALL WALK
+        JP NZ,STOPPED
+        CALL NEXTSIDE
+        JR NZ,CHECKLP
+        LD HL,CHECKDONE
+        CALL PUTS
+        LD HL,(ERRORS)
+        CALL WORDOUT
+        CALL CRLF
+        LD HL,WAITEND
+        JP DREPORT
+
+; -------------------------------------------------------------------------------
+; Copy/Check Setup
+; -------------------------------------------------------------------------------
+
+DCOPY:  LD A,3                          ; prepare disk copy/check
+        LD (MODE),A
+        LD HL,BHEAD
+        CALL HEADER
+        LD HL,SRCASK
+        CALL ASKDRV
+        CP 0FFH
+        JP Z,DMAIN
+        LD (SOURCE),A
+        LD (DLOG),A
+        CALL GETBIND
+        JP NZ,DERR
+        LD HL,DSTASK
+        CALL ASKDRV
+        CP 0FFH
+        JP Z,DMAIN
+        LD (DEST),A
+        LD (REQ),A
+        LD B,3
+        LD DE,REQ
+        CALL API
+        JP NZ,DERR
+        LD A,(REQ+1)
+        OR A
+        JP Z,DPROTECT
+        CP 4
+        JP NC,DERR
+        LD B,A
+        LD A,(CURB)
+        CP B
+        JP Z,SAMEFAIL
+        LD HL,REQ+1
+        LD DE,SAVED
+        LD BC,64
+        LDIR
+        LD HL,CURB
+        LD DE,TARGET
+        LD BC,64
+        LDIR
+        LD A,(SAVED)
+        LD (TARGET),A
+  ; Bootstrap A counts cylinders. Express its same filesystem in surface
+  ; tracks for the ordinary destination setter (SPT/2, OFF*2).
+        LD A,(TARGET+19)
+        BIT 5,A
+        JR Z,CPCOMP
+        AND 0DFH
+        OR 040H
+        LD (TARGET+19),A
+        LD HL,(TARGET+1)
+        SRL H
+        RR L
+        LD (TARGET+1),HL
+        LD HL,(TARGET+14)
+        ADD HL,HL
+        LD (TARGET+14),HL
+
+; -------------------------------------------------------------------------------
+; Source/Destination Comparison
+; -------------------------------------------------------------------------------
+
+CPCOMP: XOR A                           ; cpcomp
+        LD (REFORM),A
+        LD HL,TARGET+1
+        LD DE,SAVED+1
+        LD B,63
+
+CPCMPL: LD A,(DE)                       ; cpcmpl
+        CP (HL)
+        JR NZ,CPDIFF
+        INC HL
+        INC DE
+        DJNZ CPCMPL
+        JR CPCONF
+
+CPDIFF: LD A,1                          ; cpdiff
+        LD (REFORM),A
+  ; Validate hardware before any write. A temporary binding is also restored
+  ; if the operator declines the erase question below.
+        LD HL,TARGET
+        LD DE,REQ+1
+        LD BC,64
+        LDIR
+        LD A,(DEST)
+        LD (REQ),A
+        LD DE,REQ
+        LD B,4
+        CALL API
+        JP NZ,DERR
+        LD A,1
+        LD (CHANGED),A
+        CALL STARTDISK
+        CALL STREAM
+        JP C,DUNSUP
+        LD HL,REFMSG
+        CALL PUTS
+
+; -------------------------------------------------------------------------------
+; Destructive Confirmation
+; -------------------------------------------------------------------------------
+
+CPCONF: LD HL,CPHMSG                    ; cpconf
+        CALL PUTS
+        LD A,(CURB)
+        CALL DECOUT
+        LD HL,CPHDEST
+        CALL PUTS
+        LD A,(SAVED)
+        CALL DECOUT
+        CALL CRLF
+        LD HL,COPYWARN
+        CALL PUTS
+        LD A,(SOURCE)
+        ADD A,'A'
+        CALL PUTC
+        LD HL,TODEST
+        CALL PUTS
+        LD A,(DEST)
+        ADD A,'A'
+        CALL PUTC
+        LD HL,COPYASK
+        CALL PUTS
+        CALL DP_ASK
+        CP 'Y'
+        JP NZ,DMAIN
+        CALL CRLF
+        CALL STARTDISK
+        CALL TRACKPOS
+        LD HL,(NRECS)
+        LD DE,65
+        OR A
+        SBC HL,DE
+        JP NC,DUNSUP
+
+COPYLP: LD A,(SOURCE)                   ; copylp
+        LD (DLOG),A
+        CALL TRACKPOS
+        CALL LOCATION
+        LD A,2                          ; keep an entire source surface before erasing
+        LD (PASSMODE),A
+        CALL WALK
+        JP NZ,STOPPED
+        LD A,(DEST)
+        LD (DLOG),A
+        LD A,(REFORM)
+        OR A
+        JR Z,CPWRITE
+        CALL STREAM
+        JP C,DUNSUP
+        CALL WRTRY
+        JP NZ,DIOERR
+        LD A,1
+        LD (PASSMODE),A
+        CALL WALK                       ; freshly written track must pass before copying
+        JP NZ,STOPPED
+
+CPWRITE:LD A,3                          ; cpwrite
+        LD (PASSMODE),A
+        CALL WALK
+        JP NZ,STOPPED
+        LD A,4
+        LD (PASSMODE),A
+        CALL WALK                       ; compare destination with buffered source bytes
+        JP NZ,STOPPED
+        CALL NEXTSIDE
+        JP NZ,COPYLP
+        LD HL,COPYDONE
+        JP DREPORT
+
+SAMEFAIL:LD HL,SAMEMSG                  ; samefail
+        JP DREPORT
+
+STOPPED:LD A,(MODE)                     ; stopped
+        CP 2
+        LD HL,CSTOPMSG
+        JP Z,DREPORT
+        LD HL,STOPMSG
+        JP DREPORT
+
+; ================================================================================
+; =                            Physical Track Walker                             =
+; =                                                                              =
+; = Walks cylinders and sides for FORMAT, COPY, and CHECK, maps each physical surface =
+; = to logical records, and applies the selected pass mode.                      =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Disk Walk Setup
+; -------------------------------------------------------------------------------
+
+STARTDISK:XOR A                         ; start physical disk walk
+        LD (DCYL),A
+        LD (DSIDE),A
+        LD HL,0
+        LD (ERRORS),HL
+        RET
+
+NEXTSIDE:CALL BREAKCK                   ; nextside
+        JP Z,STOPPED
+        LD A,(CURB+19)
+        AND 060H
+        JR Z,NSCYL
+        LD A,(DSIDE)
+        XOR 1
+        LD (DSIDE),A
+        OR A
+        RET NZ
+
+NSCYL:  LD A,(DCYL)                     ; nscyl
+        INC A
+        LD (DCYL),A
+        LD B,A
+        LD A,(CURB+16)
+        CP B
+        RET
+
+BREAKCK:LD C,6                          ; breakck
+        LD E,0FFH
+        CALL BDOS
+        CP 3
+        RET
+
+  ; Physical cylinder/side -> logical track and first record. The BIOS then
+  ; performs the forward mapping, sector skew, inversion and deblocking.
+
+; -------------------------------------------------------------------------------
+; Physical-to-Logical Track Position
+; -------------------------------------------------------------------------------
+
+TRACKPOS:LD HL,(CURB+1)                 ; trackpos
+; @dup-boot-record-count@
+        LD A,(CURB+19)
+        AND 020H
+        JR Z,TPREG
+        SRL H
+        RR L
+        LD (NRECS),HL
+        LD A,(DSIDE)
+        OR A
+        JR NZ,TPBASE
+        LD HL,0
+
+TPBASE: LD (FIRST),HL                   ; tpbase
+        LD A,(DCYL)
+        LD L,A
+        LD H,0
+        LD (LTRACK),HL
+        RET
+
+TPREG:  LD (NRECS),HL                   ; tpreg
+        LD HL,0
+        LD (FIRST),HL
+        LD A,(DCYL)
+        LD B,A
+        LD A,(CURB+19)
+        BIT 6,A
+        JR Z,TPSINGLE
+        BIT 1,A
+        JR NZ,TPSEQ
+        LD A,B
+        ADD A,A
+        LD B,A
+        LD A,(DSIDE)
+        ADD A,B
+        JR TPDONE
+
+TPSEQ:  LD A,(DSIDE)                    ; tpseq
+        OR A
+        JR Z,TPSINGLE
+        LD A,(CURB+19)
+        BIT 0,A
+        JR Z,TPFORW
+        LD A,(CURB+16)
+        DEC A
+        SUB B
+        LD B,A
+
+TPFORW: LD A,(CURB+16)                  ; tpforw
+        ADD A,B
+        JR TPDONE
+
+TPSINGLE:LD A,B                         ; tpsingle
+
+TPDONE: LD L,A                          ; tpdone
+        LD H,0
+        LD (LTRACK),HL
+        RET
+
+  ; WALK modes: 0 read only, 1 erased check, 2 source capture, 3 write,
+  ; 4 copied-data compare. CHECK continues after errors; other callers stop.
+  ; Each pass reads physical sectors afresh; their 128-byte portions share
+  ; only the private cache for that pass.
+
+; ================================================================================
+; =                              Track Pass Engine                               =
+; =                                                                              =
+; = Reads or writes the physical sectors belonging to one track, maintains the private =
+; = sector cache, compares/fills data, and accumulates verification errors.      =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Track Pass
+; -------------------------------------------------------------------------------
+
+WALK:   LD HL,0                         ; process one track pass
+        LD (CACHEEND),HL
+        LD (RECNO),HL
+        LD HL,COPYBF
+        LD (CPTR),HL
+
+WLOOP:  CALL BREAKCK                    ; wloop
+        JP Z,WABORT
+        CALL RECORDIO
+        OR A
+        JR NZ,WERROR
+        LD A,(PASSMODE)
+        CP 2
+        JR Z,WCAP
+        CP 1
+        JR Z,WFILL
+        CP 4
+        JP NZ,WNEXT
+        LD HL,(CPTR)
+        LD DE,RECBUF
+        LD B,128
+
+; -------------------------------------------------------------------------------
+; Compare Pass
+; -------------------------------------------------------------------------------
+
+WCOMPARE:LD A,(DE)                      ; wcompare
+        CP (HL)
+        JR NZ,WMISMATCH
+        INC HL
+        INC DE
+        DJNZ WCOMPARE
+        JP WNEXT
+
+; -------------------------------------------------------------------------------
+; Erased-Data Check
+; -------------------------------------------------------------------------------
+
+WFILL:  LD HL,RECBUF                    ; wfill
+        LD B,128
+
+WFILLL: LD A,(HL)                       ; wfilll
+        CP 0E5H
+        JR NZ,WMISMATCH
+        INC HL
+        DJNZ WFILLL
+        JP WNEXT
+
+WCAP:   LD HL,RECBUF                    ; wcap
+        LD DE,(CPTR)
+        LD BC,128
+        LDIR
+        JP WNEXT
+
+WMISMATCH:LD A,0FEH                     ; wmismatch
+
+WERROR: LD (STATUS),A                   ; werror
+        CALL SECTORLOC
+        CALL LOCATION
+        LD HL,SECMSG
+        CALL PUTS
+; @dup-boot-sector-id@
+        LD A,(DSEC)
+        LD E,A
+        LD D,0
+        LD HL,CURB+20
+        ADD HL,DE
+        LD A,(HL)
+        LD B,A
+        LD A,(CURB+19)
+        BIT 3,A
+        JR Z,WIDOUT
+        LD A,(DSIDE)
+        OR A
+        JR Z,WIDOUT
+        LD A,(CURB+17)
+        ADD A,B
+        LD B,A
+
+; -------------------------------------------------------------------------------
+; Sector-ID Progress
+; -------------------------------------------------------------------------------
+
+WIDOUT: LD A,B                          ; widout
+        CALL DECOUT
+        LD HL,RECMSG
+        CALL PUTS
+        LD HL,(RECNO)
+        LD A,L
+        CALL DECOUT
+        LD HL,STATUSMSG
+        CALL PUTS
+        LD A,(STATUS)
+        CALL DECOUT
+        CALL WHYERR
+        CALL CRLF
+        LD HL,(ERRORS)
+        INC HL
+        LD (ERRORS),HL
+        LD A,(MODE)
+        CP 2
+        JR NZ,WABORT
+  ; The rest of a bad physical sector would merely repeat the same error.
+        LD HL,(SECEND)
+        DEC HL
+        LD (RECNO),HL
+
+WNEXT:  LD HL,(CPTR)                    ; wnext
+        LD DE,128
+        ADD HL,DE
+        LD (CPTR),HL
+        LD HL,(RECNO)
+        INC HL
+        LD (RECNO),HL
+        LD DE,(NRECS)
+        OR A
+        SBC HL,DE
+        JP C,WLOOP
+        XOR A
+        RET
+
+WABORT: LD A,1                          ; wabort
+        OR A
+        RET
+
+  ; Use the standard BIOS vectors discovered at page zero, never fixed
+  ; machine addresses. Register clobbers are expected at every BIOS call.
+  ; ABI 4 supplies the complete freshly read sector. Copy it before any
+  ; console/RSX call can disturb the BIOS workspace. Our private copy uses
+  ; the idle end of the write-track buffer and expires at every new pass.
+
+; ================================================================================
+; =                       BIOS Record I/O and Sector Cache                       =
+; =                                                                              =
+; = Performs 128-byte BIOS record transfers through the discovered standard vectors, =
+; = copying complete freshly read sectors into DUP's private cache before other calls. =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Logical Record Transfer
+; -------------------------------------------------------------------------------
+
+RECORDIO:LD A,(PASSMODE)                ; transfer logical record
+        CP 3
+        JR Z,REALIO
+        LD HL,(PHYBUF)
+        LD A,H
+        OR L
+        JR Z,REALIO
+        LD HL,(RECNO)
+        LD DE,(CACHEEND)
+        OR A
+        SBC HL,DE
+        JR NC,REALIO
+        LD HL,(RECNO)
+        LD DE,(CACHESTART)
+        OR A
+        SBC HL,DE
+        LD H,L
+        LD L,0
+        SRL H
+        RR L
+        LD DE,CACHEBUF
+        ADD HL,DE
+        LD DE,RECBUF
+        LD BC,128
+        LDIR
+        XOR A
+        RET
+
+; -------------------------------------------------------------------------------
+; Fresh Physical Read
+; -------------------------------------------------------------------------------
+
+REALIO: LD A,(DLOG)                     ; realio
+        LD C,A
+        LD E,0
+        LD A,27
+        CALL BCALL
+        LD A,H
+        OR L
+        JP Z,RIOBAD
+        LD BC,(LTRACK)
+        LD HL,(FIRST)
+  ; A cylinder-based source can be copied to an equivalent surface-based
+  ; destination. Only addressing changes; no bytes are translated.
+        LD A,(MODE)
+        CP 3
+        JR NZ,RIOPOS
+        LD A,(DLOG)
+        LD D,A
+        LD A,(DEST)
+        CP D
+        JR NZ,RIOPOS
+        LD A,(CURB+19)
+        BIT 5,A
+        JR Z,RIOPOS
+        SLA C
+        RL B
+        LD A,(DSIDE)
+        ADD A,C
+        LD C,A
+        LD HL,0
+
+RIOPOS: LD (IOFIRST),HL                 ; riopos
+        LD A,30
+        CALL BCALL
+        LD HL,(RECNO)
+        LD DE,(IOFIRST)
+        ADD HL,DE
+        LD B,H
+        LD C,L
+        LD A,33
+        CALL BCALL
+        LD BC,RECBUF
+        LD A,(PASSMODE)
+        CP 3
+        JR NZ,RIODMA
+        LD BC,(CPTR)
+
+RIODMA: LD A,36                         ; riodma
+        CALL BCALL
+        LD A,(PASSMODE)
+        CP 3
+        LD A,39
+        JR NZ,RIOGO
+        LD C,0
+        LD A,42
+
+RIOGO:  CALL BCALL                      ; riogo
+        OR A
+        RET NZ
+        LD A,(PASSMODE)
+        CP 3
+        JR Z,RIOOK
+        LD HL,(PHYBUF)
+        LD A,H
+        OR L
+        JR Z,RIOOK
+        CALL SECTORLOC
+        LD HL,(RECNO)
+        LD (CACHESTART),HL
+        LD HL,(SECEND)
+        LD (CACHEEND),HL
+        LD BC,128
+        LD A,(SSIZE)
+
+CACHELEN:OR A                           ; cachelen
+        JR Z,CACHECOPY
+        SLA C
+        RL B
+        DEC A
+        JR CACHELEN
+
+CACHECOPY:LD HL,(PHYBUF)                ; cachecopy
+        LD DE,CACHEBUF
+        LDIR
+
+RIOOK:  XOR A                           ; riook
+        RET
+
+RIOBAD: LD A,1                          ; riobad
+        OR A
+        RET
+
+BCALL:  LD HL,(BIOBASE)                 ; bcall
+        LD E,A
+        LD D,0
+        ADD HL,DE
+        JP (HL)
+
+LOCATION:LD HL,ATMSG                    ; location
+        CALL PUTS
+        LD A,(DCYL)
+        CALL DECOUT
+        LD HL,SIDEMSG
+        CALL PUTS
+        LD A,(DSIDE)
+        JP DECOUT
+
+; ================================================================================
+; =                            Write-Track Operation                             =
+; =                                                                              =
+; = Submits a prepared WD write-track stream through BDOS 181 with bounded retry =
+; = write-protection handling.                                                   =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Write-Track Request
+; -------------------------------------------------------------------------------
+
+WRTRACK:LD A,(DLOG)                     ; write formatted track
+        LD (REQ),A
+        LD A,(DCYL)
+        LD (REQ+1),A
+        LD A,(DSIDE)
+        LD (REQ+2),A
+        LD HL,(STRPTR)
+        LD DE,TRACKBF
+        OR A
+        SBC HL,DE
+        LD (REQ+3),HL
+        LD HL,TRACKBF
+        LD (REQ+5),HL
+        LD HL,(FASTFMT)
+        LD A,H
+        OR L
+        JR Z,WRSLOW
+        LD HL,CTRLBUF
+        LD DE,(PHYBUF)
+        LD BC,1024
+        LDIR
+        LD DE,REQ
+        LD HL,(FASTFMT)
+        CALL WRCALL                     ; same checked formatter, no system-disk read
+        OR A                            ; direct entry returns status; normalize flags
+        RET
+
+WRCALL: JP (HL)                         ; wrcall
+
+WRSLOW: LD DE,REQ                       ; wrslow
+        LD B,5
+        JP API
+
+  ; Some drives need a second command after a new disk is dropped in.  The
+  ; first failure makes the BIOS forget the old head position, so the retry
+  ; does a full select, restore and seek.  Three tries was the customary CP/M
+  ; compromise: enough for a tardy spindle, but no endless wait on a bad disk.
+  ; A write-protected disk cannot improve by trying it again.
+
+WRTRY:  LD B,3                          ; wrtry
+
+WTRYLP: PUSH BC                         ; wtrylp
+        CALL WRTRACK
+        POP BC
+        OR A
+        RET Z
+        BIT 6,A
+        RET NZ
+        DJNZ WTRYLP
+        OR A                            ; DJNZ sets Z on the exhausted final retry
+        RET
+
+ ; Find the physical sector containing RECNO; shared size decoding handles
+  ; the small last sector of SUPER and arbitrary packed size maps alike.
+
+; ================================================================================
+; =                     Sector Location and Error Reporting                      =
+; =                                                                              =
+; = Locates the physical sector containing a logical record, decodes packed size maps, =
+; = prints counts, and maps low-level status codes to operator diagnostics.      =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Physical Sector Lookup
+; -------------------------------------------------------------------------------
+
+SECTORLOC:XOR A                         ; locate physical sector
+        LD (DSEC),A
+        LD HL,0
+        LD (SECEND),HL
+
+SLOC:   CALL GETSIZE                    ; sloc
+        LD A,(SSIZE)
+        LD B,A
+        LD HL,1
+        INC B
+
+SLOCSH: DJNZ SLOCMORE                   ; slocsh
+        JR SLOCADD
+
+SLOCMORE:ADD HL,HL                      ; slocmore
+        JR SLOCSH
+
+SLOCADD:LD DE,(SECEND)                  ; slocadd
+        ADD HL,DE
+        LD (SECEND),HL
+        LD DE,(RECNO)
+        OR A
+        SBC HL,DE
+        JR C,SLOCNEXT
+        LD A,H
+        OR L
+        JR Z,SLOCNEXT
+        RET
+
+SLOCNEXT:LD A,(DSEC)                    ; slocnext
+        INC A
+        LD (DSEC),A
+        JR SLOC
+
+SECEND: DW 0                            ; secend
+  ; Decimal word printer for the final error count.
+
+; -------------------------------------------------------------------------------
+; Decimal Word Output
+; -------------------------------------------------------------------------------
+
+WORDOUT:LD DE,10000                     ; wordout
+        CALL WDIG
+        LD DE,1000
+        CALL WDIG
+        LD DE,100
+        CALL WDIG
+        LD DE,10
+        CALL WDIG
+        LD A,L
+        ADD A,'0'
+        JP PUTC
+
+WDIG:   LD A,'0'-1                      ; wdig
+
+WDLOOP: INC A                           ; wdloop
+        OR A
+        SBC HL,DE
+        JR NC,WDLOOP
+        ADD HL,DE
+        JP PUTC
+
+ ; The numeric code is retained for diagnosis. Status 1 is deliberately
+  ; described broadly: old adapters merge validation and timeout failures.
+
+; -------------------------------------------------------------------------------
+; Status Explanation
+; -------------------------------------------------------------------------------
+
+WHYERR: LD HL,EUNKNOWN                  ; whyerr
+        LD A,(STATUS)
+        CP 1
+        JR Z,ETIME
+        CP 2
+        JR Z,EUNSUP
+        CP 0FEH
+        JR Z,ECOMP
+        BIT 7,A
+        JR NZ,ENREADY
+        BIT 6,A
+        JR NZ,EPROTECT
+        BIT 4,A
+        JR NZ,ENFOUND
+        BIT 3,A
+        JR NZ,ECRC
+        BIT 2,A
+        JR NZ,ELOST
+        JP PUTS
+
+ETIME:  LD HL,ETIMEM                    ; etime
+        JP PUTS
+
+EUNSUP: LD HL,EUNSUPM                   ; eunsup
+        JP PUTS
+
+ECOMP:  LD HL,ECOMPM                    ; ecomp
+        JP PUTS
+
+ENREADY:LD HL,ENREADYM                  ; enready
+        JP PUTS
+
+EPROTECT:LD HL,EPROTM                   ; eprotect
+        JP PUTS
+
+ENFOUND:LD HL,ENFOUNDM                  ; enfound
+        JP PUTS
+
+ECRC:   LD HL,ECRCM                     ; ecrc
+        JP PUTS
+
+ELOST:  LD HL,ELOSTM                    ; elost
+        JP PUTS
+
+EUNKNOWN:DB ' - Disk I/O failed.',0     ; eunknown
+
+ETIMEM: DB ' - Request failed or drive did not respond.',0 ; etimem
+
+EUNSUPM:DB ' - Unsupported operation or disk address.',0 ; eunsupm
+
+ECOMPM: DB ' - Read-back data does not match.',0 ; ecompm
+
+ENREADYM:DB ' - Drive not ready; check inserted disk.',0 ; drive-not-ready message
+
+EPROTM: DB ' - Disk is write protected.',0 ; eprotm
+
+ENFOUNDM:DB ' - Sector/track not found; check disk format.',0 ; missing-sector message
+
+ECRCM:  DB ' - CRC error: sector data could not be read reliably.',0 ; ecrcm
+ELOSTM: DB ' - Data transfer failed.',0 ; elostm
+
+FPROGRESS:CALL PUTS                     ; fprogress
+        LD A,(DCYL)
+        CALL DECOUT
+        LD HL,SIDEMSG
+        CALL PUTS
+        LD A,(DSIDE)
+        CALL DECOUT
+        LD HL,PROGPAD
+        JP PUTS
+
+PROGPAD:DB '                ',0         ; progpad
+
+VPROGRESS:DB 13,'Verifying  cylinder ',0 ; vprogress
+
+VERIFIED:DW 0                           ; verified
+
+VCOUNTMSG:DB 13,10,'Tracks written and verified: ',0 ; vcountmsg
+
+DSMALL: LD HL,DMEMMSG                   ; dsmall
+        CALL PUTS
+        JP DONE
+
+DMEMMSG:DB 'DUP needs 51K of transient memory.',13,10,0 ; dmemmsg
+
+CPHMSG: DB 'Physical source: ',0        ; cphmsg
+
+CPHDEST:DB '   Physical destination: ',0 ; cphdest
+
+PHYBUF: DW 0                            ; phybuf
+
+FASTFMT:DW 0                            ; fastfmt
+CTRLBUF EQU 0C900H
+
+CACHESTART:DW 0                         ; cachestart
+
+CACHEEND:DW 0                           ; cacheend
+CACHEBUF EQU 0A400H
+RECBUF  EQU 0A800H
+COPYBF  EQU 0A900H
+
+BIOBASE:DW 0                            ; biobase
+
+MODE:   DB 0                            ; mode
+
+PASSMODE:DB 0                           ; passmode
+
+CHANGED:DB 0                            ; changed
+
+REFORM: DB 0                            ; reform
+SOURCE: DB 0                            ; source
+DEST:   DB 0                            ; dest
+STATUS: DB 0                            ; status
+LTRACK: DW 0                            ; ltrack
+FIRST:  DW 0                            ; first
+
+IOFIRST:DW 0                            ; iofirst
+
+NRECS:  DW 0                            ; nrecs
+RECNO:  DW 0                            ; recno
+CPTR:   DW 0                            ; cptr
+ERRORS: DW 0                            ; errors
+SAVED:  DS 64                           ; saved
+TARGET: DS 64                           ; target
+CHEAD:  DB 'Check a disk for errors',0  ; chead
+BHEAD:  DB 'Copy a disk',0              ; bhead
+SRCASK: DB 'Source logical drive [ A - D ], ^C returns.',13,10,0 ; srcask
+DSTASK: DB 'Destination logical drive [ B - D ], ^C returns.',13,10,0 ; dstask
+
+SAMEMSG:DB 'Source and destination must be different physical drives.',13,10,0 ; samemsg
+
+REFMSG: DB 'Destination format differs. Copy will format it to match the source.',13,10,0 ; refmsg
+
+COPYWARN:DB 'Copy ALL sectors from ',0  ; copywarn
+
+TODEST: DB ' to ',0                     ; todest
+
+COPYASK:DB '? Destination contents will be erased. [Y/N] ',0 ; copyask
+
+RESTORED:DB 13,10,'Destination configuration restored. Use CONFIG for the copied format.',13,10,0 ; restored
+
+RESTBAD:DB 'Cannot restore destination configuration. Press a key to retry.',13,10,0 ; restbad
+
+COPYDONE:DB 13,10,'Copy complete; destination verified.',13,10,0 ; copy completion message
+
+CHECKDONE:DB 13,10,'Check complete. Unreadable sectors: ',0 ; checkdone
+
+WAITEND:DB 0                            ; waitend
+
+SECMSG: DB ', sector ID ',0             ; secmsg
+
+CSTOPMSG:DB 13,10,'Check stopped. No disk contents changed.',13,10,0 ; cstopmsg
+
+STOPMSG:DB 13,10,'Operation stopped. Destination may be partly written.',13,10,0 ; stopmsg
+
+ATMSG:  DB 13,'Cylinder ',0             ; atmsg
+RECMSG: DB ', record ',0                ; recmsg
+
+STATUSMSG:DB ', error status ',0        ; statusmsg
+
+  ; WD WRITE TRACK stream. No controller ports here; BDOS 181 does I/O.
+  ; MFM uses F5/F6 sync and F7 CRC tokens. FM uses the controller's
+  ; address-mark tokens directly. Data starts erased (E5), inverted only
+  ; for formats which specify it. Sector IDs follow the FDF skew order.
+  ; STRPTR is bounded on every output. CRC tokens consume two disk bytes.
+
+; -------------------------------------------------------------------------------
+; Packed Sector Size
+; -------------------------------------------------------------------------------
+
+GETSIZE:
+; @dup-boot-size@
+        LD A,(CURB+18)
+        LD (SSIZE),A
+        LD A,(CURB+52)
+        OR A
+        RET Z
+        LD A,(DSEC)
+        SRL A
+        SRL A
+        LD E,A
+        LD D,0
+        LD HL,CURB+53
+        ADD HL,DE
+        LD C,(HL)
+        LD A,(DSEC)
+        AND 3
+        LD B,A
+        INC B
+
+SSPAIR: DJNZ SSNEXT                     ; sspair
+        JR SSREADY
+
+SSNEXT: SRL C                           ; ssnext
+        SRL C
+        JR SSPAIR
+
+SSREADY:LD A,C                          ; ssready
+        AND 3
+        LD (SSIZE),A
+        RET
+
+; ================================================================================
+; =                        WD Write-Track Stream Builder                         =
+; =                                                                              =
+; = Constructs FM/MFM write-track streams from FDF geometry, including address marks, =
+; = CRC tokens, erased data, gaps, capacity accounting, and bounded output.      =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Track Stream Header
+; -------------------------------------------------------------------------------
+
+        INCLUDE dup-cli.inc
+
+STREAM: LD HL,TRACKBF                   ; build write-track stream
+        LD (STRPTR),HL
+        XOR A
+        LD (DSEC),A
+        LD A,(CURB+19)
+        AND 080H
+        LD (MFM),A
+        JR Z,SFMHEAD
+        LD A,04EH
+        LD BC,80
+        CALL RUN
+        LD A,0
+        LD BC,12
+        CALL RUN
+        LD A,0F6H
+        LD BC,3
+        CALL RUN
+        LD A,0FCH
+        CALL BYTE
+        LD A,04EH
+        LD BC,50
+        CALL RUN
+        JR SRECORD
+
+SFMHEAD:LD A,0FFH                       ; sfmhead
+        LD BC,40
+        CALL RUN
+
+; -------------------------------------------------------------------------------
+; Sector Record Emission
+; -------------------------------------------------------------------------------
+
+SRECORD:CALL GETSIZE                    ; srecord
+
+SWHOLE: LD A,(MFM)                      ; swhole
+        OR A
+        LD BC,6
+        JR Z,SIDZERO
+        LD BC,12
+
+SIDZERO:XOR A                           ; sidzero
+        CALL RUN
+        LD A,(MFM)
+        OR A
+        JR Z,SIDMARK
+        LD A,0F5H
+        LD BC,3
+        CALL RUN
+
+SIDMARK:LD A,0FEH                       ; sidmark
+        CALL BYTE
+        LD A,(CURB+19)
+        BIT 2,A
+        LD A,(DCYL)
+        JR Z,SIDCYL
+        ADD A,A
+        LD B,A
+        LD A,(DSIDE)
+        ADD A,B
+
+SIDCYL: CALL BYTE                       ; sidcyl
+        LD A,(DSIDE)
+        CALL BYTE
+        LD A,(DSEC)
+        LD L,A
+        LD H,0
+        LD DE,CURB+20
+        ADD HL,DE
+        LD A,(HL)
+        LD B,A
+        LD A,(CURB+19)
+        BIT 3,A
+        LD A,B
+        JR Z,SIDSEC
+        LD A,(DSIDE)
+        OR A
+        LD A,B
+        JR Z,SIDSEC
+        LD A,(CURB+17)
+        ADD A,B
+
+SIDSEC: CALL BYTE                       ; sidsec
+        LD A,(SSIZE)
+        CALL BYTE
+        LD A,0F7H
+        CALL BYTE
+        LD A,(MFM)
+        OR A
+        LD A,0FFH
+        LD BC,11
+        JR Z,SIDGAP
+        LD A,04EH
+        LD BC,22
+
+SIDGAP: CALL RUN                        ; sidgap
+        LD A,(MFM)
+        OR A
+        LD BC,6
+        JR Z,SDZERO
+        LD BC,12
+
+SDZERO: XOR A                           ; sdzero
+        CALL RUN
+        LD A,(MFM)
+        OR A
+        JR Z,SDMARK
+        LD A,0F5H
+        LD BC,3
+        CALL RUN
+
+SDMARK: LD A,0FBH                       ; sdmark
+        CALL BYTE
+        LD BC,128
+        LD A,(SSIZE)
+
+SDBYTES:OR A                            ; sdbytes
+        JR Z,SDFILL
+        SLA C
+        RL B
+        DEC A
+        JR SDBYTES
+
+SDFILL: LD A,(CURB+19)                  ; sdfill
+        AND 010H
+        LD A,0E5H
+        JR Z,SDRUN
+        CPL
+
+SDRUN:  CALL RUN                        ; sdrun
+        LD A,0F7H
+        CALL BYTE
+        LD A,(MFM)
+        OR A
+        LD A,0FFH
+        LD BC,10
+        JR Z,SDGAP
+        LD A,04EH
+        LD BC,16
+
+SDGAP:  CALL RUN                        ; sdgap
+        LD A,(DSEC)
+        INC A
+        LD (DSEC),A
+        LD B,A
+        LD A,(CURB+17)
+        CP B
+        JP NZ,SRECORD
+  ; Account for each CRC token expanding from one byte to two on disk.
+        LD HL,(STRPTR)
+        LD DE,TRACKBF
+        OR A
+        SBC HL,DE
+        LD A,(CURB+17)
+        ADD A,A
+        LD E,A
+        LD D,0
+        ADD HL,DE
+        LD A,(MFM)
+        OR A
+        LD DE,DUP_FMCAP
+        JR Z,SCAP
+        LD DE,DUP_MFMCAP
+
+; -------------------------------------------------------------------------------
+; Track Capacity
+; -------------------------------------------------------------------------------
+
+SCAP:   OR A                            ; scap
+        SBC HL,DE
+        JR NC,STOOBIG
+  ; Extra gap lets the next index pulse end the write normally.
+        LD A,(MFM)
+        OR A
+        LD A,0FFH
+        JR Z,STAIL
+        LD A,04EH
+
+; -------------------------------------------------------------------------------
+; Index-Pulse Tail
+; -------------------------------------------------------------------------------
+
+STAIL:  PUSH AF                         ; stail
+  ; 07-Sep-2026 -- a fixed tail failed on short experimental tracks.
+  ;       LD BC,1500           ; enough only when the data nearly filled a turn
+  ; HL is used-budget, negative here. Fill the unused revolution as well,
+  ; then leave the controller another 1500 bytes to reach its index pulse.
+        LD DE,0
+        EX DE,HL
+        OR A
+        SBC HL,DE
+        LD BC,1500
+        ADD HL,BC
+        LD B,H
+        LD C,L
+        POP AF
+        CALL RUN
+        OR A
+        RET
+
+STOOBIG:SCF                             ; stoobig
+        RET
+  ; RUN: BC copies of A. BYTE/RUN preserve all general registers.
+
+; -------------------------------------------------------------------------------
+; Bounded Byte Output
+; -------------------------------------------------------------------------------
+
+RUN:    CALL BYTE                       ; run
+        DEC BC
+        PUSH AF
+        LD A,B
+        OR C
+        JR Z,RUNDONE
+        POP AF
+        JR RUN
+
+RUNDONE:POP AF                          ; rundone
+        RET
+
+BYTE:   PUSH HL                         ; byte
+        PUSH DE
+        PUSH AF
+        LD HL,(STRPTR)
+        LD DE,TRKLIM
+        OR A
+        SBC HL,DE
+        JP NC,OVERFLOW
+        LD HL,(STRPTR)
+        POP AF
+        LD (HL),A
+        INC HL
+        LD (STRPTR),HL
+        POP DE
+        POP HL
+        RET
+
+OVERFLOW:                               ; overflow
+  ; Drop the transient stack, not merely BYTE's return address. No disk
+  ; operation has begun for this track, so it is safe to return to menu.
+        LD SP,04000H
+        JP DUNSUP
+
+; ================================================================================
+; =                        DUP Messages and Working State                        =
+; =                                                                              =
+; = Defines menus, prompts, status text, disk geometry, pass/cache state, track-stream =
+; = buffers, and transient utility variables.                                    =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Messages and State
+; -------------------------------------------------------------------------------
+
+DTITLE: DB 'BetterCP/M 2.2 Disk Utility Program version 1.14',0 ; utility title
+DMENU:  DB 13,10,'[ A ] Format a disk',13,10 ; dmenu
+        DB '[ B ] Copy a disk',13,10
+        DB '[ C ] Check a disk for errors',13,10,13,10
+        DB 'Select [ A - C ], or BREAK (^C) to exit.',13,10,0
+
+DFHEAD: DB 'Format a disk',0            ; dfhead
+DFASK:  DB 'Choose logical drive [ A - D ], or ^C to return.',13,10,0 ; dfask
+
+DLOGMSG:DB 13,10,'Logical drive: ',0    ; dlogmsg
+
+DPHYMSG:DB '   Physical disk drive: ',0 ; dphymsg
+
+NOTYET: DB 'Feature not yet implemented.',13,10,0 ; notyet
+
+CONFIRM:DB 13,10,'Insert target disk. ALL DATA ON THIS PHYSICAL DISK WILL BE LOST.',13,10 ; confirm
+        DB 'Ctrl-C stops between tracks.',13,10
+        DB 'Format this disk? [Y/N] ',0
+
+PROGRESS:DB 13,'Formatting cylinder ',0 ; progress
+
+SSIZE:  DB 0                            ; ssize
+
+SIDEMSG:DB ', side ',0                  ; sidemsg
+
+COMPLETE:DB 13,10,'Format complete.',13,10,0 ; complete
+
+PROTECTED:DB 'Physical drive 0 is the protected system disk.',13,10,0 ; protected
+
+UNSUPPORTED:DB 'This format is not supported by this formatter.',13,10,0 ; unsupported
+
+ABORTMSG:DB 13,10,'Format aborted. Disk is only partly formatted.',13,10,0 ; abortmsg
+
+IOERR:  DB 13,10,'Format failed; controller status: ',0 ; format controller-error message
+DLOG:   DB 0                            ; dlog
+DPHYS:  DB 0                            ; dphys
+DCYL:   DB 0                            ; dcyl
+DSIDE:  DB 0                            ; dside
+DSEC:   DB 0                            ; dsec
+MFM:    DB 0                            ; mfm
+STRPTR: DW 0                            ; strptr
+        INCLUDE disk/common.inc
+FDBABORT EQU FATAL
+        INCLUDE disk/fdbread.inc
+; @dup-choice@
+; @utility-version DUP@
+
+        END

@@ -1,0 +1,79 @@
+        INCLUDE layout.inc
+
+; ********************************************************************************
+; *                         BetterCP/M RSX Selector                              *
+; *                                                                              *
+; * Transient selector stored in the unused tail of the command-reloader block.  *
+; * Selects the RSX rebuilder, validator, publisher, or resolver and may safely  *
+; * overwrite itself only after the platform fetch operation has returned.       *
+; ********************************************************************************
+
+
+BIOPHREAD      EQU     LY_BIOS+51
+
+        CSEG
+        .PHASE  LY_RSSEL
+
+; ================================================================================
+; =                            RSX Utility Selection                            =
+; =                                                                              =
+; = Uses the selector in A to locate the requested RSX utility image, fetch it   =
+; = through the platform loader, and copy it into its execution area.            =
+; ================================================================================
+
+RS_SELECT:                              ; select and load RSX utility
+        ADD A,A
+        LD E,A
+        ADD A,A
+        ADD A,E
+        ADD A,RS_TABLE AND 255
+        LD E,A
+        LD D,RS_TABLE/256
+        LD      HL,(RX_BASE)
+        CALL    RS_READ
+        RET     NZ
+        INC     DE
+        INC     DE
+        INC     DE
+        LD      HL,LY_BUF
+        CALL    RS_READ                 ; stage the sector containing the stack
+        RET     NZ
+        LD      HL,LY_BUF
+        LD      DE,(RX_BASE)
+        INC D
+        INC D
+        LD      BC,01F4H
+        LDIR                            ; preserve the nine-byte return frame
+        LD      HL,LY_BUF+01FDH
+        LD      DE,(RX_STACK)
+        LD      BC,3
+        LDIR                            ; install the fixed BDOS gateway
+        RET
+
+RS_READ:                                ; read one physical overlay sector
+        PUSH    DE
+        EX      DE,HL
+        LD      A,(HL)
+        INC     HL
+        LD      B,(HL)
+        INC     HL
+        LD      C,(HL)
+        EX      DE,HL
+        CALL    BIOPHREAD
+        POP     DE
+        RET
+
+; -------------------------------------------------------------------------------
+; RSX Utility Sector Table
+; -------------------------------------------------------------------------------
+
+RS_TABLE:                               ; RSX utility sector table
+  ; @rsx-sector-table@
+  ; @rsx-validator-sector-table@
+  ; @rsx-publisher-sector-table@
+  ; @rsx-resolver-sector-table@
+        IF (RS_TABLE AND 255)+23 GT 255
+        .ERROR  RSX selector table crosses page
+        ENDIF
+        .DEPHASE
+        END

@@ -1,0 +1,487 @@
+; Cold composition and warm validation; fetched into finished transient memory.
+        INCLUDE layout.inc
+        INCLUDE profile.inc
+        ASEG
+        ORG PW_BASE
+        JP PW_ENTER
+        JP PC_VALIDATE
+        JP PW_BIND
+        JP MC_SOURCE
+        JP MC_SOURCE+3
+        JP MC_SOURCE+6
+        JP PW_STARTUP
+PW_CSECTS:
+; @command-sector-table@
+
+        INCLUDE command-record.inc
+
+PW_ENTER:
+        IF PL_IMSAI EQ 1
+        CALL LG_CAPTURE
+        ENDIF
+        LD A,(LY_SYS+095H)
+        BIT 1,A
+        JP NZ,PW_WARM
+        LD C,13
+        CALL LY_BDOS
+; Cold image defaults, never a fallback for a corrupt live directory.
+        LD HL,192
+        LD (LY_PD2+4),HL
+        LD HL,0
+        LD (LY_PD2+6),HL
+        LD (LY_PD2+8),HL
+; Saved settings are read before any reconstruction can overwrite the buffer.
+        LD DE,01000H
+        CALL PW_RLOAD
+        JR NZ,PW_DEFAULT
+        LD IX,01000H
+        CALL PC_VALIDATE
+        JR NZ,PW_DEFAULT
+        LD A,(01004H)
+        DEC A
+        JR Z,PW_COMPOSE
+        LD A,(01091H)                   ; CE history choice, offset 145
+        LD HL,PW_HSIZES
+        CALL PW_SIZE
+        LD (LY_PD2+4),HL
+        LD A,(01092H)
+        LD HL,0
+        OR A
+        JR Z,PW_NO_MCL
+        LD L,128
+PW_NO_MCL:
+        LD (LY_PD2+6),HL
+        LD A,(01093H)
+        LD HL,PW_VSIZES
+        CALL PW_SIZE
+        LD (LY_PD2+8),HL
+        JR PW_COMPOSE
+PW_DEFAULT:
+        LD DE,PW_FALLBACK
+        LD C,9
+        CALL LY_BDOS
+PW_COMPOSE:
+        LD HL,0                        ; keep signature invalid until owner storage is cleared
+        LD (LY_PD2),HL
+        LD HL,00C02H                   ; ABI 2, twelve-byte header
+        LD (LY_PD2+2),HL
+        LD HL,LY_PD2
+        LD B,5
+        CALL PW_SUM
+        LD HL,-04450H                  ; checksum includes the signature published last
+        OR A
+        SBC HL,DE
+        LD (LY_PD2+10),HL
+        LD HL,LY_PD2
+        LD DE,(LY_PD2+4)
+        OR A
+        SBC HL,DE
+        LD DE,(LY_PD2+6)
+        SBC HL,DE
+        LD DE,(LY_PD2+8)
+        SBC HL,DE
+        LD DE,LY_PD2
+        LD A,H
+        CP D
+        JR NZ,PW_CLEAR
+        LD A,L
+        CP E
+        JR Z,PW_READY
+PW_CLEAR:
+        LD (HL),0
+        INC HL
+        LD A,H
+        CP D
+        JR NZ,PW_CLEAR
+        LD A,L
+        CP E
+        JR NZ,PW_CLEAR
+PW_READY:
+        LD HL,04450H
+        LD (LY_PD2),HL
+        CALL PH_VALIDATE
+        RET NZ
+        PUSH HL
+        LD DE,-1024
+        ADD HL,DE
+        LD (RX_BASE),HL
+        IF BP_CHECKED EQ 0
+        LD (RX_CALL),HL
+        ENDIF
+        LD DE,03FDH
+        ADD HL,DE
+        LD (RX_STACK),HL
+        POP HL
+        LD (LY_SYS+088H),HL            ; empty RSX boundary = actual PDS low
+        DEC HL
+        DEC HL
+        DEC HL
+        LD (LY_SYS+090H),HL
+        LD (6),HL
+        LD (HL),0C3H
+        INC HL
+        LD (HL),LY_BDOS AND 255
+        INC HL
+        LD (HL),LY_BDOS/256
+        LD A,(LY_SYS+095H)
+        SET 1,A
+        LD (LY_SYS+095H),A
+PW_WARM:
+        CALL PH_VALIDATE
+        JR NZ,PW_HBAD
+        PUSH HL
+        LD DE,(LY_PD2+4)
+        LD A,D
+        OR E
+        CALL NZ,PW_HIST
+        POP HL
+        LD A,(LY_SYS+095H)
+        BIT 2,A
+        JR Z,PW_DONE
+        LD DE,(LY_PD2+4)
+        ADD HL,DE
+        LD A,(LY_PD2+6)
+        OR A
+        JR Z,PW_UNLATCH
+        LD B,128
+        XOR A
+PW_MCLEAR:
+        LD (HL),A
+        INC HL
+        DJNZ PW_MCLEAR
+PW_UNLATCH:
+        LD HL,LY_SYS+095H
+        RES 2,(HL)
+PW_DONE:
+        IF PL_IMSAI EQ 1
+        CALL LG_BOUND
+        ENDIF
+        XOR A
+        RET
+PW_HBAD:
+        LD DE,MC_SOURCE+MC_ERROR
+        LD C,9
+        CALL LY_BDOS
+        JP PC_BAD
+
+PW_READ:
+        PUSH DE
+        CALL LY_BIOS+33
+        POP BC
+        CALL LY_BIOS+36
+        CALL LY_BIOS+39
+        OR A
+        RET
+PW_SIZE:
+        ADD A,A
+        LD E,A
+        LD D,0
+        ADD HL,DE
+        LD E,(HL)
+        INC HL
+        LD D,(HL)
+        EX DE,HL
+        RET
+PW_FALLBACK: DB 'Invalid PDS; defaults.',13,10,'$'
+
+        INCLUDE pds-directory.inc
+
+; IX=CCP owner-operand offsets; HL=editor scratch for disabled HISTORY.
+PW_BIND:
+        LD (PW_RAW),HL
+        LD HL,(LY_SYS+08CH)
+        LD (HP_BASE),HL
+        LD C,(IX+0)
+        LD B,(IX+1)
+        INC IX
+        INC IX
+        LD HL,(LY_SYS+08CH)
+        ADD HL,BC
+        PUSH HL
+        LD HL,(LY_PD2+4)
+        LD DE,-9
+        ADD HL,DE
+        EX DE,HL
+        POP HL
+        LD (HL),E
+        INC HL
+        LD (HL),D
+        PUSH IX
+        CALL PH_VALIDATE
+        POP IX
+        RET NZ
+        LD DE,LY_HIST
+        OR A
+        SBC HL,DE
+        EX DE,HL
+        CALL H_PATCH
+        LD A,(LY_PD2+4)
+        OR A
+        JR NZ,PB_WORK
+        LD HL,(PW_RAW)
+        LD BC,LY_HIST+6
+        OR A
+        SBC HL,BC
+        EX DE,HL
+PB_WORK:
+        CALL H_PATCH
+        JP MC_INSTALL
+H_PATCH:
+        LD A,(IX+0)
+        INC IX
+HP_LOOP:
+        PUSH AF
+        LD C,(IX+0)
+        LD B,(IX+1)
+        LD HL,(HP_BASE)
+        ADD HL,BC
+        LD C,(HL)
+        INC HL
+        LD B,(HL)
+        PUSH HL
+        LD H,B
+        LD L,C
+        ADD HL,DE
+        LD B,H
+        LD C,L
+        POP HL
+        LD (HL),B
+        DEC HL
+        LD (HL),C
+        INC IX
+        INC IX
+        POP AF
+        DEC A
+        JR NZ,HP_LOOP
+        RET
+; HISTORY v1: validate the entire packed record span before command code sees it.
+PW_HIST:
+        PUSH HL
+        POP IX
+        LD A,(IX+0)
+        CP 'B'
+        JR NZ,PH_RESET
+        LD A,(IX+1)
+        CP 'H'
+        JR NZ,PH_RESET
+        LD A,(IX+2)
+        CP 1
+        JR NZ,PH_RESET
+        LD E,(IX+4)
+        LD D,(IX+5)
+        PUSH DE
+        LD HL,(LY_PD2+4)
+        LD DE,-10
+        ADD HL,DE
+        POP DE
+        OR A
+        SBC HL,DE
+        JR C,PH_RESET
+        LD B,D
+        LD C,E
+        PUSH IX
+        POP HL
+        LD DE,10
+        ADD HL,DE
+        LD D,(IX+3)
+        LD A,D
+        OR A
+        JR Z,PH_END
+PH_RECORD:
+        LD A,B
+        OR C
+        JR Z,PH_RESET
+        LD A,(HL)
+        OR A
+        JR Z,PH_RESET
+        CP 128
+        JR NC,PH_RESET
+        INC A
+        LD E,A
+        LD A,B
+        OR A
+        JR NZ,PH_BYTES
+        LD A,C
+        CP E
+        JR C,PH_RESET
+PH_BYTES:
+        INC HL
+        DEC BC
+        DEC E
+        JR NZ,PH_BYTES
+        LD A,D
+        DEC A
+        LD D,A
+        JR NZ,PH_RECORD
+PH_END:
+        LD A,B
+        OR C
+        RET Z
+PH_RESET:
+        LD A,(IX+0)
+        PUSH AF
+        PUSH IX
+        POP HL
+        LD (HL),'B'
+        INC HL
+        LD (HL),'H'
+        INC HL
+        LD (HL),1
+        INC HL
+        XOR A
+        LD (HL),A
+        INC HL
+        LD (HL),A
+        INC HL
+        LD (HL),A
+        POP AF
+        OR A
+        RET Z                           ; cold zeroed storage is ordinary initialization
+        LD DE,PH_NOTICE
+        LD C,9
+        CALL LY_BDOS
+        XOR A
+        RET
+PH_NOTICE: DB 'History reset.',13,10,'$'
+; Saved startup record input shares the worker's direct BIOS read routine.
+PW_STARTUP:
+        LD DE,0100H
+PW_RLOAD:
+        PUSH DE
+        LD BC,0
+        LD E,C
+        CALL LY_BIOS+27
+        LD A,H
+        OR L
+        POP DE
+        JP Z,PC_BAD
+        PUSH DE
+        LD BC,0
+        CALL LY_BIOS+30
+        POP DE
+        PUSH DE
+        LD BC,1
+        CALL PW_READ
+        POP DE
+        RET NZ
+        LD HL,128
+        ADD HL,DE
+        EX DE,HL
+        LD BC,2
+        JP PW_READ
+; Copy the private MCL runtime into the CCP's reserved, reclaimable workspace.
+; IX describes its destination offset, typed word fixups and CCP call operands.
+MC_INSTALL:
+        LD C,(IX+0)
+        LD B,(IX+1)
+        INC IX
+        INC IX
+        LD HL,(LY_SYS+08CH)
+        ADD HL,BC
+        LD (MI_DEST),HL
+        EX DE,HL
+        LD HL,MC_SOURCE
+        LD BC,MC_SIZE
+        LDIR
+        PUSH DE                        ; cache fields immediately follow the copied code
+        LD HL,(MI_DEST)
+        LD (HP_BASE),HL
+        LD DE,-MC_SOURCE
+        ADD HL,DE
+        EX DE,HL
+        CALL H_PATCH
+        LD HL,(LY_SYS+08CH)
+        LD (HP_BASE),HL
+        LD HL,(MI_DEST)
+        LD DE,-(PW_BASE+9)
+        ADD HL,DE
+        EX DE,HL
+        CALL H_PATCH
+        LD HL,(PW_RAW)
+        LD DE,-128
+        ADD HL,DE
+        POP DE
+        EX DE,HL
+        LD (HL),E
+        INC HL
+        LD (HL),D
+        INC HL
+        EX DE,HL
+        PUSH DE
+        LD HL,LY_PD2
+        LD DE,(LY_PD2+8)
+        OR A
+        SBC HL,DE
+        LD DE,(LY_PD2+6)
+        SBC HL,DE
+        POP DE
+        EX DE,HL
+        LD (HL),E
+        INC HL
+        LD (HL),D
+        INC HL
+        EX DE,HL
+        LD HL,LY_PD2
+        LD BC,12
+        LDIR
+        XOR A
+        RET
+HP_BASE: DW 0
+MI_DEST: DW 0
+PW_RAW: DW 0
+MC_SOURCE:
+; @mcl-runtime@
+
+
+; Foreign CP/M resident hooks live below the ordinary gateway. Reconstruct the
+; CCP below that reservation until the hook restores the original warm vector.
+; 0050h..0057h are private reserved page-zero bytes, below the default FCB.
+        IF PL_IMSAI EQ 1
+LG_CAPTURE:
+        LD A,(LY_SYS+095H)
+        BIT 1,A
+        JR Z,LG_CLEAR
+        LD A,(0054H)
+        OR A
+        JR Z,LG_NEW
+        LD HL,(0001H)
+        LD DE,(0052H)
+        OR A
+        SBC HL,DE
+        RET Z
+        LD HL,(0056H)
+        LD (LY_SYS+090H),HL
+LG_CLEAR:
+        XOR A
+        LD (0054H),A
+        RET
+LG_NEW:
+        LD HL,(0006H)
+        LD A,H
+        CP 040H
+        RET C                          ; protect reconstruction scratch below 4000h
+        LD DE,(LY_SYS+090H)
+        OR A
+        SBC HL,DE
+        RET NC                         ; ordinary gateway or an invalid high hook
+        ADD HL,DE
+        LD A,(HL)
+        CP 0C3H
+        RET NZ
+        LD (0056H),DE
+        LD (0050H),HL
+        LD HL,(0001H)
+        LD (0052H),HL
+        LD A,1
+        LD (0054H),A
+        RET
+LG_BOUND:
+        LD A,(0054H)
+        OR A
+        RET Z
+        LD HL,(0050H)
+        LD L,0                         ; retain the complete foreign resident page
+        LD (LY_SYS+090H),HL
+        RET
+        ENDIF
+        END

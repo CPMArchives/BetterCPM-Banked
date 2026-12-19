@@ -1,0 +1,3703 @@
+        INCLUDE layout.inc
+
+; ************************************************************************
+; *               BetterCP/M initial command processor
+; *               ------------------------------------
+; *
+; *
+;   - The original EA40H placement left too little room for resident commands.
+;   - Patch 2026-09-01: move the CCP into the unused E940H..ECFFH region so DIR
+;     can remain resident without taking space from transient programs.
+;   - Patch 2026-09-02: USER exhausted that exact-fit region.  Move the base down
+;     into the verified gap after Directory Services; ED00H remains untouched.
+;   - Patch 2026-09-02: public SECTRAN calls grew Directory Services through
+;     E8C0H. Advance the CCP by 16 bytes, retaining a guard before E8D0H.
+;   - Patch 2026-09-02: live-DPB refresh extended Directory Services through
+;     E8D5H. Advance another 16 bytes, preserving a ten-byte guard.
+;   - Patch 2026-09-02: CPX support ended the exact-fit provisional placement at
+;     E8D6H and temporarily protected B000H..BFFFH.  Specification 96 introduces
+;     the quantitative memory model: the no-extension CCP is page-rounded and
+;     originally ended below C000H. BB00H is now only the link origin; WBOOT
+;     relocates this image beneath CPXs and the live compatibility gateway.
+
+V_ALIASES EQU 0                         ; legacy 13-sector carrier
+CCPBASE         EQU     0BB00H
+  ; Reconstructed command code must remain independent of the resident-core
+  ; placement. System initialization publishes the active BDOS entry at page 0.
+BDOS            EQU     00005H
+CPXHEAD         EQU     LY_SYS+086H     ; active head in fixed extension descriptor
+TPATOP          EQU     LY_SYS+090H     ; exclusive upper bound for transient loads
+HISTBASE        EQU     LY_HIST         ; protected warm-boot-persistent history
+CCP_HPOS        EQU     HISTBASE+6
+CCP_HTMP        EQU     HISTBASE+7
+CCP_HSKIP       EQU     HISTBASE+8
+CCP_EDOLD       EQU     HISTBASE+9
+HISTDATA        EQU     HISTBASE+10
+HISTCAP         EQU     182
+STARTBUF        EQU     LY_LOAD         ; finished transient-loader workspace
+STARTFLAG       EQU     LY_SYS+095H     ; bit 0: cold startup already consumed
+
+        CSEG
+        .PHASE  CCPBASE
+
+; ================================================================================
+; =                     CCP Initialization and Command Loop                      =
+; =                                                                              =
+; = Initializes the command processor, displays the prompt, acquires commands,   =
+; = and drives the top-level resident, extension, and transient dispatch path.   =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Initialization
+; -------------------------------------------------------------------------------
+
+CCP_ENTRY:                              ; initialize CCP stack
+        LD      HL,(LY_SYS+08CH)
+        LD      DE,CCP_STKTOP-CCPBASE
+        ADD     HL,DE
+        LD      SP,HL
+        LD IX,(LY_SYS+08CH)
+        LD DE,HF_MAIN-CCPBASE
+        ADD IX,DE
+        LD HL,(LY_SYS+08CH)
+        LD DE,CCP_RAW-CCPBASE
+        ADD HL,DE
+        CALL PW_BASE+6
+        CALL V_INIT
+        CALL    CPX_INITIALIZE
+        LD      A,(LY_LERR)             ; reader may have overwritten the entire CCP
+        OR      A
+        JR      Z,CCP_BOOTCMD
+        INC     A                       ; FF = capacity rejection, other = read error
+        LD      DE,CCP_MTOOBIG
+        JR      Z,CCP_LMSG
+        LD      DE,CCP_MREAD
+CCP_LMSG:
+MP01:
+        CALL PW_BASE+12
+        XOR     A
+        LD      (LY_LERR),A
+        LD      C,9
+        CALL    BDOS
+CCP_BOOTCMD:
+        CALL    CCP_RESTART
+        IF PL_IMSAI EQ 1
+        LD A,(0054H)
+        OR A
+        JR Z,LG_REBOUND
+        LD HL,(0050H)
+        LD (0006H),HL
+        LD HL,(0052H)
+        LD (0001H),HL
+LG_REBOUND:
+        ENDIF
+        CALL CCP_SNAPSHOT              ; startup transients also have a caller context
+        CALL    CCP_STARTUP
+        JR      C,CCP_DISPATCH
+
+; -------------------------------------------------------------------------------
+; Main Command Loop
+; -------------------------------------------------------------------------------
+
+CCP_LOOP:                               ; prompt for and dispatch next command
+        CALL CCP_SNAPSHOT
+        LD      A,5
+        CALL    LY_BIOS+66              ; resident-command returns bypass warm boot
+        LD      DE,CCP_PROMPT
+        LD      C,9
+        CALL    BDOS
+        CALL    CCP_INPUTPROMPT
+        CALL    CCP_READLN
+
+CCP_DISPATCH:                           ; dispatch acquired or cold-start command
+        CALL    CCP_REM                 ; comment text is never expanded or parsed
+        JR      Z,CCP_LOOP
+        CALL V_EXPAND
+        JR C,CCP_VARFAIL
+        LD      A,(CCP_COUNT)
+        OR      A
+        JR      Z,CCP_LOOP
+        CALL    CCP_ECHO
+        JR      Z,CCP_LOOP
+        CALL    CN_NORMAL
+        JR      C,CCP_LOOP
+        CALL    CCP_UPPER
+        JR      Z,CCP_LOOP              ; SPACE-only input is an empty command
+        CALL V_COMMAND
+        JR C,CCP_LOOP
+
+  ; Patch 2026-09-02: direct drive/user navigation is command-processor syntax,
+  ; not a resident command.  Keep BDOS as the sole owner of both values so the
+  ; prompt, FCB operations, transient programs, and warm-start reconstruction
+  ; all observe one coherent state.  Accepted forms are B:, 5:, and C3:.
+
+  ; Explicit transient prefixes bypass navigation, core and CPX dispatch.
+        LD      A,(CCP_DATA)
+        CP      ':'
+        JR      Z,CCP_BAD
+        CP      '.'
+        JR      Z,CCP_BAD
+        CALL    CCP_NAVIGATE
+        JR      C,CCP_LOOP
+
+  ; The little monitor commands must be present even on a bare system disk.
+  ; Try them before the extension chain so a CPX cannot accidentally replace
+  ; GET, JUMP, PEEK, POKE, GO, or SAVE with a namesake of its own.
+
+        CALL    CCP_CORE
+        JR      C,CCP_LOOP
+
+  ; Ordinary commands belong to the RCP and other command extensions.
+
+        CALL    CPX_DISPATCH
+        JR      C,CCP_LOOP
+
+CCP_BAD:                                ; fall through to transient command load
+        CALL    CCP_LOAD
+        JR      NC,CCP_LOOP             ; successful program exits only via warm start
+MP02:
+        CALL    PW_BASE+12
+        CALL    CS_CANCEL               ; a bad submitted command aborts the whole stream
+        LD      DE,CCP_UNKNOWN
+        LD      C,9
+        CALL    BDOS
+        JR      CCP_LOOP
+
+CCP_VARFAIL:
+        CALL CCP_VCANCEL
+        JR CCP_LOOP
+CCP_VCANCEL:
+        CALL CCP_MCL+3
+        JP CS_CANCEL
+
+; -------------------------------------------------------------------------------
+; Cold-Startup Command
+; -------------------------------------------------------------------------------
+
+  ; Consume the cold marker before examining or dispatching the command. A
+  ; transient which exits through WBOOT therefore cannot cause a second run.
+  ; Invalid or disabled records simply fall through to the ordinary prompt.
+
+CCP_STARTUP:
+        LD      A,(STARTFLAG)
+        BIT     0,A
+        RET     NZ
+        SET     0,A
+        LD      (STARTFLAG),A
+        XOR     A
+        LD      (LY_PATH),A             ; true cold startup selects the default list
+        CALL    CCP_SUPPR
+        JR      NC,CCP_STGO
+        OR      A                       ; suppression returns without dispatch
+        RET
+CCP_STGO:
+        CALL    CCP_STLOAD              ; read BCST after reconstruction is done
+        RET     NZ
+        LD      IX,STARTBUF
+        CALL    PW_RECORD
+        RET     NZ
+        LD      A,(STARTBUF+8)
+        LD      (CCP_COUNT),A
+        OR      A
+        RET     Z
+
+CCP_STCOPY:
+        LD      A,(STARTBUF+8)
+        LD      C,A
+        LD      B,0
+        LD      HL,STARTBUF+16
+        LD      DE,CCP_DATA
+        LDIR
+        SCF
+        RET
+
+; -------------------------------------------------------------------------------
+; Cold-Startup Record Input
+; -------------------------------------------------------------------------------
+
+  ; Read protected logical records 1 and 2 from boot drive A through the public
+  ; BIOS jump table. The destination is the finished transient-loader workspace;
+  ; LY_BUF cannot be used because a platform BIOS may use it during transfer.
+
+CCP_STLOAD:
+        JP PW_BASE+18
+
+  ; A queued Ctrl-C suppresses the saved command for this cold boot. Read the
+  ; console through BIOS so the gesture cannot invoke BDOS warm-boot handling.
+  ; Other queued input is consumed but does not suppress startup.
+
+CCP_SUPPR:
+        CALL    LY_BIOS+6               ; direct CONST avoids BDOS Ctrl-C handling
+        OR      A
+        RET     Z
+        CALL    LY_BIOS+9               ; matching private BIOS CONIN
+        AND     07FH
+        CP      3
+        JR      Z,CCP_STHELD
+        OR      A                       ; ordinary input: clear carry
+        RET
+CCP_STHELD:
+        SCF
+        RET
+
+  ; Display the live default drive/user pair.  User numbers are deliberately
+  ; unpadded: A0>, A5>, A31>.  The following command-line colon belongs to the
+  ; navigation syntax, not to the prompt itself.
+
+; -------------------------------------------------------------------------------
+; Prompt Display
+; -------------------------------------------------------------------------------
+
+CCP_DUPROMPT:                           ; print current drive and user
+        LD      C,25
+        CALL    BDOS
+        ADD     A,'A'
+        LD      E,A
+        LD      C,2
+        CALL    BDOS
+        LD      E,0FFH
+        LD      C,32
+        CALL    BDOS
+        CP      10
+        JR      C,CCP_DUPONE
+        LD      B,0
+
+CCP_DUPTEN:                             ; convert user-number tens digit
+        SUB     10
+        INC     B
+        CP      10
+        JR      NC,CCP_DUPTEN
+        PUSH    AF
+        LD      A,B
+        ADD     A,'0'
+        LD      E,A
+        LD      C,2
+        CALL    BDOS
+        POP     AF
+
+CCP_DUPONE:                             ; print user-number units digit
+        ADD     A,'0'
+        LD      E,A
+        LD      C,2
+        JP      BDOS
+
+; Keep the initial prompt, editor redraws and completed line identical.
+CCP_INPUTPROMPT:
+        CALL    CCP_DUPROMPT
+        CALL    CN_PROMPT
+        LD      E,'>'
+        LD      C,2
+        CALL    BDOS
+        LD      E,' '
+        LD      C,2
+        JP      BDOS
+
+  ; Enhanced CCP-only command-line editor.  BDOS Function 10 deliberately keeps
+  ; its CP/M 2.2 contract for transient software; the command processor uses
+  ; direct console input so cursor motion and insert/overwrite policy do not
+  ; leak into the compatibility interface.
+
+; ================================================================================
+; =                  Command Acquisition and SUBMIT Processing                   =
+; =                                                                              =
+; = Selects interactive or submitted command input and manages the CP/M          =
+; = A:$$$.SUB command stream without changing the transient BDOS interface.      =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Input Selection
+; -------------------------------------------------------------------------------
+
+CCP_READLN:                             ; acquire next command line
+
+  ; CP/M 2.2 SUBMIT is a command-acquisition path, not a resident command.
+  ; Prefer one protected-disk stack record before entering the interactive editor.
+
+        XOR     A
+        LD      (CCP_SUBACTIVE),A
+        JR      CS_READ
+
+CR_PENDING:
+MP03:
+        CALL PW_BASE+9
+        RET C
+CR_INTER:                               ; initialize interactive editor
+        CALL    CCP_HINIT
+        XOR     A
+        LD      (CCP_COUNT),A
+        LD      (CCP_EDCUR),A
+HP00:
+        LD      (CCP_HPOS),A
+HP01:
+        LD      (CCP_EDOLD),A
+        INC     A                       ; each new line starts in insert mode
+        LD      (CCP_EDINS),A
+        JP      CCP_EDDRAW              ; publish the initial visible cursor
+
+  ; Read the last remaining A:$$$.SUB record, publish its decremented RC, and
+  ; echo it as though typed.  Nothing here must survive a transient: the file is
+  ; the stock persistent queue and WBOOT reconstructs this CCP before each read.
+
+; -------------------------------------------------------------------------------
+; SUBMIT Record Processing
+; -------------------------------------------------------------------------------
+
+CS_READ:                                ; read next SUBMIT record
+        CALL    CS_PREP
+        LD      DE,0080H
+        LD      C,26
+        CALL    BDOS
+        LD      DE,LY_FCB
+        LD      C,15
+        CALL    CS_A0CALL
+        INC     A
+        JR      NZ,CS_OPEN
+        LD      DE,0080H
+        LD      C,26
+        CALL    BDOS
+        JR      CR_PENDING
+
+CS_OPEN:                                ; process open SUBMIT stream
+        LD      A,(LY_FCB+15)
+        OR      A
+        JR      Z,CS_DROP
+        DEC     A
+        LD      (LY_FCB+32),A
+        LD      DE,LY_FCB
+        LD      C,20
+        CALL    CS_A0CALL
+        OR      A
+        JR      Z,CS_DATA
+
+CS_ERROR:
+MP04:
+        CALL PW_BASE+12
+CS_DROP:                                ; delete exhausted or invalid SUBMIT stream
+        LD      DE,LY_FCB
+        LD      C,19
+        CALL    CS_A0CALL
+        LD      DE,0080H
+        LD      C,26
+        CALL    BDOS
+        XOR     A
+        LD      (CCP_COUNT),A
+        SCF
+        RET
+
+CS_DATA:                                ; accept SUBMIT record data
+        LD      A,(0080H)
+        CP      126                     ; stock SUBMIT never emits more than 125 bytes
+        JR      NC,CS_ERROR
+        LD      C,A
+        LD      B,0
+        LD      HL,0081H
+        LD      DE,CCP_DATA
+        LDIR
+        XOR     A
+        LD      (LY_FCB+14),A           ; mark RC/S2 state dirty for BetterCP/M Close
+        LD      A,(LY_FCB+15)
+        DEC     A
+        LD      (LY_FCB+15),A
+        LD      C,16
+        OR      A
+        JR      NZ,CS_FILE
+        LD      C,19
+
+CS_FILE:                                ; close or delete updated SUBMIT stream
+        LD      DE,LY_FCB
+        CALL    CS_A0CALL
+        INC     A
+        JR      Z,CS_ERROR
+        LD      DE,0080H
+        LD      C,26
+        CALL    BDOS
+        LD      A,1
+        LD      (CCP_SUBACTIVE),A
+        LD      A,(0080H)
+        LD      B,A
+        LD      HL,0081H
+
+CS_ECHO:                                ; echo submitted command
+        LD      A,B
+        OR      A
+        JR      Z,CS_CR
+        PUSH    BC
+        PUSH    HL
+        LD      E,(HL)
+        LD      C,2
+        CALL    BDOS
+        POP     HL
+        POP     BC
+        INC     HL
+        DJNZ    CS_ECHO
+
+CS_CR:                                  ; terminate submitted command echo
+        LD      E,13
+        LD      C,2
+        CALL    BDOS
+        LD      E,10
+        LD      C,2
+        CALL    BDOS
+
+  ; DRI CCP treats any pending console byte as cancellation after echoing a
+  ; submitted command.  Delete the unread tail before consuming the byte, so a
+  ; Ctrl-C warm start cannot resurrect the command stream.
+
+        LD      C,11
+        CALL    BDOS
+        OR      A
+        JR      Z,CS_OK
+MP05:
+        CALL PW_BASE+12
+        LD      DE,LY_FCB               ; the consumed stream FCB still names $$$.SUB
+        LD      C,19
+        CALL    CS_A0CALL
+        XOR     A
+        LD      (CCP_SUBACTIVE),A
+        LD      E,0FFH
+        LD      C,6
+        CALL    BDOS
+        XOR     A
+        LD      (0080H),A
+
+CS_OK:                                  ; publish submitted command
+        LD      A,(0080H)
+        LD      (CCP_COUNT),A
+        SCF
+        RET
+
+; -------------------------------------------------------------------------------
+; SUBMIT Setup and Cancellation
+; -------------------------------------------------------------------------------
+
+CS_PREP:                                ; build A0:$$$.SUB FCB
+        LD      HL,LY_FCB
+        LD      B,36
+        XOR     A
+
+CS_ZERO:                                ; clear SUBMIT FCB
+        LD      (HL),A
+        INC     HL
+        DJNZ    CS_ZERO
+        LD      A,1                     ; only A0:$$$.SUB is an active stock stream
+        LD      (LY_FCB),A
+        LD      HL,02424H               ; '$$'
+        LD      (LY_FCB+1),HL
+        LD      HL,02024H               ; '$ '
+        LD      (LY_FCB+3),HL
+        LD      HL,02020H
+        LD      (LY_FCB+5),HL
+        LD      (LY_FCB+7),HL
+        LD      HL,05553H               ; 'SU'
+        LD      (LY_FCB+9),HL
+        LD      A,'B'
+        LD      (LY_FCB+11),A
+        RET
+
+  ; Only the queue uses user zero. Restore context and BDOS results on every
+  ; success/failure path; source lookup and submitted commands keep their user.
+CS_A0CALL:                              ; call BDOS on the A0 command stream
+        PUSH    BC
+        PUSH    DE
+        LD      E,0FFH
+        LD      C,32
+        CALL    BDOS
+        LD      (CS_USER),A
+        LD      E,0
+        LD      C,32
+        CALL    BDOS
+        POP     DE
+        POP     BC
+        CALL    BDOS
+        PUSH    AF
+        PUSH    BC
+        PUSH    DE
+        PUSH    HL
+        LD      A,(CS_USER)
+        LD      E,A
+        LD      C,32
+        CALL    BDOS
+        POP     HL
+        POP     DE
+        POP     BC
+        POP     AF
+        RET
+CS_USER:        DB      0               ; user saved for one output file call
+
+CS_CANCEL:                              ; cancel active SUBMIT stream
+        LD      A,(CCP_SUBACTIVE)
+        OR      A
+        RET     Z
+        CALL    CS_PREP
+        LD      DE,LY_FCB
+        LD      C,19
+        CALL    CS_A0CALL
+        XOR     A
+        LD      (CCP_SUBACTIVE),A
+        RET
+
+; ================================================================================
+; =                       Interactive Command-Line Editor                        =
+; =                                                                              =
+; = Provides CCP-local line editing, cursor motion, insertion, deletion,         =
+; = history navigation, and display redraw for interactive command input.        =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Key Dispatch
+; -------------------------------------------------------------------------------
+
+CCP_EDGET:                              ; read and decode editor keystroke
+        LD      E,0FFH
+        LD      C,6
+        CALL    BDOS
+        OR      A
+        JR      Z,CCP_EDGET
+        AND     07FH
+        CP      13
+        JP      Z,CCP_EDFIN
+        CP      3                       ; ^C: CP/M warm boot
+        JP      Z,CCP_EDWBOOT
+        CP      19                      ; ^S / physical Left: character left
+        JP      Z,CCP_EDLEFT
+        CP      28
+        JP      Z,CCP_EDLEFT
+        CP      4                       ; ^D / physical Right: character right
+        JP      Z,CCP_EDRIGHT
+        CP      29
+        JP      Z,CCP_EDRIGHT
+        CP      1                       ; ^A: word left
+        JP      Z,CCP_EDWLEFT
+        CP      6                       ; ^F: word right
+        JP      Z,CCP_EDWRIGHT
+        CP      20                      ; ^T: delete through next word
+        JP      Z,CCP_EDDWORD
+        CP      5                       ; ^E: physical new line, retain command
+        JR      Z,CCP_EDNEW
+        CP      11                      ; physical Up remains an alias
+        JP      Z,CCP_EDUP
+        CP      10                      ; physical Down remains an alias
+        JP      Z,CCP_EDDOWN
+        CP      16                      ; ^P: toggle cooked-console printer echo
+        JR      Z,CCP_EDPRINT
+        CP      21                      ; ^U: discard the current instruction queue
+        JR      Z,CCP_EDCLEAR
+        CP      24                      ; ^X: alternate CP/M line discard
+        JR      Z,CCP_EDCLEAR
+        CP      22                      ; ^V: Insert/overwrite toggle
+        JP      Z,CCP_EDTOG
+        CP      31                      ; legacy console insert alias; CLEAR is now ESC
+        JP      Z,CCP_EDTOG
+        CP      7                       ; ^G: delete character under cursor
+        JP      Z,CCP_EDDEL
+        CP      8                       ; ^H: delete character left of cursor
+        JP      Z,CCP_EDBS
+        CP      127                     ; Shift-Left / DEL
+        JP      Z,CCP_EDBS
+        CP      9                       ; retain TAB so command syntax rejects it
+        JP      Z,CCP_EDGRAPH
+        CP      32
+        JR      C,CCP_EDGET
+        CP      127
+        JR      NC,CCP_EDGET
+        JR      CCP_EDGRAPH
+
+  ; Keep compatibility-control handlers beside the input decoder. Besides
+  ; making the policy legible, relative dispatch avoids exhausting the compact
+  ; one-sector relocation directory as the reloadable CCP grows.
+
+CCP_EDWBOOT:                            ; handle command-line warm boot
+MP06:
+        CALL PW_BASE+12
+
+  ; Patch 2026-09-03: CP/M visibly acknowledges a command-line warm boot.
+  ; Preserve that useful feedback instead of silently replacing one prompt with
+  ; another: echo ^C and terminate the abandoned instruction line before the
+  ; normal Function 0 path resets disk state and reconstructs the environment.
+
+        LD      E,'^'
+        LD      C,2
+        CALL    BDOS
+        LD      E,'C'
+        LD      C,2
+        CALL    BDOS
+        LD      E,13
+        LD      C,2
+        CALL    BDOS
+        LD      E,10
+        LD      C,2
+        CALL    BDOS
+        LD      C,0
+        JP      BDOS
+
+CCP_EDNEW:                              ; start physical continuation line
+        LD      E,13
+        LD      C,2
+        CALL    BDOS
+        LD      E,10
+        LD      C,2
+        CALL    BDOS
+        XOR     A
+HP02:
+        LD      (CCP_EDOLD),A
+        JP      CCP_EDDRAW
+
+CCP_EDPRINT:                            ; toggle printer echo
+        LD      C,179                   ; private command-environment console control
+        CALL    BDOS
+        JP      CCP_EDGET
+
+CCP_EDCLEAR:                            ; discard current command line
+        JP      CCP_HCLEAR
+
+; -------------------------------------------------------------------------------
+; Character Insertion and Overwrite
+; -------------------------------------------------------------------------------
+
+CCP_EDGRAPH:                            ; insert or overwrite graphic character
+        LD      (CCP_EDCHR),A
+        LD      A,(CCP_COUNT)
+        CP      127
+        JP      Z,CCP_EDGET
+        LD      B,A
+        LD      A,(CCP_EDCUR)
+        LD      HL,CCP_COUNT
+        CP      (HL)
+        JR      Z,CCP_EDAPP
+        LD      A,(CCP_EDINS)
+        OR      A
+        JR      Z,CCP_EDOVER
+  ; Insert before the cursor by moving the tail one byte to the right.
+        LD      A,(CCP_COUNT)
+        LD      C,A
+        LD      A,(CCP_EDCUR)
+        LD      E,A
+        LD      A,C
+        SUB     E
+        LD      C,A
+        LD      B,0
+        LD      HL,CCP_DATA
+        LD      A,(CCP_COUNT)
+        LD      E,A
+        LD      D,0
+        ADD     HL,DE
+        DEC     HL
+        LD      D,H
+        LD      E,L
+        INC     DE
+        LDDR
+        LD      HL,CCP_DATA             ; LDDR finishes before the insertion point
+        LD      A,(CCP_EDCUR)
+        LD      E,A
+        LD      D,0
+        ADD     HL,DE
+        JR      CCP_EDPUT
+
+CCP_EDOVER:                             ; overwrite character at cursor
+        LD      HL,CCP_DATA
+        LD      A,(CCP_EDCUR)
+        LD      E,A
+        LD      D,0
+        ADD     HL,DE
+        LD      A,(CCP_EDCHR)
+        LD      (HL),A
+        LD      HL,CCP_EDCUR
+        INC     (HL)
+        JP      CCP_EDDRAW
+
+CCP_EDAPP:                              ; append character at end of line
+        LD      HL,CCP_DATA
+        LD      A,(CCP_COUNT)
+        LD      E,A
+        LD      D,0
+        ADD     HL,DE
+
+CCP_EDPUT:                              ; store edited character
+        LD      A,(CCP_EDCHR)
+        LD      (HL),A
+        LD      HL,CCP_COUNT
+        INC     (HL)
+        LD      HL,CCP_EDCUR
+        INC     (HL)
+        JP      CCP_EDDRAW
+
+; -------------------------------------------------------------------------------
+; Cursor Movement
+; -------------------------------------------------------------------------------
+
+CCP_EDLEFT:                             ; move cursor one character left
+        LD      A,(CCP_EDCUR)
+        OR      A
+        JP      Z,CCP_EDGET
+        DEC     A
+        LD      (CCP_EDCUR),A
+        JP      CCP_EDDRAW
+
+CCP_EDRIGHT:                            ; move cursor one character right
+        LD      A,(CCP_EDCUR)
+        LD      B,A
+        LD      A,(CCP_COUNT)
+        LD      HL,CCP_EDCUR
+        CP      (HL)
+        JP      Z,CCP_EDGET
+        INC     B
+        LD      A,B
+        LD      (CCP_EDCUR),A
+        JP      CCP_EDDRAW
+
+CCP_EDWLEFT:                            ; move cursor one word left
+        LD      A,(CCP_EDCUR)
+        OR      A
+        JP      Z,CCP_EDGET
+        LD      E,A
+        LD      D,0
+
+CCP_WLSpace:                            ; scan left across spaces
+        DEC     E
+        LD      HL,CCP_DATA
+        ADD     HL,DE
+        LD      A,(HL)
+        CP      ' '
+        JR      NZ,CCP_WLWORD
+        LD      A,E
+        OR      A
+        JR      NZ,CCP_WLSpace
+        JR      CCP_WLDONE
+
+CCP_WLWORD:                             ; scan left across word
+        LD      A,E
+        OR      A
+        JR      Z,CCP_WLDONE
+        DEC     E
+        LD      HL,CCP_DATA
+        ADD     HL,DE
+        LD      A,(HL)
+        CP      ' '
+        JR      NZ,CCP_WLWORD
+        INC     E
+
+CCP_WLDONE:                             ; finish word-left motion
+        LD      A,E
+        LD      (CCP_EDCUR),A
+        JP      CCP_EDDRAW
+
+CCP_EDWRIGHT:                           ; move cursor one word right
+        LD      A,(CCP_EDCUR)
+        LD      E,A
+        LD      A,(CCP_COUNT)
+        CP      E
+        JP      Z,CCP_EDGET
+
+CCP_WRWORD:                             ; scan right across word
+        LD      D,0
+        LD      HL,CCP_DATA
+        ADD     HL,DE
+        LD      A,(HL)
+        CP      ' '
+        JR      Z,CCP_WRSPACE
+        INC     E
+        LD      A,(CCP_COUNT)
+        CP      E
+        JR      NZ,CCP_WRWORD
+        JR      CCP_WRDONE
+
+CCP_WRSPACE:                            ; scan right across spaces
+        INC     E
+        LD      A,(CCP_COUNT)
+        CP      E
+        JR      Z,CCP_WRDONE
+        LD      D,0
+        LD      HL,CCP_DATA
+        ADD     HL,DE
+        LD      A,(HL)
+        CP      ' '
+        JR      Z,CCP_WRSPACE
+
+CCP_WRDONE:                             ; finish word-right motion
+        LD      A,E
+        LD      (CCP_EDCUR),A
+        JP      CCP_EDDRAW
+
+CCP_EDTOG:                              ; toggle insert/overwrite mode
+        LD      A,(CCP_EDINS)
+        XOR     1
+        LD      (CCP_EDINS),A
+        JP      CCP_EDGET
+
+; -------------------------------------------------------------------------------
+; Character and Word Deletion
+; -------------------------------------------------------------------------------
+
+CCP_EDDEL:                              ; delete character at cursor
+        LD      A,(CCP_EDCUR)
+        LD      HL,CCP_COUNT
+        CP      (HL)
+        JP      Z,CCP_EDGET
+        LD      E,A
+        LD      D,0
+        LD      HL,CCP_DATA
+        ADD     HL,DE
+        LD      D,H
+        LD      E,L
+        INC     HL
+        LD      A,(CCP_COUNT)
+        LD      C,A
+        LD      A,(CCP_EDCUR)
+        CPL
+        INC     A
+        ADD     A,C
+        DEC     A
+        JR      Z,CCP_DELDONE
+        LD      C,A
+        LD      B,0
+        LDIR
+
+CCP_DELDONE:                            ; finish character deletion
+        LD      HL,CCP_COUNT
+        DEC     (HL)
+        JP      CCP_EDDRAW
+
+CCP_EDDWORD:                            ; delete through next word
+        LD      A,(CCP_EDCUR)
+        LD      E,A
+        LD      A,(CCP_COUNT)
+        CP      E
+        JP      Z,CCP_EDGET             ; skip leading spaces, the next word, and trailing spaces
+
+CCP_DWLEAD:                             ; skip leading spaces for word delete
+        LD      D,0
+        LD      HL,CCP_DATA
+        ADD     HL,DE
+        LD      A,(HL)
+        CP      ' '
+        JR      NZ,CCP_DWWORD
+        INC     E
+        LD      A,(CCP_COUNT)
+        CP      E
+        JR      NZ,CCP_DWLEAD
+        JR      CCP_DWMOVE
+
+CCP_DWWORD:                             ; scan word for deletion
+        INC     E
+        LD      A,(CCP_COUNT)
+        CP      E
+        JR      Z,CCP_DWMOVE
+        LD      D,0
+        LD      HL,CCP_DATA
+        ADD     HL,DE
+        LD      A,(HL)
+        CP      ' '
+        JR      NZ,CCP_DWWORD
+
+CCP_DWTAIL:                             ; skip trailing spaces for word delete
+        INC     E
+        LD      A,(CCP_COUNT)
+        CP      E
+        JR      Z,CCP_DWMOVE
+        LD      D,0
+        LD      HL,CCP_DATA
+        ADD     HL,DE
+        LD      A,(HL)
+        CP      ' '
+        JR      Z,CCP_DWTAIL
+
+CCP_DWMOVE:                             ; compact line after word delete
+        LD      A,E
+HP03:
+        LD      (CCP_HTMP),A            ; end of deleted range
+        LD      A,(CCP_EDCUR)
+        LD      C,A
+HP04:
+        LD      A,(CCP_HTMP)
+        SUB     C
+HP05:
+        LD      (CCP_HSKIP),A           ; number of bytes removed
+        LD      A,(CCP_COUNT)
+        SUB     E
+        LD      C,A
+        LD      B,0
+        LD      D,0
+        LD      HL,CCP_DATA
+        ADD     HL,DE                   ; source = data + end
+        LD      A,(CCP_EDCUR)
+        LD      E,A
+        LD      D,0
+        PUSH    HL
+        LD      HL,CCP_DATA
+        ADD     HL,DE
+        EX      DE,HL                   ; destination
+        POP     HL
+        LD      A,B
+        OR      C
+        JR      Z,CCP_DWNOCOPY
+        LDIR
+
+CCP_DWNOCOPY:                           ; finish word deletion without copy
+        LD      A,(CCP_COUNT)
+HP06:
+        LD      HL,CCP_HSKIP
+        SUB     (HL)
+        LD      (CCP_COUNT),A
+        JR      CCP_EDDRAW
+
+CCP_EDBS:                               ; delete character left of cursor
+        LD      A,(CCP_EDCUR)
+        OR      A
+        JP      Z,CCP_EDGET
+        DEC     A
+        LD      (CCP_EDCUR),A
+        LD      E,A
+        LD      D,0
+        LD      HL,CCP_DATA
+        ADD     HL,DE
+        LD      D,H
+        LD      E,L
+        INC     HL                      ; HL source, DE destination
+        LD      A,(CCP_COUNT)
+        LD      C,A
+        LD      A,(CCP_EDCUR)
+        CPL
+        INC     A
+        ADD     A,C                     ; old count - new cursor - 1
+        DEC     A
+        JR      Z,CCP_BSEND             ; LDIR with BC=0 would copy 65536 bytes
+        LD      C,A
+        LD      B,0
+        LDIR
+
+CCP_BSEND:                              ; finish backspace deletion
+        LD      HL,CCP_COUNT
+        DEC     (HL)
+        JR      CCP_EDDRAW
+
+; -------------------------------------------------------------------------------
+; History Navigation
+; -------------------------------------------------------------------------------
+
+CCP_EDUP:                               ; recall previous history entry
+        LD A,(LY_PD2+4)
+        OR A
+        JR Z,CCP_EDDOWN
+        CALL    CCP_HINIT
+HP07:
+        LD      A,(HISTBASE+3)
+HP08:
+        LD      HL,CCP_HPOS
+        CP      (HL)
+        JP      Z,CCP_EDGET
+        INC     (HL)
+        SUB     (HL)                    ; zero-based oldest-to-newest record index
+        CALL    CCP_HGET
+        JR      CCP_EDDRAW
+
+CCP_EDDOWN:                             ; recall next history entry
+HP09:
+        LD      A,(CCP_HPOS)
+        OR      A
+        JP      Z,CCP_EDGET
+        DEC     A
+HP10:
+        LD      (CCP_HPOS),A
+        JR      Z,CCP_HCLEAR
+        LD      B,A
+HP11:
+        LD      A,(HISTBASE+3)
+        SUB     B
+        CALL    CCP_HGET
+        JR      CCP_EDDRAW
+
+CCP_HCLEAR:                             ; restore live line after history
+        XOR     A
+        LD      (CCP_COUNT),A
+        LD      (CCP_EDCUR),A
+HP12:
+        LD      (CCP_HPOS),A
+        JR      CCP_EDDRAW
+
+  ; Redraw the whole logical line with the character under the cursor in the
+  ; platform cursor presentation. Unsupported platforms get an inserted visible
+  ; underscore. Erase one stale trailing cell, return to the left margin, then
+  ; print only through the logical cursor; no terminal escapes are required.
+
+; -------------------------------------------------------------------------------
+; Display and Redraw
+; -------------------------------------------------------------------------------
+
+CCP_EDDRAW:                             ; redraw edited command line
+        LD      E,13
+        LD      C,2
+        CALL    BDOS
+        CALL    CCP_INPUTPROMPT
+        LD      A,(CCP_EDCUR)
+        LD      B,A
+        LD      HL,CCP_DATA
+        CALL    CCP_EDTEXT
+        CALL    CCP_CSHOW
+
+  ; Console services do not preserve HL. Reconstruct the tail pointer explicitly.
+  ; A is one only when reverse video consumed the character under the cursor;
+  ; an end-of-line cursor and the underscore fallback consume no command byte.
+
+        LD      C,A
+        LD      HL,CCP_DATA
+        LD      A,(CCP_EDCUR)
+        ADD     A,C
+        LD      E,A
+        LD      D,0
+        ADD     HL,DE
+        LD      A,(CCP_COUNT)
+        PUSH    HL
+        LD      HL,CCP_EDCUR
+        SUB     (HL)
+        LD      B,A
+        LD      A,C
+        OR      A
+        LD      A,B
+        JR      Z,CCP_CSLEN
+        DEC     A
+
+CCP_CSLEN:                              ; measure visible command length
+        LD      B,A
+        POP     HL
+        CALL    CCP_EDTEXT
+
+  ; Clear every cell retained from a previously longer rendering, plus one guard
+  ; cell. The former single-space cleanup left recalled text visible when ^X
+  ; returned from history to the empty live command line.
+
+HP13:
+        LD      A,(CCP_EDOLD)
+        LD      B,A
+        LD      A,(CCP_COUNT)
+HP14:
+        LD      (CCP_EDOLD),A
+        LD      C,A
+        LD      A,B
+        SUB     C
+        JR      NC,CCP_CLCNT
+        XOR     A
+
+CCP_CLCNT:                              ; clear stale display cells
+        INC     A
+        LD      B,A
+
+CCP_CLLOOP:                             ; clear one stale display cell
+        PUSH    BC
+        LD      E,' '
+        LD      C,2
+        CALL    BDOS
+        POP     BC
+        DJNZ    CCP_CLLOOP
+        LD      E,13
+        LD      C,2
+        CALL    BDOS
+        CALL    CCP_INPUTPROMPT
+        LD      A,(CCP_EDCUR)
+        LD      B,A
+        LD      HL,CCP_DATA
+        CALL    CCP_EDTEXT
+        JP      CCP_EDGET
+
+CCP_CSHOW:                              ; render command line and cursor
+        LD      E,0
+        LD      C,178
+        CALL    BDOS
+        OR      A
+        JR      Z,CCP_CSFALL
+        LD      A,(CCP_EDCUR)
+        LD      HL,CCP_COUNT
+        CP      (HL)
+        JR      NC,CCP_CSEND
+        LD      E,A
+        LD      D,0
+        LD      HL,CCP_DATA
+        ADD     HL,DE
+        LD      E,(HL)
+        LD      C,178
+        CALL    BDOS
+        LD      A,1                     ; cursor output consumed this command byte
+        RET
+
+CCP_CSEND:                              ; finish cursor rendering
+        LD      E,' '                   ; reverse blank is the end-of-line cursor
+        LD      C,178
+        CALL    BDOS
+        XOR     A
+        RET
+
+CCP_CSFALL:                             ; render fallback visible cursor
+        LD      E,'_'
+        LD      C,2
+        CALL    BDOS
+        XOR     A
+        RET
+
+CCP_EDTEXT:                             ; print text through logical cursor
+        LD      A,B
+        OR      A
+        RET     Z
+
+CCP_EDTXLP:                             ; print one edited-line character
+        PUSH    BC
+        PUSH    HL
+        LD      E,(HL)
+        LD      C,2
+        CALL    BDOS
+        POP     HL
+        POP     BC
+        INC     HL
+        DJNZ    CCP_EDTXLP
+        RET
+
+; -------------------------------------------------------------------------------
+; Line Completion
+; -------------------------------------------------------------------------------
+
+CCP_EDFIN:                              ; finish command-line editing
+
+  ; Remove the visual cursor and finish the command with CR/LF. A transient
+  ; may print immediately without supplying its own leading newline.
+
+        LD      E,13
+        LD      C,2
+        CALL    BDOS
+        CALL    CCP_INPUTPROMPT
+        LD      A,(CCP_COUNT)
+        LD      B,A
+        LD      HL,CCP_DATA
+        CALL    CCP_EDTEXT
+        LD      E,' '
+        LD      C,2
+        CALL    BDOS
+        LD      E,13
+        LD      C,2
+        CALL    BDOS
+        LD      E,10
+        LD      C,2
+        CALL    BDOS
+        LD      A,(CCP_COUNT)
+        OR      A
+        RET     Z
+        CALL    CCP_HADD
+MP07:
+        JP PW_BASE+15
+
+  ; Persistent packed command history. The protected history region contains a
+  ; nine-byte control header followed by length-prefixed complete command lines. New
+  ; records evict the oldest whole records only when space is required.
+
+; ================================================================================
+; =                          Persistent Command History                          =
+; =                                                                              =
+; = Maintains the warm-boot-persistent packed command history, including         =
+; = validation, retrieval, eviction, and insertion of command records.           =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; History Initialization
+; -------------------------------------------------------------------------------
+
+CCP_HINIT:                              ; validate persistent history header
+        LD A,(LY_PD2+4)
+        OR A
+        RET Z
+HP15:
+        LD      A,(HISTBASE)
+        CP      'B'
+        JR      NZ,CCP_HRESET
+HP16:
+        LD      A,(HISTBASE+1)
+        CP      'H'
+        JR      NZ,CCP_HRESET
+HP17:
+        LD      A,(HISTBASE+2)
+        CP      1
+        RET     Z
+
+CCP_HRESET:                             ; reset persistent history
+HP18:
+        LD      HL,HISTBASE
+        LD      (HL),'B'
+        INC     HL
+        LD      (HL),'H'
+        INC     HL
+        LD      (HL),1
+        INC     HL
+        XOR     A
+        LD      (HL),A                  ; record count
+        INC     HL
+        LD      (HL),A                  ; used byte count, little endian
+        INC     HL
+        LD      (HL),A
+        RET
+
+  ; A selects a zero-based record from oldest to newest. Copy the complete line
+  ; into the reloadable CCP edit buffer and place the logical cursor at its end.
+
+; -------------------------------------------------------------------------------
+; History Retrieval
+; -------------------------------------------------------------------------------
+
+CCP_HGET:                               ; fetch selected history entry
+        LD      B,A
+HP19:
+        LD      HL,HISTDATA
+
+CCP_HGLOOP:                             ; scan packed history records
+        LD      A,B
+        OR      A
+        JR      Z,CCP_HGFOUND
+        LD      E,(HL)
+        LD      D,0
+        INC     DE
+        ADD     HL,DE
+        DJNZ    CCP_HGLOOP
+
+CCP_HGFOUND:                            ; copy selected history record
+        LD      A,(HL)
+        LD      (CCP_COUNT),A
+        LD      (CCP_EDCUR),A
+        LD      C,A
+        LD      B,0
+        INC     HL
+        LD      DE,CCP_DATA
+        LDIR
+        RET
+
+; -------------------------------------------------------------------------------
+; History Insertion and Space Management
+; -------------------------------------------------------------------------------
+
+CCP_HADD:                               ; append command to history
+        LD A,(LY_PD2+4)
+        OR A
+        RET Z
+        LD A,(CCP_COUNT)
+        OR A
+        RET Z
+        INC A
+        LD HL,(LY_PD2+4)
+        LD DE,-10
+        ADD HL,DE
+        CP L
+        JR C,HA_SIZEOK
+        JR Z,HA_SIZEOK
+        LD A,H
+        OR A
+        RET Z
+HA_SIZEOK:
+        CALL    CCP_HINIT
+        LD      A,(CCP_COUNT)
+        INC     A
+HP20:
+        LD      (CCP_HTMP),A            ; required length byte plus command data
+
+CCP_HROOM:                              ; make room for history record
+HP21:
+        LD      HL,(HISTBASE+4)
+HP22:
+        LD      A,(CCP_HTMP)
+        LD      E,A
+        LD      D,0
+        ADD     HL,DE
+HPCAP:
+        LD      DE,HISTCAP+1
+        OR      A
+        SBC     HL,DE
+        JR      C,CCP_HAPPEND
+  ; Evict the oldest record and compact the packed region toward HISTDATA.
+HP23:
+        LD      A,(HISTDATA)
+        INC     A
+HP24:
+        LD      (CCP_HSKIP),A
+        LD      E,A
+        LD      D,0
+HP25:
+        LD      HL,(HISTBASE+4)
+        OR      A
+        SBC     HL,DE
+HP26:
+        LD      (HISTBASE+4),HL
+        LD      B,H
+        LD      C,L
+HP27:
+        LD      HL,HISTDATA
+        ADD     HL,DE
+HP28:
+        LD      DE,HISTDATA
+        LD      A,B
+        OR      C
+        JR      Z,CCP_HEMPTY
+        LDIR
+
+CCP_HEMPTY:                             ; reset empty history area
+HP29:
+        LD      HL,HISTBASE+3
+        DEC     (HL)
+        JR      CCP_HROOM
+
+CCP_HAPPEND:                            ; append packed history record
+HP30:
+        LD      HL,HISTDATA
+HP31:
+        LD      DE,(HISTBASE+4)
+        ADD     HL,DE
+        LD      A,(CCP_COUNT)
+        LD      (HL),A
+        INC     HL
+        EX      DE,HL
+        LD      HL,CCP_DATA
+        LD      C,A
+        LD      B,0
+        LDIR
+HP32:
+        LD      HL,(HISTBASE+4)
+HP33:
+        LD      A,(CCP_HTMP)
+        LD      E,A
+        LD      D,0
+        ADD     HL,DE
+HP34:
+        LD      (HISTBASE+4),HL
+HP35:
+        LD      HL,HISTBASE+3
+        INC     (HL)
+        XOR     A
+HP36:
+        LD      (CCP_HPOS),A
+        RET
+
+  ; Carry set means that the complete input line was navigation syntax, whether
+  ; the requested physical drive exists or not.  This prevents a failed B: from
+  ; falling through into a search for the impossible transient "B:.COM".
+
+; ================================================================================
+; =                     CCP Command Recognition and Dispatch                     =
+; =                                                                              =
+; = Recognizes CCP syntax and built-in commands before command extensions        =
+; = or transient-program loading are attempted.                                  =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Drive/User Navigation
+; -------------------------------------------------------------------------------
+
+CCP_NAVIGATE:                           ; recognize direct drive/user navigation
+        LD      A,(CCP_COUNT)
+        CP      2
+        JR      C,CCP_NAVNO
+        CP      5
+        JR      NC,CCP_NAVNO
+        LD      B,A
+        LD      HL,CCP_DATA
+        LD      E,0FFH                  ; FFh means retain current drive
+        LD      D,0FFH                  ; FFh means retain current user
+        LD      A,(HL)
+        CP      'A'
+        JR      C,CCP_NAVUSER
+        CP      'P'+1
+        JR      NC,CCP_NAVNO
+        SUB     'A'
+        LD      E,A
+        INC     HL
+        DEC     B
+        LD      A,B
+        CP      1
+        JR      Z,CCP_NAVCOLON          ; drive-only form
+
+CCP_NAVUSER:                            ; parse user-only navigation
+        LD      A,B
+        CP      2
+        JR      Z,CCP_NVONE
+        CP      3
+        JR      NZ,CCP_NAVNO
+        LD      A,(HL)
+        SUB     '0'
+        JR      C,CCP_NAVNO
+        CP      4                       ; tens digit may only be 0..3
+        JR      NC,CCP_NAVNO
+        LD      C,A
+        ADD     A,A
+        LD      D,A
+        ADD     A,A
+        ADD     A,A
+        ADD     A,D                     ; ten times first digit
+        LD      D,A
+        INC     HL
+        LD      A,(HL)
+        SUB     '0'
+        JR      C,CCP_NAVNO
+        CP      10
+        JR      NC,CCP_NAVNO
+        ADD     A,D
+        CP      32
+        JR      NC,CCP_NAVNO
+        LD      D,A
+        INC     HL
+        JR      CCP_NAVCOLON
+
+CCP_NVONE:                              ; finish one-digit user parse
+        LD      A,(HL)
+        SUB     '0'
+        JR      C,CCP_NAVNO
+        CP      10
+        JR      NC,CCP_NAVNO
+        LD      D,A
+        INC     HL
+
+CCP_NAVCOLON:                           ; require navigation colon
+        LD      A,(HL)
+        CP      ':'
+        JR      NZ,CCP_NAVNO
+        LD      A,E
+        CP      0FFH
+        JR      Z,CCP_NAVSETU
+        PUSH    DE
+        LD      C,14
+        CALL    BDOS
+        POP     DE
+        CP      0FFH
+        JR      Z,CCP_NAVDONE
+
+CCP_NAVSETU:                            ; set requested user number
+        LD      A,D
+        CP      0FFH
+        JR      Z,CCP_NAVDONE
+        LD      E,A
+        LD      C,32
+        CALL    BDOS
+
+CCP_NAVDONE:                            ; report navigation handled
+        SCF
+        RET
+
+CCP_NAVNO:                              ; report non-navigation command
+        OR      A
+        RET
+
+; -------------------------------------------------------------------------------
+; Core Command Dispatch
+; -------------------------------------------------------------------------------
+
+  ; REM returns directly to the command loop on a match. Test the raw
+  ; command so a comment can mention even an undefined %VARIABLE%.
+CCP_REM:
+        LD      DE,CCP_KREM
+        LD      C,3
+        LD      HL,CCP_DATA
+        LD      A,(CCP_COUNT)
+        LD      B,A
+        CALL    CCP_PSKIP               ; allow indented remarks
+        LD      A,B
+        JR      CCP_MATCH
+
+  ; Match DE/C against the complete first word. Return Z on success with
+  ; HL/B at the separator (or end), without modifying the command buffer.
+CCP_WORD:
+        LD      HL,CCP_DATA
+        LD      A,(CCP_COUNT)
+CCP_MATCH:
+        SUB     C
+        RET     C                       ; shorter than keyword, hence NZ
+        LD      B,A
+CCP_WLOOP:
+        LD      A,(DE)
+        XOR     (HL)
+        AND     0DFH                    ; ignore ASCII case on keyword only
+        RET     NZ
+        INC     HL
+        INC     DE
+        DEC     C
+        JR      NZ,CCP_WLOOP
+        LD      A,B
+        OR      A
+        RET     Z
+        LD      A,(HL)
+        CP      ' '
+        RET
+
+  ; ECHO consumes the expanded, case-preserving text before NDR can rewrite
+  ; directory names.
+CCP_ECHO:
+        LD      DE,CCP_KECHO
+        LD      C,4
+        CALL    CCP_WORD
+        RET     NZ
+        LD      A,B
+        OR      A
+        JR      Z,CCP_EOL
+        INC     HL                      ; consume exactly one separator
+        DEC     B
+        CALL    CCP_EDTEXT              ; counted BDOS 2 output, including '$'
+CCP_EOL:
+        LD      DE,CCP_NEWLINE
+        LD      C,9
+        CALL    BDOS
+        XOR     A
+        RET
+CCP_KREM:      DB      'REM'
+CCP_KECHO:     DB      'ECHO'
+
+  ; Each monitor entry has a length, uppercase keyword and handler address.
+  ; Keep a whole-word match (including the P alias) and hand the routine
+  ; the first non-space argument in HL and its remaining length in B.
+CCP_CORE:
+        LD      DE,CCP_MONITORS
+CCP_MNEXT:
+        LD      A,(DE)
+        OR      A
+        RET     Z                       ; end of table, carry clear
+        INC     DE
+        LD      C,A
+        CALL    CCP_WORD                ; DE/C now span any unmatched keyword tail
+        JR      Z,CCP_MCALL
+        EX      DE,HL
+        LD      B,0
+        ADD     HL,BC
+        INC     HL
+        INC     HL
+        EX      DE,HL
+        JR      CCP_MNEXT
+CCP_MCALL:
+        EX      DE,HL
+        LD      A,(HL)
+        INC     HL
+        LD      H,(HL)
+        LD      L,A
+        EX      DE,HL
+        CALL    CCP_PSKIP
+        CALL    CCP_MINVOKE
+        SCF
+        RET
+CCP_MINVOKE:
+        PUSH    DE
+        RET
+
+CCP_MONITORS:
+        DB      3,'GET'
+        DW      CCP_GET
+        DB      4,'JUMP'
+        DW      CCP_JUMP
+        DB      4,'PEEK'
+        DW      CCP_PEEK
+        DB      1,'P'
+        DW      CCP_PEEK
+        DB      4,'POKE'
+        DW      CCP_POKE
+        DB      4,'SAVE'
+        DW      CCP_SAVE
+        DB      2,'GO'
+        DW      CCP_GO
+        DB      0
+
+  ; Read one hexadecimal token.  HL/B advance to its separator or the end;
+  ; DE receives the sixteen-bit value.  Carry is clear for an empty or bad
+  ; token.  All address-taking commands share this one set of rules.
+
+; -------------------------------------------------------------------------------
+; Hexadecimal Arguments
+; -------------------------------------------------------------------------------
+
+CCP_HEX:                                ; parse hexadecimal token
+        LD      DE,0
+        LD      C,0
+
+CCP_HXLOOP:                             ; accumulate hexadecimal digits
+        LD      A,B
+        OR      A
+        JR      Z,CCP_HXDONE
+        LD      A,(HL)
+        CP      ' '
+        JR      Z,CCP_HXDONE
+        SUB     '0'
+        JR      C,CCP_HXBAD
+        CP      10
+        JR      C,CCP_HXDIG
+        SUB     7
+        CP      10
+        JR      C,CCP_HXBAD
+        CP      16
+        JR      NC,CCP_HXBAD
+
+CCP_HXDIG:                              ; convert one hexadecimal digit
+        EX      DE,HL                   ; shift the accumulator, preserving A
+        ADD     HL,HL
+        ADD     HL,HL
+        ADD     HL,HL
+        ADD     HL,HL
+        EX      DE,HL
+        OR      E
+        LD      E,A
+        INC     C
+        LD      A,C
+        CP      5                       ; more than four digits cannot name an address
+        JR      NC,CCP_HXBAD
+        INC     HL
+        DEC     B
+        JR      CCP_HXLOOP
+
+CCP_HXDONE:                             ; finish hexadecimal parse
+        LD      A,C
+        OR      A
+        RET     Z
+        SCF
+        RET
+
+CCP_HXBAD:                              ; report invalid hexadecimal token
+        OR      A
+        RET
+
+; -------------------------------------------------------------------------------
+; Argument and Command-Tail Preparation
+; -------------------------------------------------------------------------------
+
+  ; Make a fresh command tail and its two conventional default FCBs.  GO and
+  ; JUMP deliberately do not inherit the tail left by the last transient.
+
+CCP_MKTAIL:                             ; build transient command tail and FCBs
+        PUSH    HL
+        PUSH    BC
+        LD      HL,005CH
+        LD      B,36
+        XOR     A
+
+CCP_MTZERO:                             ; clear default FCB area
+        LD      (HL),A
+        INC     HL
+        DJNZ    CCP_MTZERO
+        POP     BC
+        POP     HL
+        PUSH    HL
+        PUSH    BC
+        LD      A,B
+        LD      (0080H),A
+        LD      C,A
+        LD      B,0
+        ; CP/M transient tails use the folded command copy.
+        LD      DE,0081H
+        OR      A
+        JR      Z,CCP_MTCR
+        LDIR
+CCP_MTCR:
+        XOR     A
+        LD      (DE),A
+        POP     BC
+        POP     HL
+        CALL    CCP_PSKIP
+        LD      DE,005CH
+        CALL    CCP_PFCB
+        CALL    CCP_PSKIP
+        LD      DE,006CH
+        CALL    CCP_PFCB
+        LD      DE,0080H
+        LD      C,26
+        JP      BDOS
+
+; ================================================================================
+; =                          Resident Monitor Commands                           =
+; =                                                                              =
+; = Implements the small resident monitor command set retained in the CCP so     =
+; = it remains available independently of CPXs and transient disk files.         =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; JUMP and GO
+; -------------------------------------------------------------------------------
+
+CCP_JUMP:                               ; execute JUMP command
+        LD      A,B
+        OR      A
+        JR      Z,CCP_ADDRERR
+        CALL    CCP_HEX
+        JR      NC,CCP_ADDRERR
+        LD      (CCP_TADDR),DE
+        CALL    CCP_PSKIP
+        CALL    CCP_MKTAIL
+        CALL    CPX_SHUTDOWN
+        LD      HL,(0001H)              ; a returning image performs a normal WBOOT
+        PUSH    HL
+        LD      HL,(CCP_TADDR)
+        JP      (HL)
+
+CCP_GO:                                 ; execute GO command
+        CALL    CCP_MKTAIL
+        CALL    CPX_SHUTDOWN
+        LD      HL,(0001H)
+        PUSH    HL
+        LD      HL,0100H
+        JP      (HL)
+
+CCP_ADDRERR:                            ; report missing or invalid address
+MP08:
+        CALL PW_BASE+12
+        LD      DE,CCP_MADDR
+        LD      C,9
+        JP      BDOS
+
+  ; GET loads a raw file and leaves it in memory for PEEK, POKE, SAVE, GO, or
+  ; JUMP.  With two operands the first is the address; with one, even a name
+  ; made solely of hex digits denotes a file and the destination is 0100H.
+
+; -------------------------------------------------------------------------------
+; GET
+; -------------------------------------------------------------------------------
+
+CCP_GET:                                ; execute GET command
+        LD      A,B
+        OR      A
+        JP      Z,CCP_GSYNTAX
+        LD      (CCP_APTR),HL
+        LD      A,B
+        LD      (CCP_ALEN),A
+
+CCP_GSCAN:                              ; scan GET operands
+        LD      A,B
+        OR      A
+        JR      Z,CCP_GONE
+        LD      A,(HL)
+        CP      ' '
+        JR      Z,CCP_GTWO
+        INC     HL
+        DEC     B
+        JR      CCP_GSCAN
+
+CCP_GONE:                               ; handle one-operand GET form
+        LD      HL,0100H
+        LD      (CCP_TADDR),HL
+        LD      HL,(CCP_APTR)
+        LD      A,(CCP_ALEN)
+        LD      B,A
+        JR      CCP_GFILE
+
+CCP_GTWO:                               ; handle two-operand GET form
+        LD      HL,(CCP_APTR)
+        LD      A,(CCP_ALEN)
+        LD      B,A
+        CALL    CCP_HEX
+        JP      NC,CCP_GSYNTAX
+        LD      (CCP_TADDR),DE
+        CALL    CCP_PSKIP
+        LD      A,B
+        OR      A
+        JP      Z,CCP_GSYNTAX
+
+CCP_GFILE:                              ; prepare GET filename
+        LD      A,B
+        LD      (CCP_ALEN),A
+        LD      (CCP_APTR),HL
+  ; A filename is one token.  Reject a hidden third operand before touching RAM.
+
+CCP_GFSN:                               ; skip spaces before GET filename
+        LD      A,B
+        OR      A
+        JR      Z,CCP_GPARSE
+        LD      A,(HL)
+        CP      ' '
+        JP      Z,CCP_GSYNTAX
+        INC     HL
+        DEC     B
+        JR      CCP_GFSN
+
+CCP_GPARSE:                             ; parse GET file specification
+        LD      HL,(CCP_TADDR)
+        LD      A,H
+        OR      A
+        JP      Z,CCP_GPROTECT          ; page zero belongs to the system
+        LD      HL,(CCP_APTR)
+        LD      A,(CCP_ALEN)
+        LD      B,A
+        LD      DE,CCP_FCB
+        CALL    CCP_PFCB
+        LD      A,(CCP_FCB+1)
+        CP      ' '
+        JP      Z,CCP_GSYNTAX
+        LD      HL,CCP_FCB+1
+        LD      B,11
+
+CCP_GWILD:                              ; reject wildcard GET filename
+        LD      A,(HL)
+        CP      '?'
+        JR      Z,CCP_GSYNTAX
+        INC     HL
+        DJNZ    CCP_GWILD
+        LD      DE,CCP_FCB
+        LD      C,35
+        CALL    BDOS
+        CP      0FFH
+        JP      Z,CCP_GNOFILE
+        LD      A,(CCP_FCB+35)
+        OR      A
+        JR      NZ,CCP_GBIG
+        LD      A,(CCP_FCB+34)
+        CP      2
+        JR      NC,CCP_GBIG
+        LD      HL,(CCP_FCB+33)
+        LD      (CCP_GRECS),HL
+        LD      B,7
+
+CCP_GMUL:                               ; compute GET load extent
+        ADD     HL,HL
+        JR      C,CCP_GBIG
+        DJNZ    CCP_GMUL
+        LD      DE,(CCP_TADDR)
+        ADD     HL,DE
+        JR      C,CCP_GBIG
+        EX      DE,HL
+        LD      HL,(LY_SYS+08CH)        ; live bottom of the reconstructible CCP
+        OR      A
+        SBC     HL,DE
+        JR      C,CCP_GBIG
+        LD      DE,CCP_FCB
+        LD      C,15
+        CALL    BDOS
+        INC     A
+        JP      Z,CCP_GNOFILE
+        LD      HL,(CCP_TADDR)
+        LD      (CCP_GDMA),HL
+
+CCP_GRLOOP:                             ; read GET file records
+        LD      HL,(CCP_GRECS)
+        LD      A,H
+        OR      L
+        JR      Z,CCP_GDONE
+        LD      DE,(CCP_GDMA)
+        LD      C,26
+        CALL    BDOS
+        LD      DE,CCP_FCB
+        LD      C,20
+        CALL    BDOS
+        OR      A
+        JR      NZ,CCP_GREAD
+        LD      HL,(CCP_GDMA)
+        LD      DE,128
+        ADD     HL,DE
+        LD      (CCP_GDMA),HL
+        LD      HL,(CCP_GRECS)
+        DEC     HL
+        LD      (CCP_GRECS),HL
+        JR      CCP_GRLOOP
+
+CCP_GDONE:                              ; report successful GET
+        LD      DE,CCP_MLOADED
+        JR      CCP_GPRINT
+
+CCP_GSYNTAX:                            ; report GET syntax error
+MP09:
+        CALL PW_BASE+12
+        LD      DE,CCP_MGET
+        JR      CCP_GPRINT
+
+CCP_GPROTECT:                           ; report protected-memory overlap
+MP10:
+        CALL PW_BASE+12
+        LD      DE,CCP_MPROTECT
+        JR      CCP_GPRINT
+
+CCP_GBIG:                               ; report oversized GET file
+MP11:
+        CALL PW_BASE+12
+        LD      DE,CCP_MTOOBIG
+        JR      CCP_GPRINT
+
+CCP_GNOFILE:                            ; report missing GET file
+MP12:
+        CALL PW_BASE+12
+        LD      DE,CCP_MNOFILE
+        JR      CCP_GPRINT
+CCP_GREAD:                              ; report GET read error
+MP13:
+        CALL PW_BASE+12
+        LD      DE,CCP_MREAD
+
+CCP_GPRINT:                             ; print GET status message
+        PUSH    DE
+        LD      DE,0080H
+        LD      C,26
+        CALL    BDOS
+        POP     DE
+        LD      C,9
+        JP      BDOS
+
+  ; PEEK's page is sixteen rows of sixteen bytes.  Unlike a file pager, moving
+  ; backward costs only one subtraction, so the old monitor-style comma and
+  ; period controls are kept along with the printed angle-bracket mnemonics.
+
+; -------------------------------------------------------------------------------
+; PEEK
+; -------------------------------------------------------------------------------
+
+CCP_PEEK:                               ; execute PEEK command
+        XOR     A
+        LD      (CCP_PBOUND),A
+        LD      A,B
+        OR      A
+        JR      NZ,CCP_PKFIRST
+        LD      HL,(CLDPTR)
+        LD      (CCP_PPAGE),HL
+        JR      CCP_PKSHOW
+
+CCP_PKFIRST:                            ; establish first PEEK page
+        CALL    CCP_HEX
+        JP      NC,CCP_ADDRERR
+        LD      (CCP_PLOW),DE
+        LD      (CCP_PPAGE),DE
+        CALL    CCP_PSKIP
+        LD      A,B
+        OR      A
+        JR      Z,CCP_PKSHOW
+        CALL    CCP_HEX
+        JP      NC,CCP_ADDRERR
+        CALL    CCP_PSKIP
+        LD      A,B
+        OR      A
+        JP      NZ,CCP_ADDRERR
+        LD      (CCP_PHIGH),DE
+        LD      HL,(CCP_PLOW)
+        OR      A
+        SBC     HL,DE
+        JR      C,CCP_PKORDER
+        JR      Z,CCP_PKORDER
+        JP      CCP_ADDRERR
+
+CCP_PKORDER:                            ; normalize PEEK bounds
+        LD      A,1
+        LD      (CCP_PBOUND),A
+
+CCP_PKSHOW:                             ; display current PEEK page
+        LD      HL,(CCP_PPAGE)
+        LD      (CCP_PPTR),HL
+        LD      HL,256
+        LD      (CCP_PCNT),HL
+
+CCP_PKLINE:                             ; display one PEEK row
+        LD      DE,CCP_NEWLINE
+        LD      C,9
+        CALL    BDOS
+        LD      HL,(CCP_PPTR)
+        LD      (CCP_PROW),HL
+        LD      A,H
+        CALL    CCP_HEX8
+        LD      HL,(CCP_PPTR)
+        LD      A,L
+        CALL    CCP_HEX8
+        LD      E,':'
+        LD      C,2
+        CALL    BDOS
+        LD      A,16
+        LD      (CCP_PCOL),A
+        XOR     A
+        LD      (CCP_PLEN),A
+
+CCP_PKBYTE:                             ; display one PEEK byte
+        LD      E,' '
+        LD      C,2
+        CALL    BDOS
+        LD      HL,(CCP_PPTR)
+        LD      A,(HL)
+        CALL    CCP_HEX8
+        LD      HL,CCP_PLEN
+        INC     (HL)
+        LD      HL,CCP_PCOL
+        DEC     (HL)
+        LD      HL,(CCP_PCNT)
+        DEC     HL
+        LD      (CCP_PCNT),HL
+        LD      A,H
+        OR      L
+        JR      Z,CCP_PKEND
+        LD      HL,(CCP_PPTR)
+        LD      A,H
+        CP      0FFH
+        JR      NZ,CCP_PKINC
+        LD      A,L
+        CP      0FFH
+        JR      Z,CCP_PKEND
+
+CCP_PKINC:                              ; advance PEEK address
+        INC     HL
+        LD      (CCP_PPTR),HL
+        LD      A,(CCP_PBOUND)
+        OR      A
+        JR      Z,CCP_PKCOL
+        LD      DE,(CCP_PHIGH)
+        OR      A
+        SBC     HL,DE
+        JR      C,CCP_PKCOL
+        JR      Z,CCP_PKCOL
+        JR      CCP_PKEND
+
+CCP_PKCOL:                              ; finish PEEK row
+        LD      A,(CCP_PCOL)
+        OR      A
+        JR      NZ,CCP_PKBYTE
+        CALL    CCP_PKASCII
+        JR      CCP_PKLINE
+
+CCP_PKEND:                              ; finish final PEEK row
+        CALL    CCP_PKASCII
+        JR      CCP_PKPAGE
+
+  ; Print a fixed-position ASCII interpretation of the bytes just displayed.
+  ; Missing bytes in a bounded final row retain their three-column hex slots.
+
+CCP_PKASCII:                            ; display PEEK ASCII column
+        LD      A,(CCP_PCOL)
+        OR      A
+        JR      Z,CCP_PSEP
+        LD      B,A
+
+CCP_PPAD:                               ; align partial-row ASCII
+        LD      E,' '
+        CALL    CCP_POUT
+        CALL    CCP_POUT
+        CALL    CCP_POUT
+        DJNZ    CCP_PPAD
+
+CCP_PSEP:                               ; open ASCII field
+        LD      E,' '
+        CALL    CCP_POUT
+        CALL    CCP_POUT
+        LD      E,'|'
+        CALL    CCP_POUT
+        LD      HL,(CCP_PROW)
+        LD      A,(CCP_PLEN)
+        LD      B,A
+
+CCP_PCHR:                               ; print one ASCII character
+        LD      A,(HL)
+        CP      ' '
+        JR      C,CCP_PDOT
+        CP      07FH
+        JR      C,CCP_PAOUT
+
+CCP_PDOT:                               ; substitute nonprinting byte
+        LD      A,'.'
+
+CCP_PAOUT:                              ; emit ASCII character
+        LD      E,A
+        CALL    CCP_POUT
+        INC     HL
+        DJNZ    CCP_PCHR
+        LD      E,'|'
+
+CCP_POUT:                               ; emit one PEEK character
+        PUSH    BC
+        PUSH    HL
+        LD      C,2
+        CALL    BDOS
+        POP     HL
+        POP     BC
+        RET
+
+CCP_PKPAGE:                             ; finish PEEK page
+
+  ; Remember the byte following the display whenever one exists.  PEEK with no
+  ; argument resumes here after the CCP itself has been reloaded by WBOOT.
+
+        LD      HL,(CCP_PPTR)
+        LD      A,H
+        AND     L
+        CP      0FFH
+        JR      Z,CCP_PKWAIT
+        INC     HL
+        LD      (CLDPTR),HL
+
+CCP_PKWAIT:                             ; prompt for PEEK navigation
+        LD      DE,CCP_MPAGER
+        LD      C,9
+        CALL    BDOS
+
+CCP_PKKEY:                              ; decode PEEK navigation key
+        LD      E,0FFH
+        LD      C,6
+        CALL    BDOS
+        OR      A
+        JR      Z,CCP_PKKEY
+        AND     07FH
+        CP      3
+        RET     Z
+        CP      ','
+        JR      Z,CCP_PKPREV
+        CP      '<'
+        JR      Z,CCP_PKPREV
+        CP      ' '
+        JR      Z,CCP_PKNEXT
+        CP      '.'
+        JR      Z,CCP_PKNEXT
+        CP      '>'
+        JR      NZ,CCP_PKKEY
+
+CCP_PKNEXT:                             ; advance to next PEEK page
+        LD      HL,(CCP_PPAGE)
+        LD      DE,0100H
+        ADD     HL,DE
+        JR      C,CCP_PKRET
+        LD      A,(CCP_PBOUND)
+        OR      A
+        JR      Z,CCP_PKSETP
+        LD      DE,(CCP_PHIGH)
+        PUSH    HL
+        OR      A
+        SBC     HL,DE
+        POP     HL
+        JR      C,CCP_PKSETP
+        JR      Z,CCP_PKSETP
+        JR      CCP_PKRET
+
+CCP_PKPREV:                             ; move to previous PEEK page
+        LD      HL,(CCP_PPAGE)
+        LD      DE,0100H
+        OR      A
+        SBC     HL,DE
+        JR      NC,CCP_PKPVOK
+        LD      HL,0
+
+CCP_PKPVOK:                             ; accept previous PEEK page
+        LD      A,(CCP_PBOUND)
+        OR      A
+        JR      Z,CCP_PKSETP
+        LD      DE,(CCP_PLOW)
+        PUSH    HL
+        OR      A
+        SBC     HL,DE
+        POP     HL
+        JR      NC,CCP_PKSETP
+        EX      DE,HL
+
+CCP_PKSETP:                             ; store resumable PEEK position
+        LD      (CCP_PPAGE),HL
+        JP      CCP_PKSHOW
+
+CCP_PKRET:                              ; return from PEEK
+        RET
+
+CCP_HEX8:                               ; print byte in hexadecimal
+        PUSH    AF
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL    CCP_HEXNIB
+        POP     AF
+
+CCP_HEXNIB:                             ; print hexadecimal nibble
+        AND     0FH
+        ADD     A,'0'
+        CP      '9'+1
+        JR      C,CCP_HXOUT
+        ADD     A,7
+
+CCP_HXOUT:                              ; emit hexadecimal digit
+        LD      E,A
+        LD      C,2
+        JP      BDOS
+
+  ; POKE first converts every operand into a private byte string.  Only after
+  ; the complete line and its end address have been checked do we alter memory;
+  ; a typo in the last operand can therefore never leave a half-applied patch.
+
+; -------------------------------------------------------------------------------
+; POKE
+; -------------------------------------------------------------------------------
+
+CCP_POKE:                               ; execute POKE command
+        LD      A,B
+        OR      A
+        JP      Z,CCP_ADDRERR
+        CALL    CCP_HEX
+        JP      NC,CCP_ADDRERR
+        LD      (CCP_TADDR),DE
+        CALL    CCP_PSKIP
+        LD      A,B
+        OR      A
+        JR      Z,CCP_POSYNTAX
+        LD      DE,CCP_PBUF
+        XOR     A
+        LD      (CCP_PLEN),A
+
+CCP_PONEXT:                             ; parse next POKE byte
+        CALL    CCP_PSKIP
+        LD      A,B
+        OR      A
+        JR      Z,CCP_POCHECK
+        LD      A,(HL)
+        CP      '"'
+        JR      Z,CCP_POTEXT
+        PUSH    DE
+        CALL    CCP_HEX
+        JR      NC,CCP_POFAIL           ; invalid token did not consume the input
+        LD      A,D
+        OR      A
+        JR      NZ,CCP_POFAIL
+        LD      A,E
+        POP     DE
+        LD      (DE),A
+        INC     DE
+        LD      A,(CCP_PLEN)
+        INC     A
+        LD      (CCP_PLEN),A
+        JR      CCP_PONEXT
+
+CCP_POFAIL:                             ; reject invalid POKE command
+        POP     DE
+        JR      CCP_POSYNTAX
+
+CCP_POTEXT:                             ; apply validated POKE bytes
+        INC     HL
+        DEC     B
+
+CCP_POTLOOP:                            ; write next POKE byte
+        LD      A,B
+        OR      A
+        JR      Z,CCP_POCHECK
+        LD      A,(HL)
+        LD      (DE),A
+        INC     HL
+        INC     DE
+        LD      A,(CCP_PLEN)
+        INC     A
+        LD      (CCP_PLEN),A
+        DEC     B
+        JR      CCP_POTLOOP
+
+CCP_POCHECK:                            ; validate POKE target range
+        LD      A,(CCP_PLEN)
+        OR      A
+        JR      Z,CCP_POSYNTAX
+        DEC     A
+        LD      E,A
+        LD      D,0
+        LD      HL,(CCP_TADDR)
+        ADD     HL,DE
+        JR      C,CCP_POSYNTAX
+        LD      HL,CCP_PBUF
+        LD      DE,(CCP_TADDR)
+        LD      A,(CCP_PLEN)
+        LD      C,A
+        LD      B,0
+        LDIR
+        RET
+
+CCP_POSYNTAX:                           ; report POKE syntax error
+MP14:
+        CALL PW_BASE+12
+        LD      DE,CCP_MPOKE
+        LD      C,9
+        JP      BDOS
+
+  ; SAVE n file -- copy n 256-byte pages beginning at 0100H.  This belongs in
+  ; the CCP because loading SAVE.COM would first destroy the very low-memory
+  ; image the command is meant to preserve.
+
+; -------------------------------------------------------------------------------
+; SAVE
+; -------------------------------------------------------------------------------
+
+CCP_SAVE:                               ; execute SAVE command
+        XOR     A
+        LD      (CCP_DUACT),A
+        LD      A,B
+        OR      A
+        JP      Z,CSVSYN
+        LD      C,0
+        LD      D,0
+
+CSVNUM:                                 ; parse SAVE page count
+        LD      A,B
+        OR      A
+        JP      Z,CSVSYN
+        LD      A,(HL)
+        CP      ' '
+        JR      Z,CSVNAME
+        CP      '0'
+        JP      C,CSVSYN
+        CP      '9'+1
+        JP      NC,CSVSYN
+        SUB     '0'
+        LD      E,A
+        LD      A,C
+        CP      25
+        JR      C,CSVMUL
+        JP      NZ,CSVSYN
+        LD      A,E
+        CP      6
+        JP      NC,CSVSYN
+
+CSVMUL:                                 ; convert SAVE pages to records
+        LD      A,C
+        ADD     A,A
+        LD      C,A
+        ADD     A,A
+        ADD     A,A
+        ADD     A,C
+        ADD     A,E
+        LD      C,A
+        LD      D,1
+        INC     HL
+        DEC     B
+        JR      CSVNUM
+
+CSVNAME:                                ; locate SAVE filename
+        LD      A,D
+        OR      A
+        JP      Z,CSVSYN
+        LD      A,C
+        LD      (CCP_SPAGES),A
+
+CSVNSKP:                                ; skip spaces before SAVE filename
+        INC     HL
+        DEC     B
+        JP      Z,CSVSYN
+        LD      A,(HL)
+        CP      ' '
+        JR      Z,CSVNSKP
+        CALL    CCP_DUSEL
+        LD      A,B
+        OR      A
+        JP      Z,CSVSYN
+        PUSH    HL
+        PUSH    BC
+
+CSVTLEN:                                ; measure SAVE filename token
+        LD      A,(HL)
+        CP      ' '
+        JR      Z,CSVTAIL
+        INC     HL
+        DJNZ    CSVTLEN
+        JR      CSVPAR
+
+CSVTAIL:                                ; reject trailing SAVE operands
+        INC     HL
+        DEC     B
+
+CSVTRL:                                 ; scan SAVE command tail
+        LD      A,B
+        OR      A
+        JR      Z,CSVPAR
+        LD      A,(HL)
+        CP      ' '
+        JP      NZ,CSVPOP
+        INC     HL
+        DJNZ    CSVTRL
+
+CSVPAR:                                 ; parse SAVE file specification
+        POP     BC
+        POP     HL
+        LD      DE,CCP_FCB
+        CALL    CCP_PFCB
+        LD      A,(CCP_FCB+1)
+        CP      ' '
+        JR      Z,CSVSYN
+        LD      HL,CCP_FCB+1
+        LD      B,11
+
+CSVNOQ:                                 ; reject wildcard SAVE filename
+        LD      A,(HL)
+        CP      '?'
+        JR      Z,CSVSYN
+        INC     HL
+        DJNZ    CSVNOQ
+        LD HL,CCP_FCB+12
+        LD B,24
+        XOR A
+CSVRESET: LD (HL),A
+        INC HL
+        DJNZ CSVRESET
+        LD      DE,CCP_FCB
+        LD      C,19
+        CALL    BDOS
+        LD      DE,CCP_FCB
+        LD      C,22
+        CALL    BDOS
+        CP      0FFH
+        JR      Z,CSVSPACE
+        LD      HL,0100H
+        LD      (CCP_SDMA),HL
+        LD      A,(CCP_SPAGES)
+        LD      L,A
+        LD      H,0
+        ADD     HL,HL
+        LD      (CCP_SRECS),HL
+
+CSVWRITE:                               ; write SAVE records
+        LD      HL,(CCP_SRECS)
+        LD      A,H
+        OR      L
+        JR      Z,CSVCLOSE
+        LD      DE,(CCP_SDMA)
+        LD      C,26
+        CALL    BDOS
+        LD      DE,CCP_FCB
+        LD      C,21
+        CALL    BDOS
+        OR      A
+        JR      NZ,CSVSPACE
+        LD      HL,(CCP_SDMA)
+        LD      DE,128
+        ADD     HL,DE
+        LD      (CCP_SDMA),HL
+        LD      HL,(CCP_SRECS)
+        DEC     HL
+        LD      (CCP_SRECS),HL
+        JR      CSVWRITE
+
+CSVCLOSE:                               ; close SAVE output file
+        LD      DE,CCP_FCB
+        LD      C,16
+        CALL    BDOS
+        CP      0FFH
+        JR      Z,CSVSPACE
+        JR      CSVDONE
+
+CSVPOP:                                 ; restore SAVE working registers
+        POP     BC
+        POP     HL
+
+CSVSYN:                                 ; report SAVE syntax error
+        LD      DE,CCP_MSAVE
+        JR      CSVPRINT
+CSVSPACE:                               ; report SAVE disk-full error
+        LD      DE,CCP_MSPACE
+CSVPRINT:                               ; print SAVE status message
+MP15:
+        CALL PW_BASE+12
+        LD      C,9
+        CALL    BDOS
+
+CSVDONE:                                ; return from SAVE
+        LD      DE,0080H
+        LD      C,26
+        CALL    BDOS
+        JP      CCP_DURST
+
+  ; Temporarily select the optional A:, 5:, or C3: qualifier which prefixes a
+  ; resident command filename.  The caller's drive and user are always restored
+  ; before the monitor returns to its prompt.
+
+; ================================================================================
+; =                        Drive/User Selection Services                         =
+; =                                                                              =
+; = Parses temporary drive/user qualifiers for resident commands and restores    =
+; = the caller's default drive and user context afterward.                       =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Drive/User Qualifier Parsing
+; -------------------------------------------------------------------------------
+
+CCP_DUSEL:                              ; parse drive/user-qualified command
+        LD      (CCP_DARGP),HL
+        LD      A,B
+        LD      (CCP_DLEN),A
+        LD      C,25
+        CALL    BDOS
+        LD      (CCP_DSAVE),A
+        LD      E,0FFH
+        LD      C,32
+        CALL    BDOS
+        LD      (CCP_USAVE),A
+        LD      A,1
+        LD      (CCP_DUACT),A
+        LD      A,0FFH
+        LD      (CCP_DTARG),A
+        LD      (CCP_UTARG),A
+        LD      HL,(CCP_DARGP)
+        LD      A,(CCP_DLEN)
+        LD      B,A
+        OR      A
+        RET     Z
+        LD      A,(HL)
+        CP      'A'
+        JR      C,CDUNUM
+        CP      'P'+1
+        JP      NC,CDUNONE
+        SUB     'A'
+        LD      (CCP_DTARG),A
+        INC     HL
+        DEC     B
+        LD      A,B
+        OR      A
+        JP      Z,CDUNONE
+        LD      A,(HL)
+        CP      ':'
+        JR      Z,CDUCOL
+        CP      '0'
+        JP      C,CDUNONE
+        CP      '9'+1
+        JP      NC,CDUNONE
+        SUB     '0'
+        LD      C,A
+        INC     HL
+        DEC     B
+        LD      A,B
+        OR      A
+        JP      Z,CDUNONE
+        LD      A,(HL)
+        CP      ':'
+        JR      Z,CDUSET
+        CP      '0'
+        JP      C,CDUNONE
+        CP      '9'+1
+        JP      NC,CDUNONE
+        LD      A,C
+        ADD     A,A
+        LD      D,A
+        ADD     A,A
+        ADD     A,A
+        ADD     A,D
+        LD      C,A
+        LD      A,(HL)
+        SUB     '0'
+        ADD     A,C
+        CP      32
+        JR      NC,CDUNONE
+        LD      C,A
+        INC     HL
+        DEC     B
+        LD      A,B
+        OR      A
+        JR      Z,CDUNONE
+        LD      A,(HL)
+        CP      ':'
+        JR      NZ,CDUNONE
+
+CDUSET:                                 ; apply parsed drive selection
+        LD      A,C
+        LD      (CCP_UTARG),A
+        JR      CDUCOL
+
+CDUNUM:                                 ; parse decimal user number
+        LD      A,(HL)
+        CP      '0'
+        JR      C,CDUNONE
+        CP      '9'+1
+        JR      NC,CDUNONE
+        SUB     '0'
+        LD      C,A
+        INC     HL
+        DEC     B
+        LD      A,B
+        OR      A
+        JR      Z,CDUNONE
+        LD      A,(HL)
+        CP      '0'
+        JR      C,CDUONE
+        CP      '9'+1
+        JR      NC,CDUONE
+        LD      A,C
+        ADD     A,A
+        LD      D,A
+        ADD     A,A
+        ADD     A,A
+        ADD     A,D
+        LD      C,A
+        LD      A,(HL)
+        SUB     '0'
+        ADD     A,C
+        CP      32
+        JR      NC,CDUNONE
+        LD      C,A
+        INC     HL
+        DEC     B
+
+CDUONE:                                 ; finish one-digit user number
+        LD      A,(HL)
+        CP      ':'
+        JR      NZ,CDUNONE
+        LD      A,C
+        LD      (CCP_UTARG),A
+
+CDUCOL:                                 ; accept drive/user qualifier colon
+        INC     HL
+        DEC     B
+        LD      (CCP_DARGP),HL
+        LD      A,B
+        LD      (CCP_DLEN),A
+        LD      A,(CCP_DTARG)
+        CP      0FFH
+        JR      Z,CDUUSER
+        LD      E,A
+        LD      C,14
+        CALL    BDOS
+
+CDUUSER:                                ; apply parsed user selection
+        LD      A,(CCP_UTARG)
+        CP      0FFH
+        JR      Z,CDUOUT
+        LD      E,A
+        LD      C,32
+        CALL    BDOS
+
+CDUOUT:                                 ; finish drive/user selection
+        LD      HL,(CCP_DARGP)
+        LD      A,(CCP_DLEN)
+        LD      B,A
+        RET
+
+CDUNONE:                                ; report no drive/user qualifier
+        LD      HL,(CCP_DARGP)
+        LD      A,(CCP_DLEN)
+        LD      B,A
+        RET
+
+; -------------------------------------------------------------------------------
+; Drive/User Restoration
+; -------------------------------------------------------------------------------
+
+CCP_DURST:                              ; restore saved drive/user state
+        LD      A,(CCP_DUACT)
+        OR      A
+        RET     Z
+        XOR     A
+        LD      (CCP_DUACT),A
+        LD      A,(CCP_DSAVE)
+        LD      E,A
+        LD      C,14
+        CALL    BDOS
+        LD      A,(CCP_USAVE)
+        LD      E,A
+        LD      C,32
+        JP      BDOS
+
+  ; Command Processor Extension (CPX) chain.
+  ;
+  ; Each header contains DW next,entry.  Entry receives DE=upper-case command
+  ; text and B=length.  Carry set means handled; carry clear passes to the next
+  ; CPX.  A CPX may alter ordinary registers but must preserve SP, IX, IY and the
+  ; command buffer. CPXs get first refusal; currently retained core commands are
+  ; transition fallbacks and disappear only after RCP.CPX is fully verified.
+
+; ================================================================================
+; =                         Command Processor Extensions                         =
+; =                                                                              =
+; = Traverses the active CPX chain, matches extension command names, and         =
+; = invokes the corresponding extension handlers.                                =
+; ================================================================================
+
+; -------------------------------------------------------------------------------
+; Prospective Chain Initialization
+; -------------------------------------------------------------------------------
+
+CPX_INITIALIZE:                        ; initialize before publishing the chain
+        XOR     A
+        LD      (CPXHEAD),A
+        LD      (CPXHEAD+1),A
+        LD      HL,0                   ; rollback-stack sentinel
+        PUSH    HL
+        LD      HL,(CCP_CPXNEW)
+
+CPX_INEXT:                             ; initialize in profile order
+        LD      A,H
+        OR      L
+        JR      Z,CPX_ICOMMIT
+        PUSH    HL                     ; retain base for reverse rollback
+        LD      (CPX_CUR),HL
+        LD      DE,4
+        ADD     HL,DE
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        LD      A,D
+        OR      E
+        JR      Z,CPX_IADVANCE
+        LD      (CPX_ICALL+1),DE
+        LD      HL,(CPX_CUR)           ; lifecycle ABI receives module base
+
+CPX_ICALL:                             ; call relocated initialization entry
+        CALL    0000H
+        OR      A
+        JR      NZ,CPX_IFAIL
+
+CPX_IADVANCE:                          ; retain successful module for rollback
+        LD      HL,(CPX_CUR)
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        EX      DE,HL
+        JR      CPX_INEXT
+
+CPX_ICOMMIT:                           ; discard rollback stack and publish
+        POP     HL
+        LD      A,H
+        OR      L
+        JR      NZ,CPX_ICOMMIT
+        LD      HL,(CCP_CPXNEW)
+        LD      (CPXHEAD),HL
+        RET
+
+CPX_IFAIL:                             ; exclude the module whose init failed
+        POP     HL
+
+CPX_IROLLBACK:                         ; shut down completed modules in reverse
+        POP     HL
+        LD      A,H
+        OR      L
+        RET     Z                       ; leave the active chain unpublished
+        LD      (CPX_CUR),HL
+        LD      DE,6
+        ADD     HL,DE
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        LD      A,D
+        OR      E
+        JR      Z,CPX_IROLLBACK
+        LD      (CPX_ISCALL+1),DE
+        LD      HL,(CPX_CUR)           ; shutdown also receives module base
+
+CPX_ISCALL:                            ; call relocated shutdown entry
+        CALL    0000H
+        JR      CPX_IROLLBACK
+
+; -------------------------------------------------------------------------------
+; Pre-Transient Shutdown
+; -------------------------------------------------------------------------------
+
+CPX_SHUTDOWN:                          ; collect active modules in profile order
+        LD      HL,0
+        PUSH    HL                     ; reverse-walk sentinel
+        LD      HL,(CPXHEAD)
+
+CPX_SCOLLECT:                          ; retain each base on the CCP stack
+        LD      A,H
+        OR      L
+        JR      Z,CPX_SNEXT
+        PUSH    HL
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        EX      DE,HL
+        JR      CPX_SCOLLECT
+
+CPX_SNEXT:                             ; invoke shutdown in reverse order
+        POP     HL
+        LD      A,H
+        OR      L
+        JR      Z,CPX_SDONE
+        LD      (CPX_CUR),HL
+        LD      DE,6
+        ADD     HL,DE
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        LD      A,D
+        OR      E
+        JR      Z,CPX_SNEXT
+        LD      (CPX_SCALL+1),DE
+        LD      HL,(CPX_CUR)           ; lifecycle ABI receives module base
+
+CPX_SCALL:                             ; call relocated shutdown entry
+        CALL    0000H
+        JR      CPX_SNEXT
+
+CPX_SDONE:                             ; prevent reuse of a shut-down chain
+        XOR     A
+        LD      (CPXHEAD),A
+        LD      (CPXHEAD+1),A
+        RET
+
+CPX_DISPATCH:                           ; dispatch command through CPX chain
+        LD      HL,(CPXHEAD)
+
+CPX_NEXT:                               ; test next CPX descriptor
+        LD      A,H
+        OR      L
+        RET     Z
+        LD      (CPX_CUR),HL
+        INC     HL
+        INC     HL
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        LD      (CPX_CALL+1),DE
+        LD      DE,CCP_DATA
+        LD      A,(CCP_COUNT)
+        LD      B,A
+
+  ; Patch 2026-09-02: the CCP is reloadable RAM, so patching this CALL provides
+  ; a compact Z80 indirect-call trampoline while preserving a normal return.
+
+CPX_CALL:                               ; call matching CPX command handler
+        CALL    0000H
+
+CPX_RETURN:                             ; return from CPX handler
+        RET     C
+        LD      HL,(CPX_CUR)
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        EX      DE,HL
+        JR      CPX_NEXT
+
+  ; Patch 2026-09-07: count nonblank characters while folding case.  Formerly
+  ; a SPACE-only command reached the loader and printed a question mark.
+  ; Sharing this walk also avoids another pointer in the relocation table.
+
+; Saved command state survives a complete TPA overwrite. Cold entry ignores
+; uninitialized reserved bytes; every prompt/startup refreshes the snapshot.
+CCP_SNAPSHOT:
+        LD C,25
+        CALL BDOS
+        LD (004DH),A
+        LD E,0FFH
+        LD C,32
+        CALL BDOS
+        LD (004EH),A
+        CALL CCP_RPACK
+        LD A,1
+        LD (004FH),A
+        RET
+CCP_RESTART:
+        LD A,(STARTFLAG)
+        BIT 0,A
+        JR NZ,CCR_WARM
+        XOR A
+        LD (004FH),A
+        JR CCP_RPACK
+CCR_WARM:
+        LD A,(004FH)
+        OR A
+        JR Z,CCP_RPACK
+        XOR A
+        LD (004FH),A
+        LD A,(004DH)
+        LD E,A
+        LD C,14
+        CALL BDOS
+        LD A,(004EH)
+        LD E,A
+        LD C,32
+        CALL BDOS
+CCP_RPACK:
+        LD E,0FFH
+        LD C,32
+        CALL BDOS
+        ADD A,A
+        ADD A,A
+        ADD A,A
+        ADD A,A
+        PUSH AF
+        LD C,25
+        CALL BDOS
+        POP BC
+        OR B
+        LD (0004H),A
+        RET
+
+CCP_UPPER:                              ; retain spelling, fold dispatch copy
+        LD      C,0
+        LD      HL,CCP_DATA
+        LD      DE,CCP_RAW
+        LD      A,(CCP_COUNT)
+        LD      B,A
+
+CCP_UPLOOP:                             ; retain and uppercase next character
+        LD      A,(HL)
+        LD      (DE),A
+        INC     DE
+        CP      ' '
+        JR      Z,CCP_UPNEXT
+        INC     C
+        CP      'a'
+        JR      C,CCP_UPNEXT
+        CP      'z'+1
+        JR      NC,CCP_UPNEXT
+        AND     05FH
+        LD      (HL),A
+
+CCP_UPNEXT:                             ; advance uppercase scan
+        INC     HL
+        DJNZ    CCP_UPLOOP
+        LD      A,C
+        OR      A
+        RET
+
+; ================================================================================
+; =                           Transient Program Loader                           =
+; =                                                                              =
+; = Builds and loads .COM commands, handles qualified drive/user contexts,       =
+; = prepares the transient environment, and transfers control to the program.    =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Command Name and Program Loading
+; -------------------------------------------------------------------------------
+
+CCP_LOAD:                               ; load transient command
+        LD      HL,CCP_FCB
+        LD      B,36
+        XOR     A
+
+CCP_FCLR:                               ; clear transient-command FCB
+        LD      (HL),A
+        INC     HL
+        DJNZ    CCP_FCLR
+        LD      HL,CCP_FCB+1
+        LD      B,11
+        LD      A,' '
+
+CCP_FSPC:                               ; initialize FCB name fields
+        LD      (HL),A
+        INC     HL
+        DJNZ    CCP_FSPC
+        LD      HL,CCP_COM
+        LD      DE,CCP_FCB+9
+        LD      BC,3
+        LDIR
+        CALL    CCP_LQUAL
+        LD      A,(CCP_LREML)
+        OR      A
+        JP      Z,CCP_LFAIL
+        LD      B,A
+        LD      HL,(CCP_LPTR)
+        LD      DE,CCP_FCB+1
+        LD      C,0
+CCP_LNSCAN:
+        LD      A,(HL)
+        CP      ' '
+        JR      Z,CCP_LNFOUND
+        JP      C,CCP_LFAIL
+        CP      '.'
+        JP      Z,CCP_LFAIL
+        CP      ':'                     ; malformed qualifier cannot become a PATH name
+        JP      Z,CCP_LFAIL
+        INC     C
+        LD      A,C
+        CP      9
+        JP      NC,CCP_LFAIL
+        LD      A,(HL)
+        LD      (DE),A
+        INC     HL
+        INC     DE
+        DJNZ    CCP_LNSCAN
+CCP_LNFOUND:
+        LD      A,C
+        OR      A
+        JP      Z,CCP_LFAIL
+        LD      A,(CCP_QLEN)
+        ADD     A,C
+        LD      (CCP_CMDLEN),A
+        CALL    CCP_LOPEN
+        JP      Z,CCP_LFAIL
+        INC     A                       ; FF = configured location unavailable
+        LD      DE,CCP_NODRV
+        JP      Z,CCP_LREPORT
+        LD      A,(CCP_FCB+15)          ; no first record: never jump to stale TPA
+        OR      A
+        JP      NZ,CCP_LEOF
+        LD      DE,CCP_EMPTY
+        JP      CCP_LREPORT
+
+; Only unqualified transients reach the list. The cursor and remaining count
+; stay on the CCP stack across BDOS. Fixed entries are unique by contract.
+CCP_LOPEN:
+        LD      A,(CCP_FCB)
+        LD      HL,CCP_LUACT
+        OR      (HL)
+        JP      NZ,CCP_LOP              ; drive-only, user-only or full qualifier
+        LD      E,0FFH
+        LD      C,32
+        CALL    BDOS
+        LD      (CCP_LUSAV),A
+        LD      C,25
+        CALL    BDOS
+        INC     A
+        LD      (CCP_LDRV),A            ; caller drive in FCB numbering
+        LD      A,1
+        LD      (CCP_LUACT),A           ; arm before any temporary selection
+        CALL    CCP_LOP                ; unqualified FCB uses the caller DU
+        RET     NZ                     ; local match wins, including load failures
+        LD      HL,LY_PATH
+        LD      B,(HL)
+        INC     HL
+        LD      A,B
+        OR      A
+        JR      Z,CCP_LDEF
+        CP      PATHMAX+1
+        JR      C,CCP_LENT
+        XOR     A                       ; refuse an invalid live count; explicit PATH can reset
+        RET
+CCP_LDEF:
+        LD      HL,CCP_DEFP
+        LD      B,2
+CCP_LENT:
+        LD      D,(HL)                  ; drive 1..16, zero = current drive
+        INC     HL
+        LD      E,(HL)                  ; user 0..31, FF = current user
+        INC     HL
+        PUSH    HL
+        PUSH    BC
+        LD      A,D
+        OR      A
+        JR      NZ,CCP_LUSER
+        LD      A,(CCP_LDRV)
+        LD      D,A
+CCP_LUSER:
+        LD      A,E
+        INC     A
+        JR      NZ,CCP_LFIX
+        LD      A,(CCP_LUSAV)
+        LD      E,A
+CCP_LFIX:
+        LD      A,(CCP_LDRV)
+        CP      D
+        JR      NZ,CCP_LTRY
+        LD      A,(CCP_LUSAV)
+        CP      E
+        JR      Z,CCP_LNEXT              ; caller was already searched first
+CCP_LTRY:
+        LD      A,D
+        LD      (CCP_FCB),A
+        LD      C,32
+        CALL    BDOS
+        LD      HL,CCP_FCB+12           ; failed Open can modify FCB scratch
+        LD      B,24
+        XOR     A
+CCP_LACLR:
+        LD      (HL),A
+        INC     HL
+        DJNZ    CCP_LACLR
+        CALL    CCP_LOP
+        JR      NZ,CCP_LHIT
+        LD      A,(CCP_FCB)
+        OR      A
+        JR      Z,CCP_LNEXT
+        DEC     A
+        LD      C,A
+        CALL    LY_EXT+3                ; preserved-context login distinguishes bad drive
+        JR      Z,CCP_LNEXT
+        POP     BC
+        POP     HL
+        LD      A,0FFH
+        OR      A
+        RET
+CCP_LNEXT:
+        POP     BC
+        POP     HL
+        DJNZ    CCP_LENT
+        XOR     A
+        RET
+CCP_LHIT:
+        POP     BC
+        POP     HL
+        RET
+CCP_LOP:
+        LD      DE,CCP_FCB
+        LD      C,15
+        CALL    BDOS
+        INC     A
+        RET
+CCP_DEFP:
+        DB      0,0FFH,1,0              ; dynamic caller, A0
+CCP_LREPORT:
+MP16:
+        CALL PW_BASE+12
+        PUSH    DE
+        CALL    CCP_LURST
+        CALL    CS_CANCEL
+        POP     DE
+        LD      C,9
+        CALL    BDOS
+        OR      A                       ; error already reported
+        RET
+
+CCP_LEOF:                               ; finish transient filename parse
+        LD      A,(CCP_CMDLEN)
+        LD      E,A
+        LD      D,0
+        LD      HL,CCP_DATA
+        ADD     HL,DE
+        LD      A,(CCP_COUNT)
+        SUB     E
+        LD      B,A
+        CALL    CCP_MKTAIL
+        LD      HL,CCP_FCB
+        LD      DE,LY_FCB               ; protected module-reader FCB, idle during COM load
+        LD      BC,36
+        LDIR
+        LD      DE,LY_BUF               ; stage each record outside the full TPA
+        LD      C,26
+        CALL    BDOS
+        LD      E,0FFH
+        LD      C,32
+        CALL    BDOS                    ; retain actual lookup user, including A0 fallback
+        PUSH    AF
+        CALL    CCP_LURST               ; lifecycle observes the caller's DU state
+        ; Page 4 retains the command processor's packed user/drive state.
+        LD      E,0FFH
+        LD      C,32
+        CALL    BDOS
+        PUSH    AF                      ; protected handoff consumes original user
+        CALL    CPX_SHUTDOWN
+        POP     AF
+        LD      (CCP_LUSAV),A            ; protected abort recovery needs caller user
+        POP     DE                      ; D = lookup user saved before lifecycle callbacks
+        PUSH    AF
+        LD      E,D
+        LD      C,32
+        CALL    BDOS                    ; every extent must use the opened file's user
+        POP     AF
+        LD      HL,CCP_LUACT
+        LD      (HL),1                  ; cleared on EOF; WBOOT restores on I/O abort
+        LD A,(CCP_QLEN)
+        OR A
+        JR Z,CL_ENTRYDRIVE
+        LD A,(CCP_LDRV)
+        CP 0FFH
+        JR Z,CL_ENTRYDRIVE
+        DEC A
+        LD E,A
+        LD C,14
+        CALL BDOS
+CL_ENTRYDRIVE:
+        LD A,(CCP_LUSAV)
+        JP      LY_COMSTART
+
+CCP_LFAIL:                              ; report transient load failure
+        CALL    CCP_LURST
+        SCF
+        RET
+
+  ; Parse an optional DU qualifier on a transient command: A:NAME, 5:NAME, or
+  ; C3:NAME.  The drive is encoded in the loader FCB; a user selection is made
+  ; only while locating/reading the image and restored before execution.  Thus
+  ; B0>A:CPX LIST runs A0:CPX.COM but CPX.COM still observes B0 as its caller DU.
+
+; -------------------------------------------------------------------------------
+; Qualified Drive/User Handling
+; -------------------------------------------------------------------------------
+
+CCP_LQUAL:                              ; parse transient drive/user qualifier
+        LD      HL,CCP_DATA
+        LD      (CCP_LPTR),HL
+        LD      A,(CCP_COUNT)
+        LD      (CCP_LREML),A
+        XOR     A
+        LD      (CCP_QLEN),A
+        LD      (CCP_LUACT),A
+        DEC     A
+        LD      (CCP_LDRV),A
+        LD      A,(HL)
+        CP      ':'
+        JR      Z,FT_SKIP
+        CP      '.'
+        JR      NZ,FT_READY
+FT_SKIP:                               ; account for prefix without moving input
+        INC     HL
+        LD      (CCP_LPTR),HL
+        LD      A,(CCP_LREML)
+        DEC     A
+        LD      (CCP_LREML),A
+        LD      A,1
+        LD      (CCP_QLEN),A
+FT_READY:                              ; retain prefix in consumed command length
+        LD      A,(CCP_LREML)
+        CP      3
+        RET     C
+        LD      B,A
+        LD      A,(HL)
+        CP      'A'
+        JR      C,CCP_LQNUM
+        CP      'P'+1
+        RET     NC
+        SUB     'A'-1
+        LD      (CCP_LDRV),A
+        INC     HL
+        DEC     B
+        LD      A,(HL)
+        CP      ':'
+        JR      Z,CCP_LQCOL
+
+CCP_LQNUM:                              ; parse qualified user number
+        LD      A,(HL)
+        CP      '0'
+        RET     C
+        CP      '9'+1
+        RET     NC
+        SUB     '0'
+        LD      C,A
+        INC     HL
+        DEC     B
+        LD      A,(HL)
+        CP      '0'
+        JR      C,CCP_LQONE
+        CP      '9'+1
+        JR      NC,CCP_LQONE
+        LD      A,C
+        ADD     A,A
+        LD      D,A
+        ADD     A,A
+        ADD     A,A
+        ADD     A,D
+        LD      C,A
+        LD      A,(HL)
+        SUB     '0'
+        ADD     A,C
+        CP      32
+        RET     NC
+        LD      C,A
+        INC     HL
+        DEC     B
+
+CCP_LQONE:                              ; finish one-digit qualified user
+        LD      A,(HL)
+        CP      ':'
+        RET     NZ
+        LD      A,C
+        LD      (CCP_LUTRG),A
+        PUSH    HL
+        PUSH    BC
+        LD      E,0FFH
+        LD      C,32
+        CALL    BDOS
+        LD      (CCP_LUSAV),A
+        LD      A,(CCP_LUTRG)
+        LD      E,A
+        LD      C,32
+        CALL    BDOS
+        POP     BC
+        POP     HL
+        LD      A,1
+        LD      (CCP_LUACT),A
+
+CCP_LQCOL:                              ; accept transient qualifier colon
+        LD      A,(CCP_LDRV)
+        CP      0FFH
+        JR      Z,CCP_LQSTRP
+        LD      (CCP_FCB),A
+
+CCP_LQSTRP:                             ; strip qualifier from command line
+        INC     HL
+        DEC     B
+        LD      (CCP_LPTR),HL
+        LD      A,B
+        LD      (CCP_LREML),A
+        LD      A,(CCP_COUNT)
+        LD      HL,CCP_LREML
+        SUB     (HL)
+        LD      (CCP_QLEN),A
+        RET
+
+CCP_LURST:                              ; restore caller drive/user state
+        LD      A,(CCP_LUACT)
+        OR      A
+        RET     Z
+        XOR     A
+        LD      (CCP_LUACT),A
+        LD      A,(CCP_LUSAV)
+        LD      E,A
+        LD      C,32
+        JP      BDOS
+
+; ================================================================================
+; =                          File-Specification Parser                           =
+; =                                                                              =
+; = Parses CP/M file specifications into FCB form, including drive prefixes,     =
+; = filenames, extensions, and wildcard expansion.                               =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Parser Entry and FCB Initialization
+; -------------------------------------------------------------------------------
+
+CCP_PSKIP:                              ; skip spaces in command parser
+        LD      A,B
+        OR      A
+        RET     Z
+        LD      A,(HL)
+        CP      ' '
+        RET     NZ
+        INC     HL
+        DEC     B
+        JR      CCP_PSKIP
+
+  ; Build one ordinary space-padded 8.3 default FCB while leaving HL/B at the
+  ; following separator.
+
+CCP_PFCB:                               ; parse command token into FCB
+        PUSH    HL
+        PUSH    BC
+        PUSH    DE
+        XOR     A
+        LD      (DE),A
+        INC     DE
+        LD      B,11
+        LD      A,' '
+
+PFCLRL:                                 ; clear parsed FCB fields
+        LD      (DE),A
+        INC     DE
+        DJNZ    PFCLRL
+        POP     DE
+        POP     BC
+        POP     HL
+        PUSH    DE
+
+  ; Patch 2026-09-02: the original parser deliberately deferred drive prefixes,
+  ; causing an argument such as B: to become the filename "B:" on drive zero.
+  ; This compact A:..P: prefix recognizer occupies the final 21 bytes below the
+  ; fixed ED00h physical-sector buffer; CCP_STKTOP now ends exactly at ED00h.
+
+        LD      A,B
+        CP      2
+        JR      C,PFNODRV              ; no look-ahead past a one-character token
+        LD      A,(HL)
+        SUB     'A'-1
+        CP      17
+        JR      NC,PFNODRV
+        LD      C,A
+        INC     HL
+        LD      A,(HL)
+        DEC     HL
+        CP      ':'
+        JR      NZ,PFNODRV
+        LD      A,C
+        LD      (DE),A
+        INC     HL
+        INC     HL
+        DEC     B
+        DEC     B
+
+; -------------------------------------------------------------------------------
+; Filename Parsing
+; -------------------------------------------------------------------------------
+
+PFNODRV:                                ; parse filename without drive prefix
+        INC     DE
+        LD      C,8
+
+PFNAMEL:                                ; parse filename characters
+        LD      A,B
+        OR      A
+        JR      Z,PFDONE
+        LD      A,(HL)
+        CP      ' '
+        JR      Z,PFDONE
+        CP      '.'
+        JR      Z,PFDOT
+        CP      '*'
+        JR      Z,PFNSTAR
+        LD      (DE),A
+        INC     DE
+        INC     HL
+        DEC     B
+        DEC     C
+        JR      NZ,PFNAMEL
+        JR      PFSKPN
+PFNSTAR:                                ; expand wildcard filename
+        LD      A,'?'
+
+PFNSTLP:                                ; fill wildcard filename field
+        LD      (DE),A
+        INC     DE
+        DEC     C
+        JR      NZ,PFNSTLP
+
+PFSKPN:                                 ; skip excess filename characters
+        LD      A,B
+        OR      A
+        JR      Z,PFDONE
+        LD      A,(HL)
+        CP      ' '
+        JR      Z,PFDONE
+        INC     HL
+        DEC     B
+        CP      '.'
+        JR      NZ,PFSKPN
+        JR      PFEXT0
+
+; -------------------------------------------------------------------------------
+; Extension Parsing
+; -------------------------------------------------------------------------------
+
+PFDOT:                                  ; parse filename extension
+        INC     HL
+        DEC     B
+
+PFEXT0:                                 ; initialize extension parse
+        POP     DE
+        PUSH    DE
+        LD      A,E
+        ADD     A,9
+        LD      E,A
+        LD      C,3
+
+PFEXTL:                                 ; parse extension characters
+        LD      A,B
+        OR      A
+        JR      Z,PFDONE
+        LD      A,(HL)
+        CP      ' '
+        JR      Z,PFDONE
+        CP      '*'
+        JR      Z,PFESTAR
+        LD      (DE),A
+        INC     DE
+        INC     HL
+        DEC     B
+        DEC     C
+        JR      NZ,PFEXTL
+        JR      PFSKPE
+PFESTAR:                                ; expand wildcard extension
+        LD      A,'?'
+
+PFESTLP:                                ; fill wildcard extension field
+        LD      (DE),A
+        INC     DE
+        DEC     C
+        JR      NZ,PFESTLP
+
+PFSKPE:                                 ; skip excess extension characters
+        LD      A,B
+        OR      A
+        JR      Z,PFDONE
+        LD      A,(HL)
+        CP      ' '
+        JR      Z,PFDONE
+        INC     HL
+        DEC     B
+        JR      PFSKPE
+
+PFDONE:                                 ; finish FCB parse
+        POP     DE
+        RET
+
+; ================================================================================
+; =                         CCP Data and Working Storage                         =
+; =                                                                              =
+; = Defines command strings, messages, buffers, FCBs, working state,             =
+; = persistent interfaces, and stack storage used by the CCP.                    =
+; ================================================================================
+; -------------------------------------------------------------------------------
+; Command Strings and Keywords
+; -------------------------------------------------------------------------------
+
+CCP_PROMPT:                             ; prompt prefix string
+CCP_NEWLINE:
+        DB      13,10,'$'
+CCP_UNKNOWN:                            ; unknown-command message
+        DB      10,'?','$'
+CCP_EMPTY:     DB      13,10,'EMPTY PROGRAM',13,10,'$'
+CCP_NODRV:     DB      13,10,'DRIVE UNAVAILABLE',13,10,'$'
+CCP_COM:                                ; .COM extension text
+        DB      'COM'
+STBBASE:       DW      0               ; runtime BIOS jump-table base
+
+; -------------------------------------------------------------------------------
+; Messages
+; -------------------------------------------------------------------------------
+
+CCP_MADDR:     DB      13,10,'ADDRESS REQUIRED',13,10,'$' ; address-error message
+CCP_MGET:      DB      13,10,'GET filename OR GET address filename',13,10,'$' ; GET usage message
+CCP_MPOKE:     DB      13,10,'POKE address byte [byte ...]',13,10,'$' ; POKE usage message
+CCP_MPROTECT:  DB      13,10,'PROTECTED MEMORY',13,10,'$' ; protected-memory message
+CCP_MTOOBIG:   DB      13,10,'FILE WILL NOT FIT',13,10,'$' ; file-too-large message
+CCP_MNOFILE:   DB      13,10,'NO FILE',13,10,'$' ; file-not-found message
+CCP_MREAD:     DB      13,10,'READ ERROR',13,10,'$' ; read-error message
+CCP_MLOADED:   DB      13,10,'LOADED',13,10,'$' ; GET success message
+CCP_MPAGER:    DB      13,10,'< previous  > next  ^C quit $' ; PEEK pager prompt
+CCP_MSAVE:     DB      13,10,'? SAVE pages filename',13,10,'$' ; SAVE usage message
+CCP_MSPACE:    DB      13,10,'NO SPACE',13,10,'$' ; disk-full message
+
+; -------------------------------------------------------------------------------
+; Command and Editor Storage
+; -------------------------------------------------------------------------------
+
+; @ndr-ccp@
+
+CCP_EDCUR:                              ; logical editor cursor position
+        DB      0
+CCP_EDINS:                              ; editor insert-mode flag
+        DB      1
+CCP_EDCHR:                              ; editor character scratch byte
+        DB      0
+; Function 182 output bytes overlap the idle FCB. Queries run only at the
+; prompt or before command parsing, and the first 12 request bytes are fixed.
+CN_REQUEST: DB 1,20,0,0,'NDR ',1,0
+        DW 0
+CCP_FCB:                                ; CCP working FCB
+        REPT    36
+        DB      0
+        ENDM
+CLDPTR:                                 ; transient load pointer
+        DW      0100H
+
+; -------------------------------------------------------------------------------
+; Monitor Command State
+; -------------------------------------------------------------------------------
+
+CCP_TADDR:     DW      0100H            ; monitor target address
+CCP_APTR:      DW      0                ; argument pointer
+CCP_ALEN:      DB      0                ; argument length
+CCP_GRECS:     DW      0                ; GET record count
+CCP_GDMA:      DW      0100H            ; GET DMA address
+CCP_PLOW:      DW      0                ; PEEK lower bound
+CCP_PHIGH:     DW      0FFFFH           ; PEEK upper bound
+CCP_PPAGE:     DW      0100H            ; PEEK current page
+CCP_PPTR:      DW      0100H            ; PEEK display pointer
+CCP_PCNT:      DW      0                ; PEEK byte count
+CCP_PBOUND:    DB      0                ; PEEK bound flag
+CCP_PCOL:      DB      0                ; PEEK column counter
+CCP_PLEN:      DB      0                ; PEEK line length
+CCP_PROW:      DW      0100H            ; PEEK current row start
+CCP_SPAGES:    DB      0                ; SAVE page count
+CCP_SDMA:      DW      0100H            ; SAVE DMA address
+CCP_SRECS:     DW      0                ; SAVE record count
+CCP_DARGP:     DW      0                ; qualified-command argument pointer
+CCP_DLEN:      DB      0                ; qualified-command argument length
+
+; -------------------------------------------------------------------------------
+; Drive/User State
+; -------------------------------------------------------------------------------
+
+CCP_DSAVE:     DB      0                ; saved default drive
+CCP_USAVE:     DB      0                ; saved default user
+CCP_DTARG:     DB      0FFH             ; target drive
+CCP_UTARG:     DB      0FFH             ; target user
+CCP_DUACT:     DB      0                ; drive/user selection flags
+
+  ; CCP-only loader scratch occupies the otherwise unused compatibility-page
+  ; workspace below the default FCBs.  Using fixed page-zero bytes here also
+  ; avoids spending scarce relocation-directory entries on ephemeral state.
+
+CCP_CMDLEN     EQU     0041H
+CCP_QLEN       EQU     0042H
+CCP_LPTR       EQU     0043H
+CCP_LREML      EQU     0045H
+CCP_LUSAV      EQU     0046H
+CCP_LUTRG      EQU     0047H
+CCP_LUACT      EQU     0048H
+CCP_LDRV       EQU     0049H
+CCP_SUBACTIVE  EQU     004AH
+CCP_CPXNEW     EQU     004BH             ; prospective head from the reloader
+
+CPX_CUR:                                ; current CPX descriptor pointer
+        DW      0
+
+
+  ; Command execution owns its stack inside the reconstructible CCP allocation.
+
+; -------------------------------------------------------------------------------
+; Stack Storage
+; -------------------------------------------------------------------------------
+
+  ; Explicit bytes keep host and native links identical; DS fill is tool-specific.
+
+; @var-ccp@
+
+HF_MAIN: DW HPCAP+1-CCPBASE
+        DB 19
+        DW HP07+1-CCPBASE
+        DW HP11+1-CCPBASE
+        DW HP15+1-CCPBASE
+        DW HP16+1-CCPBASE
+        DW HP17+1-CCPBASE
+        DW HP18+1-CCPBASE
+        DW HP19+1-CCPBASE
+        DW HP21+1-CCPBASE
+        DW HP23+1-CCPBASE
+        DW HP25+1-CCPBASE
+        DW HP26+1-CCPBASE
+        DW HP27+1-CCPBASE
+        DW HP28+1-CCPBASE
+        DW HP29+1-CCPBASE
+        DW HP30+1-CCPBASE
+        DW HP31+2-CCPBASE
+        DW HP32+1-CCPBASE
+        DW HP34+1-CCPBASE
+        DW HP35+1-CCPBASE
+HF_WORK: DB 18
+        DW HP00+1-CCPBASE
+        DW HP01+1-CCPBASE
+        DW HP02+1-CCPBASE
+        DW HP03+1-CCPBASE
+        DW HP04+1-CCPBASE
+        DW HP05+1-CCPBASE
+        DW HP06+1-CCPBASE
+        DW HP08+1-CCPBASE
+        DW HP09+1-CCPBASE
+        DW HP10+1-CCPBASE
+        DW HP12+1-CCPBASE
+        DW HP13+1-CCPBASE
+        DW HP14+1-CCPBASE
+        DW HP20+1-CCPBASE
+        DW HP22+1-CCPBASE
+        DW HP24+1-CCPBASE
+        DW HP33+1-CCPBASE
+        DW HP36+1-CCPBASE
+
+MF_DESC: DW CCP_MCL-CCPBASE
+; @mcl-runtime-fixups@
+        DB 17
+        DW CN_LONG+1-CCPBASE
+        DW MP01+1-CCPBASE
+        DW MP02+1-CCPBASE
+        DW MP03+1-CCPBASE
+        DW MP04+1-CCPBASE
+        DW MP05+1-CCPBASE
+        DW MP06+1-CCPBASE
+        DW MP07+1-CCPBASE
+        DW MP08+1-CCPBASE
+        DW MP09+1-CCPBASE
+        DW MP10+1-CCPBASE
+        DW MP11+1-CCPBASE
+        DW MP12+1-CCPBASE
+        DW MP13+1-CCPBASE
+        DW MP14+1-CCPBASE
+        DW MP15+1-CCPBASE
+        DW MP16+1-CCPBASE
+CCP_BUFFER:                             ; command buffer base
+        DB      127
+CCP_COUNT:                              ; command-line length
+        DB      0
+CCP_DATA:                               ; command-line text
+        REPT    127
+        DB      0
+        ENDM
+; Original spelling for transient tails; dispatch and default FCBs use DATA.
+; POKE consumes folded DATA and returns directly to the prompt. The saved
+; spelling is dead after the core accepts it, so the staging areas can overlap.
+CCP_PBUF:
+CCP_RAW:
+        REPT    127
+        DB      0
+        ENDM
+
+CCP_MCL:
+; @mcl-runtime-workspace@
+
+V_HEAD: DB 0,0,0,0,0,0,0,0,0,0,0,0
+V_CAP: DW 0
+V_OWNER: DW 0
+V_FIRST: DW 0
+V_END: DW 0
+V_PREV: DW 0
+V_CUR: DW 0
+V_NAME: DW 0
+V_NEXT: DW 0
+V_SLOT: DW 0
+V_TOKEN: DW 0
+V_OUT: DW 0
+V_VALUE: DW 0
+V_PREFIX: DW 0
+V_SUFFIX: DW 0
+V_TAIL: DW 0
+V_USED: DW 0
+V_KLEN: DB 0
+V_FOUND: DB 0
+V_OLEN: DB 0
+V_DELETE: DB 0
+V_VLEN: DB 0
+V_KEY:
+        REPT 8
+        DB 0
+        ENDM
+V_EXPBUF:
+        REPT 127
+        DB 0
+        ENDM
+V_EDIT:
+        REPT 512
+        DB 0
+        ENDM
+
+CCP_STACK:                              ; CCP stack storage
+        REPT    128
+        DB      0
+        ENDM
+CCP_STKTOP:                             ; top of CCP stack
+
+        .DEPHASE
+        END

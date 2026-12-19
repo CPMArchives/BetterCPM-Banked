@@ -1,0 +1,337 @@
+04 MEMORY ARCHITECTURE
+
+1.3 planning correction: HISTORY.RSX was an implementation option, not a
+committed feature. HISTORY remains a PDS owner. The approved 1.3 scope in
+docs/engineering/1.3-IMPLEMENTATION-SCOPE.md supersedes old future directions.
+======================
+
+
+BETTERCP/M 1.0 RECONCILIATION NOTE
+----------------------------------
+
+Architecture Specifications 27 and 29 control the 1.0 ROM/RAM and PDS
+contracts. The 1.0 PDS is the fixed 192-byte HISTORY v1 object only. Broader
+allocator, NDR and search-path allocations described in this document are
+post-1.0 design. RSX/CPX profiles, registry state, disk state, startup state,
+stacks and workspaces remain with their natural owners. Final ROM addresses,
+stack sizes, overlays and protected boundary are implementation results. The
+default configuration retains at least 53 KiB usable TPA.
+
+BETTERCP/M 1.1 UNLOADED TPA
+---------------------------
+
+For the 1.1 minimum capacity and platform exceptions, see the section
+"Unloaded transient program area" in docs/engineering/1.1-ENGINEERING-SPECIFICATION.md.
+
+4.1 Memory Model
+4.2 Address-Space Organization
+4.3 Transient Program Area
+4.4 Resident System
+4.5 Compatibility-Visible Memory
+4.6 Memory Ownership and Use
+4.7 Future Memory Expansion
+
+4.1 MEMORY MODEL
+----------------
+
+The initial BetterCP/M implementation operates within the 16-bit
+address space of the Z80 and presents applications with a memory
+environment compatible with CP/M 2.2.
+
+The initial architecture assumes a single active address space.  The
+Command Environment, resident operating-system components, system
+data, and the currently executing transient program occupy portions
+of that address space according to the system memory layout.
+
+BetterCP/M shall preserve memory characteristics upon which compatible
+CP/M 2.2 software depends while remaining free to reorganize memory
+that is private to the operating system.
+
+The initial memory architecture does not require bank switching,
+memory protection, virtual memory, or multiple simultaneous program
+address spaces.
+
+Memory shall remain a constrained system resource.  Resident memory
+consumed by BetterCP/M directly reduces the memory available to
+transient programs and shall therefore be justified by an identified
+system requirement.
+
+
+4.2 ADDRESS-SPACE ORGANIZATION
+------------------------------
+
+The BetterCP/M address space is divided conceptually into regions
+serving different architectural purposes.
+
+These include:
+
+  * Compatibility-visible low memory.
+  * The Transient Program Area.
+  * Resident operating-system code and data.
+  * Hardware-dependent resident code and data.
+
+The precise boundaries and addresses of these regions are determined
+by the memory configuration of the implementation and by CP/M 2.2
+compatibility requirements.
+
+BetterCP/M shall not assume that every target system provides the
+same amount of usable memory.  Where practical, the organization of
+the resident system should permit the operating system to be located
+appropriately for the available memory while preserving the
+compatibility-visible relationships expected by CP/M software.
+
+Private implementation details within resident memory may differ
+from Digital Research CP/M.
+
+
+4.3 TRANSIENT PROGRAM AREA
+--------------------------
+
+The Transient Program Area, or TPA, is the portion of memory made
+available for execution of transient applications.
+
+BetterCP/M shall provide a TPA compatible with the CP/M 2.2 program
+execution model.
+
+Transient programs are loaded and executed within this area according
+to the compatibility-visible conventions defined by CP/M 2.2.
+
+The TPA should be made as large as reasonably possible.  Because
+resident operating-system growth reduces available TPA, memory cost
+shall be considered when evaluating new resident functionality.
+
+BetterCP/M shall not use TPA memory for persistent operating-system
+state when doing so would unnecessarily reduce the memory available
+to applications or create dependencies upon application memory.
+
+Temporary use of otherwise available memory may be permitted where
+its ownership and lifetime are explicitly defined and CP/M
+compatibility is preserved.
+
+Detailed program loading, entry, termination, and execution
+requirements are defined by the Program Execution Model.
+
+
+4.4 RESIDENT SYSTEM
+-------------------
+
+The resident system consists of BetterCP/M code and data that must
+remain available while a transient program is executing.
+
+Resident memory may contain:
+
+  * System-service code and data.
+  * Hardware-dependent code and data.
+  * Compatibility-visible operating-system structures.
+  * Persistent system state.
+  * Other code or data whose continued presence is required during
+    application execution.
+
+The Command Environment need not necessarily remain wholly resident
+while a transient program executes if part of its memory can safely
+be made available to the application and subsequently restored.
+
+Whether a component is architecturally part of the resident system
+shall be determined by its required lifetime and availability rather
+than by the organization of the original CP/M source.
+
+Resident components should be kept compact in order to preserve the
+largest practical TPA.
+
+BetterCP/M divides high memory into two fundamentally different resident
+classes.  From high to low, the intended 64K organization is:
+
+  FFFFh  Hardware-mapped or reserved memory
+         BIOS
+         BIOS buffers
+         Directory and filesystem services
+         BDOS core
+  LY_BDOS    Fixed core BDOS entry
+  LY_SYS+080h  Resident Extension Control Block
+  LY_SYS     BetterCP/M system gateway
+         Persistent Data Segment (PDS), growing downward
+         Installed RSXs, allocated downward
+  xxxxh  Dynamic CP/M compatibility gateway
+         CPXs, allocated downward
+         CCP, allocated downward
+         Transient Program Area
+  0100h  Transient program origin
+  0000h  Compatibility page
+
+The Persistent Data Segment (PDS) is a dedicated reserved RAM region, not
+merely a label for scattered variables that happen to survive warm boot. The diagram above places
+it immediately above the downward-growing RSX area. This placement is settled:
+existing PDS allocations stay at known addresses when RSXs are loaded or
+unloaded and the lower gateway/command environment moves or is reconstructed.
+It must remain outside the advertised TPA and reclaimable CPX/CCP storage.
+Addresses may differ between builds; publish the base and layout through a
+stable interface rather than requiring consumers to embed private addresses.
+
+For BetterCP/M 1.0 the PDS contains exactly one object: the fixed 192-byte
+built-in HISTORY v1 state specified by Architecture Specifications 18 and 29.
+The RSX committed profile belongs to the fixed extension subsystem; the CPX
+reconstruction profile belongs to fixed command/gateway state; the service
+registry is derived from active provider advertisements; disk state belongs to
+BIOS/BDOS and configuration owners. NDR/PATH and HISTORY.RSX are later-1.x
+designs. The PDS remains writable RAM in a ROM execution build.
+
+The fixed/protected region contains the immutable CP/M-compatible core,
+the PDS, and all currently installed RSXs. None of this
+memory is available to a transient program.  RSXs extend or intercept
+BDOS/system services and must remain callable while a transient program is
+executing.
+
+The command environment below the dynamic compatibility gateway contains
+CPXs and the CCP.  This region is reclaimable by transient programs and may
+be completely overwritten during execution.  CPXs extend command processing
+and are not required while a transient program runs.
+
+The jump at `0005h` targets the dynamic CP/M compatibility gateway.  Its
+operand at `0006h..0007h` therefore advertises the true exclusive TPA ceiling
+expected by historical CP/M software.  The gateway always occupies the
+lowest protected resident address and dispatches through the installed RSX
+chain before reaching the fixed BDOS core at LY_BDOS.
+
+"Fixed" means fixed during a running configuration, not an architectural
+promise of particular private addresses or a fixed offset between components.
+The current default RAM layout uses D5C4h for the system gateway (LY_SYS)
+and D6BCh for the BDOS core (LY_BDOS), with its no-RSX compatibility gateway
+at D501h (LY_HIST-3). src/system/layout.inc defines these build addresses;
+application and module BDOS calls use 0005h. These private addresses may
+change between builds or profiles. The emitted layout for the selected build,
+not an older packed-map example, determines its actual placement.
+
+Installed RSXs are dynamically loadable and unloadable, but remain protected
+for as long as they are installed.  Changing the active RSX set recalculates
+the protected boundary, reconstructs the RSX layout, moves the dynamic
+gateway, updates page zero and the Extension Control Block, and reconstructs
+the CPXs and CCP beneath it. Loading an RSX, unloading an RSX, and compacting the chain invoke this same
+resident-layout transaction. General PDS growth is post-1.0 architecture and
+is not a 1.0 reconstruction operation. The Extension Architecture defines the reconstruction and
+module-state contract used by every such operation.
+
+The saved RSX profile contains the cold-boot defaults maintained by CONFIG.
+The active RSX chain is the set currently installed.  A runtime change does
+not alter the saved profile unless explicitly saved.
+
+CPXs are dynamically loadable and unloadable command-processor extensions.
+Fixed command/gateway state holds the active CPX reconstruction table
+describing the ordered CPX set currently in effect. This table describes what
+to load, not the modules' temporary runtime addresses.  Runtime addresses are
+calculated during reconstruction and published through the Extension Control
+Block where necessary.
+
+The saved CPX profile contains the cold-boot defaults maintained by CONFIG.
+Cold boot initializes the active CPX reconstruction table from that profile.
+The runtime CPX chain is the actual, overlayable code loaded below the
+dynamic gateway.
+
+Warm boot preserves the fixed core, PDS, installed RSXs, and the
+dynamic gateway.  It reloads the active CPX set from the reconstruction
+table, reloads the CCP beneath the CPXs, rebuilds the CPX chain, and transfers
+control to the CCP.  WBOOT therefore restores the command environment, not
+merely the CCP.
+
+Cold boot initializes the PDS, reconstructs the saved RSX profile,
+establishes the dynamic compatibility gateway, initializes the active CPX
+reconstruction table from the saved CPX profile, and loads the CPXs and CCP.
+
+The active addresses are recorded in a fixed, versioned Extension Control
+Block at LY_PDSD (LY_SYS+080h), D644h in the current default RAM layout.
+The versioned discovery contract, not a hard-coded descriptor or CCP address,
+is the source of truth for the active RSX head, CPX head, region boundaries,
+CCP base and size, TPA ceiling, and configuration generation. Stable gateways
+consult the descriptor; movable components must not treat its current address
+or their own current addresses as permanent ABI values.
+
+The packed Model 4 build reserves `D504h..D5C3h` as the fixed 192-byte 1.0 PDS,
+including ten history-control/working bytes and 182 packed command-record
+bytes. Built-in command history is its only 1.0 owner. WBOOT preserves this
+region while reconstructing the ordered CPX chain from fixed gateway state and
+then reloading the CCP. Architecture Specifications 18 and 29 define the
+bounded contract; a general allocator and HISTORY.RSX are later 1.x work.
+
+
+4.5 COMPATIBILITY-VISIBLE MEMORY
+--------------------------------
+
+Some locations and structures within the CP/M memory environment are
+visible to applications and therefore form part of the compatibility
+boundary.
+
+BetterCP/M shall preserve memory locations, entry points, vectors,
+control structures, conventions, and initial values upon which
+CP/M 2.2-compatible software is entitled or in practice required to
+depend.
+
+Compatibility-visible memory shall be distinguished from
+implementation-private operating-system memory.
+
+An address or structure shall not be considered private merely
+because applications normally access the associated function through
+a higher-level interface.  Existing software may inspect, modify, or
+invoke portions of the CP/M memory environment directly.
+
+Conversely, BetterCP/M need not preserve the internal placement or
+representation of operating-system data that cannot be observed by
+compatible software.
+
+The precise set of compatibility-visible memory locations and their
+required semantics shall be established through compatibility
+investigation and documented by the Compatibility Architecture and
+supporting engineering specifications.
+
+
+4.6 MEMORY OWNERSHIP AND USE
+----------------------------
+
+Every region of memory used by BetterCP/M shall have a defined owner,
+purpose, and lifetime.
+
+Memory belonging to a transient application may be modified by that
+application except where particular locations are reserved by the
+CP/M execution environment.
+
+Resident operating-system memory shall not be treated as application
+workspace unless an interface or compatibility convention explicitly
+permits such use.
+
+Operating-system components should avoid depending directly upon the
+private memory of another component.  Shared data shall have defined
+ownership and defined rules governing access and modification.
+
+Temporary memory use shall not leave persistent system state dependent
+upon data whose lifetime has ended.
+
+These rules are intended primarily to make memory relationships
+explicit and comprehensible.  They do not require hardware memory
+protection, which is not part of the initial BetterCP/M architecture.
+
+
+4.7 FUTURE MEMORY EXPANSION
+---------------------------
+
+The initial BetterCP/M memory architecture is limited to the ordinary
+Z80 address space and does not require bank-switched memory.
+
+Future versions may investigate bank switching or other mechanisms
+for making additional physical memory available to BetterCP/M.
+
+The initial architecture shall not reserve memory, add indirection,
+or introduce bank-management mechanisms solely in anticipation of
+such development.
+
+Where an architectural choice can avoid unnecessarily assuming that
+all future system code, data, and applications must permanently share
+one physical 64K memory space without imposing significant cost on
+the initial implementation, the less restrictive choice should be
+preferred.
+
+Any future memory-expansion architecture must define how additional
+memory interacts with the CP/M-compatible address space.  Existing
+applications shall continue to see the memory environment required by
+the applicable compatibility specification unless an explicitly
+different execution environment is selected.
+
+Bank-switched memory remains a deferred design possibility rather
+than a requirement of the initial BetterCP/M implementation.

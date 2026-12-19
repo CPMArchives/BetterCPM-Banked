@@ -1,0 +1,428 @@
+; Stage 5B cpmsim dialogue. The raw loader runs before configuration
+; or reloads us on failure. READ is in the original or restored sector zero.
+        ASEG
+        ORG RECBASE
+        INCLUDE startup-events.inc
+        EX AF,AF'
+        JR NZ,ENTER                 ; never auto-retry a failed handoff
+        OR A                       ; A=1 on deliberate menu restart
+        CALL Z,LGINIT
+        LD HL,HINT
+        CALL SAY
+; cpmsim seconds register. Count changes, independent of BCD or decimal.
+; Bound polling even if the clock stops. No timer interrupts are enabled.
+        XOR A
+        OUT (25),A
+        IN A,(26)
+        LD C,A
+        LD B,2
+        LD DE,08000H
+WAITKEY:
+        CALL PL_CONST
+        JR Z,TICK
+        IN A,(1)
+        CP 13
+        JR Z,AUTO
+        CP 3
+        JR Z,ENTER
+        CP 27
+        JR Z,ENTER
+        AND 0DFH
+        CP 'R'
+        JR Z,ENTER
+TICK:   IN A,(26)
+        CP C
+        JR Z,LIMIT
+        LD C,A
+        DEC B
+        JR Z,AUTO
+LIMIT:  DEC DE
+        LD A,D
+        OR E
+        JR NZ,WAITKEY
+AUTO:   XOR A                       ; 0 auto, B boot, M minimal, V verify
+        JR CHECK
+ENTER:  LD HL,TITLE
+        CALL SAY
+PROMPT: LD HL,MENU
+        CALL SAY
+        IF HASANSI EQ 1
+        LD A,(NOANSI)
+        OR A
+        LD HL,ANSON
+        JR Z,SETTING
+        LD HL,ANSOFF
+SETTING: CALL SAY
+        ENDIF
+        CALL PL_CONIN
+        AND 0DFH
+        IF HASANSI EQ 1
+        CP 'S'
+        JR NZ,NEXTKEY
+        LD A,(NOANSI)
+        XOR 1
+        LD (NOANSI),A
+        JP PROMPT
+NEXTKEY:
+        ENDIF
+        CP 'H'
+        JP Z,HALTCPU
+; Page zero still contains the original loader. Restart rereads the dialogue.
+        CP 'R'
+        JR NZ,ASKLOG
+        LD A,EVRESET
+        CALL LGADD
+        XOR A
+        LD A,1
+        JP RELOAD
+ASKLOG: CP 'L'
+        JR NZ,ASKBOOT
+        LD A,13
+        OUT (1),A
+        LD A,10
+        OUT (1),A
+        CALL LGSHOW
+        JP PROMPT
+ASKBOOT: CP 'M'
+        JR Z,CHECK
+        CP 'B'
+        JR Z,CHECK
+        CP 'V'
+        JR NZ,PROMPT
+CHECK:  LD (ACTION),A
+        CP 'V'
+        JR Z,TESTING
+        CP 'M'
+        LD A,EVMIN
+        JR Z,BEGIN
+        LD A,EVBOOT
+        JR BEGIN
+TESTING: LD A,EVTEST
+BEGIN:  CALL LGADD
+        CALL PROFILE
+        JP NZ,ERROR
+        LD HL,UNIT
+        LD A,(STAGE+7)
+        ADD A,'0'
+        LD (NUMBER),A
+        CALL REPORT
+; BCST supplies only the optional command in this profile. Minimal
+; startup still requires the installation, NDR, CCP and core.
+        LD A,(ACTION)
+        CP 'M'
+        LD HL,SKIPPED
+        JR Z,SHOW
+        LD DE,BCSTPOS
+        LD HL,STAGE
+        LD B,2
+        CALL READ
+        LD B,EVSTART
+        LD HL,STARTERR
+        JP NZ,ERROR
+        LD IX,STAGE
+        CALL PC_VALIDATE
+        LD B,EVSTART
+        LD HL,STARTERR
+        JP NZ,ERROR
+        LD A,(STAGE+8)
+        OR A
+        LD HL,DISABLED
+        JR Z,SHOW
+        LD HL,ENABLED
+SHOW:   CALL REPORT
+        LD IX,SPANS
+AGAIN:  LD D,(IX+1)
+        LD E,(IX+0)
+        LD B,(IX+2)
+        LD HL,STAGE
+        CALL READ
+        JR NZ,FAILED
+        LD DE,STAGE
+        LD B,(IX+2)
+        LD C,0
+        SRL B
+        RR C
+        LD HL,0FFFFH
+        CALL CRC16
+        LD D,(IX+4)
+        LD E,(IX+3)
+        OR A
+        SBC HL,DE
+        JR NZ,FAILED
+        LD DE,8
+        ADD IX,DE
+        LD A,(IX+2)
+        OR A
+        JR NZ,AGAIN
+        IF SEPMAP EQ 1
+; The checked core contains a vacant mapper slot. Fill it last, before
+; committing any boot choice. Every verify, boot and minimal attempt
+; must use the bytes just read, even after an earlier successful verify.
+        CALL MAPCHECK
+        LD B,EVMAP
+        LD HL,MAPERR
+        JP NZ,ERROR
+        ENDIF
+; @saved@
+        LD HL,MAPIMAGE             ; CCP later reuses the checked staging bytes
+        LD DE,LOADMAP
+        LD BC,MAPSIZE
+        LDIR
+        LD A,(ACTION)
+        CP 'M'
+        JR NZ,USEMAP
+        LD HL,DEFAULTS
+        CALL REPORT
+        JR MAPOK
+USEMAP: CALL LOADMAP
+        LD B,EVINST
+        LD HL,MAPFAIL
+        JP NZ,ERROR
+MAPOK:
+        IF HASFDF EQ 1
+        ; The bootstrap volume is native CCS. Withhold only data volumes
+        ; that require a missing mapping service. Recheck on every attempt.
+        CALL FDFCHECK
+        JR Z,DRIVESOK
+        LD A,4
+        LD (DEGRADED),A
+        LD HL,ROUTES
+        LD B,16
+FILTER: LD A,(HL)
+        CP 255
+        JR Z,KEEPSLOT
+        PUSH HL
+        PUSH BC
+        CALL FINDDPH
+        LD DE,16+19
+        ADD HL,DE
+        LD A,(HL)
+        AND 15
+        LD DE,52-19
+        ADD HL,DE
+        OR (HL)
+        POP BC
+        POP HL
+        JR Z,KEEPSLOT
+        LD (HL),255
+KEEPSLOT:
+        INC HL
+        DJNZ FILTER
+        LD A,EVFDF
+        CALL LGADD
+        LD A,EVFDF
+        CALL LGLINE
+DRIVESOK:
+        ENDIF
+        LD A,EVPASS
+; @fixed@
+        IF HASFDF EQ 1
+        CALL FDFCHECK
+        LD B,EVFDF
+        LD HL,FDFERR
+        JP NZ,ERROR
+        ENDIF
+        LD A,EVPASS
+; @end-saved@
+        CALL LGADD
+        LD HL,OK
+        CALL REPORT
+        CALL STACK
+        IF PAUSE EQ 1
+        ; Test image only. Let the harness change removable media after
+        ; verification but before the core loads the NDR or CCP.
+        LD A,'~'
+        OUT (1),A
+        CALL PL_CONIN
+        ENDIF
+        LD A,(ACTION)
+        OR A
+        JP Z,STAGE
+        CP 'V'
+        JP Z,PROMPT
+; Each core read restores zero handoff bytes. The menu choice survives
+; verification and preflight errors, but reloading the dialogue clears it.
+        IF HASANSI EQ 1
+        LD HL,NOANSI
+        LD B,(HL)
+        LD HL,SKIPMON
+        LD (HL),B
+        ENDIF
+        CP 'M'
+        JR NZ,LAUNCH
+        LD (SKIPCMD),A
+LAUNCH: LD A,13
+        OUT (1),A
+        LD A,10
+        OUT (1),A
+        JP STAGE
+
+FAILED: LD L,(IX+5)
+        LD H,(IX+6)
+        LD B,(IX+7)
+ERROR:  PUSH HL
+        LD A,B
+        CALL LGADD
+        POP HL
+        LD A,(ACTION)
+        OR A
+        JR NZ,REASON
+        PUSH HL
+        LD HL,TITLE
+        CALL SAY
+        POP HL
+        LD A,'V'
+        LD (ACTION),A
+REASON: CALL SAY
+        LD HL,FAILMSG
+        CALL SAY
+        CALL STACK
+        JP PROMPT
+
+; Reuse the cold installer's read and validation only. No live tables
+; are changed. The real installer repeats its checks on a normal boot.
+PROFILE:
+        INCLUDE check-install.inc
+        XOR A
+        RET
+INVALID:
+        LD B,EVINST
+        LD HL,INSTALLERR
+        LD A,1
+        OR A
+        RET
+        INCLUDE match.inc
+MAPID:
+        INCLUDE map.inc
+        INCLUDE command-record.inc
+        INCLUDE sum.inc
+        INCLUDE input.inc
+
+REPORT: LD A,(ACTION)
+        OR A
+        RET Z
+SAY:    LD A,(HL)
+        OR A
+        RET Z
+        OUT (1),A
+        INC HL
+        JR SAY
+
+; Count touched stack bytes in hex. Guard the lowest eight bytes.
+STACK:  LD HL,RECBASE-RECSTACK
+        LD B,RECSTACK
+SCAN:   LD A,(HL)
+        CP 05AH
+        JR NZ,USED
+        INC HL
+        DJNZ SCAN
+USED:   LD A,B
+        CP RECSTACK-7
+        JP NC,FAIL
+        LD A,(ACTION)
+        OR A
+        RET Z
+        LD HL,STACKMSG
+        CALL SAY
+        LD A,B
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL DIGIT
+        LD A,B
+DIGIT:  AND 15
+        ADD A,'0'
+        CP '9'+1
+        JR C,EMIT
+        ADD A,7
+EMIT:   OUT (1),A
+        RET
+HALTCPU:
+        LD A,0AAH
+        OUT (160),A
+        LD A,080H
+        OUT (160),A
+        HALT
+
+; Raw position, record count, CRC, error. Core must be last because
+; every candidate is staged at the same address. Zero count terminates.
+SPANS:  DW NDRPOS
+        DB NDRCOUNT
+        DW NDRCRC,NDRERR
+        DB EVNDR
+        DW CCPPOS
+        DB CCPCOUNT
+        DW CCPCRC,CCPERR
+        DB EVCCP
+        DW 2
+        DB CORECOUNT
+        DW CORECRC,COREERR
+        DB EVCORE
+        DB 0,0,0
+ACTION: DB 0
+HINT:   DB 13,10,'R: recovery  Enter: boot',13,10,0
+TITLE:  DB 'BetterCP/M recovery',13,10,0
+MENU:   DB 13,10,'[V]erify [B]oot [M]inimal [L]og [R]estart [H]alt '
+        IF HASANSI EQ 1
+        DB '[S] ANSI=',0
+ANSON:  DB 'on > ',0
+ANSOFF: DB 'off > ',0
+NOANSI: DB 0
+        ELSE
+        DB '> ',0
+        ENDIF
+UNIT:   DB 'B: unit '
+NUMBER: DB '0',13,10,0
+ENABLED: DB 'Startup enabled',13,10,0
+DISABLED: DB 'Startup disabled',13,10,0
+; @saved@
+DEFAULTS: DB 'Using installed drive defaults',13,10,0
+MAPFAIL: DB 'Saved drive map (M for defaults)',0
+OK:     DB 'Checks passed',13,10,0
+; @fixed@
+OK:     DB 'Checks passed',13,10,0
+; @end-saved@
+INSTALLERR: DB 'Installation',0
+STARTERR: DB 'Startup',0
+NDRERR: DB 'NDR',0
+CCPERR: DB 'CCP',0
+COREERR: DB 'Core',0
+FAILMSG: DB ' failed',13,10,0
+SKIPPED: DB 'Startup skipped',13,10,0
+STACKMSG: DB 'Stack (hex) ',0
+        IF SEPMAP EQ 1
+MAPCHECK:
+        LD DE,MAPPOS
+        LD HL,MAPBASE
+        LD B,MAPLEN/128
+        CALL READ
+        RET NZ
+        LD DE,MAPBASE
+        LD BC,MAPLEN
+        LD HL,0FFFFH
+        CALL CRC16
+        LD DE,MAPCRC
+        OR A
+        SBC HL,DE
+        RET NZ
+; Only the matched CCS binary is supported. Query its public descriptor
+; and validate the pointer before comparing the linked table addresses.
+        LD B,0
+        CALL MAPBASE
+        LD DE,MAPINFO
+        OR A
+        SBC HL,DE
+        RET NZ
+        LD HL,MAPINFO
+        LD DE,MAPDESC
+        LD B,16
+        JP MATCH
+MAPDESC: DB 'BDCF',5,4,4,64
+        DW MAPPHYS,MAPTABLE,0,0
+MAPERR: DB 'Mapper',0
+        ENDIF
+        IF HASFDF EQ 1
+FDFERR: DB 'Required FDF',0
+        ENDIF
+        END
