@@ -8,24 +8,22 @@ def splice(src, start, end, body):
 
 
 def bind(name, src):
-    read = 'LD A,(0FFE0H)\n        SUB 089H'
+    read = 'CALL 0FDF5H'
     if name in ("bdos","recovery-boot","system","recovery"):
         src=src.replace("        LD A,0AAH\n        OUT (160),A\n        LD A,080H\n        OUT (160),A","        DI")
     if name == 'console':
         src = src.replace('cpmsim commands', 'HBIOS study').replace('A0:EXIT halts cpmsim.', 'A0 only. BASIC.')
     if name == 'gates':
         src = src.replace('IN A,(MMU)', read).replace('OUT (MMU),A', '''PUSH AF
-        ADD A,089H
-        CALL 0FFF3H
+        CALL 0FDFBH
         POP AF''')
     if name == 'bridge':
         src = src.replace('OUT (21),A', '''LD SP,0FDF0H
-        ADD A,089H
-        CALL 0FFF3H''')
+        CALL 0FDFBH''')
     if name == 'system':
         src = splice(src, '        OUT (23),A', '        LD HL,03000H', '''        CALL WARMKIT
-        LD A,(0FFE0H)
-        CP 089H
+        CALL 0FDF5H
+        OR A
         JP NZ,FAIL''')
     if name in ('manager', 'recovery-return'):
         src = src.replace('IN A,(21)', read)

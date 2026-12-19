@@ -156,8 +156,9 @@ unmodified applications under Banked remains unproven.
 and two 4 KiB consoles require at least 71,958 bytes before allocator
 overhead or scrollback. Budget at least three additional 32 KiB banks
 with packing for that design. The measured switch code, frame, transfer
-window and temporary pushes total 297 bytes against 148 bytes free in
-HBIOS common RAM. Test reuse of the idle transfer window and move saved
+window and temporary pushes total 297 bytes. The study baseline had 148
+bytes free in common RAM. The [HBIOS bank discovery build](BANKED-HBIOS-62K.md#varying-the-hbios-application-pool)
+has 171 bytes free and a tested seven-bank profile for the next experiment. Test reuse of the idle transfer window and move saved
 state into private RAM. Measure peak stack use with the real gateway.
 
 **Next experiments, in order**

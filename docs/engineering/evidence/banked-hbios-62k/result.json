@@ -22,7 +22,7 @@
     [
       1,
       "stat mem",
-      "RAM banks: 16 x 32 KiB = 512 KiB total +HBIOS application banks: 3[\\s\\S]*63488 bytes[\\s\\S]*FE00-FFFF +512 +HBIOS proxy"
+      "RAM banks: 16 x 32 KiB = 512 KiB total +HBIOS application banks: 3\\b[\\s\\S]*63488 bytes[\\s\\S]*FE00-FFFF +512 +HBIOS proxy"
     ],
     [
       1,
@@ -67,7 +67,7 @@
     [
       2,
       "stat mem",
-      "RAM banks: 16 x 32 KiB = 512 KiB total +HBIOS application banks: 3[\\s\\S]*63488 bytes[\\s\\S]*FE00-FFFF +512 +HBIOS proxy"
+      "RAM banks: 16 x 32 KiB = 512 KiB total +HBIOS application banks: 3\\b[\\s\\S]*63488 bytes[\\s\\S]*FE00-FFFF +512 +HBIOS proxy"
     ],
     [
       2,
@@ -91,9 +91,9 @@
     ]
   ],
   "common": 63744,
-  "bound": 64844,
-  "free": 148,
-  "image": "61eec7cb91c6fd91b336693b924afaa06128198ea128d2dceb0788d84d727174",
+  "bound": 64810,
+  "free": 171,
+  "image": "1e241a4606a735b2cbb82cb54a998e14c3d328f39bea053bd35be34093b02879",
   "rom": "4b11402a29fad22de304775b7c415eb6a74600df06bd57828b9931a7e9693258",
   "simulator": "ef364369012ee2a6f2bfb685c4249da120bb52d30ad5feb9cee235c882dc4474",
   "big": "051ae79510fed14869b62665be8520165eeccd819002e860781f4e66fd4501e5",
@@ -104,7 +104,21 @@
     ],
     "rom": "d05ce96c8d36dcf3b599a6c36c2b698c56198a7d54708f2d64e856b4f6bbd5cb",
     "simulator": "b81143060845619b3794d70f3bd1ac1d064b714643d62725336b829d68e5300f",
-    "image": "b2d92922019ad555c308e43f3589d099865357a01fc4d32c72a084a9835e9fa3",
-    "matched_checks": 17
+    "image": "b6c147c6152a82853984be3cd552bb2148a81e6d7e82e93bbec89d8da09e6b42",
+    "matched_checks": 17,
+    "alternate_profiles": {
+      "2": {
+        "rom": "f42c5a669d47540a1c6de6550bfd10b35784248c811c31b62ece811470218a1c",
+        "first_bank": 138,
+        "refused": true,
+        "checks": 0
+      },
+      "7": {
+        "rom": "a19b1fa0c9bb3a7326ec08a5085cf3a7eee56eb57951ae84837fc1b69f5a7f9e",
+        "first_bank": 133,
+        "refused": false,
+        "checks": 17
+      }
+    }
   }
 }

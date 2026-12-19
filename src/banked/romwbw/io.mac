@@ -128,7 +128,9 @@ DOIO:   LD (BUFFER),DE
         LD C,A
         LD A,(CMD)
         LD B,A
-        LD DE,08901H
+        LD A,(0FFE0H)           ; DMA belongs to the current private bank
+        LD D,A
+        LD E,1
         LD HL,(BUFFER)
         CALL FW
         OR A
