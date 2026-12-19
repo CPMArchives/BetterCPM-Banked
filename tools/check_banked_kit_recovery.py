@@ -36,13 +36,13 @@ class Recovery:
             prompt = b'\rB31> _ \rB31> '
             reply = x(b'M', prompt)
             check(b'Startup skipped' in reply and b'Using installed drive defaults' in reply
-                  and b'E: utilities' not in reply, reply[-200:])
+                  and b'B: utilities' not in reply, reply[-200:])
             check(b'Active drives' in x(b'B0:CONFIG /SHOW\r', prompt), 'minimal CONFIG')
         else:
             x(b'R', rc.HINT)
             x(b'R', menu)
             prompt = ROW(b'B31> _ ')+ROW(b'B31> ') if self.ansi else b'\rB31> _ \rB31> '
-            label = b'Banked 1.0.2   E: utilities'
+            label = b'Banked 1.0.3   B: utilities'
             check((ROW(label) if self.ansi else label) in x(b'B', prompt), 'normal startup')
         x(b'exit\r', b'System halted', b'System halted')
 

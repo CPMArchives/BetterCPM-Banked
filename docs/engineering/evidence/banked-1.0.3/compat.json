@@ -1,0 +1,1090 @@
+{
+  "baseline": {
+    "absent": {
+      "8000": {
+        "binary": "e62a67529cbef91d7177028668644882c8d1ea4ec753894880f71c16a3b3f922",
+        "boot": "44303b779d46d4cdca80f02ef8e40ce51ec4caee1666b21fb158be714a9ada25",
+        "cases": {
+          "0424": "0424  P  R  Function 27 returned current scratch-disk ALV",
+          "0425": "0425  P  R  DPB-derived ALV length and bits matched blank disk",
+          "0426": "0426  P  R  AL0/AL1 matched reserved ALV directory bits",
+          "0427": "0427  P  R  One-record block set then cleared its ALV bit",
+          "0431": "0431  P  R  Decoded valid 15-byte DPBs for both drives",
+          "0432": "0432  P  R  Both configured DPBs valid; sharing accepted",
+          "0433": "0433  F  R  Returning oracle check failed",
+          "0449": "0449  F  R  Returning oracle check failed",
+          "0450": "0450  P  R  SELDSK accepted scratch and rejected absent drive",
+          "0453": "0453  F  R  Returning oracle check failed",
+          "0454": "0454  F  R  Returning oracle check failed",
+          "0456": "0456  F  R  Returning oracle check failed",
+          "0458": "0458  F  R  Returning oracle check failed",
+          "0468": "0468  P  R  CONST reported empty/ready/ready/empty without consume",
+          "0469": "0469  P  R  CONIN returned the controlled zero-parity K byte"
+        },
+        "context": {
+          "bdos_mask": 0,
+          "control_reads": 1,
+          "direct_mask": 127,
+          "dpb": "same pointer, OFF refreshed",
+          "explicit": "E",
+          "inherited": "rejected",
+          "probe": "8caf1dca2cbb3f58fa21c8acfc73c82f0c727ca86985cc5c8a00de001e9f4838",
+          "selection_commands": 0,
+          "trace": "c3a18e392a7e46c14fec0f8b46c0f94c3bc83ea50b0bc6540e186fe44f26c6e4"
+        },
+        "isolated_0450": "106f6855afb5f6917af0f1614681361549a2c657f93d0446dfca8d7daca7fbc1",
+        "save": "b4dcb6a8ed23579eed76d5d57e592fcd76eb26630e5c6d3094a6613dba3da9e5",
+        "saved": "e4cfde745c6e3300c04a765894e11c948fe1f75bdf914a3965837bef0e5d75ca",
+        "trace": "dab5525acbb36aad54f9da0c004a3adac7aa190596fc6b9dc2cf631e04f8e598",
+        "unexpected_write": null
+      },
+      "C000": {
+        "binary": "e62a67529cbef91d7177028668644882c8d1ea4ec753894880f71c16a3b3f922",
+        "boot": "447f7dcdf658b3070a9d80134d1898b17889f876b4639b24654b7d359c8115ab",
+        "cases": {
+          "0424": "0424  P  R  Function 27 returned current scratch-disk ALV",
+          "0425": "0425  P  R  DPB-derived ALV length and bits matched blank disk",
+          "0426": "0426  P  R  AL0/AL1 matched reserved ALV directory bits",
+          "0427": "0427  P  R  One-record block set then cleared its ALV bit",
+          "0431": "0431  P  R  Decoded valid 15-byte DPBs for both drives",
+          "0432": "0432  P  R  Both configured DPBs valid; sharing accepted",
+          "0433": "0433  F  R  Returning oracle check failed",
+          "0449": "0449  F  R  Returning oracle check failed",
+          "0450": "0450  P  R  SELDSK accepted scratch and rejected absent drive",
+          "0453": "0453  F  R  Returning oracle check failed",
+          "0454": "0454  F  R  Returning oracle check failed",
+          "0456": "0456  F  R  Returning oracle check failed",
+          "0458": "0458  F  R  Returning oracle check failed",
+          "0468": "0468  P  R  CONST reported empty/ready/ready/empty without consume",
+          "0469": "0469  P  R  CONIN returned the controlled zero-parity K byte"
+        },
+        "context": {
+          "bdos_mask": 0,
+          "control_reads": 1,
+          "direct_mask": 127,
+          "dpb": "same pointer, OFF refreshed",
+          "explicit": "E",
+          "inherited": "rejected",
+          "probe": "8caf1dca2cbb3f58fa21c8acfc73c82f0c727ca86985cc5c8a00de001e9f4838",
+          "selection_commands": 0,
+          "trace": "c3a18e392a7e46c14fec0f8b46c0f94c3bc83ea50b0bc6540e186fe44f26c6e4"
+        },
+        "isolated_0450": "106f6855afb5f6917af0f1614681361549a2c657f93d0446dfca8d7daca7fbc1",
+        "save": "b4dcb6a8ed23579eed76d5d57e592fcd76eb26630e5c6d3094a6613dba3da9e5",
+        "saved": "41ade913b653930b722ac57309e0dd7961b59c889d6830ab41abf6c58f008323",
+        "trace": "dab5525acbb36aad54f9da0c004a3adac7aa190596fc6b9dc2cf631e04f8e598",
+        "unexpected_write": null
+      },
+      "simulator": "0f6b256cd6beea2ab7bf0eab8a9cc2a5241ed772408e811150c3f6e0f5cff4e8",
+      "status": "Mixed transfers rejected. Independent BIOS compatibility failures remain open."
+    },
+    "safe": {
+      "passed": {
+        "BDOSTEST": [
+          "0035",
+          "0036",
+          "0037",
+          "0038",
+          "0039",
+          "0040",
+          "0041",
+          "0042",
+          "0043",
+          "0132",
+          "0133",
+          "0134",
+          "0135",
+          "0136",
+          "0138",
+          "0139",
+          "0140",
+          "0141",
+          "0142",
+          "0144",
+          "0145",
+          "0146",
+          "0147",
+          "0148",
+          "0149",
+          "0150",
+          "0188",
+          "0189",
+          "0190",
+          "0191",
+          "0192",
+          "0193",
+          "0194",
+          "0195",
+          "0197",
+          "0199",
+          "0201",
+          "0203",
+          "0205",
+          "0207",
+          "0209",
+          "0211",
+          "0414",
+          "0415",
+          "0416",
+          "0418",
+          "0419",
+          "0518",
+          "0520",
+          "0521",
+          "0525",
+          "0526",
+          "0527",
+          "0528",
+          "0529",
+          "0531"
+        ],
+        "BIOSTEST": [
+          "0443",
+          "0451",
+          "0461",
+          "0463",
+          "0622"
+        ],
+        "CCPTEST": [
+          "0002",
+          "0004",
+          "0007",
+          "0010",
+          "0019",
+          "0492",
+          "0496",
+          "0497",
+          "0499",
+          "0502",
+          "0534",
+          "0538"
+        ],
+        "CONSTEST": [
+          "0052",
+          "0053",
+          "0054",
+          "0055",
+          "0056",
+          "0057",
+          "0058",
+          "0059",
+          "0060",
+          "0061"
+        ],
+        "CPUTEST": [
+          "0623",
+          "0624"
+        ],
+        "DIRTEST": [
+          "0196",
+          "0198",
+          "0200",
+          "0202",
+          "0204",
+          "0206",
+          "0208",
+          "0210",
+          "0212",
+          "0285",
+          "0286",
+          "0287",
+          "0288",
+          "0289",
+          "0290",
+          "0291",
+          "0294",
+          "0295",
+          "0298",
+          "0299",
+          "0300",
+          "0301",
+          "0302",
+          "0303",
+          "0304",
+          "0305",
+          "0306",
+          "0307",
+          "0356",
+          "0357",
+          "0358",
+          "0360",
+          "0361",
+          "0362",
+          "0363",
+          "0364",
+          "0366",
+          "0367",
+          "0542",
+          "0543",
+          "0545",
+          "0546",
+          "0559",
+          "0560",
+          "0561",
+          "0562",
+          "0563",
+          "0564",
+          "0566"
+        ],
+        "DISKTEST": [
+          "0155",
+          "0373",
+          "0374",
+          "0375",
+          "0376",
+          "0377",
+          "0378"
+        ],
+        "ECOTEST": [
+          "0513"
+        ],
+        "ENTRYTST": [
+          "0001",
+          "0003",
+          "0005",
+          "0006",
+          "0008",
+          "0009",
+          "0011",
+          "0017",
+          "0018",
+          "0023",
+          "0024",
+          "0537",
+          "0589",
+          "0598",
+          "0599",
+          "0602",
+          "0603",
+          "0605",
+          "0608",
+          "0609",
+          "0610",
+          "0613",
+          "0614",
+          "0615",
+          "0617"
+        ],
+        "ERRTEST": [
+          "0404",
+          "0406",
+          "0407",
+          "0408",
+          "0582"
+        ],
+        "FILETEST": [
+          "0165",
+          "0167",
+          "0169",
+          "0171",
+          "0173",
+          "0175",
+          "0177",
+          "0179",
+          "0219",
+          "0220",
+          "0221",
+          "0222",
+          "0223",
+          "0224",
+          "0226",
+          "0227",
+          "0228",
+          "0229",
+          "0230",
+          "0231",
+          "0232",
+          "0234",
+          "0235",
+          "0236",
+          "0237",
+          "0239",
+          "0242",
+          "0243"
+        ],
+        "RANDTEST": [
+          "0317",
+          "0318",
+          "0319",
+          "0320",
+          "0321",
+          "0322",
+          "0323",
+          "0324",
+          "0326",
+          "0327",
+          "0328",
+          "0329",
+          "0330",
+          "0331",
+          "0332",
+          "0333",
+          "0335",
+          "0336",
+          "0337",
+          "0338",
+          "0339",
+          "0340",
+          "0341",
+          "0342",
+          "0343",
+          "0344",
+          "0345",
+          "0346",
+          "0347",
+          "0348",
+          "0349",
+          "0350",
+          "0351",
+          "0550",
+          "0551",
+          "0553",
+          "0555",
+          "0556",
+          "0557"
+        ]
+      },
+      "payload": {
+        "BTBIG130.DAT": "6402e8497751e7e370fa0aa54b85fe634b8793edfdccbdf7db92fb78182b921b",
+        "BTBND128.DAT": "c5b3e79cf89d951e188141c0217dcaa8be01dec4445847655393c2c76ef2a8e3",
+        "BTCLOSE.DAT": "7c991db7b8468d263a51fc5dcf62c63d7e955a2cbd8159a8c5d01a468c939dde",
+        "BTDIR01.DAT": "847cc0ac6936862514989c95d1c11ae344ffb97f7c9df6efa218b361d3e5bd83",
+        "BTDIR02.DAT": "7234ab237b37524487eb89eda32200c387d09829804c8515e0b5de7e5ad10863",
+        "BTEMPTY.DAT": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "BTMULTI.DAT": "72dbb62dea5d5918bf325d993238478eec33f6ff2be1ed37115ecf62fabb3fd1",
+        "BTONE.DAT": "a8f812e6ab159cae9f28ff3cbc35d9e894ff93913fb80ba28c49a9b60ec6168c",
+        "BTOPEN.DAT": "7a8a10f94216a0cca5473a4067e38953aa0bff97a24dbc48d7038ec26d6335df",
+        "BTPART.DAT": "ad1666d4e9fbafecdc5880efe959d1f135764bcc727913a6f01254fe73780af7",
+        "BTRO.DAT": "04e76d8601271e391f6aa4bf531979feadfa726e6c8c1248f6be2fef282f1ff5",
+        "BTUSR.DAT": "25729a9fbc15475f15ce87617059d0838cdc05d0681aeb42bc5acc188d946370",
+        "BTWILD1.DAT": "715d62d64890b81ae8f621dda3853cdcf747ebc4a8e93890c23b84f636ecf2f8",
+        "BTWILD2.DAT": "1b538d9f2d4f79554748835cfbf197083abf28d8e9c6f3fe83fe0a8e4a1bfadb"
+      },
+      "profiles": {
+        "8000": {
+          "boot": "44303b779d46d4cdca80f02ef8e40ce51ec4caee1666b21fb158be714a9ada25",
+          "count": 239,
+          "programs": {
+            "BDOSTEST": {
+              "binary": "6cb0b0b08ec2e6d121ede892ea6431d821724402e8b3787509d86cc8dba729dc",
+              "passed": 56,
+              "trace": "c81084fd4369c0da18ef7f398ffb92fe40a2ecab03d8eb48ee7314f0d23e0140"
+            },
+            "BIOSTEST": {
+              "binary": "e62a67529cbef91d7177028668644882c8d1ea4ec753894880f71c16a3b3f922",
+              "passed": 5,
+              "trace": "ed13aeea34dd55032410111ae9d52ef0a5af64722047eb68e4a0b5498718290d"
+            },
+            "CCPTEST": {
+              "binary": "df97481f57a92c3c900e6b39d3fe4dd425f4280cde6c07ea99aeac78bf34419c",
+              "passed": 12,
+              "trace": "3aef86cc9f7fc3409a371ef6fb42de8ec398916e4bf6981aa77fa2e054a0e998"
+            },
+            "CONSTEST": {
+              "binary": "248a71ce7a35c2ed49ecf2dfc1b9d5a00d9c699261e434a60dbe646fc9185b70",
+              "passed": 10,
+              "trace": "038c97c42356aaa5d4022f2c7310a6474809695010b8d44e06837475d44fe7ff"
+            },
+            "CPUTEST": {
+              "binary": "18ed2c9fb3beaa98dcedfb985199016f5ff2fd38338f6cdf294f5e91e30dfa9b",
+              "passed": 2,
+              "trace": "64a825cddb042c6c389b52b769d38eb661f52671f1c2d56f7046d4633dcaa934"
+            },
+            "DIRTEST": {
+              "binary": "46d3c4e58f275140b228034e169e1cba4150568003dc4a32af76f6531bc4f7bd",
+              "passed": 49,
+              "trace": "8f176f318ba3964d8d621633e848b6c30b78e7215283158b4afd847a471ea4f5"
+            },
+            "DISKTEST": {
+              "binary": "7457e73a227282547b510b45c63741c7a93bc0d6429bbb3efae4c38385837d1b",
+              "passed": 7,
+              "trace": "7f75bb9a8d00f4cba29a799c772f59e173954bee2838e7749c8d542b723f5c88"
+            },
+            "ECOTEST": {
+              "binary": "110c1326b49a32c87608790e302102a8743081aef10479118d26e4197ecdd28c",
+              "passed": 1,
+              "trace": "6bd31dae3e67136cfe00dbb22d1fb04ab2be3d93ce40eaf289634c6c1644955c"
+            },
+            "ENTRYTST": {
+              "binary": "f85ca4616e34a2264423b25285b0c0731a950bb4825ca7b75b04cde1396063de",
+              "passed": 25,
+              "trace": "56fb376a8271c8ef20b32581893fef21b35b08f183c44b17f891bf1dbcaf43ed"
+            },
+            "ERRTEST": {
+              "binary": "c100c2213a561da1fba7b68c02ca53283f044902ca195e8f3cfcb1f7c7b692b0",
+              "passed": 5,
+              "trace": "70d1caf1c54699ea67523e6d61389ae722b17d23b7ec7e189f4565086a810cc9"
+            },
+            "FILETEST": {
+              "binary": "a07880af68acf8282557a084a0e346d4cde7f0c762206601895f76270ff2efe5",
+              "passed": 28,
+              "trace": "d7e50f454ee22a876883dc4f1c2efbce1e9201ae5edd07a08b559debf1e97eea"
+            },
+            "RANDTEST": {
+              "binary": "041bddda388acdf9284566ab7c410ca5a520198b78a3973ba1af1d84a329f2c0",
+              "passed": 39,
+              "trace": "93957ae67ccc432a59fadf71f1bb89eefee960f5e0eb85a153d7462b99f5e1ef"
+            }
+          }
+        },
+        "C000": {
+          "boot": "447f7dcdf658b3070a9d80134d1898b17889f876b4639b24654b7d359c8115ab",
+          "count": 239,
+          "programs": {
+            "BDOSTEST": {
+              "binary": "6cb0b0b08ec2e6d121ede892ea6431d821724402e8b3787509d86cc8dba729dc",
+              "passed": 56,
+              "trace": "c81084fd4369c0da18ef7f398ffb92fe40a2ecab03d8eb48ee7314f0d23e0140"
+            },
+            "BIOSTEST": {
+              "binary": "e62a67529cbef91d7177028668644882c8d1ea4ec753894880f71c16a3b3f922",
+              "passed": 5,
+              "trace": "ed13aeea34dd55032410111ae9d52ef0a5af64722047eb68e4a0b5498718290d"
+            },
+            "CCPTEST": {
+              "binary": "df97481f57a92c3c900e6b39d3fe4dd425f4280cde6c07ea99aeac78bf34419c",
+              "passed": 12,
+              "trace": "3aef86cc9f7fc3409a371ef6fb42de8ec398916e4bf6981aa77fa2e054a0e998"
+            },
+            "CONSTEST": {
+              "binary": "248a71ce7a35c2ed49ecf2dfc1b9d5a00d9c699261e434a60dbe646fc9185b70",
+              "passed": 10,
+              "trace": "038c97c42356aaa5d4022f2c7310a6474809695010b8d44e06837475d44fe7ff"
+            },
+            "CPUTEST": {
+              "binary": "18ed2c9fb3beaa98dcedfb985199016f5ff2fd38338f6cdf294f5e91e30dfa9b",
+              "passed": 2,
+              "trace": "64a825cddb042c6c389b52b769d38eb661f52671f1c2d56f7046d4633dcaa934"
+            },
+            "DIRTEST": {
+              "binary": "46d3c4e58f275140b228034e169e1cba4150568003dc4a32af76f6531bc4f7bd",
+              "passed": 49,
+              "trace": "8f176f318ba3964d8d621633e848b6c30b78e7215283158b4afd847a471ea4f5"
+            },
+            "DISKTEST": {
+              "binary": "7457e73a227282547b510b45c63741c7a93bc0d6429bbb3efae4c38385837d1b",
+              "passed": 7,
+              "trace": "7f75bb9a8d00f4cba29a799c772f59e173954bee2838e7749c8d542b723f5c88"
+            },
+            "ECOTEST": {
+              "binary": "110c1326b49a32c87608790e302102a8743081aef10479118d26e4197ecdd28c",
+              "passed": 1,
+              "trace": "6bd31dae3e67136cfe00dbb22d1fb04ab2be3d93ce40eaf289634c6c1644955c"
+            },
+            "ENTRYTST": {
+              "binary": "f85ca4616e34a2264423b25285b0c0731a950bb4825ca7b75b04cde1396063de",
+              "passed": 25,
+              "trace": "56fb376a8271c8ef20b32581893fef21b35b08f183c44b17f891bf1dbcaf43ed"
+            },
+            "ERRTEST": {
+              "binary": "c100c2213a561da1fba7b68c02ca53283f044902ca195e8f3cfcb1f7c7b692b0",
+              "passed": 5,
+              "trace": "70d1caf1c54699ea67523e6d61389ae722b17d23b7ec7e189f4565086a810cc9"
+            },
+            "FILETEST": {
+              "binary": "a07880af68acf8282557a084a0e346d4cde7f0c762206601895f76270ff2efe5",
+              "passed": 28,
+              "trace": "d7e50f454ee22a876883dc4f1c2efbce1e9201ae5edd07a08b559debf1e97eea"
+            },
+            "RANDTEST": {
+              "binary": "041bddda388acdf9284566ab7c410ca5a520198b78a3973ba1af1d84a329f2c0",
+              "passed": 39,
+              "trace": "93957ae67ccc432a59fadf71f1bb89eefee960f5e0eb85a153d7462b99f5e1ef"
+            }
+          }
+        }
+      },
+      "simulator": "0f6b256cd6beea2ab7bf0eab8a9cc2a5241ed772408e811150c3f6e0f5cff4e8"
+    },
+    "scratch": {
+      "8000": {
+        "binary": "e62a67529cbef91d7177028668644882c8d1ea4ec753894880f71c16a3b3f922",
+        "boot": "44303b779d46d4cdca80f02ef8e40ce51ec4caee1666b21fb158be714a9ada25",
+        "cases": {
+          "0424": "0424  P  R  Function 27 returned current scratch-disk ALV",
+          "0425": "0425  P  R  DPB-derived ALV length and bits matched blank disk",
+          "0426": "0426  P  R  AL0/AL1 matched reserved ALV directory bits",
+          "0427": "0427  P  R  One-record block set then cleared its ALV bit",
+          "0431": "0431  P  R  Decoded valid 15-byte DPBs for both drives",
+          "0432": "0432  P  R  Both configured DPBs valid; sharing accepted",
+          "0433": "0433  F  R  Returning oracle check failed",
+          "0449": "0449  F  R  Returning oracle check failed",
+          "0450": "0450  -  R  Needs configured/absent drives and deferred I/O",
+          "0453": "0453  F  R  Returning oracle check failed",
+          "0454": "0454  F  R  Returning oracle check failed",
+          "0456": "0456  F  R  Returning oracle check failed",
+          "0458": "0458  F  R  Returning oracle check failed",
+          "0468": "0468  P  R  CONST reported empty/ready/ready/empty without consume",
+          "0469": "0469  P  R  CONIN returned the controlled zero-parity K byte"
+        },
+        "trace": "f23b3e08c08bc5a570120c1ba56f81f5a4fea894b17f8fbd6eba16e4772f6f45"
+      },
+      "C000": {
+        "binary": "e62a67529cbef91d7177028668644882c8d1ea4ec753894880f71c16a3b3f922",
+        "boot": "447f7dcdf658b3070a9d80134d1898b17889f876b4639b24654b7d359c8115ab",
+        "cases": {
+          "0424": "0424  P  R  Function 27 returned current scratch-disk ALV",
+          "0425": "0425  P  R  DPB-derived ALV length and bits matched blank disk",
+          "0426": "0426  P  R  AL0/AL1 matched reserved ALV directory bits",
+          "0427": "0427  P  R  One-record block set then cleared its ALV bit",
+          "0431": "0431  P  R  Decoded valid 15-byte DPBs for both drives",
+          "0432": "0432  P  R  Both configured DPBs valid; sharing accepted",
+          "0433": "0433  F  R  Returning oracle check failed",
+          "0449": "0449  F  R  Returning oracle check failed",
+          "0450": "0450  -  R  Needs configured/absent drives and deferred I/O",
+          "0453": "0453  F  R  Returning oracle check failed",
+          "0454": "0454  F  R  Returning oracle check failed",
+          "0456": "0456  F  R  Returning oracle check failed",
+          "0458": "0458  F  R  Returning oracle check failed",
+          "0468": "0468  P  R  CONST reported empty/ready/ready/empty without consume",
+          "0469": "0469  P  R  CONIN returned the controlled zero-parity K byte"
+        },
+        "trace": "f23b3e08c08bc5a570120c1ba56f81f5a4fea894b17f8fbd6eba16e4772f6f45"
+      }
+    }
+  },
+  "candidate": {
+    "absent": {
+      "8000": {
+        "binary": "e62a67529cbef91d7177028668644882c8d1ea4ec753894880f71c16a3b3f922",
+        "boot": "8790fb88f4705f760d0c8c9faa2e34e991a0f4191b6f7dd1902f469382dc26d1",
+        "cases": {
+          "0424": "0424  P  R  Function 27 returned current scratch-disk ALV",
+          "0425": "0425  P  R  DPB-derived ALV length and bits matched blank disk",
+          "0426": "0426  P  R  AL0/AL1 matched reserved ALV directory bits",
+          "0427": "0427  P  R  One-record block set then cleared its ALV bit",
+          "0431": "0431  P  R  Decoded valid 15-byte DPBs for both drives",
+          "0432": "0432  P  R  Both configured DPBs valid; sharing accepted",
+          "0433": "0433  F  R  Returning oracle check failed",
+          "0449": "0449  F  R  Returning oracle check failed",
+          "0450": "0450  P  R  SELDSK accepted scratch and rejected absent drive",
+          "0453": "0453  F  R  Returning oracle check failed",
+          "0454": "0454  F  R  Returning oracle check failed",
+          "0456": "0456  F  R  Returning oracle check failed",
+          "0458": "0458  F  R  Returning oracle check failed",
+          "0468": "0468  P  R  CONST reported empty/ready/ready/empty without consume",
+          "0469": "0469  P  R  CONIN returned the controlled zero-parity K byte"
+        },
+        "context": {
+          "bdos_mask": 0,
+          "control_reads": 1,
+          "direct_mask": 127,
+          "dpb": "same pointer, OFF refreshed",
+          "explicit": "E",
+          "inherited": "rejected",
+          "probe": "8caf1dca2cbb3f58fa21c8acfc73c82f0c727ca86985cc5c8a00de001e9f4838",
+          "selection_commands": 0,
+          "trace": "533678631d9bc3a99dd583b7024867586a3865033ab18ff41cb50db05fbaa51b"
+        },
+        "isolated_0450": "91d79179c82fb205924c5233a22bb60f141421b0e2e38b7b2aba05e9cfedb571",
+        "save": "e6afedbb71bd86e875d5b26e9a5a95319ac8de537e2918ab25286081450c38ed",
+        "saved": "8d27e32664d11d4feaaf637d2ea1c4aaebb68a5d053e6035c720362b455501d8",
+        "trace": "b1ef2ade90dd5034a52739a51516ce482fb42d588c8b98c5480f30ba7573c394",
+        "unexpected_write": null
+      },
+      "C000": {
+        "binary": "e62a67529cbef91d7177028668644882c8d1ea4ec753894880f71c16a3b3f922",
+        "boot": "030e8fd1dc9d98bf89f39785d7399229f3b391913b288b210ae03fcdc6b02377",
+        "cases": {
+          "0424": "0424  P  R  Function 27 returned current scratch-disk ALV",
+          "0425": "0425  P  R  DPB-derived ALV length and bits matched blank disk",
+          "0426": "0426  P  R  AL0/AL1 matched reserved ALV directory bits",
+          "0427": "0427  P  R  One-record block set then cleared its ALV bit",
+          "0431": "0431  P  R  Decoded valid 15-byte DPBs for both drives",
+          "0432": "0432  P  R  Both configured DPBs valid; sharing accepted",
+          "0433": "0433  F  R  Returning oracle check failed",
+          "0449": "0449  F  R  Returning oracle check failed",
+          "0450": "0450  P  R  SELDSK accepted scratch and rejected absent drive",
+          "0453": "0453  F  R  Returning oracle check failed",
+          "0454": "0454  F  R  Returning oracle check failed",
+          "0456": "0456  F  R  Returning oracle check failed",
+          "0458": "0458  F  R  Returning oracle check failed",
+          "0468": "0468  P  R  CONST reported empty/ready/ready/empty without consume",
+          "0469": "0469  P  R  CONIN returned the controlled zero-parity K byte"
+        },
+        "context": {
+          "bdos_mask": 0,
+          "control_reads": 1,
+          "direct_mask": 127,
+          "dpb": "same pointer, OFF refreshed",
+          "explicit": "E",
+          "inherited": "rejected",
+          "probe": "8caf1dca2cbb3f58fa21c8acfc73c82f0c727ca86985cc5c8a00de001e9f4838",
+          "selection_commands": 0,
+          "trace": "533678631d9bc3a99dd583b7024867586a3865033ab18ff41cb50db05fbaa51b"
+        },
+        "isolated_0450": "91d79179c82fb205924c5233a22bb60f141421b0e2e38b7b2aba05e9cfedb571",
+        "save": "e6afedbb71bd86e875d5b26e9a5a95319ac8de537e2918ab25286081450c38ed",
+        "saved": "23e5b50fafcb165f72e56a48e9cc1997f452b703c3e8450ab12287eaaaa74b9a",
+        "trace": "b1ef2ade90dd5034a52739a51516ce482fb42d588c8b98c5480f30ba7573c394",
+        "unexpected_write": null
+      },
+      "simulator": "0f6b256cd6beea2ab7bf0eab8a9cc2a5241ed772408e811150c3f6e0f5cff4e8",
+      "status": "Mixed transfers rejected. Independent BIOS compatibility failures remain open."
+    },
+    "safe": {
+      "passed": {
+        "BDOSTEST": [
+          "0035",
+          "0036",
+          "0037",
+          "0038",
+          "0039",
+          "0040",
+          "0041",
+          "0042",
+          "0043",
+          "0132",
+          "0133",
+          "0134",
+          "0135",
+          "0136",
+          "0138",
+          "0139",
+          "0140",
+          "0141",
+          "0142",
+          "0144",
+          "0145",
+          "0146",
+          "0147",
+          "0148",
+          "0149",
+          "0150",
+          "0188",
+          "0189",
+          "0190",
+          "0191",
+          "0192",
+          "0193",
+          "0194",
+          "0195",
+          "0197",
+          "0199",
+          "0201",
+          "0203",
+          "0205",
+          "0207",
+          "0209",
+          "0211",
+          "0414",
+          "0415",
+          "0416",
+          "0418",
+          "0419",
+          "0518",
+          "0520",
+          "0521",
+          "0525",
+          "0526",
+          "0527",
+          "0528",
+          "0529",
+          "0531"
+        ],
+        "BIOSTEST": [
+          "0443",
+          "0451",
+          "0461",
+          "0463",
+          "0622"
+        ],
+        "CCPTEST": [
+          "0002",
+          "0004",
+          "0007",
+          "0010",
+          "0019",
+          "0492",
+          "0496",
+          "0497",
+          "0499",
+          "0502",
+          "0534",
+          "0538"
+        ],
+        "CONSTEST": [
+          "0052",
+          "0053",
+          "0054",
+          "0055",
+          "0056",
+          "0057",
+          "0058",
+          "0059",
+          "0060",
+          "0061"
+        ],
+        "CPUTEST": [
+          "0623",
+          "0624"
+        ],
+        "DIRTEST": [
+          "0196",
+          "0198",
+          "0200",
+          "0202",
+          "0204",
+          "0206",
+          "0208",
+          "0210",
+          "0212",
+          "0285",
+          "0286",
+          "0287",
+          "0288",
+          "0289",
+          "0290",
+          "0291",
+          "0294",
+          "0295",
+          "0298",
+          "0299",
+          "0300",
+          "0301",
+          "0302",
+          "0303",
+          "0304",
+          "0305",
+          "0306",
+          "0307",
+          "0356",
+          "0357",
+          "0358",
+          "0360",
+          "0361",
+          "0362",
+          "0363",
+          "0364",
+          "0366",
+          "0367",
+          "0542",
+          "0543",
+          "0545",
+          "0546",
+          "0559",
+          "0560",
+          "0561",
+          "0562",
+          "0563",
+          "0564",
+          "0566"
+        ],
+        "DISKTEST": [
+          "0155",
+          "0373",
+          "0374",
+          "0375",
+          "0376",
+          "0377",
+          "0378"
+        ],
+        "ECOTEST": [
+          "0513"
+        ],
+        "ENTRYTST": [
+          "0001",
+          "0003",
+          "0005",
+          "0006",
+          "0008",
+          "0009",
+          "0011",
+          "0017",
+          "0018",
+          "0023",
+          "0024",
+          "0537",
+          "0589",
+          "0598",
+          "0599",
+          "0602",
+          "0603",
+          "0605",
+          "0608",
+          "0609",
+          "0610",
+          "0613",
+          "0614",
+          "0615",
+          "0617"
+        ],
+        "ERRTEST": [
+          "0404",
+          "0406",
+          "0407",
+          "0408",
+          "0582"
+        ],
+        "FILETEST": [
+          "0165",
+          "0167",
+          "0169",
+          "0171",
+          "0173",
+          "0175",
+          "0177",
+          "0179",
+          "0219",
+          "0220",
+          "0221",
+          "0222",
+          "0223",
+          "0224",
+          "0226",
+          "0227",
+          "0228",
+          "0229",
+          "0230",
+          "0231",
+          "0232",
+          "0234",
+          "0235",
+          "0236",
+          "0237",
+          "0239",
+          "0242",
+          "0243"
+        ],
+        "RANDTEST": [
+          "0317",
+          "0318",
+          "0319",
+          "0320",
+          "0321",
+          "0322",
+          "0323",
+          "0324",
+          "0326",
+          "0327",
+          "0328",
+          "0329",
+          "0330",
+          "0331",
+          "0332",
+          "0333",
+          "0335",
+          "0336",
+          "0337",
+          "0338",
+          "0339",
+          "0340",
+          "0341",
+          "0342",
+          "0343",
+          "0344",
+          "0345",
+          "0346",
+          "0347",
+          "0348",
+          "0349",
+          "0350",
+          "0351",
+          "0550",
+          "0551",
+          "0553",
+          "0555",
+          "0556",
+          "0557"
+        ]
+      },
+      "payload": {
+        "BTBIG130.DAT": "6402e8497751e7e370fa0aa54b85fe634b8793edfdccbdf7db92fb78182b921b",
+        "BTBND128.DAT": "c5b3e79cf89d951e188141c0217dcaa8be01dec4445847655393c2c76ef2a8e3",
+        "BTCLOSE.DAT": "7c991db7b8468d263a51fc5dcf62c63d7e955a2cbd8159a8c5d01a468c939dde",
+        "BTDIR01.DAT": "847cc0ac6936862514989c95d1c11ae344ffb97f7c9df6efa218b361d3e5bd83",
+        "BTDIR02.DAT": "7234ab237b37524487eb89eda32200c387d09829804c8515e0b5de7e5ad10863",
+        "BTEMPTY.DAT": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "BTMULTI.DAT": "72dbb62dea5d5918bf325d993238478eec33f6ff2be1ed37115ecf62fabb3fd1",
+        "BTONE.DAT": "a8f812e6ab159cae9f28ff3cbc35d9e894ff93913fb80ba28c49a9b60ec6168c",
+        "BTOPEN.DAT": "7a8a10f94216a0cca5473a4067e38953aa0bff97a24dbc48d7038ec26d6335df",
+        "BTPART.DAT": "ad1666d4e9fbafecdc5880efe959d1f135764bcc727913a6f01254fe73780af7",
+        "BTRO.DAT": "04e76d8601271e391f6aa4bf531979feadfa726e6c8c1248f6be2fef282f1ff5",
+        "BTUSR.DAT": "25729a9fbc15475f15ce87617059d0838cdc05d0681aeb42bc5acc188d946370",
+        "BTWILD1.DAT": "715d62d64890b81ae8f621dda3853cdcf747ebc4a8e93890c23b84f636ecf2f8",
+        "BTWILD2.DAT": "1b538d9f2d4f79554748835cfbf197083abf28d8e9c6f3fe83fe0a8e4a1bfadb"
+      },
+      "profiles": {
+        "8000": {
+          "boot": "8790fb88f4705f760d0c8c9faa2e34e991a0f4191b6f7dd1902f469382dc26d1",
+          "count": 239,
+          "programs": {
+            "BDOSTEST": {
+              "binary": "6cb0b0b08ec2e6d121ede892ea6431d821724402e8b3787509d86cc8dba729dc",
+              "passed": 56,
+              "trace": "6a059dac985dd47cc539301c14957d728e0b2686d1bffbdfbc42fb27370a8a0b"
+            },
+            "BIOSTEST": {
+              "binary": "e62a67529cbef91d7177028668644882c8d1ea4ec753894880f71c16a3b3f922",
+              "passed": 5,
+              "trace": "51b5cc622052b30828f5dacc366d255357118de63f8d4eda574b00a8064a2da6"
+            },
+            "CCPTEST": {
+              "binary": "df97481f57a92c3c900e6b39d3fe4dd425f4280cde6c07ea99aeac78bf34419c",
+              "passed": 12,
+              "trace": "92c79f55bc8edc65ad9c2ac88dc2fdf8a7cc24bc89506e99c06270021ad1ea0b"
+            },
+            "CONSTEST": {
+              "binary": "248a71ce7a35c2ed49ecf2dfc1b9d5a00d9c699261e434a60dbe646fc9185b70",
+              "passed": 10,
+              "trace": "6e43853a46e6150b39c48aa7ad35d1e534f5dc2bd705401080833fc4653f9e7c"
+            },
+            "CPUTEST": {
+              "binary": "18ed2c9fb3beaa98dcedfb985199016f5ff2fd38338f6cdf294f5e91e30dfa9b",
+              "passed": 2,
+              "trace": "c08802b1f9ea339cc6c1fa1d80b68fbdb0d9bf1d1cd4172bc745702dc63ecedf"
+            },
+            "DIRTEST": {
+              "binary": "46d3c4e58f275140b228034e169e1cba4150568003dc4a32af76f6531bc4f7bd",
+              "passed": 49,
+              "trace": "297b71069c7c7d0ae4f38aef43caec6d90281691b30e93f563ba08f3725cf8cc"
+            },
+            "DISKTEST": {
+              "binary": "7457e73a227282547b510b45c63741c7a93bc0d6429bbb3efae4c38385837d1b",
+              "passed": 7,
+              "trace": "bd1ce2f3423096e0e01508ddeacd5724d4c0a29fa64f054dd2b2f2612f3ac77e"
+            },
+            "ECOTEST": {
+              "binary": "110c1326b49a32c87608790e302102a8743081aef10479118d26e4197ecdd28c",
+              "passed": 1,
+              "trace": "cddc78ecc4098f56fcc7a63198240d1892c68571aba3af81b543dcd3347046d8"
+            },
+            "ENTRYTST": {
+              "binary": "f85ca4616e34a2264423b25285b0c0731a950bb4825ca7b75b04cde1396063de",
+              "passed": 25,
+              "trace": "c2c7a7ece2f940197daebc21a258a00ce90381c3c2d29a1c53f2b152cc543578"
+            },
+            "ERRTEST": {
+              "binary": "c100c2213a561da1fba7b68c02ca53283f044902ca195e8f3cfcb1f7c7b692b0",
+              "passed": 5,
+              "trace": "0effa670d83cad000c89e4f9f83ff74c6f3cac8fb1ac2e0a3ddd05e7bb95e3f3"
+            },
+            "FILETEST": {
+              "binary": "a07880af68acf8282557a084a0e346d4cde7f0c762206601895f76270ff2efe5",
+              "passed": 28,
+              "trace": "7b4b0519664d43b63adc70c851c73e7c37bb65b9c0b1712ed37ef2d7b13bcf14"
+            },
+            "RANDTEST": {
+              "binary": "041bddda388acdf9284566ab7c410ca5a520198b78a3973ba1af1d84a329f2c0",
+              "passed": 39,
+              "trace": "916505f783824beaaa0150156036be5fceb0a24fc1035f9d4c02cbba3c5d0009"
+            }
+          }
+        },
+        "C000": {
+          "boot": "030e8fd1dc9d98bf89f39785d7399229f3b391913b288b210ae03fcdc6b02377",
+          "count": 239,
+          "programs": {
+            "BDOSTEST": {
+              "binary": "6cb0b0b08ec2e6d121ede892ea6431d821724402e8b3787509d86cc8dba729dc",
+              "passed": 56,
+              "trace": "6a059dac985dd47cc539301c14957d728e0b2686d1bffbdfbc42fb27370a8a0b"
+            },
+            "BIOSTEST": {
+              "binary": "e62a67529cbef91d7177028668644882c8d1ea4ec753894880f71c16a3b3f922",
+              "passed": 5,
+              "trace": "51b5cc622052b30828f5dacc366d255357118de63f8d4eda574b00a8064a2da6"
+            },
+            "CCPTEST": {
+              "binary": "df97481f57a92c3c900e6b39d3fe4dd425f4280cde6c07ea99aeac78bf34419c",
+              "passed": 12,
+              "trace": "92c79f55bc8edc65ad9c2ac88dc2fdf8a7cc24bc89506e99c06270021ad1ea0b"
+            },
+            "CONSTEST": {
+              "binary": "248a71ce7a35c2ed49ecf2dfc1b9d5a00d9c699261e434a60dbe646fc9185b70",
+              "passed": 10,
+              "trace": "6e43853a46e6150b39c48aa7ad35d1e534f5dc2bd705401080833fc4653f9e7c"
+            },
+            "CPUTEST": {
+              "binary": "18ed2c9fb3beaa98dcedfb985199016f5ff2fd38338f6cdf294f5e91e30dfa9b",
+              "passed": 2,
+              "trace": "c08802b1f9ea339cc6c1fa1d80b68fbdb0d9bf1d1cd4172bc745702dc63ecedf"
+            },
+            "DIRTEST": {
+              "binary": "46d3c4e58f275140b228034e169e1cba4150568003dc4a32af76f6531bc4f7bd",
+              "passed": 49,
+              "trace": "297b71069c7c7d0ae4f38aef43caec6d90281691b30e93f563ba08f3725cf8cc"
+            },
+            "DISKTEST": {
+              "binary": "7457e73a227282547b510b45c63741c7a93bc0d6429bbb3efae4c38385837d1b",
+              "passed": 7,
+              "trace": "bd1ce2f3423096e0e01508ddeacd5724d4c0a29fa64f054dd2b2f2612f3ac77e"
+            },
+            "ECOTEST": {
+              "binary": "110c1326b49a32c87608790e302102a8743081aef10479118d26e4197ecdd28c",
+              "passed": 1,
+              "trace": "cddc78ecc4098f56fcc7a63198240d1892c68571aba3af81b543dcd3347046d8"
+            },
+            "ENTRYTST": {
+              "binary": "f85ca4616e34a2264423b25285b0c0731a950bb4825ca7b75b04cde1396063de",
+              "passed": 25,
+              "trace": "c2c7a7ece2f940197daebc21a258a00ce90381c3c2d29a1c53f2b152cc543578"
+            },
+            "ERRTEST": {
+              "binary": "c100c2213a561da1fba7b68c02ca53283f044902ca195e8f3cfcb1f7c7b692b0",
+              "passed": 5,
+              "trace": "0effa670d83cad000c89e4f9f83ff74c6f3cac8fb1ac2e0a3ddd05e7bb95e3f3"
+            },
+            "FILETEST": {
+              "binary": "a07880af68acf8282557a084a0e346d4cde7f0c762206601895f76270ff2efe5",
+              "passed": 28,
+              "trace": "7b4b0519664d43b63adc70c851c73e7c37bb65b9c0b1712ed37ef2d7b13bcf14"
+            },
+            "RANDTEST": {
+              "binary": "041bddda388acdf9284566ab7c410ca5a520198b78a3973ba1af1d84a329f2c0",
+              "passed": 39,
+              "trace": "916505f783824beaaa0150156036be5fceb0a24fc1035f9d4c02cbba3c5d0009"
+            }
+          }
+        }
+      },
+      "simulator": "0f6b256cd6beea2ab7bf0eab8a9cc2a5241ed772408e811150c3f6e0f5cff4e8"
+    },
+    "scratch": {
+      "8000": {
+        "binary": "e62a67529cbef91d7177028668644882c8d1ea4ec753894880f71c16a3b3f922",
+        "boot": "8790fb88f4705f760d0c8c9faa2e34e991a0f4191b6f7dd1902f469382dc26d1",
+        "cases": {
+          "0424": "0424  P  R  Function 27 returned current scratch-disk ALV",
+          "0425": "0425  P  R  DPB-derived ALV length and bits matched blank disk",
+          "0426": "0426  P  R  AL0/AL1 matched reserved ALV directory bits",
+          "0427": "0427  P  R  One-record block set then cleared its ALV bit",
+          "0431": "0431  P  R  Decoded valid 15-byte DPBs for both drives",
+          "0432": "0432  P  R  Both configured DPBs valid; sharing accepted",
+          "0433": "0433  F  R  Returning oracle check failed",
+          "0449": "0449  F  R  Returning oracle check failed",
+          "0450": "0450  -  R  Needs configured/absent drives and deferred I/O",
+          "0453": "0453  F  R  Returning oracle check failed",
+          "0454": "0454  F  R  Returning oracle check failed",
+          "0456": "0456  F  R  Returning oracle check failed",
+          "0458": "0458  F  R  Returning oracle check failed",
+          "0468": "0468  P  R  CONST reported empty/ready/ready/empty without consume",
+          "0469": "0469  P  R  CONIN returned the controlled zero-parity K byte"
+        },
+        "trace": "0c3cb59a0b44228242bb07f91265020291f3560f2d82f7d19e4725235fbc4971"
+      },
+      "C000": {
+        "binary": "e62a67529cbef91d7177028668644882c8d1ea4ec753894880f71c16a3b3f922",
+        "boot": "030e8fd1dc9d98bf89f39785d7399229f3b391913b288b210ae03fcdc6b02377",
+        "cases": {
+          "0424": "0424  P  R  Function 27 returned current scratch-disk ALV",
+          "0425": "0425  P  R  DPB-derived ALV length and bits matched blank disk",
+          "0426": "0426  P  R  AL0/AL1 matched reserved ALV directory bits",
+          "0427": "0427  P  R  One-record block set then cleared its ALV bit",
+          "0431": "0431  P  R  Decoded valid 15-byte DPBs for both drives",
+          "0432": "0432  P  R  Both configured DPBs valid; sharing accepted",
+          "0433": "0433  F  R  Returning oracle check failed",
+          "0449": "0449  F  R  Returning oracle check failed",
+          "0450": "0450  -  R  Needs configured/absent drives and deferred I/O",
+          "0453": "0453  F  R  Returning oracle check failed",
+          "0454": "0454  F  R  Returning oracle check failed",
+          "0456": "0456  F  R  Returning oracle check failed",
+          "0458": "0458  F  R  Returning oracle check failed",
+          "0468": "0468  P  R  CONST reported empty/ready/ready/empty without consume",
+          "0469": "0469  P  R  CONIN returned the controlled zero-parity K byte"
+        },
+        "trace": "0c3cb59a0b44228242bb07f91265020291f3560f2d82f7d19e4725235fbc4971"
+      }
+    }
+  }
+}

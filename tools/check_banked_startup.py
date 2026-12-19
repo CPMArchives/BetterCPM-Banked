@@ -37,18 +37,18 @@ def check_profile(profile):
         menu = 'Configuration options'
         pending = 'Pending change'
         save = [('S','Save for cold boot?'), ('Y','Startup settings saved')]
-        initial = 'Try B1:WHO'
+        initial = 'Try HELP'
         boot(initial,[('config\r',menu),('A','B0:INFO'),('E','New command'),
-                      ('G0:VER\r',menu),('B','Pending list device'),('C',pending),('\r',menu),
+                      ('B0:VER\r',menu),('B','Pending list device'),('C',pending),('\r',menu),
                       ('S','Save for cold boot?'),('N',menu),('\x03','B31>')])
         boot(initial,[('config /iobyte=193\r','Startup settings saved'),
-                      ('config /startup="G0:VER"\r',pending),('\r','Pending startup command: G0:VER'),
+                      ('config /startup="B0:VER"\r',pending),('\r','Pending startup command: B0:VER'),
                       ('\x03',menu)]+save)
-        boot('G0:VER',[('dev\r','NUL      LST  * LST:'),('config /default\r',pending),
+        boot('B0:VER',[('dev\r','NUL      LST  * LST:'),('config /default\r',pending),
                        ('\r','Pending startup command: B0:INFO'),('\x03',menu),
                        ('B','Pending list device'),('A',pending),('\r',menu)]+save)
         boot(initial,[('dev\r','CRT  CON LST  * LST:')])
-        return str(profile.relative_to(kit/'factory')),dict(boots=4,cancel=True,command='G0:VER',
+        return str(profile.relative_to(kit/'factory')),dict(boots=4,cancel=True,command='B0:VER',
                                                             routes=['NUL','CRT'],restored=True)
 
 

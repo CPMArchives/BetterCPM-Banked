@@ -2,7 +2,7 @@ FDSIZE EQU 21376
 ; MAIN, its key dispatch, labels and console procedures come from Standard.
 ; The Banked BIOS supplies logical bindings and saved selectors instead of
 ; Standard's mutable physical profiles and protected system tracks.
-CFHEAD: DB 'CONFIG 1.0.2 (Banked)',0
+CFHEAD: DB 'CONFIG 1.0.3 (Banked)',0
 CFMENU: LD A,1
         LD (INTERACT),A
         LD SP,4000H
@@ -88,9 +88,9 @@ FDEND:
 FDFAIL: CALL CFREST
         LD DE,FDMISS
         JP DONE
-FDFCB:  DB 7,'FDB     COM'
+FDFCB:  DB 2,'FDB     COM'
         DS 24,0
-FDMISS: DB 'Cannot read G0:FDB.COM. Check the utility disk.',13,10,'$'
+FDMISS: DB 'Cannot read B0:FDB.COM. Check the utility disk.',13,10,'$'
 
 ; Prompt templates and drive maps retain the validated Banked writers.
 PD_MENU:LD HL,FHEAD
@@ -410,7 +410,7 @@ OLDUSER: DB 0
 LOADED: DB 0
 STFCB:  DB 2,'STARTUP SUB'
         DS 24,0
-STPATH: DB 'B0:PATH B0: E0: F0: G0:',13,10
+STPATH: DB 'B0:PATH B0:',13,10
 PATHLEN EQU $-STPATH
 DEVLINE:DB 'B0:DEV LST='
 DEVLEN EQU $-DEVLINE

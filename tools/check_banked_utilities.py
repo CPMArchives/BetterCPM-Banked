@@ -88,6 +88,12 @@ def run(kit, image, simulator, work):
                     'counter.bin','counter.rsx','--fixup','1'],cwd=work,
                    stdout=subprocess.DEVNULL,check=True)
     cpm('h','counter.rsx','0:')
+    # Keep the TPA test on disposable media only.
+    demo = kit/'source/demo'/key.parts[1]/key.parts[2]/'driveb.dsk'
+    subprocess.run(['cpmcp','-T','raw','-f','banked',demo,'0:big.com','big.com'],
+                   cwd=work,check=True)
+    check((work/'big.com').stat().st_size==63488, 'TPA fixture length')
+    cpm('h','big.com','0:')
     master, slave = pty.openpty()
     tty.setraw(slave)
     steps = []
@@ -124,8 +130,8 @@ def run(kit, image, simulator, work):
                             stdin=slave,stdout=slave,stderr=slave)
     try:
         send(b'',end=b'Enter: boot\r\n')
-        banner = send(b'\r','E: utilities','B31')
-        check('Try B1:WHO,' in banner, 'unreachable WHO example')
+        banner = send(b'\r','B: utilities','B31')
+        check('Try HELP,' in banner, 'startup instructions')
         send('config','Configuration options:',b'')
         send(b'C','800 KiB',b'')
         send(b'\r','Your choice:',b'')
@@ -149,8 +155,9 @@ def run(kit, image, simulator, work):
         send(b'H','All tracks checked',b'')
         send(b'\r','Your choice:',b'')
         send(b'\x03','','B31')
-        send('b1:who','From B1, user 31','B31')
-        for cmd, expect in [('path','G0:'),('ver','1.0.2'),('cpx list','TPA available: 62K'),
+        send('help stat','Banked storage and memory',b'')
+        send(b'Q','','B31')
+        for cmd, expect in [('path','B0:'),('ver','1.0.3'),('cpx list','TPA available: 62K'),
                             ('cpx load rcp','unavailable'),('cpx unload rcp','unavailable'),('rsx /l','NDR'),
                             ('stat log','Checks passed'), ('config /media','MMF017@15+80'),
                             ('config /show','800 KiB'),('mount /l','drivep.dsk +80 tracks'),
@@ -159,10 +166,22 @@ def run(kit, image, simulator, work):
                             ('dup /check d:','All tracks checked'), ('dup /check c:','All tracks checked')]:
             send(cmd,expect,'B31')
         send('config /save b=3','Invalid map','B31')
-        send('ndr /load b0:work.ndr','set loaded','B31')
+        send('ndr /load d0:work.ndr','set loaded','B31')
         send('ndr','LAB','B31')
-        reply = send('submit ask','From B1, user 31','B31')
+        send('path lab: dev: tools:', 'TOOLS','B31')
+        send('lab:',end='B1 [LAB]')
+        send('help stat','Banked storage and memory',b'')
+        send(b'Q','','B1 [LAB]')
+        send('fdb','Entries: 108',b'')
+        send('D','catalogue ID',b'')
+        send('MMF017','Format details/compare',b'')
+        send('Q','Entries: 108',b'')
+        send('Q','','B1 [LAB]')
+        send('path b0:','B0:', 'B1 [LAB]')
+        send('d0:',end='D0')
+        reply = send('submit ask','Both lines returned','D0')
         check('PRICE $5' in reply and 'Both lines returned' in reply,'batch input')
+        send('b31:',end='B31')
         after_boot = (disks/'driveb.dsk').read_bytes()
         send('dup /copy h: i:', 'confirm',b'')
         send(b'N','Cancelled','B31')
@@ -180,7 +199,7 @@ def run(kit, image, simulator, work):
             for opt in (' /h',' /ver /help /bogus'):
                 check(send(cmd+opt,'Usage:').split('Usage:',1)[1] == help_text.split('Usage:',1)[1],cmd+opt)
             send(cmd+' /ver','BetterCP/M Utilities')
-        send('ver','BetterCP/M Banked 1.0.2')
+        send('ver','BetterCP/M Banked 1.0.3')
         send('ver /banner','CP/M 2.2 Compatible System')
         versions = send('ver /v','RSX: API 2.0')
         check(all(key+': API ' in versions for key in ('CCP','BDOS','BIOS')),versions)
@@ -190,7 +209,19 @@ def run(kit, image, simulator, work):
         selected = send('mount /list [a,p]:','A:  drivep.dsk')
         check('P:  drivep.dsk' in selected and 'B:  driveb.dsk' not in selected,selected)
         send('mount /list [p,]:','No live replacement')
-        send('stat mem','Maximum loadable COM: 63488 bytes')
+        plain = send('stat mem','Maximum loadable COM: 63488 bytes')
+        send('stat /help','/PAUSE')
+        first = send('stat mem /pause','-- More --',b'')
+        check('Maximum loadable' not in first and 'Memory map' in first, 'page one')
+        last = send(b' ','Maximum loadable COM: 63488 bytes')
+        if not ansi:
+            report = first.split('Memory map',1)[1].split('-- More --')[0]
+            check(report.count('\n')<=21,'overflow')
+            check(report+last.split('\r',2)[2] == plain.split('Memory map',1)[1],'page continuity')
+        send('stat /PAUSE MEM','-- More --',b'')
+        check('Maximum loadable' not in send(b'q'),'pager exit')
+        send('stat /pausex','Invalid option')
+        send('stat log /pause','Checks passed')
         for bad in ('load','unload','load counter.foo','load counter extra','list extra'):
             check('RSX updated' not in send('rsx '+bad,'Try RSX /HELP'),bad)
         check('TICK' not in send('rsx list','TPA available: 62K'),'invalid request loaded a provider')
@@ -226,15 +257,16 @@ def run(kit, image, simulator, work):
             send(f'{cmd} sample.txt {left}:','complete.')
             send(f'{"usq" if cmd=="sq" else "un"+cmd} {left}:sample.{ext} {right}:','complete.')
             send(f'compare sample.txt {right}:sample.txt','FILES IDENTICAL')
-        send('f:',end='F0')
-        send('noah /add h:demo.lbr h:sample.txt','1 file added','F0')
-        send('noah /test h:demo.lbr','CRC OK','F0')
+        send('noah /add h:demo.lbr h:sample.txt','1 file added')
+        send('noah /test h:demo.lbr','CRC OK')
         send('h:')
+        send('help stat','Banked storage and memory',b'')
+        send(b'Q')
         send('help pip','File and device transfer',b'')
         send(b'Q')
         send('help config','Active drives and saved maps',b'')
         send(b'Q')
-        send('fdb g:disk.fdb','Entries: 108',b'')
+        send('fdb','Entries: 108',b'')
         send('q')
         send('ed sample.txt','*',b'')
         send('a','*',b'')

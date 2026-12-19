@@ -150,8 +150,13 @@ CCP_STKTOP EQU 070B0H
         super().data_disk(stat=stat)
         disk = self.work / 'driveb.dsk'
 
+        # The demo input remains MMF017 even when B is an 800 KiB volume.
+        with (self.work/'diskdefs').open('a') as defs:
+            defs.write(base.disk_definition(self.format, 'demo'))
+
         def copy(*files):
-            subprocess.run(['cpmcp', '-T', 'raw', '-f', 'banked', *files], cwd=self.work, check=True)
+            fmt = 'demo' if files[0] == self.reference else 'banked'
+            subprocess.run(['cpmcp', '-T', 'raw', '-f', fmt, *files], cwd=self.work, check=True)
 
         def put(name, content):
             (self.work / 'seed').write_bytes(content)

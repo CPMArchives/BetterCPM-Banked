@@ -41,6 +41,10 @@ def run(work, key, args, programs):
     report = json.loads((disks/'map.json').read_text())
     boot = disks/'drivea.dsk'
     check(digest(boot.read_bytes()) == report['boot_sha256'], key)
+    if report['storage']['drives']['B']['format']=='MMI008':
+        from build_banked import disk_definition
+        from fdf_format import select_fdf
+        (work/'diskdefs').write_text(disk_definition(select_fdf(ROOT/'metadata/DISK.FDF','MMI008')))
     b = disks/'driveb.dsk'
     for name, data in programs.items():
         (work/'seed').write_bytes(data)

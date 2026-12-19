@@ -42,7 +42,13 @@ restart and independently check compatibility, terminal behavior and TPA.
 Exercise the recovery console with startup skipped, ANSI suppressed and a
 damaged installation record. Verify the offline restore path.
 
-## 1.1 — System services and Banked architecture
+## 1.0.3 — Distribution reorganization
+
+Consolidate utilities and overlays in B0 on an 800 KiB disk. Put documentation
+in C0, examples in D0 and only the startup script in B31. Reserve E through P
+for work. Run qualification programs on disposable copies. Preserve the boot
+store on physical A and the existing guest A mapping.
+
 
 **HELP access.** Reproduce the 1.0.2 browser report where `STAT /HELP`
 directs the user to `HELP STAT` and the prompt at `B1 [LAB]>` returns `?`.
@@ -59,6 +65,8 @@ prompt. Check that continuing shows every remaining line exactly once and
 that quitting returns to the command prompt. Keep ordinary `STAT MEM` and
 batch output uninterrupted. Document the switch in both `STAT /HELP` and
 `HELP STAT`.
+
+## 1.1 — System services and Banked architecture
 
 **Recovery console design review.** Use the existing raw console to answer
 “What failed, which settings will this boot use, and what can I safely try?”

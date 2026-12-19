@@ -43,7 +43,7 @@ def compare(standard, previous, candidate, transient):
         check('Usage:' in help_text and short==help_text and ident!=help_text,name)
         check(combined==(ident if name in ('r','w') else help_text),name+' precedence')
         if name in NATIVE_UI:
-            check(name.upper()+' 1.0.2 (Banked)' in ident,name+' identity')
+            check(name.upper()+' 1.0.3 (Banked)' in ident,name+' identity')
     def reply(key):
         return candidate[key]['output']
     check(previous['rsx list']['output']=='RSX rejected','baseline RSX')
