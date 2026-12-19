@@ -1,0 +1,130 @@
+BetterCP/M Banked — MOUNT and automatic mounting feasibility study
+20 December 2026
+
+Can I type INFOCOM: at A0>, reach the correct user area on an unmounted
+RomWBW slice, then return to a suspended editor without risking its files?
+
+FIRST ASSIGNMENT
+
+Trace two cases on paper before proposing syntax or code. First resolve
+INFOCOM: when the slice is absent. Then park an editor with I:NOTES.TXT
+open, fill J: through L: and request a fifth volume from another task.
+Show each mapping, owner, current drive and user, pending write and FCB
+before and after each step. Repeat with no eligible drive. Identify the
+exact points at which a request may commit, must wait or must fail.
+Explain how the resumed editor reaches the same bytes on the same medium.
+
+Study only. Record the branch and commit under test. Use disposable
+copies in a separate worktree for experiments. Leave release images,
+physical cards and production code untouched. No push or release.
+
+STARTING POINT
+
+Use CPMArchives/BetterCPM-Banked. The RomWBW work is on
+port/romwbw-bank-discovery at the time of writing. Check main for updates.
+Read these files relative to the repository root.
+
+  docs/engineering/BANKED-1.x-ROADMAP.md
+  docs/engineering/BetterCPM-Banked-Task-Switching-Handoff.txt
+  docs/engineering/BANKED-HBIOS-62K.md
+  src/banked/mount-list.mac
+  src/banked/ndr-leaf.mac
+  src/utilities/ndr.mac
+  src/banked/ccp.mac
+  src/banked/bdos.mac
+  src/banked/romwbw/io.mac
+  tools/check_banked_hbios_62k.py
+  tools/check_banked_ndr.py
+  tools/check_banked_console_ndr.py
+  tools/check_banked_ndr_clients.py
+
+Compare HUMONGOUS RCP/M's MOUNT and NDSCAN in CPMArchives/rcpm-cpmsim.
+Verify marker rules against the source. Record any unavailable evidence.
+Trace Banked's existing read-only MOUNT and NDR ABI 2 before extending
+either. Flag assumptions specific to cpmsim, including reserved units.
+
+SEPARATE THE THREE QUESTIONS
+
+1. Can the RC2014 port boot and use one native RomWBW slice? The current
+   HBIOS test embeds an 800 KiB A: at LBA 64. Verify native geometry,
+   reserved tracks, sector translation and slice offsets against the
+   RomWBW 3.6.0 guide and firmware for both hd512 and hd1k. Boot from a
+   nonzero slice. Check actual device bounds and metadata overhead before
+   claiming that sixteen slices fit. Never assume IDE0 is always unit 2.
+   Preserve other slices and partition data. Keep floppy layouts viable.
+
+2. Can explicit MOUNT list, bind, release and lock a volume without NDR?
+   Define a shared service for the utility and automatic callers. Separate
+   device and slice addressing from policy. Explain how to recognize media
+   replacement and distinguish successive bindings of the same letter.
+   Compare global mappings with per-task views. Start with the simplest
+   safe design. Keep the 1.1 ownership study independent of 1.4 delivery.
+
+3. Can NDR optionally resolve an offline directory? Compare startup scans,
+   lazy discovery and a refreshable catalogue. Locate -INFOCOM in its
+   user area without disturbing active mappings or directory searches.
+   Map names to volume identity and user number, then resolve the drive at
+   use time. Test two user areas on one slice, duplicate markers, missing
+   media, stale entries and collisions with SYSTEM.NDR. Avoid silent
+   selection on ambiguity. Preserve legacy names, PATH and prompt behavior.
+   Explain whether qualified file operands work as well as INFOCOM:.
+   Show what happens with automatic mounting disabled.
+
+FLOATING DRIVE POLICY TO TEST
+
+Use a sufficiently large image with 16 slices and designate I: J: K: L:
+as floating. Keep A: and other fixed drives unchanged. Reuse a mounted
+volume first, then an empty slot. Compare least recently used selection
+among eligible slots with explicit eviction. Exclude locked, current,
+referenced and busy mappings. Define how a task can leave its current
+volume when no spare slot exists. Report the blocking owner or reason.
+A failed request must preserve the previous mapping, directory and prompt.
+
+OPEN FILES AND TASK SWITCHING
+
+An application can copy an FCB, use a default drive or omit CLOSE after
+reading. Counting OPEN and CLOSE cannot establish that a drive is idle.
+Trace OPEN, MAKE, sequential and random I/O, search continuation, direct
+BIOS access and disk resets. Explain what cannot be intercepted safely.
+
+Evaluate conservative task-owned pins from first use through confirmed
+termination. Use the same owner lifetime as extended memory and virtual
+consoles. Keep pins through suspension and failed restore. Account for
+CCP, SUBMIT, RSXs, system buffers and administrative locks separately.
+Trace warm boot, Ctrl-C, normal exit and forced termination. Release only
+the departing owner's references after I/O has been safely settled.
+
+Pinning a letter alone leaves a second hazard. A second task could modify
+the same file through another mapping. Start with whole-volume exclusion
+where safety is uncertain. Test writes, rename, delete and duplicate
+mounts by underlying volume identity. Check saved default drive, user,
+DMA, directory search and per-drive BDOS state on resume. Reject stale
+access after card replacement, even if the new card has identical labels.
+
+Identify a safe transition boundary. Block new I/O and task switches
+during remapping. Drain dirty deblocking buffers to the old volume before
+changing the binding. Explain cache invalidation, allocation map rebuild,
+login state and rollback. Inject flush failure, new-volume read failure
+and removal. If the old medium is gone, leave access blocked and report
+the fault. Never retry an old write against replacement media.
+
+EVIDENCE AND DECISION
+
+Use distinct sentinels at equal record numbers on different slices.
+Compare before and after images, including directories, neighboring
+slices and reserved sectors. Prove refusal leaves unrelated bytes intact.
+Resume and save the original editor file. Repeat with a copied FCB, an
+unclosed reader, two owners, exhausted slots and an explicit MOUNT request
+that would bypass an automatic lock. Check persistence after cold boot.
+
+Run cpmsim regressions and EmulatorKit RC2014 with stock and expanded
+bank profiles. If task switching is unavailable, use simulated owners and
+label the limits. Distinguish emulator evidence from hardware results.
+Measure common and banked bytes, catalogue size, scan time and switch
+latency. Preserve the HBIOS proxy and demonstrate BIG.COM at 63,488 bytes
+and OVER.COM refusal. Report any shortfall before recommending a tradeoff.
+
+Return a short feasibility report, state transitions, test commands,
+traces and byte budget. Give separate go, defer or reject decisions for
+native slice I/O, explicit MOUNT, NDR automount and safe task sharing.
+List unresolved risks and the smallest reversible next experiment.

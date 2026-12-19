@@ -29,18 +29,50 @@
         SBC HL,DE
         JP C,BAD
 CAPOK:
+        ; Discover the BIOS and loader banks, then verify the caller.
+        LD BC,0F8F2H
+        CALL 0FFF0H
+        JP NZ,BAD
+        LD A,E
+        LD (USERID),A
+        LD A,D
+        LD (BIOSID),A
+        LD B,0F3H
+        CALL 0FFF0H
+        LD A,(USERID)
+        CP C
+        JP NZ,BAD
+        ; APPBNKS returns H=base, L=count, E=bank size in pages.
         LD BC,0F8F5H
         CALL 0FFF0H
         JP NZ,BAD
-        LD DE,08903H
-        OR A
-        SBC HL,DE
+        LD A,E
+        CP 128
         JP NZ,BAD
-        LD B,0F3H
-        CALL 0FFF0H
-        LD A,C
-        CP 08EH
-        JP NZ,BAD
+        LD A,L
+        CP 3
+        JP C,SHORT
+        LD A,(BIOSID)
+        CP H
+        JP NC,BAD
+        LD A,H
+        ADD A,L
+        JP C,BAD
+        LD B,A
+        ; The buffer and auxiliary banks precede the user bank.
+        LD A,(USERID)
+        SUB 2
+        JP C,BAD
+        CP B
+        JP C,BAD
+        ; Bind the base once in both common routines before installation.
+        LD A,H
+        LD (BANKGET+4),A
+        LD (BANKSET+1),A
+        LD HL,BANKGET
+        LD DE,0FDF5H
+        LD BC,BANKEND-BANKGET
+        LDIR
         LD A,(UNIT)
         LD C,A
         LD B,012H
@@ -51,7 +83,9 @@ CAPOK:
         LD A,(UNIT)
         LD C,A
         LD B,013H
-        LD DE,08E03H
+        LD A,(USERID)
+        LD D,A
+        LD E,3
         LD HL,09000H
         CALL 0FFF0H
         JP NZ,BAD
@@ -77,14 +111,35 @@ NOVEC:  LD HL,STUB
         LD BC,LAST-STUB
         LDIR
         JP 08400H
+SHORT:  LD HL,NEED
+SAY:    LD A,(HL)
+        OR A
+        JR Z,BAD
+        PUSH HL
+        LD E,A
+        LD BC,0100H
+        CALL 0FFF0H
+        POP HL
+        INC HL
+        JR SAY
+NEED:   DB 'Banked needs 3 HBIOS application banks',0
 BAD:    LD BC,0100H
         LD E,'!'
         CALL 0FFF0H
         HALT
         JR BAD
 UNIT:   DB 0
-STUB:   LD A,089H
-        CALL 0FFF3H
+USERID: DB 0
+BIOSID: DB 0
+; Copied to FDF5h..FDFFh. The installer stack grows down from FDF0h.
+BANKGET: LD A,(0FFE0H)
+        SUB 0
+        RET
+BANKSET: ADD A,0
+        JP 0FFF3H
+BANKEND:
+STUB:   XOR A
+        CALL 0FDFBH
         LD HL,09000H
         LD DE,07800H
         LD BC,0400H

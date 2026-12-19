@@ -21,14 +21,21 @@ outside the embedded disk stayed unchanged.
 | Address | Bytes | Purpose |
 | --- | ---: | --- |
 | 0100–F8FF | 63,488 | Transient, crossing the 8000h split |
-| F900–FD4B | 1,100 | Banked common code and data |
-| FD4C–FD6B | 32 | Entry guard and stack |
-| FD6C–FDFF | 148 | Free after installation |
+| F900–FD29 | 1,066 | Banked common code and data |
+| FD2A–FD49 | 32 | Entry guard and stack |
+| FD4A–FDF4 | 171 | Free after installation |
+| FDF5–FDFF | 11 | Bank translation routines |
 | FE00–FFFF | 512 | Reserved for the HBIOS proxy |
 
-The installer checks the firmware's application bank allocation (89h–8Bh)
-and initial bank (8Eh). Gates use FFF3h for mapping and FFE0h for the
-current bank. FFF0h provides console and disk services. BASIC leaves room
+The loader checks the current bank against SYSGET BNKINFO and requests
+the application range from SYSGET APPBNKS. It requires at least three
+32 KiB banks above the BIOS and below the buffer, auxiliary and user banks.
+It uses the first three for the system, transient and resident services.
+The loader binds the first bank ID into two common routines before changing
+banks. FDF5h reads the current bank at FFE0h and subtracts the base.
+FDFBh adds the base and jumps to FFF3h, retaining the caller's return
+address. Disk transfers use the current physical bank as the DMA owner.
+FFF0h provides console and disk services. BASIC leaves room
 for private I/O code at 7800h and a sector buffer at 7C00h.
 
 ## Reproduce
@@ -42,7 +49,7 @@ python3 -B tools/check_banked_hbios_62k.py /path/to/BetterCPM-Banked-1.0.3 /path
 ```
 
 The harness assembles a temporary source tree and saves a clean image,
-two console logs and result.json. Tests write to a separate copy.
+three console logs and result.json. Tests write to a separate copy.
 The release disks remain unchanged.
 
 ## Limits and next hardware test
@@ -52,13 +59,11 @@ slice zero, 512-byte blocks and capacity for the embedded drive before
 loading the private driver. All reads and writes use that unit. The test
 boots unit 3 first, then moves the image to unit 2 for the persistence
 check and verifies that the other disk remains byte-identical each time.
-The application bank IDs and initial bank are still firmware-specific.
- The engineering image embeds one
-800 KiB A drive at LBA 64. It uses reserved sectors for startup and a
+The engineering image embeds one 800 KiB A drive at LBA 64. It uses reserved sectors for startup and a
 private read-modify-write buffer for 512-byte sectors. Keep this image
 off existing media. The fixture replaces STAT and the introductory text,
 adds BIG and OVER and removes CR, UNCR, TED and EXIT for space.
-Recovery timing, configuration saves, other devices, ANSI and interrupt
+Configuration saves, other devices, ANSI and interrupt
 operation remain outside this test.
 
 Before using a physical board, capture the ROM version and boot inventory,
@@ -83,8 +88,8 @@ python3 -B tools/check_banked_hbios_62k.py "$KIT" "$HOST" "$OUT" \
 ```
 
 The RC2014 suite checks ROM verification, ACIA detection and IDE capacity
-before selecting disk 2 at the firmware menu. It repeats the same 17
-checks across two boots of IDE0. The two-sector EmulatorKit header precedes
+before selecting disk 2 at the firmware menu. It repeats the same 22
+checks across three boots of IDE0. The two-sector EmulatorKit header precedes
 the identical raw Banked image. Do not write the .ide container to hardware.
 The header, system tracks and space outside A are checked after the test.
 
@@ -92,6 +97,19 @@ Place the rc2014 executable and RCZ80_std.rom alongside the generated
 Run-Banked-RC2014.command and Banked-RC2014.ide. Launch the command, type
 2 at the firmware menu and press Return. Ctrl-\\ exits. Each launch uses a
 temporary disk. Only the qualification harness carries writes across boots.
+
+### Recovery console
+
+Press R during the brief boot prompt or start the launcher with
+`--recovery`. The launcher sets a request on a temporary disk copy.
+The loader consumes the request in RAM. The installed image stays clean.
+
+On the second boot the test requests recovery, verifies the boot disk
+with V, checks the log with L and resumes normal startup with B.
+On a third boot a damaged BCST checksum triggers recovery automatically.
+The test checks the diagnostic log and uses M to skip STARTUP.SUB,
+reach the plain A0> prompt and run the full 62 KiB BIG.COM.
+The tests do not measure the manual key window or exercise restart or halt.
 
 ### Serial interrupt handling
 
@@ -110,7 +128,7 @@ physical bus timing and other firmware profiles remain unqualified.
 
 STAT queries SYSGET MEMINFO (F8F1h) for installed RAM banks and SYSGET
 APPBNKS (F8F5h) for the application pool at runtime. The pool size includes
-the banks Banked already uses. Both tested ROMs have the same allocation
+the banks Banked already uses. Both stock ROMs have the same allocation
 bytes at 01D8h–01E1h. The roles below follow RomWBW 3.6.0 Source/HBIOS/std.asm.
 
 | Bank IDs | Role |
@@ -126,3 +144,33 @@ bytes at 01D8h–01E1h. The roles below follow RomWBW 3.6.0 Source/HBIOS/std.asm
 These are firmware assignments. They do not establish continuous occupancy
 or permission to reuse an OS bank. The three private banks and common bank
 account for the 128 KiB mapped by Banked. The ROM disk is separate.
+
+## Varying the HBIOS application pool
+
+One unchanged Banked image was tested with three RC2014 configurations.
+Each successful profile ran 22 checks over three cold boots, including
+the 496-record COM, 497-record refusal, STAT MEM with and without paging,
+RSX LIST and persistence. The host-backed emulator passed the same checks.
+
+| APP_BNKS | RAM disk | Firmware application IDs | Result |
+| ---: | ---: | --- | --- |
+| 2 | 288 KiB | 8Ah–8Bh | Refused before loading the system, disk unchanged |
+| 3 | 256 KiB | 89h–8Bh | Stock ROM, all three banks used |
+| 7 | 128 KiB | 85h–8Bh | System uses 85h–87h, leaving 88h–8Bh outside the core |
+
+The seven-bank build leaves 128 KiB for future clients. STAT MEM reports
+the total pool. No extended-memory allocator or task switcher is present.
+
+To repeat the profile tests, extract Source/HBIOS, Source/ver.inc and
+Tools/unix/uz80as from the 3.6.0 package. Build uz80as with make in its
+directory. Append these options to the RC2014 qualification command.
+
+```sh
+--romwbw-tree "$ROMWBW" --uz80as "$ROMWBW/Tools/unix/uz80as/uz80as"
+```
+
+The harness reassembles the HBIOS ROM bank with APP_BNKS set after the
+standard configuration include. It recalculates the bank checksum and
+retains the release loader and ROM disk. The three-bank rebuild must match
+the entire stock ROM byte for byte before either alternate profile runs.
+Both alternate ROMs are temporary test inputs. No physical board was flashed.

@@ -8,24 +8,22 @@ def splice(src, start, end, body):
 
 
 def bind(name, src):
-    read = 'LD A,(0FFE0H)\n        SUB 089H'
+    read = 'CALL 0FDF5H'
     if name in ("bdos","recovery-boot","system","recovery"):
         src=src.replace("        LD A,0AAH\n        OUT (160),A\n        LD A,080H\n        OUT (160),A","        DI")
     if name == 'console':
         src = src.replace('cpmsim commands', 'HBIOS study').replace('A0:EXIT halts cpmsim.', 'A0 only. BASIC.')
     if name == 'gates':
         src = src.replace('IN A,(MMU)', read).replace('OUT (MMU),A', '''PUSH AF
-        ADD A,089H
-        CALL 0FFF3H
+        CALL 0FDFBH
         POP AF''')
     if name == 'bridge':
         src = src.replace('OUT (21),A', '''LD SP,0FDF0H
-        ADD A,089H
-        CALL 0FFF3H''')
+        CALL 0FDFBH''')
     if name == 'system':
         src = splice(src, '        OUT (23),A', '        LD HL,03000H', '''        CALL WARMKIT
-        LD A,(0FFE0H)
-        CP 089H
+        CALL 0FDF5H
+        OR A
         JP NZ,FAIL''')
     if name in ('manager', 'recovery-return'):
         src = src.replace('IN A,(21)', read)
@@ -34,8 +32,35 @@ def bind(name, src):
     if name in ('reader','recovery-boot'):
         src = splice(src,'READ:   LD A,D','        OR A\n        RET NZ', 'READ:   CALL 07809H')
     if name == 'recovery':
-        src = src.replace("R: recovery  Enter: boot", "HBIOS engineering boot")
-        src = splice(src,'; cpmsim seconds','AUTO:', '        JR AUTO')
+        # No RTC or periodic timer is required. The launcher can request
+        # the menu on fast emulators where the poll window is very short.
+        src = splice(src, '; cpmsim seconds', 'WAITKEY:', """        LD A,(07814H)
+        CP 'R'
+        JR NZ,NORMAL
+        XOR A
+        LD (07814H),A
+        JR ENTER
+NORMAL: LD DE,180""")
+        src = splice(src, 'TICK:   IN A,(26)', 'LIMIT:', 'TICK:')
+        src = splice(src, '        LD HL,UNIT', '        LD A,(ACTION)', """        LD A,(ACTION)
+        OR A
+        JR Z,QUIET
+        LD HL,UNIT
+        CALL SAY
+        LD A,(0780FH)
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL DIGIT
+        LD A,(0780FH)
+        CALL DIGIT
+        LD HL,NEWLINE
+        CALL SAY
+QUIET:""")
+        src = splice(src, 'UNIT:   DB', 'ENABLED:', """UNIT:   DB 'A: HBIOS unit 0x',0
+NEWLINE: DB 13,10,0""")
+        src = src.replace('BetterCP/M recovery', 'BetterCP/M Banked recovery')
     if name == 'mapper':
         src = splice(src,'  ; cpmsim geometry interface v2','        POP IX\n        XOR A', '''        LD A,(ZP_DRIVE)
         OR A

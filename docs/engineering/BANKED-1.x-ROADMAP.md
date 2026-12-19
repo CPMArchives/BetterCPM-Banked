@@ -18,6 +18,11 @@ the user's existing ROM. Require a disk-loaded 63,488-byte program to run
 and return to a working command prompt. Report each tested firmware and
 board combination separately.
 
+For the RC2014 port, qualify boot and ordinary file I/O on a native
+RomWBW slice through HBIOS, including CompactFlash on IDE. The current
+800 KiB filesystem inside an IDE image is an engineering fixture. A usable
+boot slice need not wait for automatic mounting or large native filesystems.
+
 Keep cpmsim as the regression reference and IMSAI Z80 as the priority
 vintage target. Direct RC2014 paging is a secondary option. Keep its
 board-specific assumptions separate from the HBIOS interface. This
@@ -156,8 +161,9 @@ unmodified applications under Banked remains unproven.
 and two 4 KiB consoles require at least 71,958 bytes before allocator
 overhead or scrollback. Budget at least three additional 32 KiB banks
 with packing for that design. The measured switch code, frame, transfer
-window and temporary pushes total 297 bytes against 148 bytes free in
-HBIOS common RAM. Test reuse of the idle transfer window and move saved
+window and temporary pushes total 297 bytes. The study baseline had 148
+bytes free in common RAM. The [HBIOS bank discovery build](BANKED-HBIOS-62K.md#varying-the-hbios-application-pool)
+has 171 bytes free and a tested seven-bank profile for the next experiment. Test reuse of the idle transfer window and move saved
 state into private RAM. Measure peak stack use with the real gateway.
 
 **Next experiments, in order**
@@ -176,6 +182,11 @@ state into private RAM. Measure peak stack use with the real gateway.
    Test conflicting writes, renames and deletes, Ctrl-C, exit, failed
    restore and device loss. Verify safe refusal on the stock profile
    in Banked itself. The study's refusal check ran in ROOM.COM.
+
+Include [volume ownership](BetterCPM-Banked-Mount-Handoff.txt) in the
+1.1 feasibility study. A parked task retains its mappings and protection
+against conflicting access through any alias. Establish the ownership
+rules before allowing a second task to reuse a drive.
 
 ## 1.2 — Command environment
 
@@ -216,6 +227,24 @@ simultaneous 8 MiB volumes. Accessing a 512 MiB backing image leaves native
 
 **Demonstration.** Exercise small A: and large P: together through the last
 record, disk-full handling and cold restart. Verify directory and free-space reports.
+
+### MOUNT and optional automatic mounting
+
+Extend the read-only MOUNT utility to list, assign, release and lock
+volumes through a shared system service. Support explicit mounting
+independently of NDR. Let NDR resolve a directory marker to a volume
+and user area and request a floating drive through that same service.
+Keep fixed assignments stable. Preserve existing drive and user names
+when automatic mounting is disabled.
+
+**Demonstration.** With I: through L: floating, enter `INFOCOM:` to
+select the marked user area. Reuse an existing mapping when possible.
+Fill the pool, park an editor and request a fifth volume. Reclaim only
+an eligible drive or refuse without changing the session. Resume the
+editor and verify its writes reached only the original volume.
+
+See the [MOUNT feasibility handoff](BetterCPM-Banked-Mount-Handoff.txt)
+for discovery, failure tests and the relationship to task switching.
 
 ## 1.5 — BetterDE/BUG
 

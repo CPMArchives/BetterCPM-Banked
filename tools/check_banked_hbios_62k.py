@@ -39,7 +39,7 @@ def link(work, kit):
     change(base, '        path.write_text(expand_layout(source)',
            '        from bind import bind\n        source = bind(name, source)\n'
            '        path.write_text(expand_layout(source)')
-    change(base, 'free = 65536 - stack - 32', 'free = 0xfe00 - stack - 32')
+    change(base, 'free = 65536 - stack - 32', 'free = 0xfdf5 - stack - 32')
     change(base, 'Memory map (cpmsim)', 'Memory map (HBIOS)')
     # Insert live HBIOS counts between the title and the linked layout.
     change(base, "('BMLOW', header+b'$')",
@@ -54,6 +54,7 @@ def link(work, kit):
     change(base, 'KiB physical RAM', 'KiB mapped RAM')
     change(base, "+ row(stack+32, free, 'Unassigned common RAM')",
            "+ row(stack+32, free, 'Free after startup')\n"
+           "             + row(0xfdf5, 11, 'HBIOS bank translation')\n"
            "             + row(0xfe00, 512, 'HBIOS proxy')")
     script = tools/'build_banked_floppies.py'
     change(script, '    stat = builder.recovery_stat(report)', '''    (ROOT/'report.json').write_text(json.dumps(report))
@@ -64,7 +65,7 @@ def link(work, kit):
     shutil.copyfile(kit/'disks/layout.json', work/'layout.json')
     subprocess.run([sys.executable, '-B', script, '800', kit, work/'800'], check=True, cwd=tree)
     report = json.loads((tree/'report.json').read_text())
-    check(report['common'] == 0xf900 and report['entry_guard']+32 <= 0xfe00, 'TPA or proxy')
+    check(report['common'] == 0xf900 and report['entry_guard']+32 <= 0xfdf0, 'TPA or proxy')
     parts = report['components']
     check(parts['common']['size'] <= 0x500 and parts['os']['size'] <= 0x130, 'staging overlap')
     check('ansi' not in parts and parts['recovery']['size'] <= 0x980, 'private I/O overlap')
@@ -75,8 +76,12 @@ def build_disk(work, kit):
     def asm(name, origin):
         path = ROOT/'src/banked/romwbw'/(name+'.mac')
         data, labels = assemble(work, shutil.which('z80asm'), name, path.read_text(), origin)
+        if name == 'boot':
+            check(labels['BANKSET']-labels['BANKGET'] == 6 and
+                  labels['BANKEND']-labels['BANKGET'] == 11, 'common bank routine ABI')
         if name == 'io':
-            check(labels['UNIT'] == 0x780f and labels['VECTOR'] == 0x7810, 'boot unit ABI')
+            check(labels['UNIT'] == 0x780f and labels['VECTOR'] == 0x7810 and
+                  labels['RESCUE'] == 0x7814, 'boot unit ABI')
         return data
 
     boot = asm('boot', 4096)
@@ -103,7 +108,7 @@ def build_disk(work, kit):
     (work/'banked.txt').write_bytes(
         b'BetterCP/M Banked 1.0.3 HBIOS study. BASIC console, A0 only.\r\n'
         b'Try BIG, RSX LIST, STAT MEM and OVER (deliberately too large).\r\n'
-        b'Use a disposable image. Recovery and configuration saves are unavailable.\r\n'.ljust(256, b'\x1a'))
+        b'Use a disposable image. R opens recovery. Configuration saves are unavailable.\r\n'.ljust(256, b'\x1a'))
     # Leave room for the oversize negative control on the temporary volume.
     cpm('cpmrm', 'a', 'a.dsk', '0:stat.com', '0:info.com', '0:cr.com', '0:uncr.com', '0:ted.com', '0:exit.com', '0:banked.txt')
     cpm('cpmcp', 'a', 'a.dsk', 'tree/stat.com', 'tree/info.com', 'banked.txt', 'big.com', 'over.com', '0:')
@@ -126,8 +131,30 @@ def ide_header(raw):
     return b'1DED15C0'.ljust(512, b'\0') + struct.pack('<256H', *words)
 
 
-def test(work, host, raw, rc=None, rom=None):
-    prefix = 'rc-' if rc else ''
+def profile(work, tree, assembler, stock, count):
+    """Reassemble only the HBIOS bank. Preserve the release loader and ROM disk."""
+    source = work/'Source'
+    bios = source/'HBIOS'
+    if not source.exists():
+        shutil.copytree(tree/'Source/HBIOS', bios)
+        shutil.copyfile(tree/'Source/ver.inc', source/'ver.inc')
+    (bios/'build.inc').write_text(
+        '#DEFINE TIMESTAMP "2026-03-28"\n#DEFINE CONFIG "RCZ80_std"\n'
+        '#INCLUDE "Config/RCZ80_std.asm"\n'
+        f'APP_BNKS .SET {count}\n')
+    subprocess.run([assembler, '-dROMBOOT', 'hbios.asm', 'profile.bin', 'profile.lst'],
+                   check=True, cwd=bios)
+    bank = bytearray((bios/'profile.bin').read_bytes())
+    check(len(bank) == 32768, 'HBIOS bank length')
+    check(bank[0x1e0:0x1e2] == bytes([0x8c-count, count]), 'unexpected HBIOS profile')
+    bank[-1] = -sum(bank[:-1]) & 255
+    rom = work/f'rc{count}.rom'
+    rom.write_bytes(bank + stock.read_bytes()[32768:])
+    return rom
+
+
+def test(work, host, raw, rc=None, rom=None, count=3):
+    prefix = ('rc-' if count == 3 else f'rc{count}-') if rc else ''
     header = ide_header(raw) if rc else b''
     disk = work/(prefix+'study.img')
     disk.write_bytes(header+raw)
@@ -135,7 +162,23 @@ def test(work, host, raw, rc=None, rom=None):
     blank = bytes(len(raw))
     decoy.write_bytes(blank)
     passed = []
-    for cycle, unit in enumerate((2, 2) if rc else (3, 2), 1):
+    rescue = len(header)+4096+20
+    for cycle, unit in enumerate((2, 2, 2) if rc else (3, 2, 2), 1):
+        if cycle == 2:
+            # One-shot request in the private I/O image, just like the launcher.
+            with disk.open('r+b') as f:
+                f.seek(rescue)
+                f.write(b'R')
+        if cycle == 3:
+            # Preserve the two-boot persistence evidence before injecting a fault.
+            contents = disk.read_bytes()
+            check(contents[rescue] == ord('R'), 'boot request changed on disk')
+            contents = contents[:rescue]+bytes(1)+contents[rescue+1:]
+            damaged = bytearray(header+raw)
+            records = [i for i in range(32768, 32768+61440, 128) if raw[i:i+4] == b'BCST']
+            check(len(records) == 1, 'ambiguous startup record')
+            damaged[len(header)+records[0]+12] ^= 1
+            disk.write_bytes(damaged)
         if rc:
             cmd = [str(rc), '-b', '-a', '-f', '-r', str(rom), '-i', disk.name]
         else:
@@ -160,14 +203,57 @@ def test(work, host, raw, rc=None, rom=None):
                 term.expect(r'RCBus \[RCZ80_std\] Z80')
                 term.expect('ROM VERIFY: .*PASS')
                 term.expect('ACIA0: .*115200')
+                term.expect(f'RAMDISK={(11-count)*32}KB')
                 term.expect('Disk 2 +IDE0: +Hard Disk +8MB,LBA')
                 term.expect(r'Boot \[H=Help\]:')
                 time.sleep(0.35)  # ROM flushes input as the menu opens
                 type_line('2')
             term.expect(f"Booting Disk Unit {unit}, Slice 0")
+            if count < 3:
+                term.expect('Banked needs 3 HBIOS application banks!')
+                check(disk.read_bytes() == header+raw, 'short bank boot wrote to disk')
+                return []
+            term.expect('R: recovery  Enter: boot')
+            menu = r'\[V\]erify .*\[H\]alt > '
+            if cycle == 2:
+                term.expect('BetterCP/M Banked recovery')
+                term.expect(menu)
+                os.write(term.master, b'v')
+                term.expect(f'A: HBIOS unit 0x{unit:02X}')
+                term.expect('Startup enabled')
+                term.expect('Checks passed')
+                term.expect(menu)
+                passed.append([cycle, 'recovery V', 'boot unit and checks passed'])
+                os.write(term.master, b'l')
+                term.expect(r'Startup log[\r\n]+Verify[\r\n]+Checks passed')
+                term.expect(menu)
+                passed.append([cycle, 'recovery L', 'verify recorded'])
+                os.write(term.master, b'b')
+                term.expect('Checks passed')
+            if cycle == 3:
+                term.expect('BetterCP/M Banked recovery')
+                term.expect('Startup failed')
+                term.expect(menu)
+                os.write(term.master, b'l')
+                term.expect(r'Startup log[\r\n]+Normal boot[\r\n]+Startup failed')
+                term.expect(menu)
+                passed.append([cycle, 'bad startup checksum', 'automatic recovery and log'])
+                os.write(term.master, b'm')
+                term.expect('Startup skipped')
+                term.expect('Using installed drive defaults')
+                term.expect('Checks passed')
+                term.expect(r'\rA0> _ \rA0> ')
+                check(b'Named-directory set loaded' not in term.data, 'minimal ran startup')
+                type_line('big')
+                term.expect('62 KiB COM passed')
+                term.expect(r'\rA0> _ \rA0> ')
+                passed.append([cycle, 'recovery M', 'minimal boot and 62 KiB COM passed'])
+                continue
             term.expect('BetterCP/M Banked 1.0.3 HBIOS study')
             term.expect('Named-directory set loaded')
             term.expect(PROMPT)
+            if cycle == 2:
+                passed.append([cycle, 'recovery B', 'normal startup returned to ROOT'])
 
             def send(command, marker):
                 type_line(command)
@@ -178,7 +264,7 @@ def test(work, host, raw, rc=None, rom=None):
             send('big', '62 KiB COM passed')
             send('rsx list', r'NDR +2[.]0[\s\S]*TPA available: 62K')
             send('over', 'FILE WILL NOT FIT')
-            banks = r'RAM banks: 16 x 32 KiB = 512 KiB total +HBIOS application banks: 3'
+            banks = rf'RAM banks: 16 x 32 KiB = 512 KiB total +HBIOS application banks: {count}\b'
             marker = banks + r'[\s\S]*63488 bytes[\s\S]*FE00-FFFF +512 +HBIOS proxy'
             send('stat mem', marker)
             type_line('stat mem /pause')
@@ -198,7 +284,9 @@ def test(work, host, raw, rc=None, rom=None):
             (work/f'{prefix}boot{cycle}.log').write_bytes(term.data)
         if not rc:
             check(decoy.read_bytes() == blank, 'non-boot disk modified')
-    contents = disk.read_bytes()
+    check(decoy.read_bytes() == blank, 'recovery changed non-boot disk')
+    check(disk.read_bytes()[:len(header)+32768+61440] == damaged[:len(header)+32768+61440],
+          'minimal boot changed damaged system area')
     check(contents.startswith(header), 'IDE header overwritten')
     after = contents[len(header):]
     check(raw[:32768+61440] == after[:32768+61440], 'system tracks changed')
@@ -217,7 +305,11 @@ if __name__ == '__main__':
     parser.add_argument('output', type=Path)
     parser.add_argument('--rc2014', type=Path, help='EmulatorKit rc2014 executable')
     parser.add_argument('--rc-rom', type=Path, help='unmodified RomWBW 3.6.0 RCZ80_std.rom')
+    parser.add_argument('--romwbw-tree', type=Path, help='extracted RomWBW 3.6.0 source tree')
+    parser.add_argument('--uz80as', type=Path, help='RomWBW uz80as executable')
     args = parser.parse_args()
+    if bool(args.romwbw_tree) != bool(args.uz80as) or (args.romwbw_tree and not args.rc2014):
+        parser.error('profile tests need --romwbw-tree, --uz80as, --rc2014 and --rc-rom')
     if bool(args.rc2014) != bool(args.rc_rom):
         parser.error('--rc2014 and --rc-rom are required together')
     if args.rc2014:
@@ -238,8 +330,9 @@ if __name__ == '__main__':
         raw = build_disk(work, kit)
         checks = test(work, host, raw)
         (args.output/'Banked-HBIOS.img').write_bytes(raw)
-        record = dict(boot_units=[3, 2], checks=checks, common=report['common'], bound=report['bound'],
-                      free=0xfe00-report['entry_guard']-32, image=sha256(raw).hexdigest(),
+        shutil.copy2(SRC/'Run-Banked-HBIOS.command', args.output)
+        record = dict(boot_units=[3, 2, 2], checks=checks, common=report['common'], bound=report['bound'],
+                      free=0xfdf5-report['entry_guard']-32, image=sha256(raw).hexdigest(),
                       rom=digest(host/'emu_avw.rom'), simulator=digest(host/'romwbw_emu'),
                       big=digest(work/'big.com'))
         if args.rc2014:
@@ -249,9 +342,23 @@ if __name__ == '__main__':
             ide = ide_header(raw)+raw
             (args.output/'Banked-RC2014.ide').write_bytes(ide)
             shutil.copy2(SRC/'Run-Banked-RC2014.command', args.output)
-            record['rc2014'] = dict(boot_units=[2, 2], rom=digest(rom), simulator=digest(rc),
+            record['rc2014'] = dict(boot_units=[2, 2, 2], rom=digest(rom), simulator=digest(rc),
                                     image=sha256(ide).hexdigest(), matched_checks=len(rc_checks))
             print('RC2014 PASS', len(rc_checks), 'checks')
+            if args.romwbw_tree:
+                profiles = {}
+                for count in (3, 2, 7):
+                    alt = profile(work, args.romwbw_tree, args.uz80as.resolve(), rom, count)
+                    if count == 3:
+                        check(alt.read_bytes() == rom.read_bytes(), 'stock ROM rebuild differs')
+                        continue
+                    trial = test(work, host, raw, rc, alt, count)
+                    check([c[:2] for c in trial] == ([c[:2] for c in checks] if count >= 3 else []),
+                          'unexpected alternate firmware checks')
+                    profiles[str(count)] = dict(rom=digest(alt), first_bank=0x8c-count,
+                                                refused=count < 3, checks=len(trial))
+                    print('RC2014 PASS', count, 'application banks', flush=True)
+                record['rc2014']['alternate_profiles'] = profiles
         (args.output/'result.json').write_text(json.dumps(record, indent=2)+'\n')
         for log in work.glob('*boot*.log'):
             shutil.copyfile(log, args.output/log.name)
