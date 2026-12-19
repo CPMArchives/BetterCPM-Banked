@@ -6,13 +6,15 @@
         JP STATUS
         JP RECORD
         JP SECTOR
+UNIT:   DB 0                    ; boot passes the disk unit at 780Fh
+VECTOR: DW 0,0
 TX:     PUSH AF
         PUSH BC
         PUSH DE
         PUSH HL
         LD E,A
         LD BC,0100H
-        CALL 0FFF0H
+        CALL FW
         POP HL
         POP DE
         POP BC
@@ -22,7 +24,7 @@ RX:     PUSH BC
         PUSH DE
         PUSH HL
         LD BC,0
-        CALL 0FFF0H
+        CALL FW
         LD A,E
         POP HL
         POP DE
@@ -32,7 +34,7 @@ STATUS: PUSH BC
         PUSH DE
         PUSH HL
         LD BC,0200H
-        CALL 0FFF0H
+        CALL FW
         POP HL
         POP DE
         POP BC
@@ -116,19 +118,52 @@ DOIO:   LD (BUFFER),DE
         LD DE,64
         ADD HL,DE
         LD DE,08000H
-        LD BC,01202H
-        CALL 0FFF0H
+        LD A,(UNIT)
+        LD C,A
+        LD B,012H
+        CALL FW
         OR A
         RET NZ
+        LD A,(UNIT)
+        LD C,A
         LD A,(CMD)
         LD B,A
-        LD C,2
         LD DE,08901H
         LD HL,(BUFFER)
-        CALL 0FFF0H
+        CALL FW
         OR A
         RET
 QUARTER: DB 0
 CMD:    DB 0
 BUFFER: DW 0
+
+; RCZ80_std uses IM1 for ACIA receive. Bank 0 reuses 0038h for code.
+; Only expose the firmware vector on the private stack, never during
+; Banked gate transitions. ACIA_IN can itself re-enable interrupts.
+; The host-backed emu_avw profile has no such vector.
+FW:     DI
+        LD A,(VECTOR)
+        OR A
+        JP Z,0FFF0H
+        PUSH HL
+        LD HL,(0038H)
+        LD (OLD),HL
+        LD HL,(003AH)
+        LD (OLD+2),HL
+        LD HL,(VECTOR)
+        LD (0038H),HL
+        LD HL,(VECTOR+2)
+        LD (003AH),HL
+        POP HL
+        EI
+        CALL 0FFF0H
+        DI
+        PUSH HL
+        LD HL,(OLD)
+        LD (0038H),HL
+        LD HL,(OLD+2)
+        LD (003AH),HL
+        POP HL
+        RET
+OLD:    DW 0,0
         END

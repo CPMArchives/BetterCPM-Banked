@@ -1,0 +1,218 @@
+BetterCP/M Banked — Task switching feasibility study
+19 December 2026
+
+Can I pause WordStar with unsaved edits, run a compiler, and return to
+the same document, cursor and screen without either program knowing it
+was suspended? Can each program still load and use all 63,488 bytes?
+
+This is a 1.1 extended-memory investigation. No delivery milestone has
+been assigned. Study a single local user with one running task. Parked
+tasks receive no CPU time. Leave scheduling, concurrent execution,
+multi-user isolation and disk swapping for separate decisions.
+
+FIRST ASSIGNMENT
+
+Trace one blocking console read from the application through the BDOS,
+BIOS and bank gates and back. Identify where a switch request can be
+recognized and where it can safely take effect. Show the stack, mapped
+bank, live return addresses and pending I/O at each candidate point.
+Explain how the first task resumes the interrupted read without losing a
+keystroke or returning into the second task. Compare this with a CPU-bound
+program that never calls the OS. Start with a safe, cooperative boundary.
+Do not assume a hotkey can safely interrupt arbitrary instructions.
+
+Then produce a byte budget and, where feasible, run a reversible two-task
+experiment in a separate worktree with disposable disk images. Leave
+production, release media and live user sessions untouched. Record the
+commit, build commands, firmware, bank map and traces. No release or
+merge is requested in this study.
+
+STARTING POINT
+
+Repository CPMArchives/BetterCPM-Banked. Inspect the local branch
+port/romwbw-hbios and record its current HEAD. The hardware port and
+STAT additions may be ahead of main. Read these repository files first.
+
+  docs/engineering/BANKED-1.x-ROADMAP.md
+  docs/engineering/BANKED-HBIOS-62K.md
+  src/banked/gates.mac
+  src/banked/romwbw/boot.mac
+  src/banked/romwbw/io.mac
+  tools/check_banked_hbios_62k.py
+
+Also consult the saved BetterCPM-Extended-Memory.html and
+BetterCPM-XM-Evidence.zip from the 17 December study. That experiment
+moved 480 patterned records (60 KiB) and used separate debugger snapshot
+storage. It tested a fixed owner token. Dynamic allocation, handle reuse
+and resuming a suspended application still need proof.
+
+Keep cpmsim as the reference at both 8000h and C000h splits. For hardware
+use EmulatorKit RC2014 with stock RCZ80_std RomWBW 3.6.0. Compare with
+the host-backed emu_avw emulator. The latter cannot establish physical
+interrupt behaviour. Neither configuration proves a real board works.
+
+MEMORY ACCOUNTING
+
+The TPA runs from 0100h through F8FFh. Preserve page zero separately.
+Keep the public entry points at F900h and above intact. Do not borrow
+application memory for a switcher, stack, transfer buffer or screen.
+The HBIOS build reserves FE00h–FFFFh for the proxy and has only 148 bytes
+free in common RAM after startup. Recalculate from each build's map.
+Check peak stack and interrupt use during the switch, including IM1 at
+0038h. The temporary C000h bootstrap bridge overlaps a live application.
+
+On the current 512 KiB RC2014, HBIOS exposes three application banks
+(89h–8Bh). All three already have jobs in Banked. Treat this as the
+no-spare-bank control. Never take RAM disk or firmware banks implicitly.
+The current loader checks for exactly three banks starting at 89h.
+Before testing a larger pool, find every fixed selection and DMA bank
+assumption. A different APP_BNKS setting can shift the first bank ID.
+Use a disposable ROM build or an expanded cpmsim profile and identify
+which results apply only to that configuration.
+
+For each additional task, first test the following storage hypothesis.
+
+  Split    Private incl. page zero    Shared TPA to save    Total
+  8000h          32,768 bytes             30,976 bytes      63,744
+  C000h          49,152 bytes             14,592 bytes      63,744
+
+Compare retaining a private bank per task with copying a complete image
+into extended memory. The shared portion must be restored before resume.
+Show how the outgoing and incoming images trade places without requiring
+an unbudgeted third bank. At the 32 KiB split, two extra banks leave
+1,792 bytes before metadata and alignment. An 80 by 25 character screen
+alone takes 2,000 bytes. Account separately for attributes, terminal
+state, task records, rollback space and fragmentation. Measure peak use.
+Treat two extra banks per task as a hypothesis, not a supported capacity.
+
+A SHARED MEMORY FOUNDATION
+
+Evaluate extended memory and task switching as peer services. Derive the
+requirements of both before choosing the memory manager's interfaces.
+Keep the design open. An application needs to retain and transfer data.
+The switcher needs to reserve a complete context, suspend and resume it,
+and recover safely if restoration fails. Compare these operations side
+by side. Identify which belong in the shared manager, which require
+privileged access and which remain specific to one service.
+
+Use one pool for application data, task images, virtual consoles and
+BetterDE/BUG snapshots. Share capacity discovery, allocation, ownership,
+transfer, accounting and reclamation. Keep physical bank numbers and
+mapping instructions in the platform layer. Reject a separate task bank
+pool or free list. The public extended-memory API need not expose the
+privileged operations used to restore a task.
+
+Test each service independently and then together. With switching off,
+verify an application can use all spare capacity. With the public
+extended-memory API disabled, park and resume a task through the shared
+manager. With both enabled, show charges by owner in STAT MEM. Close a
+task and release its console, then reuse the space for application data
+or a debugger snapshot without rebooting or disturbing other clients.
+
+Test owner-bound handles, range checks, stale handles after reuse,
+reservation before switching and cleanup.
+Distinguish the switcher's saved image from a program's own allocations.
+Suspension must preserve both. An ordinary exit or Ctrl-C should reclaim
+only the affected task's resources. Define warm boot, cold boot, reset
+and debugger retention explicitly. Report capacity and current ownership
+through the same accounting used by STAT MEM.
+
+Exercise contention. Let task A hold extended data, suspend it, then
+have B request space while a debugger snapshot is retained. Reject an
+unsatisfiable request without invalidating A or its snapshot. Measure
+whether saving and restoring data needs a shared scratch area and how
+a failed copy can return to a known-good task. Ownership checks do not
+provide hardware isolation from code that can program the MMU directly.
+
+WHAT MUST SURVIVE
+
+Classify each item as task-local, shared, reconstructed or a reason to
+defer switching. Trace the actual sources before deciding.
+
+  - PC, SP, main and alternate registers, IX/IY, flags, interrupt state,
+    page-zero vectors, stack contents and pending BDOS return values.
+  - Drive, user, DMA address and bank, FCBs, directory search position,
+    disk buffers, open writes, media changes and file conflicts.
+  - CCP state, path, named directories, variables, batch input, RSX and
+    CPX state, including extensions changed while another task is parked.
+  - Keyboard queue, cursor, attributes, scroll region and partial escape
+    sequences. Identify applications that bypass the console interface.
+
+A global disk must remain current. Restoring an old allocation map or
+dirty directory buffer could undo another task's writes. Demonstrate
+two disjoint files first, then a conflicting rename, delete or write.
+If a case cannot be made safe, specify when to refuse the switch.
+
+VIRTUAL CONSOLES, TCAP AND EXTENDED MEMORY
+
+Treat the virtual console as an independent system service. The generic
+emulator has one virtual display and the RC2014 has one ACIA console.
+Both must support the experiment through a single physical endpoint.
+
+First test one program with two logical consoles. Write an editor screen,
+display diagnostics on the other console, then return. Verify the original
+cells, attributes, cursor and input focus without suspending a task.
+Use this as the control for the subsequent two-task experiment.
+
+Divide responsibilities as follows and report any conflict with the code.
+
+  - The console service interprets application output for a documented
+    terminal personality. Track cells, cursor, attributes, scroll region,
+    pending escape sequences and input per console. Trace BDOS and BIOS
+    paths so each byte is processed once. Identify direct hardware output
+    that bypasses capture.
+  - The renderer uses TCAP to select physical terminal operations. Check
+    which capabilities actually exist. Do not assume an output capability
+    table can parse arbitrary application escape sequences. Repaint from
+    stored state without feeding the repaint back into the interpreter.
+    Specify what happens if positioning or an attribute is unavailable.
+  - The extended-memory manager owns allocation and transfers. Give each
+    console its own handle and lifetime, separate from the task image.
+    A parked task keeps its console. Switching focus must not release it.
+    Charge screen storage, optional scrollback, metadata and staging to
+    the shared pool. Show the effect in STAT MEM and verify reclamation
+    on close. Include a debugger console competing with an application
+    allocation. Budget resident code and stack space separately.
+  - The task manager associates a task with a console handle. At a safe
+    point, reserve all required storage before changing the active task.
+    Restore the incoming display and input routing before resuming it.
+    Define how to recover the outgoing task and console after a failed
+    transfer or interrupted repaint. Keep raw recovery independent of
+    TCAP and extended memory.
+
+Test a switch halfway through a cursor-addressing sequence. Complete it
+after resuming the first console and verify that the second never sees
+its bytes. Test pending keystrokes, scrolling, clear and reverse video.
+Compare the terminal's visible result with an independent expected screen.
+Measure bytes sent and repaint time at 115200 baud separately from memory
+copy time. Distinguish emulator fast mode from serial line timing.
+
+Compare a full shadow screen with application redraw and a text-only
+fallback. If storage is exhausted, demonstrate that the ordinary console
+remains usable. Report console feasibility separately from task switching.
+A restored CPU context alone cannot demonstrate interactive continuity.
+
+MINIMUM EVIDENCE AND DECISION
+
+1. Reproduce BIG.COM at 496 records and rejection of OVER.COM at 497.
+   Repeat in each task before and after switching. Check that the prompt,
+   NDR, RSX LIST, disk I/O and the original memory boundaries survive.
+2. Run two distinguishable full-size probes. Fill all usable regions with
+   different patterns, protect live code and stacks, and verify registers,
+   page zero and every saved byte on resume. Alternate at least 100 times.
+   Include sentinels on each side of the split and at F8FFh. Verify the
+   shared gateway and firmware proxy remain functional.
+3. On the stock three-bank configuration, demonstrate clean refusal with
+   no state loss. Test low memory, a pending write, failed restore, Ctrl-C,
+   task exit, repeated reuse and loss of a device. Include an independent
+   check that expected disk changes persist and unrelated files survive.
+4. Try two available unmodified applications, including a full-screen
+   editor. Preserve an unsaved edit across a second program's disk work.
+   Record visible behaviour and any redraw limitation. Report unavailable
+   programs or hardware as untested.
+5. Return a short decision with a memory map, measured switch and redraw
+   times, maximum demonstrated task count per profile, failure cases and
+   reproducible evidence. Identify what the 1.1 extended-memory, TCAP and virtual
+   console interfaces must accommodate now and what can wait. If 62 KiB fails, quantify the
+   shortfall and report any 61 KiB alternative separately. Do not count
+   a reduced TPA as a pass.

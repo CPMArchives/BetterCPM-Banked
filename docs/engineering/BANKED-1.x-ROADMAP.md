@@ -39,10 +39,10 @@ See the [62 KiB HBIOS experiment](BANKED-HBIOS-62K.md) for the emulator results 
 
 ## Investigation order
 
-Begin five investigations together during 1.1. Study STAT and CONFIG alongside
-shared system information, extended memory, TCAP, the command environment and
-their memory costs. Trace large-volume requirements at the same time so that
-early interfaces can represent later capacities. Delivery follows the sequence
+During 1.1, study STAT and CONFIG alongside shared system information,
+extended memory, TCAP, virtual consoles and the command environment.
+Measure their combined memory costs. Trace large-volume requirements early so
+interfaces can represent later capacities. Delivery follows the sequence
 below. The [1.0 architecture roadmap](2.0-ARCHITECTURE-ROADMAP.md) records the
 earlier design stages and review policy.
 
@@ -92,9 +92,16 @@ boot. Keep diagnostics available without the CCP, a filesystem or TCAP.
 Measure the boot space cost on both splits. Persistent repairs and a general
 command interpreter would require separate design decisions.
 
-- Give applications and bundled tools the same documented extended-memory
-  operations. Discover capacity, reserve and release space, transfer data,
-  track ownership and reclaim allocations when an application exits.
+- Design the memory manager around two peer services from the outset.
+  Extended memory gives applications and bundled tools a documented way
+  to reserve space and transfer data. Task switching saves and restores
+  execution state and decides when a task can safely suspend or resume.
+  Neither service requires the other to be enabled.
+- Evaluate each proposed memory architecture against both workloads
+  before fixing its interfaces. Share capacity discovery, allocation,
+  ownership, transfer, accounting and reclamation. Keep hardware mapping
+  in the platform layer. Verify through STAT MEM that disabling task
+  switching leaves the full spare pool available to other clients.
 - Let applications, utilities and command processors query the same read-only
   system information. Return numeric values directly. Define units, resource
   selection and how to distinguish unavailable information from zero.
@@ -111,6 +118,64 @@ command interpreter would require separate design decisions.
 **Demonstration.** A third-party program uses extra memory without managing bank
 switching, reports the same free space as STAT for an unchanged drive and
 releases its resources on exit.
+
+### Virtual consoles as a system service
+
+Define a CCP-independent service during 1.1 that can maintain several
+logical screens on one terminal. A debugger, screen capture tool or
+scrollback viewer should be able to use it before task switching exists.
+Leave the delivery milestone open pending the memory and terminal tests.
+
+The service owns each screen, cursor, attributes and terminal interpreter
+state. Use TCAP to render that state on the attached terminal. Reserve
+screen buffers through the shared memory manager and account
+for them in STAT MEM. Keep the 62 KiB TPA intact. If memory or terminal
+capabilities are insufficient, preserve the ordinary console and keep
+raw recovery available independently.
+
+**Demonstration.** With one program running, display a diagnostic console,
+then restore the original screen, cursor and input focus. Repeat with
+limited terminal capabilities and with no spare banks. Verify that a
+failed request leaves the active console usable and leaks no memory.
+
+### Single-user task switching — 1.1 feasibility candidate
+
+Continue the [task switching study](BetterCPM-Banked-Task-Switching-Handoff.txt)
+alongside extended memory and virtual consoles. Keep delivery unassigned.
+Only one task runs at a time. Preserve the full 62 KiB TPA for each task.
+
+**Evidence from the 19 December 2026 study, _Parking a 62K program_
+(baseline `fd911aed`).** Two cooperating Z80 probes completed 100 verified
+returns at each cpmsim split (8000h and C000h). The experiment replaced
+the gateway and ran without BDOS or firmware. Both stock RomWBW profiles
+ran one transient and had no spare application banks. A host model tested
+two logical screens, allocation contention and rollback. Resuming two
+unmodified applications under Banked remains unproven.
+
+**Memory budget.** One parked image including page zero, a register frame
+and two 4 KiB consoles require at least 71,958 bytes before allocator
+overhead or scrollback. Budget at least three additional 32 KiB banks
+with packing for that design. The measured switch code, frame, transfer
+window and temporary pushes total 297 bytes against 148 bytes free in
+HBIOS common RAM. Test reuse of the idle transfer window and move saved
+state into private RAM. Measure peak stack use with the real gateway.
+
+**Next experiments, in order**
+
+1. Retry one outer BDOS Function 1 console read with a single task.
+   Verify queued input arrives exactly once, the switch request never
+   echoes and the firmware interrupt vector is restored. Defer switching
+   while firmware, nested calls or disk transfers are active.
+2. Qualify two virtual consoles on one endpoint. Use TCAP for repaint
+   and the shared extended-memory allocator for separate screen, task,
+   application and debugger storage. Test resource exhaustion and failed
+   repaint before transferring input focus.
+3. On an expanded profile, run BIG and OVER in each task and resume an
+   unsaved full-screen edit after using a second unmodified application.
+   Protect the parked task's volume until file conflicts can be detected.
+   Test conflicting writes, renames and deletes, Ctrl-C, exit, failed
+   restore and device loss. Verify safe refusal on the stock profile
+   in Banked itself. The study's refusal check ran in ROOM.COM.
 
 ## 1.2 — Command environment
 
@@ -178,9 +243,9 @@ Check that every index entry and cross-reference resolves on the release media.
 `STAT MEM /PAUSE` and follow a related link to RSX. Confirm that direct
 `HELP STAT` reaches the same topic.
 
-Qualify reliable
-application suspension and return before adding pop-up help. Expand TCAP
-coverage, shared screen routines, screen restoration and limited-terminal support.
+Qualify reliable application suspension and return before adding pop-up
+help. Use the [virtual console service](#virtual-consoles-as-a-system-service)
+for display restoration. Expand TCAP coverage and limited-terminal support.
 
 **Demonstration.** Switch buffers, consult HELP and return with text, cursor
 and terminal state intact.
