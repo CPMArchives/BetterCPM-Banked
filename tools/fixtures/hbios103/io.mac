@@ -1,0 +1,134 @@
+; Bank 89h only, BASIC profile. One MMI008 volume at LBA 64.
+        ASEG
+        ORG 07800H
+        JP TX
+        JP RX
+        JP STATUS
+        JP RECORD
+        JP SECTOR
+TX:     PUSH AF
+        PUSH BC
+        PUSH DE
+        PUSH HL
+        LD E,A
+        LD BC,0100H
+        CALL 0FFF0H
+        POP HL
+        POP DE
+        POP BC
+        POP AF
+        RET
+RX:     PUSH BC
+        PUSH DE
+        PUSH HL
+        LD BC,0
+        CALL 0FFF0H
+        LD A,E
+        POP HL
+        POP DE
+        POP BC
+        RET
+STATUS: PUSH BC
+        PUSH DE
+        PUSH HL
+        LD BC,0200H
+        CALL 0FFF0H
+        POP HL
+        POP DE
+        POP BC
+        OR A
+        RET Z
+        LD A,1
+        RET
+; DE = track and 1-based 128-byte sector. Reads only.
+RECORD: PUSH BC
+        PUSH DE
+        PUSH HL
+        LD L,D
+        LD H,0
+        ADD HL,HL
+        LD B,H
+        LD C,L
+        ADD HL,HL
+        ADD HL,BC
+        ADD HL,HL
+        ADD HL,HL
+        ADD HL,BC
+        LD D,0
+        DEC E
+        ADD HL,DE
+        LD A,L
+        AND 3
+        LD (QUARTER),A
+        SRL H
+        RR L
+        SRL H
+        RR L
+        LD DE,07C00H
+        XOR A
+        CALL DOIO
+        POP DE
+        JR NZ,DONE
+        PUSH DE
+        LD A,(QUARTER)
+        LD L,A
+        LD H,0
+        LD B,7
+SHIFT:  ADD HL,HL
+        DJNZ SHIFT
+        LD BC,07C00H
+        ADD HL,BC
+        LD BC,128
+        LDIR
+        POP HL
+        XOR A
+DONE:   POP DE
+        POP BC
+        RET
+; A=direction, HL=buffer, DE=track and sector index (zero based).
+SECTOR: PUSH BC
+        PUSH DE
+        PUSH HL
+        PUSH AF
+        EX DE,HL
+        LD C,L
+        LD L,H
+        LD H,0
+        ADD HL,HL
+        LD B,H
+        LD A,L
+        ADD HL,HL
+        ADD HL,HL
+        ADD A,C
+        LD C,A
+        JR NC,NOCARRY
+        INC B
+NOCARRY: ADD HL,BC
+        POP AF
+        CALL DOIO
+        POP HL
+        POP DE
+        POP BC
+        RET
+DOIO:   LD (BUFFER),DE
+        ADD A,013H
+        LD (CMD),A
+        LD DE,64
+        ADD HL,DE
+        LD DE,08000H
+        LD BC,01202H
+        CALL 0FFF0H
+        OR A
+        RET NZ
+        LD A,(CMD)
+        LD B,A
+        LD C,2
+        LD DE,08901H
+        LD HL,(BUFFER)
+        CALL 0FFF0H
+        OR A
+        RET
+QUARTER: DB 0
+CMD:    DB 0
+BUFFER: DW 0
+        END

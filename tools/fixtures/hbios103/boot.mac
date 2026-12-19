@@ -1,0 +1,55 @@
+; Engineering disk, unit 2 slice zero. Enter in RomWBW's user bank.
+        ASEG
+        ORG 01000H
+        DI
+        LD SP,09000H
+        LD BC,0F8E0H
+        CALL 0FFF0H
+        JP NZ,BAD
+        LD HL,0200H
+        OR A
+        SBC HL,DE
+        JP NZ,BAD
+        LD BC,0F8F5H
+        CALL 0FFF0H
+        JP NZ,BAD
+        LD DE,08903H
+        OR A
+        SBC HL,DE
+        JP NZ,BAD
+        LD B,0F3H
+        CALL 0FFF0H
+        LD A,C
+        CP 08EH
+        JP NZ,BAD
+        LD BC,01202H
+        LD DE,08000H
+        LD HL,8
+        CALL 0FFF0H
+        JP NZ,BAD
+        LD BC,01302H
+        LD DE,08E03H
+        LD HL,09000H
+        CALL 0FFF0H
+        JP NZ,BAD
+        LD HL,STUB
+        LD DE,08400H
+        LD BC,LAST-STUB
+        LDIR
+        JP 08400H
+BAD:    LD BC,0100H
+        LD E,'!'
+        CALL 0FFF0H
+        HALT
+STUB:   LD A,089H
+        CALL 0FFF3H
+        LD HL,09000H
+        LD DE,07800H
+        LD BC,0400H
+        LDIR
+        LD HL,09400H
+        LD DE,0
+        LD BC,128
+        LDIR
+        JP 0
+LAST:   END

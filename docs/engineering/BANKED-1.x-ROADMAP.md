@@ -9,6 +9,22 @@ command syntax, acceptance tests and release dates remain open. The examples
 below describe how to demonstrate each milestone. They make no claims about
 features already shipped.
 
+## Platform priorities
+
+**RomWBW through HBIOS is the principal contemporary hardware target.**
+Start with the emu_avw reference firmware and then qualify a physical
+RomWBW Z80 system. Preserve the full 62 KiB TPA, the firmware proxy and
+the user's existing ROM. Require a disk-loaded 63,488-byte program to run
+and return to a working command prompt. Report each tested firmware and
+board combination separately.
+
+Keep cpmsim as the regression reference and IMSAI Z80 as the priority
+vintage target. Direct RC2014 paging is a secondary option. Keep its
+board-specific assumptions separate from the HBIOS interface. This
+priority decision leaves numbered release assignments unchanged.
+
+See the [62 KiB HBIOS experiment](BANKED-HBIOS-62K.md) for the emulator results and remaining hardware tests.
+
 ## Requirements for every release
 
 - Preserve CP/M 2.2 application compatibility and the 62 KiB (63,488-byte)

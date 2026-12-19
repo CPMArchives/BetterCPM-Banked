@@ -1,0 +1,86 @@
+{
+  "checks": [
+    [
+      1,
+      "big",
+      "62 KiB COM passed"
+    ],
+    [
+      1,
+      "rsx list",
+      "NDR +2[.]0[\\s\\S]*TPA available: 62K"
+    ],
+    [
+      1,
+      "over",
+      "FILE WILL NOT FIT"
+    ],
+    [
+      1,
+      "stat mem",
+      "63488 bytes[\\s\\S]*FE00-FFFF +512 +HBIOS proxy"
+    ],
+    [
+      1,
+      "pip proof.txt=banked.txt[O]",
+      ""
+    ],
+    [
+      1,
+      "type proof.txt",
+      "BetterCP/M Banked 1.0.3"
+    ],
+    [
+      1,
+      "big",
+      "62 KiB COM passed"
+    ],
+    [
+      1,
+      "ver",
+      "BetterCP/M Banked 1.0.3"
+    ],
+    [
+      2,
+      "big",
+      "62 KiB COM passed"
+    ],
+    [
+      2,
+      "rsx list",
+      "NDR +2[.]0[\\s\\S]*TPA available: 62K"
+    ],
+    [
+      2,
+      "over",
+      "FILE WILL NOT FIT"
+    ],
+    [
+      2,
+      "stat mem",
+      "63488 bytes[\\s\\S]*FE00-FFFF +512 +HBIOS proxy"
+    ],
+    [
+      2,
+      "type proof.txt",
+      "BetterCP/M Banked 1.0.3"
+    ],
+    [
+      2,
+      "big",
+      "62 KiB COM passed"
+    ],
+    [
+      2,
+      "ver",
+      "BetterCP/M Banked 1.0.3"
+    ]
+  ],
+  "common": 63744,
+  "bound": 64844,
+  "free": 148,
+  "image": "c8c5a4293a31b12bfb735bf2ce13992d4c073612a9644340f931a742197abac6",
+  "rom": "4b11402a29fad22de304775b7c415eb6a74600df06bd57828b9931a7e9693258",
+  "simulator": "ef364369012ee2a6f2bfb685c4249da120bb52d30ad5feb9cee235c882dc4474",
+  "big": "051ae79510fed14869b62665be8520165eeccd819002e860781f4e66fd4501e5"
+}
