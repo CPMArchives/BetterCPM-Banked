@@ -1,4 +1,4 @@
-"""Exercise fresh copies of each 1.0.3 RC2 disk set with the kit simulator."""
+"""Exercise fresh copies of each 1.0.3 disk set with the kit simulator."""
 import hashlib
 import json
 import select
@@ -67,7 +67,7 @@ def check(kit, volume, sim):
                 for v in info['disks']:
                     send('dir '+v['area'],f"{len(v['files'])} FILES, {v['used']}K TOTAL, {v['free']}K FREE")
                     send('dup /check '+v['area'][0]+':','All tracks checked')
-                send('type banked.txt','1.0.3 RC2')
+                send('type banked.txt','1.0.3')
                 send('config /show','ROOT')
                 send('config /iobyte=65','Startup settings saved')
                 send('cold',end=BOOT)
@@ -79,7 +79,7 @@ def check(kit, volume, sim):
                 prompt='H0'
                 send('h:')
                 send('pip sample.txt=a0:banked.txt')
-                send('type sample.txt','1.0.3 RC2')
+                send('type sample.txt','1.0.3')
                 send('ren other.txt=sample.txt','1 FILES RENAMED')
                 send('noah /add demo.lbr other.txt','1 file added')
                 send('noah /test demo.lbr','CRC OK')

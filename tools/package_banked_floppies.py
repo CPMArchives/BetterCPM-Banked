@@ -9,13 +9,13 @@ import sys
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = 'BetterCPM-Banked-1.0.3-RC2'
+NAME = 'BetterCPM-Banked-1.0.3'
 
 
 def guide(layout):
     text = """<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BetterCP/M Banked • 1.0.3 RC2 disk guide</title>
+<title>BetterCP/M Banked • 1.0.3 disk guide</title>
 <style>
 :root{color-scheme:light dark;--ink:#143f30;--paper:#f8f3e6;--rule:#acbfab;--accent:#825019}
 @media(prefers-color-scheme:dark){:root{--paper:#0d1c15;--ink:#ccefc6;--accent:#ffd289;--rule:#456857}}
@@ -27,7 +27,7 @@ table{width:100%;border-collapse:collapse;font-size: .94em}td,th{padding:.4em;bo
 code{overflow-wrap:anywhere}article{break-inside:avoid}p{max-width:75ch}section p{margin:0}
 @media print{body{color:black;background:white;font-size:10pt}section{break-before:page}a{color:black}}
 </style>
-<header class="label">BETTERCP/M &nbsp; / &nbsp; BANKED &nbsp; / &nbsp; 1.0.3 RC2</header>
+<header class="label">BETTERCP/M &nbsp; / &nbsp; BANKED &nbsp; / &nbsp; 1.0.3</header>
 <h1>Distribution disks</h1>
 <p>Start with <strong>800 KiB</strong> for the complete suite on A. Use 160 KiB to try
 the 21-file minimum. Each row opens a complete packing list.</p>
@@ -99,7 +99,7 @@ def package(kit, disks, output):
         shutil.copytree(disks,dest/'disks')
         shutil.copy2(ROOT/'packaging/banked-floppies/Start.command',dest/'Start.command')
         (dest/'Disk-guide.html').write_text(guide(json.loads((disks/'layout.json').read_text())))
-        (dest/'README.txt').write_text("""BetterCP/M Banked 1.0.3 RC2  |  cpmsim floppy distribution
+        (dest/'README.txt').write_text("""BetterCP/M Banked 1.0.3  |  cpmsim floppy distribution
 
 Open Disk-guide.html for the capacity table, packing lists and recovery steps.
 On macOS with Python 3 and Apple Command Line Tools, run sh Start.command
@@ -115,7 +115,7 @@ To rebuild with Python 3, cpmtools and z80asm on PATH, from source run
 python3 -B tools/build_banked_floppies.py build .. ../../rebuilt-disks
 python3 -B tools/check_banked_floppies.py .. ../../rebuilt-disks ../runtime/cpmsim/cpmsim
 The factory subdirectory contains the RC1 B, C and D build inputs only.
-The launcher uses the nine RC2 sets under disks. The source/demo image
+The launcher uses the nine 1.0.3 sets under disks. The source/demo image
 supplies qualification fixtures. Its contents are excluded from the sets.
 """)
         for folder in ('src','tools','metadata','sdk','packaging/banked-floppies'):

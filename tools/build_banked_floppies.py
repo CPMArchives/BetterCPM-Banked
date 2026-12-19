@@ -221,7 +221,7 @@ At boot press R for recovery. V verifies and M skips startup.
     assert submit.count(b'\x02$$$     SUB')==1
     put('submit.com',submit.replace(b'\x02$$$     SUB',b'\x01$$$     SUB'))
     labels = '  '.join(d['area']+' ['+d['name']+']' for d in volumes)
-    put('banked.txt',('BetterCP/M Banked 1.0.3 RC2 | cpmsim\r\n'+labels+'\r\n'+row['path']+
+    put('banked.txt',('BetterCP/M Banked 1.0.3 | cpmsim\r\n'+labels+'\r\n'+row['path']+
         '\r\nTry DIR, STAT MEM /PAUSE, HELP STAT or CONFIG. EXIT halts cpmsim.\r\n'
         'At boot press R for recovery. V verifies, L shows the log, M skips startup.\r\n\x1a').encode())
     dest.mkdir()

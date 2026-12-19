@@ -1,4 +1,10 @@
-# BetterCP/M Banked 1.0.3 RC1 distribution audit
+# BetterCP/M Banked 1.0.3 distribution audit
+
+The final cpmsim release contains 23 images across nine sizes. All nine BASIC ABI2 8000h sets passed 361 console checks in aggregate. These cover A0 startup, named directories, disk access and capacity, CONFIG persistence, batch input, HELP, NOAH, FDB and its viewer, recovery verification, minimal boot and a 63,488-byte transient on a disposable work disk. The images rebuilt from the extracted source match byte for byte. See tools/check_banked_floppies.py and Qualification.txt inside the release kit.
+
+The browser uses the final 800 KiB A disk. tools/check_live.js ran on the BetterJOUR/NAL core through startup, command dispatch, paging, named directories, help topics, overlays, batch input, file copying and halt. Earlier RC1 results below apply only to the legacy layout. The final floppy build has no new physical BIOS qualification.
+
+## Historical RC1 distribution audit
 
 The test target is the cpmsim distribution. The installed B volume uses
 the existing MMI008 geometry with 128 directory entries and 2 KiB blocks.

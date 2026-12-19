@@ -140,7 +140,7 @@ def package(downloads, kit, work, *, stage=False):
         shutil.copytree(tree/folder,kit/'source'/folder,dirs_exist_ok=True)
     shutil.copytree(work/'BetterCPM-1.4.1-Documentation',kit/'Documentation/Standard-1.4.1')
     shutil.copytree(ROOT/'third_party/zsm4',kit/'source/third_party/zsm4')
-    shutil.copyfile(ROOT/'docs/releases/BANKED-1.0.3.md',kit/'README.md')
+    shutil.copyfile(ROOT/'docs/releases/BANKED-1.0.3-RC1.md',kit/'README.md')
     for name in ('BANKED-1.0.3-AUDIT.md','BANKED-1.x-ROADMAP.md'):
         shutil.copyfile(ROOT/'docs/engineering'/name, kit/'source/docs/engineering'/name)
     shutil.copyfile(kit/'README.md', kit/'source/docs/releases/BANKED-1.0.3.md')

@@ -8,7 +8,6 @@
   let vm, terminal, timer, factory, loading = false, running = false, failed = false;
 
   async function loadFactory() {
-    if (!window.DecompressionStream) throw Error('This browser needs gzip stream support.');
     if (!window.Machine) {
       await new Promise((resolve, reject) => {
         const script = document.createElement('script');
@@ -18,12 +17,27 @@
         document.head.append(script);
       });
     }
-    const reply = await fetch('live/banked-1.0.2.bin');
+    const compressed = !!window.DecompressionStream;
+    const reply = await fetch(compressed ? 'live/banked-1.0.3.bin' : 'live/drivea-1.0.3.dsk');
     if (!reply.ok) throw Error('Disk download failed.');
-    const bytes = await new Response(reply.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    let bytes;
+    if (compressed) {
+      bytes = await new Response(reply.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    } else {
+      // Older WebKit can load the original A image and create the blank disks locally.
+      const a = new Uint8Array(await reply.arrayBuffer());
+      if (a.length !== 819200) throw Error('Invalid system disk size.');
+      const sizes = Array.from({length:16}, (_,i) => i===0 ? a.length : (i===14 ? 320 : 360)*1024);
+      bytes = new ArrayBuffer(64+sizes.reduce((total,n) => total+n,0));
+      const table = new DataView(bytes);
+      sizes.forEach((size,i) => table.setUint32(i*4,size,true));
+      const images = new Uint8Array(bytes,64);
+      images.set(a);
+      images.fill(0xe5,a.length);
+    }
     const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
     const hex = Array.from(digest, b => b.toString(16).padStart(2,'0')).join('');
-    if (hex !== '12d3edc13db6722ac501ba9feaa16db2daee92d6b663e7a7934fc31fae070345')
+    if (hex !== 'd0f222ff52a456b23d5ad625a79de8a946aa33b81cc65541d00c7ab20b7e66d2')
       throw Error('Disk verification failed.');
     const table = new DataView(bytes);
     let offset = 64;
@@ -116,7 +130,7 @@
         running = !vm.proc.halted && (!waiting || vm.queue.length > 0);
       }
       terminal.paint(vm.proc.halted);
-      status(vm.proc.halted ? 'Halted · Reset disks to boot' : running ? 'Running…' : 'Ready · BASIC / 62 KiB');
+      status(vm.proc.halted ? 'Halted · Reset disks to boot' : running ? 'Running…' : 'Ready · 800 KiB disk / 62 KiB TPA');
       if (running) timer = setTimeout(tick,0);
     } catch (error) { fail(error); }
   }
@@ -142,7 +156,7 @@
     loading = true;
     failed = false;
     vm = null;
-    screen.textContent = 'BetterCP/M Banked 1.0.2\nPreparing 16 temporary disks…';
+    screen.textContent = 'BetterCP/M Banked 1.0.3\nLoading the 800 KiB system disk…';
     status('Loading…');
     try {
       factory ??= await loadFactory();

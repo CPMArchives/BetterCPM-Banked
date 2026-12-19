@@ -44,5 +44,5 @@ for drive in 'abcdefghijklmnop':
         sys.exit('Check the working disk before restarting: '+str(path))
 PY
 cd "state/$key"
-echo "BetterCP/M Banked 1.0.3 RC2 | $key KiB | Press Return to boot or R for recovery."
+echo "BetterCP/M Banked 1.0.3 | $key KiB | Press Return to boot or R for recovery."
 exec "$sim" -z -m 00 -d disks
