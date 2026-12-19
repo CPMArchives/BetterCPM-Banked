@@ -1,0 +1,28 @@
+name: Import Banked history
+on:
+  push:
+    paths: ['.github/workflows/import-banked.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Join the original Banked lineage to the new repository
+        run: |
+          set -eu
+          git fetch --no-tags https://github.com/CPMArchives/BetterCPM.git refs/heads/2.0
+          source=$(git rev-parse FETCH_HEAD)
+          test "$source" = 8d94d476b22be4408f9d89713732164b33c76bd7
+          git rev-parse "$source^{tree}"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git merge --allow-unrelated-histories --no-commit -s ours "$source"
+          git read-tree --reset -u "$source"
+          git restore --source=HEAD --staged --worktree -- README.md .github
+          git rm -r --ignore-unmatch website
+          git commit -m "Import BetterCP/M Banked history through original PR #814"
+          git push origin HEAD:main
