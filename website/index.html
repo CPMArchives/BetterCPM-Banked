@@ -48,15 +48,15 @@
 .theme-toggle{appearance:none;background:transparent;border:1px solid var(--line);border-radius:5px;color:var(--text);cursor:pointer;padding:8px 11px;font:12px ui-monospace,SFMono-Regular,Consolas,monospace;white-space:nowrap}
 .theme-toggle:hover{border-color:var(--green);color:var(--green)}
 .theme-toggle:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
-h1 strong{white-space:nowrap}h1 span{font-size:.78em;margin-top:.04em}.hero>div,.two>div{min-width:0}.checksum{overflow-wrap:anywhere;user-select:all}.termnote{line-height:1.5}.steps code{font-size:.9em}.terminal pre{white-space:pre-wrap;overflow-wrap:anywhere}.navlinks{align-items:center}details{border-bottom:1px solid var(--line);padding:12px 0}summary{cursor:pointer;color:var(--green);font-weight:600}details p{margin:.5em 0}details code{font-size:.93em} @media(max-width:600px){.hero h1{font-size:clamp(36px,12vw,62px)}.navlinks{gap:12px}.brand{font-size:16px}.number{font-size:24px}}</style></head><body>
+h1 strong{white-space:nowrap}h1 span{font-size:.78em;margin-top:.04em}.hero>div,.two>div{min-width:0}.checksum{overflow-wrap:anywhere;user-select:all}.termnote{line-height:1.5}.steps code{font-size:.9em}.terminal pre{white-space:pre-wrap;overflow-wrap:anywhere}.navlinks{align-items:center}details{border-bottom:1px solid var(--line);padding:12px 0}summary{cursor:pointer;color:var(--green);font-weight:600}details p{margin:.5em 0}details code{font-size:.93em} @media(max-width:600px){.hero h1{font-size:clamp(36px,12vw,62px)}.navlinks{gap:12px}.brand{font-size:16px}.number{font-size:24px}}</style><link rel="stylesheet" href="live/console.css"></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="#main">- - - BetterCP/M Banked</a>
 <div class="navlinks"><a href="#download">Download</a><a href="#start">First boot</a><a href="#utilities">Utilities</a><a href="#docs">Docs</a><a href="https://github.com/CPMArchives/BetterCPM-Banked">GitHub ↗</a><button class="theme-toggle" type="button" aria-label="Switch to dark theme">Dark theme</button></div></nav></header>
 <main id="main">
-<div class="wrap hero"><div><div class="eyebrow"><span class="dot"></span>Banked 1.0.1 · macOS · cpmsim</div>
+<div class="wrap hero"><div><div class="eyebrow"><span class="dot"></span>Banked 1.0.1 · Browser &amp; macOS</div>
 <h1><strong>BetterCP/M</strong><span>Banked</span></h1>
 <p class="lede">Give your program 62 KiB of a Z80’s 64 KiB address space. BetterCP/M keeps the operating system in separate memory banks so familiar CP/M 2.2 programs have room to run.</p>
-<div class="actions"><a class="button primary" href="https://github.com/CPMArchives/BetterCPM-Banked/releases/download/v1.0.1/BetterCPM-Banked-1.0.1.zip">↓ Download 1.0.1</a><a class="button" href="#start">First boot →</a></div>
+<div class="actions"><button class="button primary" type="button" id="try-live" aria-haspopup="dialog" aria-controls="live">Try It Live!</button><a class="button" href="https://github.com/CPMArchives/BetterCPM-Banked/releases/download/v1.0.1/BetterCPM-Banked-1.0.1.zip">↓ Download 1.0.1</a><a class="button" href="#start">First boot →</a></div>
 <p class="notice">Bootable disks · Utilities · Manuals · Simulator source</p></div>
 <div class="terminal"><div class="termbar"><span class="lights" aria-hidden="true">●●●</span><span>BANKED / SYSTEM CONSOLE</span></div><pre><span class="dim">B31&gt;</span>VER
 <span class="amber">BetterCP/M Banked 1.0.1   cpmsim   RSX 2.0</span>
@@ -93,4 +93,26 @@ From B1, user 31
 <div><div class="eyebrow">05 / Related projects</div><h2>The family.</h2><div class="links"><a href="https://cpmarchives.github.io/BetterCPM/">BetterCP/M Standard ↗</a><a href="https://cpmarchives.github.io/cpmimage/">BetterW/B · CP/M Image Workbench ↗</a><a href="https://github.com/CPMArchives/BetterCPM/releases/tag/banked-v1.0">Original Banked 1.0 release ↗</a></div></div></div></section></main>
 <footer><div class="wrap foot"><div><a class="brand" href="#main">- - - BetterCP/M Banked</a><p>Maintained by CPMArchives · Original software GPL-2.0-or-later</p><p>Documentation CC BY 4.0 · Third-party works retain their own licenses.</p></div><div><a href="https://github.com/CPMArchives/BetterCPM-Banked">Source on GitHub ↗</a><br><a href="https://github.com/CPMArchives/BetterCPM-Banked/issues">Report an issue ↗</a></div></div></footer><script>
 (()=>{const root=document.documentElement,button=document.querySelector('.theme-toggle');let saved=null;try{saved=localStorage.getItem('bettercpm-theme')}catch{}const setTheme=theme=>{root.dataset.theme=theme;const light=theme==='light';button.textContent=light?'Dark theme':'Light theme';button.setAttribute('aria-label',`Switch to ${light?'dark':'light'} theme`)};setTheme(saved==='dark'?'dark':'light');button.addEventListener('click',()=>{const theme=root.dataset.theme==='light'?'dark':'light';setTheme(theme);try{localStorage.setItem('bettercpm-theme',theme)}catch{}})})();
-</script></body></html>
+</script><dialog id="live" aria-labelledby="live-title">
+  <div class="controls"><strong id="live-title">BetterCP/M Banked 1.0.1</strong>
+    <button id="live-recovery" type="button">Recovery</button>
+    <button id="live-reset" type="button">Reset disks</button>
+    <button id="live-close" type="button">Close ×</button>
+  </div>
+  <div class="glass">
+    <pre id="live-screen" tabindex="0" aria-label="Z80 console output"></pre>
+    <textarea id="live-keys" autofocus aria-label="Type a CP/M command and press Return" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off"></textarea>
+  </div>
+  <div class="controls" id="live-commands">
+    <span id="live-state" role="status">Starting…</span>
+    <button type="button" data-run="DIR">DIR</button>
+    <button type="button" data-run="STAT MEM">STAT MEM</button>
+    <button type="button" data-run="B1:WHO">B1:WHO</button>
+    <button type="button" data-run="BIG">BIG</button>
+    <button type="button" data-run="SUBMIT ASK">SUBMIT ASK</button>
+    <button type="button" data-run="ctrl">Ctrl-C</button>
+  </div>
+  <p>Type at the prompt or try a command above. Close to pause. Reset disks or reload to discard changes. <a target="_blank" rel="noopener" href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/website/live/README.md">Session notes &amp; source ↗</a></p>
+</dialog>
+<script src="live/console.js" defer></script>
+</body></html>
