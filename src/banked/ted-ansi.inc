@@ -70,7 +70,8 @@ TA_OUT:
  call TE_BDOS
  pop bc
  ret
-TA_SHOW: db 27,'[?25h',27,'[24;1H',13,10,0
+TA_SHOW: db 27,'[?25h',0
+TA_EXIT: db 27,'[24;1H',13,10,0
 TA_HIDE: db 27,'[?25l',0
 TA_ERASE: db 27,'[K',0
 TA_CSI: db 27,'[',0

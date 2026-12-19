@@ -9,6 +9,9 @@ CONFIG /MEDIA shows installed format@unit selectors. A and P share
 drivep.dsk. CONFIG /SAVE C=14 O=2 swaps the two default MMF055
 volumes at the next cold start. Keep B=1 and avoid duplicate slots.
 Save a complete backup first. Restore with CONFIG /SAVE C=2 O=14.
+At cold start press R, then V to verify or L to view the log.
+M skips startup and uses installed drive defaults for this boot.
+At B31 try B0:CONFIG /SHOW. Restart with R from the recovery menu.
 Use CONFIG /PROMPT for the prompt template.
 # MOUNT - List Banked backing files
 MOUNT /L lists logical assignments and their backing filenames.

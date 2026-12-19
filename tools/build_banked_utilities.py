@@ -37,7 +37,7 @@ def adapt(tree):
     code = ted.read_text()
     for start, stop, replacement in [
         (' ld de,TE_MCONREQ', ' call TW_INIT', ''),
-        (' ld hl,(1)', ' call TE_RESTORE', ''),
+        (' ld hl,(1)', ' call TE_RESTORE', ' ld hl,TA_EXIT\n call TA_PRINT\n'),
         ('TE_DISPATCH:', 'TE_PUT:', (tree/'src/banked/ted-ansi.inc').read_text()),
     ]:
         a = code.index(start)
@@ -60,6 +60,7 @@ def adapt(tree):
     edit('banked/info-variables.mac', "TEXT:   DB 'VAR", """TEXT:   DB 'Banked 1.0.1   E: utilities   F: archives and help   G: file tools',13,10
         DB 'Use H0: for work. STAT MEM shows the active bank layout.',13,10
         DB 'VAR""")
+    edit('banked/info-variables.mac', 'Try WHO,', 'Try B1:WHO,')
     module = tree/'tools/build_banked.py'
     text = module.read_text().replace('BetterCP/M Banked 1.0   Memory map (cpmsim trial)', 'BetterCP/M Banked 1.0.1 Memory map (cpmsim)').replace(
         "f'MMU split {split:04X}", """f'3 private banks x {split//1024} KiB + {(65536-split)//1024} KiB shared'
@@ -137,6 +138,10 @@ def local():
             'VT52TST': b'\x1bH\x1bJVT52  1,1\x1bY+3center\x1bY7 VT52  24,1',
     }.items():
         # Emit literal bytes through BDOS direct console I/O, including Ctrl-Z.
+        # Keep DB lines short. z80asm silently truncated the bottom labels.
+        payload = text + b'\r\n\0'
+        rows = ['        DB ' + ','.join(map(str,payload[i:i+12]))
+                for i in range(0,len(payload),12)]
         src = """        ASEG
         ORG 0100H
         LD HL,TEXT
@@ -150,8 +155,11 @@ NEXT:   LD E,(HL)
         CALL 5
         POP HL
         JR NEXT
-TEXT:   DB """ + ','.join(map(str,text+bytes([13,10,0])))+'\n        END\n'
+TEXT:
+""" + '\n'.join(rows)+'\n        END\n'
         code, _ = assemble(out, asm, cmd.lower(), src, 256)
+        if not code.endswith(payload):
+            raise ValueError(cmd + ' literal output truncated')
         (out/(cmd+'.COM')).write_bytes(code)
 
 

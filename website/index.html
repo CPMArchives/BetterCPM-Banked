@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Download BetterCP/M Banked 1.0.1, a bank-switched Z80 operating system with a 62 KiB TPA and bootable cpmsim disks for macOS."><title>BetterCP/M Banked | 62 KiB for your program</title><style>
+:root{color-scheme:dark;--bg:#101411;--panel:#171d18;--line:#303d32;--green:#b6f58a;--amber:#f4c478;--text:#e6e9df;--muted:#a4afa3}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,sans-serif}a{color:var(--green);text-decoration:none}a:hover{text-decoration:underline}a:focus-visible{outline:2px solid var(--amber);outline-offset:5px}code,pre,.mono,.eyebrow,nav,.button,.number{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}header{border-bottom:1px solid var(--line)}.wrap{width:min(1160px,calc(100% - 48px));margin:auto}nav{min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:13px}.brand{font-weight:900;color:var(--amber);letter-spacing:-.04em;font-size:18px}.navlinks{display:flex;gap:24px;flex-wrap:wrap}.navlinks a{color:var(--muted)}.hero{padding:94px 0 76px;display:grid;grid-template-columns:1.1fr 1fr;gap:52px;align-items:center}.eyebrow{color:var(--green);font-size:12px;letter-spacing:.14em;text-transform:uppercase}.dot{display:inline-block;width:8px;height:8px;background:var(--green);border-radius:50%;margin-right:8px;box-shadow:0 0 12px #b6f58666}h1,h2,h3,p{margin:0}h1{font-size:clamp(38px,6.6vw,84px);line-height:.99;letter-spacing:-.075em;margin:22px 0 25px;font-weight:900}h1 span{display:block;color:var(--amber);font-size:.79em;letter-spacing:-.07em}h1 strong{color:var(--green);font-weight:900} .lede{font-size:20px;color:var(--muted);max-width:520px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}.button{display:inline-flex;align-items:center;padding:12px 17px;border:1px solid var(--line);border-radius:5px;font-size:13px;font-weight:700}.primary{background:var(--green);color:#142013;border-color:var(--green)}.terminal{border:1px solid #445746;border-radius:12px;background:#0a100b;overflow:hidden;box-shadow:0 20px 60px #0006}.termbar{display:flex;justify-content:space-between;padding:13px 18px;background:#202921;border-bottom:1px solid #38473a;color:var(--muted);font:11px ui-monospace,monospace}.lights{letter-spacing:5px;color:var(--amber)}pre{margin:0;padding:26px 22px;color:var(--green);font-size:clamp(10px,1.15vw,14px);line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}.dim{color:#8ca78b}.amber{color:var(--amber)}.cursor{background:var(--green);color:#0a100b}.termnote{padding:0 20px 14px;color:var(--muted);font-size:11px}.strip{border-block:1px solid var(--line);background:#141a15}.stats{display:grid;grid-template-columns:repeat(4,1fr)}.stat{padding:26px 20px;border-right:1px solid var(--line)}.stat:first-child{padding-left:0}.stat:last-child{border:0}.number{font-size:30px;color:var(--amber);font-weight:700;line-height:1.2}.stat small{color:var(--muted)}section{padding:70px 0;border-bottom:1px solid var(--line);scroll-margin-top:15px}h2{font-size:clamp(28px,4vw,43px);letter-spacing:-.045em;line-height:1.15;margin:10px 0 14px}.intro{color:var(--muted);max-width:760px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:24px}.card h3{font-size:19px;margin:10px 0 7px}.card p{color:var(--muted);font-size:14px}.tag{font:12px ui-monospace,monospace;color:var(--amber)}.downloads{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:28px}.download{display:flex;flex-direction:column;gap:8px}.download a{font:13px ui-monospace,monospace;border-top:1px solid var(--line);padding-top:10px}.download p{margin-bottom:9px}.two{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}.steps{padding-left:22px;color:var(--muted)}.steps li{padding:5px 0}code{color:var(--green);font-size:.88em;overflow-wrap:anywhere}.links{display:grid;gap:0;margin-top:20px}.links a{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}.notice{margin-top:22px;font-size:13px;color:var(--muted)}footer{padding:35px 0;color:var(--muted);font-size:13px}.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:10px;background:var(--bg);padding:10px;z-index:10}@media(max-width:850px){.hero,.two{grid-template-columns:1fr;gap:30px}.hero{padding:60px 0}.cards,.downloads{grid-template-columns:repeat(2,1fr)}pre{font-size:14px}}@media(max-width:500px){.wrap{width:calc(100% - 32px)}nav{padding:16px 0}.navlinks{gap:14px}.cards,.downloads{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stat{padding:18px 10px!important}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}section{padding:48px 0}pre{font-size:12px}.lede{font-size:18px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.downloads{grid-template-columns:repeat(4,minmax(0,1fr))}.hero h1{font-size:clamp(42px,7vw,86px)}.hero h1 span{font-size:.46em;letter-spacing:-.045em;margin-top:16px;line-height:1.12}.terminal pre{white-space:pre;overflow:auto;font-size:clamp(10px,1.1vw,13px)}@media(max-width:850px){.downloads{grid-template-columns:repeat(2,1fr)}.terminal pre{font-size:13px}}@media(max-width:500px){.downloads{grid-template-columns:1fr}.terminal pre{font-size:10px}}
+
+.installation-links{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}.installation-links a{min-width:0;align-items:center;overflow-wrap:anywhere}
+
+/* Platform strip: equal-width repeated groups make the CSS loop seamless. */
+.platform-band{padding:24px 0 0}
+.platform-controls{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}
+.platform-controls p{font:11px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.platform-toggle{position:absolute;width:1px;height:1px;opacity:0}
+.platform-pause{cursor:pointer;color:var(--muted);display:flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid var(--line);border-radius:4px}.platform-pause svg{display:block}.platform-pause:hover{color:var(--green);border-color:var(--green)}.platform-control-name{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.platform-toggle:focus-visible + .platform-controls .platform-pause{outline:2px solid var(--amber);outline-offset:4px}
+.platform-resume{display:none}
+.platform-toggle:checked + .platform-controls .platform-pause-text{display:none}
+.platform-toggle:checked + .platform-controls .platform-resume{display:inline}
+.platform-marquee{overflow:hidden;mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent)}
+.platform-track{display:flex;width:max-content;animation:platform-scroll 54s linear infinite}
+.platform-group{display:flex;align-items:center;flex-shrink:0;gap:44px;padding:8px 22px;margin:0;list-style:none}
+.platform-item{flex:0 0 150px;width:150px;text-align:center}
+.platform-item a,.platform-item .platform-copy{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:75px;color:var(--text);text-decoration:none}
+.platform-item a:hover{color:var(--green)}
+.platform-logo{display:flex;align-items:center;justify-content:center;height:38px;width:150px}
+.platform-logo img{display:block;max-width:150px;max-height:38px;width:auto;height:auto;filter:brightness(0) saturate(100%) invert(89%) sepia(32%) saturate(644%) hue-rotate(36deg) brightness(102%) contrast(92%)}
+.platform-logo .logo-mits{max-width:105px;max-height:34px}
+.platform-logo .logo-imsai{max-width:90px}
+.platform-wordmark{color:var(--green);font:700 27px/1 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:-.05em}
+.platform-model{color:var(--amber);font:11px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.08em}
+.platform-toggle:checked ~ .platform-marquee .platform-track,.platform-marquee:hover .platform-track,.platform-marquee:focus-within .platform-track{animation-play-state:paused}
+.platform-band + .hero{padding-top:42px}
+@keyframes platform-scroll{to{transform:translateX(-50%)}}
+@media(max-width:500px){.platform-band{padding-top:18px}.platform-controls p{font-size:10px;letter-spacing:.06em}.platform-group{gap:24px;padding-inline:12px}.platform-band + .hero{padding-top:32px}}
+@media(prefers-reduced-motion:reduce){.platform-track{animation:none;width:100%}.platform-group{width:100%;flex-wrap:wrap;justify-content:center;gap:18px;padding:8px 0}.platform-group[aria-hidden="true"]{display:none}.platform-marquee{mask-image:none;-webkit-mask-image:none}.platform-controls{justify-content:center}.platform-pause{display:none}}
+
+/* HUMONGOUS Archives light palette, shared across both project sites. */
+:root[data-theme="light"]{color-scheme:light;--bg:#bfd3b6;--panel:#a8c3b0;--line:#7c9d80;--green:#204a32;--amber:#78451d;--text:#203527;--muted:#3c5141}
+:root[data-theme="light"] .primary{background:var(--green);color:#edf3df;border-color:var(--green)}
+:root[data-theme="light"] .terminal{background:#90b39e;border-color:#648b71;box-shadow:0 14px 40px #25342818}
+:root[data-theme="light"] .termbar{background:#779c87;border-bottom-color:#648b71;color:#203e2c}
+:root[data-theme="light"] .dim{color:#34533e}
+:root[data-theme="light"] .cursor{background:var(--green);color:var(--bg)}
+:root[data-theme="light"] .termnote{color:var(--muted)}
+:root[data-theme="light"] .strip{background:#9ab99e}
+:root[data-theme="light"] .platform-logo img{filter:brightness(0) saturate(100%) invert(23%) sepia(16%) saturate(1210%) hue-rotate(79deg) brightness(82%) contrast(96%)}
+:root[data-theme="light"] .platform-pause{color:var(--muted)}
+.theme-toggle{appearance:none;background:transparent;border:1px solid var(--line);border-radius:5px;color:var(--text);cursor:pointer;padding:8px 11px;font:12px ui-monospace,SFMono-Regular,Consolas,monospace;white-space:nowrap}
+.theme-toggle:hover{border-color:var(--green);color:var(--green)}
+.theme-toggle:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
+h1 strong{white-space:nowrap}h1 span{font-size:.78em;margin-top:.04em}.hero>div,.two>div{min-width:0}.checksum{overflow-wrap:anywhere;user-select:all}.termnote{line-height:1.5}.steps code{font-size:.9em}.terminal pre{white-space:pre-wrap;overflow-wrap:anywhere}.navlinks{align-items:center}details{border-bottom:1px solid var(--line);padding:12px 0}summary{cursor:pointer;color:var(--green);font-weight:600}details p{margin:.5em 0}details code{font-size:.93em} @media(max-width:600px){.hero h1{font-size:clamp(36px,12vw,62px)}.navlinks{gap:12px}.brand{font-size:16px}.number{font-size:24px}}</style></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="#main">- - - BetterCP/M Banked</a>
+<div class="navlinks"><a href="#download">Download</a><a href="#start">First boot</a><a href="#utilities">Utilities</a><a href="#docs">Docs</a><a href="https://github.com/CPMArchives/BetterCPM-Banked">GitHub ↗</a><button class="theme-toggle" type="button" aria-label="Switch to dark theme">Dark theme</button></div></nav></header>
+<main id="main">
+<div class="wrap hero"><div><div class="eyebrow"><span class="dot"></span>Banked 1.0.1 · macOS · cpmsim</div>
+<h1><strong>BetterCP/M</strong><span>Banked</span></h1>
+<p class="lede">Give your program 62 KiB of a Z80’s 64 KiB address space. BetterCP/M keeps the operating system in separate memory banks so familiar CP/M 2.2 programs have room to run.</p>
+<div class="actions"><a class="button primary" href="https://github.com/CPMArchives/BetterCPM-Banked/releases/download/v1.0.1/BetterCPM-Banked-1.0.1.zip">↓ Download 1.0.1</a><a class="button" href="#start">First boot →</a></div>
+<p class="notice">Bootable disks · Utilities · Manuals · Simulator source</p></div>
+<div class="terminal"><div class="termbar"><span class="lights" aria-hidden="true">●●●</span><span>BANKED / SYSTEM CONSOLE</span></div><pre><span class="dim">B31&gt;</span>VER
+<span class="amber">BetterCP/M Banked 1.0.1   cpmsim   RSX 2.0</span>
+
+<span class="dim">B31&gt;</span>B1:WHO
+From B1, user 31
+
+<span class="dim">B31&gt;</span>BIG
+<span class="amber">62 KiB COM passed</span>
+
+<span class="dim">B31&gt;</span><span class="cursor">&nbsp;</span></pre><div class="termnote">Try BIG at the prompt to run a 63,488-byte program.</div></div></div>
+<div class="strip"><div class="wrap stats"><div class="stat"><div class="number">62 KiB</div><small>Transient program area</small></div><div class="stat"><div class="number">3</div><small>Private memory banks</small></div><div class="stat"><div class="number">A–P</div><small>16 logical drives</small></div><div class="stat"><div class="number">47</div><small>Guest utilities</small></div></div></div>
+<section id="download"><div class="wrap two"><div><div class="eyebrow">01 / Download</div><h2>One complete kit.</h2><p class="intro">Version 1.0.1 adds the utility suite, HELP, manuals and an offline system installer. The disks are ready to boot. The launcher builds the included patched z80pack simulator on first use.</p>
+<div class="actions"><a class="button primary" href="https://github.com/CPMArchives/BetterCPM-Banked/releases/download/v1.0.1/BetterCPM-Banked-1.0.1.zip">↓ Get the ZIP · 8.6 MiB</a><a class="button" href="https://github.com/CPMArchives/BetterCPM-Banked/releases/tag/v1.0.1">Release notes ↗</a></div></div>
+<div class="card"><span class="tag">[01] BEFORE YOU START</span><h3>macOS requirements</h3><p>Install Python 3 and Apple Command Line Tools. Use an 80 × 24 ANSI terminal. Extract into a new writable folder and keep your 1.0 working disks separate.</p><p>SHA-256 of the ZIP</p><code class="checksum">9ca9c56f5da6e6825f547afd9cd61df57db4dc49de6699b8d8742e3801b4551d</code></div></div></section>
+<section id="start"><div class="wrap two"><div><div class="eyebrow">02 / First boot</div><h2>Start at B31.</h2><ol class="steps"><li>Open Terminal in the extracted folder. Verify the files, then start the simulator.</li><li>Press Return to boot. At <code>B31&gt;</code>, try the commands shown here.</li><li>Use <code>H0:</code> for your own files. Type <code>EXIT</code> to halt. Launch again to reuse your working disks.</li></ol>
+<details><summary>Having trouble starting?</summary><p>Press R at the initial boot prompt. Use V to verify, L to read the log or M to skip startup with installed defaults. On ANSI profiles S temporarily disables ANSI. If installation checks fail, halt with H and restore a known-good set.</p></details></div>
+<div class="terminal"><div class="termbar"><span class="lights" aria-hidden="true">●●●</span><span>MACOS / TERMINAL</span></div><pre><span class="dim">$</span> shasum -a 256 -c SHA256SUMS
+<span class="dim">$</span> sh Start.command
+
+<span class="amber">R: recovery  Enter: boot</span>
+
+<span class="dim">B31&gt;</span>STAT MEM
+<span class="dim">B31&gt;</span>CONFIG /SHOW
+<span class="dim">B31&gt;</span>HELP PIP
+<span class="dim">B31&gt;</span>SUBMIT ASK</pre><div class="termnote">Press Q to leave HELP. SUBMIT ASK tests scripted input.</div></div></div></section>
+<section id="utilities"><div class="wrap"><div class="eyebrow">03 / Utility suite</div><h2>What’s on each drive?</h2><p class="intro">The default path searches B0, E0, F0 and G0. Open a drive below to see its commands.</p>
+<details><summary>B0 · System and configuration</summary><p><code>CONFIG DIR LINK NDR PATH RSX STAT SUBMIT XSUB</code></p></details>
+<details><summary>E0 · Editors, development and compression</summary><p><code>CR CRCKSUM DASM DDT DLINK DSYM DUMP LZH MD5SUM SEARCH SQ TED UNCR UNLZH USQ ZSM4</code></p></details>
+<details><summary>F0 · Archives and help</summary><p><code>COMPARE HELP NOAH PATCH</code></p><p>Switch to F0: before running NOAH so it can find its overlay.</p></details>
+<details><summary>G0 · Files, disks and terminal tests</summary><p><code>ADMTST ANSITST BYE COPY CPX DUP ED ERA FDB MOUNT PIP R REN TIME TYPE VER VT52TST W</code></p></details>
+<p class="intro">CPX reports the fixed profile. MOUNT lists mappings. SYSGEN runs offline on the Mac to back up and restore all sixteen disks and the matching map.</p></div></section>
+<section id="docs"><div class="wrap two"><div><div class="eyebrow">04 / Documentation</div><h2>Inside Banked.</h2><p class="intro">Eight profiles cover BASIC and ANSI, two ABIs and both memory splits. Each passed 103 utility checks. Six known BIOS differences remain from 1.0.</p><div class="links"><a href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/docs/releases/BANKED-1.0.1.md">Installation, recovery and offline SYSGEN ↗</a><a href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/docs/engineering/BANKED-1.0.1-AUDIT.md">Utility audit and test results ↗</a><a href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/docs/releases/BANKED-1.0-RELEASE-NOTES.md">CP/M 2.2 compatibility differences ↗</a><a href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/docs/engineering/BANKED-1.x-ROADMAP.md">Banked roadmap ↗</a></div></div>
+<div><div class="eyebrow">05 / Related projects</div><h2>The family.</h2><div class="links"><a href="https://cpmarchives.github.io/BetterCPM/">BetterCP/M Standard ↗</a><a href="https://cpmarchives.github.io/cpmimage/">BetterW/B · CP/M Image Workbench ↗</a><a href="https://github.com/CPMArchives/BetterCPM/releases/tag/banked-v1.0">Original Banked 1.0 release ↗</a></div></div></div></section></main>
+<footer><div class="wrap foot"><div><a class="brand" href="#main">- - - BetterCP/M Banked</a><p>Maintained by CPMArchives · Original software GPL-2.0-or-later</p><p>Documentation CC BY 4.0 · Third-party works retain their own licenses.</p></div><div><a href="https://github.com/CPMArchives/BetterCPM-Banked">Source on GitHub ↗</a><br><a href="https://github.com/CPMArchives/BetterCPM-Banked/issues">Report an issue ↗</a></div></div></footer><script>
+(()=>{const root=document.documentElement,button=document.querySelector('.theme-toggle');let saved=null;try{saved=localStorage.getItem('bettercpm-theme')}catch{}const setTheme=theme=>{root.dataset.theme=theme;const light=theme==='light';button.textContent=light?'Dark theme':'Light theme';button.setAttribute('aria-label',`Switch to ${light?'dark':'light'} theme`)};setTheme(saved==='dark'?'dark':'light');button.addEventListener('click',()=>{const theme=root.dataset.theme==='light'?'dark':'light';setTheme(theme);try{localStorage.setItem('bettercpm-theme',theme)}catch{}})})();
+</script></body></html>

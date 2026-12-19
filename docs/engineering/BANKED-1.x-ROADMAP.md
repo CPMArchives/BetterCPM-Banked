@@ -2,7 +2,7 @@
 
 Adopted 19 December 2026. These milestone assignments govern Banked development
 after [Banked 1.0](https://github.com/CPMArchives/BetterCPM/releases/tag/banked-v1.0).
-Banked development continues on `2.0`. The Git branch `1.x` belongs to Standard.
+Banked development continues on `main` in [BetterCPM-Banked](https://github.com/CPMArchives/BetterCPM-Banked). The original BetterCPM repository hosts Standard.
 
 Discuss and document changes to milestone assignments. Implementation details,
 command syntax, acceptance tests and release dates remain open. The examples
@@ -37,8 +37,18 @@ off the guest command path. Reserve functional expansion for later releases.
 
 **Demonstration.** Install from the extracted distribution, exercise the utilities,
 restart and independently check compatibility, terminal behavior and TPA.
+Exercise the recovery console with startup skipped, ANSI suppressed and a
+damaged installation record. Verify the offline restore path.
 
 ## 1.1 — System services and Banked architecture
+
+**Recovery console design review.** Use the existing raw console to answer
+“What failed, which settings will this boot use, and what can I safely try?”
+Start with a bad saved drive assignment and an unusable terminal. Show the
+failed step and distinguish installed defaults from saved choices before
+boot. Keep diagnostics available without the CCP, a filesystem or TCAP.
+Measure the boot space cost on both splits. Persistent repairs and a general
+command interpreter would require separate design decisions.
 
 - Give applications and bundled tools the same documented extended-memory
   operations. Discover capacity, reserve and release space, transfer data,

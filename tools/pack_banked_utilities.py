@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a fresh cpmsim Banked 1.0.1 candidate from verified release downloads."""
+"""Build a fresh cpmsim Banked 1.0.1 distribution from verified release downloads."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -103,7 +103,7 @@ def package(downloads, kit, work):
     shutil.copytree(work/'BetterCPM-1.4.1-Documentation',kit/'Documentation/Standard-1.4.1')
     shutil.copytree(ROOT/'third_party/zsm4',kit/'source/third_party/zsm4')
     shutil.copyfile(ROOT/'docs/releases/BANKED-1.0.1.md',kit/'README.md')
-    for name in ('BANKED-1.0.1-AUDIT.md','BANKED-ROADMAP.md'):
+    for name in ('BANKED-1.0.1-AUDIT.md','BANKED-1.x-ROADMAP.md'):
         shutil.copyfile(ROOT/'docs/engineering'/name, kit/'source/docs/engineering'/name)
     shutil.copyfile(kit/'README.md', kit/'source/docs/releases/BANKED-1.0.1.md')
     evidence = ROOT/'docs/engineering/evidence/banked-1.0.1'
@@ -117,7 +117,7 @@ def package(downloads, kit, work):
     meta = json.loads((kit/'RELEASE.json').read_text())
     meta['base_revision'] = meta.pop('revision')
     meta.pop('qualified_guest')
-    meta.update(product='BetterCP/M Banked 1.0.1', status='engineering candidate', inputs=INPUTS)
+    meta.update(product='BetterCP/M Banked 1.0.1', status='release', inputs=INPUTS)
     write(kit/'RELEASE.json', meta)
     (kit/'Start.command').chmod(0o755)
     (kit/'SHA256SUMS').write_text(''.join(f'{digest(f)}  {f.relative_to(kit)}\n'

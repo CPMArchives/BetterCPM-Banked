@@ -26,6 +26,58 @@ PATCH = b'INPUT SAMPLE.TXT\r\nOUTPUT FIXED.TXT\r\n00: 42 61 -> 62 61\r\n\x1a'
 ANSI = re.compile(rb'\x1b(?:\[[0-9;?]*[A-Za-z]|D)')
 
 
+def check_display(raw, cmd, ansi):
+    # Replay the subset used by these probes, up to the first bottom-row scroll.
+    # Start with dirty cells so that omitting erase cannot silently pass.
+    screen = [['?']*80 for _ in range(24)]
+    row = col = 0
+    visible = True
+    ted = cmd in ('s', b'Z')
+    if ted:
+        raw = raw[raw.index(b'\x1b[?25l'):]
+    elif ansi:
+        raw = raw.split(b'\x1bD\x1b[r',1)[1]
+    else:
+        raw = raw.split(b'\r\n',1)[1]
+    tokens = re.compile(rb'\x1b(?:\[[0-9;?]*[A-Za-z]|[=Y]..|.)|.',re.S)
+    for token in tokens.findall(raw):
+        if token in (b'\r',b'\n',b'\x1bD'):
+            break
+        if token in (b'\x1a',b'\x1bJ',b'\x1b[2J'):
+            screen = [[' ']*80 for _ in range(24)]
+            if token == b'\x1a':
+                row = col = 0
+        elif token in (b'\x1bH',b'\x1b[H'):
+            row = col = 0
+        elif token[:2] in (b'\x1b=', b'\x1bY'):
+            row,col = token[2]-32,token[3]-32
+        elif token.startswith(b'\x1b[') and token.endswith(b'H'):
+            row,col = [int(v)-1 for v in token[2:-1].split(b';')]
+        elif token == b'\x1b[E':
+            row += 1
+            col = 0
+        elif token == b'\x1b[K':
+            screen[row][col:] = [' ']*(80-col)
+        elif token in (b'\x1b[?25l',b'\x1b[?25h'):
+            visible = token.endswith(b'h')
+        elif len(token)==1 and 32 <= token[0] < 127:
+            screen[row][col] = chr(token[0])
+            col += 1
+        else:
+            check(token in (b'\x1b[r',b'\x1b[1;24r'),repr(token))
+    lines = [''.join(line).rstrip() for line in screen]
+    if ted:
+        expected = 'Banked' if cmd=='s' else 'Zanked'
+        check(lines[0]=='TED  SAMPLE.TXT' and lines[1]==expected+' text test'
+              and not any(lines[2:22]) and visible and (row,col)==(1,int(cmd==b'Z')),
+              (cmd,lines[:3],row,col,visible))
+    else:
+        name = {'ansitst':'ANSI','admtst':'ADM-3A','vt52tst':'VT52'}[cmd]
+        check(lines[0]==name+'  1,1' and lines[11]==' '*19+'center'
+              and lines[23]==name+'  24,1' and sum(bool(s) for s in lines)==3,
+              (cmd,lines[0],lines[11],lines[-1]))
+
+
 def run(kit, image, simulator, work):
     key = image.relative_to(kit/'factory')
     ansi = key.parts[0] == 'ansi'
@@ -59,6 +111,8 @@ def run(kit, image, simulator, work):
                     break
             elif output and not suffix:
                 break
+        if keys in ('ansitst','s',b'Z') or (not ansi and keys in ('admtst','vt52tst')):
+            check_display(bytes(output),keys,ansi)
         clean = ANSI.sub(b'',output).decode('ascii','replace')
         if not output.endswith(suffix) or expect.lower() not in clean.lower():
             raise ValueError(f'{key} {keys!r} wanted {expect!r} / {end!r}: {clean[-400:]!r}')
@@ -69,7 +123,9 @@ def run(kit, image, simulator, work):
                             stdin=slave,stdout=slave,stderr=slave)
     try:
         send(b'',end=b'Enter: boot\r\n')
-        send(b'\r','E: utilities','B31')
+        banner = send(b'\r','E: utilities','B31')
+        check('Try B1:WHO,' in banner, 'unreachable WHO example')
+        send('b1:who','From B1, user 31','B31')
         for cmd, expect in [('path','G0:'),('ver','1.0.1'),('cpx list','F800h'),
                             ('cpx load rcp','unavailable'),('cpx unload rcp','unavailable'),('rsx /l','NDR'),
                             ('stat log','Checks passed'), ('config /media','MMF017@15+80'),
@@ -152,6 +208,12 @@ def run(kit, image, simulator, work):
         send('s','Banked text test',b'')
         send(b'Z','Zanked',b'')
         send(b'\x0bX','replace?',b'')
+        send(b'Y')
+        send('type sample.txt','Zanked text test')
+        send('ted sample.txt','TED>',b'')
+        send('S','Zanked text test',b'')
+        send(b'Q','Qanked',b'')
+        send(b'\x0bQ','Discard changes?',b'')
         send(b'Y')
         send('type sample.txt','Zanked text test')
         send('dir','SAMPLE')

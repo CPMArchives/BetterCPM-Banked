@@ -1,6 +1,6 @@
 # BetterCP/M Banked follow-up work
 
-These are future milestones. Release assignments, command syntax and implementation order remain open.
+These are design notes. The [adopted 1.x roadmap](BANKED-1.x-ROADMAP.md) governs release assignments.
 
 ## Shared system information and internal variables
 

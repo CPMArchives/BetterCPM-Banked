@@ -138,7 +138,8 @@ class Sparse(Controlled):
         # Maintenance mode uses the factory map. Normal boot loads the saved map.
         x(b'B', PROMPT)
         listing = checked(b'config /show\r', b'P:  unassigned')
-        check(b'A:  MMF017  unit 15  first track 80' in listing, listing)
+        check(b'A:  MMF017  unit 15  first track 80' in listing or
+              b'A:  MMF017  360 KiB  unit 15  first track 80' in listing, listing)
         checked(b'dir p:\r', b'INVALID DRIVE')
         checked(b'dir a:\r', b'NO FILE')
         self.run_cases(x)
