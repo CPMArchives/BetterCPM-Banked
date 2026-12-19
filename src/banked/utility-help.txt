@@ -14,7 +14,7 @@ M skips startup and uses installed drive defaults for this boot.
 At B31 try B0:CONFIG /SHOW. Restart with R from the recovery menu.
 Use CONFIG /PROMPT for the prompt template.
 # MOUNT - List Banked backing files
-MOUNT /L lists logical assignments and their backing filenames.
+MOUNT lists all backing images. MOUNT /LIST [A,P]: selects two drives.
 The upper slice of drivep.dsk starts at track 80. Stop cpmsim before
 changing media. There is no hot swap in this build.
 # DUP - Check, copy and format logical volumes
@@ -37,10 +37,12 @@ Stop the simulator. Follow the host snapshot and verified installation
 instructions in README.md. Never write a Standard boot image to Banked.
 # CPX - Command processor extensions
 CPX LIST reports the fixed profile and TPA. There is no CPX loader.
-Do not install Standard RCP.CPX. RSX /L lists resident services.
+Do not install Standard RCP.CPX. RSX LIST or RSX /L lists resident services.
 # RSX - Banked resident services
-RSX /L lists providers. Use only Banked RSX 2 packages. Standard 1.x
-extensions and BATCHIO.RSX are incompatible with the Banked dispatcher.
+RSX LIST or RSX /L lists providers. Use only Banked RSX 2 packages.
+RSX LOAD COUNTER loads COUNTER.RSX. RSX UNLOAD TICK removes the
+service by ID. RSX NAME.RSX [R] and RSX /U [ID] remain available.
+Standard 1.x extensions and BATCHIO.RSX are incompatible with Banked.
 # XSUB - Batch input
 At B31 type SUBMIT ASK. The ASK script starts XSUB before requesting
 two lines of input. Banked provides the input service internally.
@@ -57,7 +59,8 @@ B1:WHO tests access to a command in another user area.
 FDB G:DISK.FDB opens the supplied catalogue. Q exits. Use CONFIG to
 manage mounted media. Active-drive edits are outside this qualification.
 # VER - Version
-VER identifies the Banked distribution and its RSX generation.
+VER identifies Banked. VER /V shows subsystem versions and TPA.
+VER /BANNER displays the startup banner.
 # ADMTST - ADM-3A output probe
 Run on a compatible display. Inspect the labels at top left, middle
 and bottom left. This direct output probe does not select a personality.

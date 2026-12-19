@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Stage separate A-P utility sources. Never change Standard builds."""
+import csv
 from pathlib import Path
 import re
 import shutil
@@ -10,6 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def adapt(tree):
+    from banked_cli import frontend
+    for filename, cmd in [('config-show','CONFIG'),('rsx-cli','RSX')]:
+        path = tree/'src/banked'/(filename+'.mac')
+        path.write_text(frontend(tree, cmd, path.read_text()))
+
     def edit(name, before, after):
         file = tree/'src'/name
         src = file.read_text()
@@ -17,6 +23,18 @@ def adapt(tree):
             raise ValueError(f'{file}: expected one {before!r}')
         file.write_text(src.replace(before, after))
 
+    # Generate the verbose banner from the Banked source manifest.
+    with (tree/'metadata/subsystem-versions.tsv').open() as stream:
+        rows = {row['component']: row for row in csv.DictReader(stream,delimiter='\t')}
+    lines = []
+    for key in ('CCP','BDOS','BIOS','RSX'):
+        row = rows[key]
+        lines.append(f"        DB '{key}: API {row['interface_version']}; implementation {row['implementation_version']}',13,10")
+    edit('banked/ver.mac','; @subsystems@','\n'.join(lines))
+    edit('../tools/utility_help.py', "('/SET LL HH HR MN SC', 'Set day bytes and BCD time (hex).')",
+         "('', 'Host clock is read-only on Banked.')")
+    edit('../tools/utility_help.py', "('CON:=CRT:', 'Assign a logical device (example).')",
+         "('MEM | LOG', 'Show bank layout or startup checks.')")
     # DU_PARSE produces exactly 64 bytes (16 drives times 32 users).
     # Standard rejects bytes 16..63. On Banked every bitmap bit is in range.
     for name, end, replacement in [
@@ -57,15 +75,17 @@ def adapt(tree):
     edit('banked/config-show.mac', "NAMEF:  DB 'MMF055$'", "NAMEF:  DB 'MMF055  320 KiB$'")
     edit('banked/config-show.mac', "TITLE:  DB 'BetterCP/M Banked  Active drives',13,10,'$'",
          "TITLE:  DB 'Active drives (image sizes). Same unit means shared media.',13,10,'$'")
-    edit('banked/info-variables.mac', "TEXT:   DB 'VAR", """TEXT:   DB 'Banked 1.0.1   E: utilities   F: archives and help   G: file tools',13,10
+    edit('banked/info-variables.mac', "TEXT:   DB 'VAR", """TEXT:   DB 'Banked 1.0.2   E: utilities   F: archives and help   G: file tools',13,10
         DB 'Use H0: for work. STAT MEM shows the active bank layout.',13,10
         DB 'VAR""")
     edit('banked/info-variables.mac', 'Try WHO,', 'Try B1:WHO,')
     module = tree/'tools/build_banked.py'
-    text = module.read_text().replace('BetterCP/M Banked 1.0   Memory map (cpmsim trial)', 'BetterCP/M Banked 1.0.1 Memory map (cpmsim)').replace(
+    text = module.read_text().replace('BetterCP/M Banked 1.0   Memory map (cpmsim trial)', 'BetterCP/M Banked 1.0.2 Memory map (cpmsim)').replace(
         "f'MMU split {split:04X}", """f'3 private banks x {split//1024} KiB + {(65536-split)//1024} KiB shared'
               f' = {(65536+2*split)//1024} KiB physical RAM\\r\\n'
               f'MMU split {split:04X}""")
+    text = text.replace('    return header.encode(), body.encode()',
+                        r"    body += f'Maximum loadable COM: {gate-256} bytes\r\n'"+'\n    return header.encode(), body.encode()')
     module.write_text(text)
     commands = tree/'tools/build_banked_commands.py'
     script = commands.read_text()
@@ -84,7 +104,7 @@ def adapt(tree):
     for part in (tree/'src/banked/utility-help.txt').read_text().split('# ')[1:]:
         (topics/(part.split()[0]+'.HLP')).write_text('# '+part)
 
-    edit('banked/console.mac', 'Banked 1.0   cpmsim', 'Banked 1.0.1 cpmsim')
+    edit('banked/console.mac', 'Banked 1.0   cpmsim', 'Banked 1.0.2 cpmsim')
     edit('banked/config-save.inc', '        CALL DETECT\n        CALL PRINT', '''        CALL DETECT
         LD B,6
 MEDID:  LD A,(DE)
@@ -120,6 +140,7 @@ def build(tree):
 
 
 def local():
+    from banked_cli import frontend
     import build_ted
     import build_help
     from check_banked_calls import assemble
@@ -128,11 +149,12 @@ def local():
     build_ted._build(asm, out)
     build_help.assemble_reader(asm, out)
     (out/'HELP.LBR').write_bytes(build_help.help_library(ROOT/'src/help'))
-    for cmd, name in [('CPX','cpx-profile'), ('DUP','dup'), ('MOUNT','mount-list')]:
-        code, _ = assemble(out, asm, name, (ROOT/'src/banked'/(name+'.mac')).read_text(), 256)
+    for cmd, name in [('CPX','cpx-profile'), ('DUP','dup'), ('MOUNT','mount-list'), ('VER','ver')]:
+        src = (ROOT/'src/banked'/(name+'.mac')).read_text()
+        src = src.replace('        INCLUDE tpa.inc',(ROOT/'src/banked/tpa.inc').read_text())
+        code, _ = assemble(out, asm, name, frontend(ROOT, cmd, src), 256)
         (out/(cmd+'.COM')).write_bytes(code)
     for cmd, text in {
-            'VER': b'BetterCP/M Banked 1.0.1   cpmsim   RSX 2.0',
             'ANSITST': b'\x1b[2J\x1b[HANSI  1,1\x1b[12;20Hcenter\x1b[24;1HANSI  24,1',
             'ADMTST': b'\x1aADM-3A  1,1\x1b=+3center\x1b=7 ADM-3A  24,1',
             'VT52TST': b'\x1bH\x1bJVT52  1,1\x1bY+3center\x1bY7 VT52  24,1',
@@ -157,7 +179,7 @@ NEXT:   LD E,(HL)
         JR NEXT
 TEXT:
 """ + '\n'.join(rows)+'\n        END\n'
-        code, _ = assemble(out, asm, cmd.lower(), src, 256)
+        code, _ = assemble(out, asm, cmd.lower(), frontend(ROOT, cmd, src), 256)
         if not code.endswith(payload):
             raise ValueError(cmd + ' literal output truncated')
         (out/(cmd+'.COM')).write_bytes(code)

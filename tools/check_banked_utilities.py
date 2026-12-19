@@ -92,6 +92,14 @@ def run(kit, image, simulator, work):
     for name, data in [('sample.txt',TEXT),('sample.mac',PROGRAM),('test.pat',PATCH)]:
         (work/name).write_bytes(data)
         cpm('h', name,'0:')
+    # A disposable SDK package whose provider ID differs from its filename.
+    sdk = ROOT/'sdk/banked'
+    subprocess.run(['z80asm','-fb','-ocounter.bin',sdk/'counter.mac'],cwd=work,
+                   stdout=subprocess.DEVNULL,check=True)
+    subprocess.run([sys.executable,'-B',sdk/'leaf.py','pack','COUNTER','TICK',
+                    'counter.bin','counter.rsx','--fixup','1'],cwd=work,
+                   stdout=subprocess.DEVNULL,check=True)
+    cpm('h','counter.rsx','0:')
     master, slave = pty.openpty()
     tty.setraw(slave)
     steps = []
@@ -126,7 +134,7 @@ def run(kit, image, simulator, work):
         banner = send(b'\r','E: utilities','B31')
         check('Try B1:WHO,' in banner, 'unreachable WHO example')
         send('b1:who','From B1, user 31','B31')
-        for cmd, expect in [('path','G0:'),('ver','1.0.1'),('cpx list','F800h'),
+        for cmd, expect in [('path','G0:'),('ver','1.0.2'),('cpx list','TPA available: 62K'),
                             ('cpx load rcp','unavailable'),('cpx unload rcp','unavailable'),('rsx /l','NDR'),
                             ('stat log','Checks passed'), ('config /media','MMF017@15+80'),
                             ('config /show','800 KiB'),('mount /l','drivep.dsk +80 tracks'),
@@ -151,6 +159,32 @@ def run(kit, image, simulator, work):
         check((disks/'drivei.dsk').read_bytes()==(image/'drivei.dsk').read_bytes(),'format mismatch')
         send('h0:')
         send('stat mem',f'{64+2*(split//1024)} KiB physical RAM')
+        for cmd in ('rsx','cpx','config','dup','mount','ver','admtst','ansitst','vt52tst'):
+            help_text = send(cmd+' /help','Usage:')
+            for opt in (' /h',' /ver /help /bogus'):
+                check(send(cmd+opt,'Usage:').split('Usage:',1)[1] == help_text.split('Usage:',1)[1],cmd+opt)
+            send(cmd+' /ver','BetterCP/M Utilities')
+        send('ver','BetterCP/M Banked 1.0.2')
+        send('ver /banner','CP/M 2.2 Compatible System')
+        versions = send('ver /v','RSX: API 2.0')
+        check(all(key+': API ' in versions for key in ('CCP','BDOS','BIOS')),versions)
+        send('ver /verbose','Invalid usage')
+        send('mount /list p:', 'P:  drivep.dsk')
+        send('mount','drivep.dsk')
+        selected = send('mount /list [a,p]:','A:  drivep.dsk')
+        check('P:  drivep.dsk' in selected and 'B:  driveb.dsk' not in selected,selected)
+        send('mount /list [p,]:','No live replacement')
+        send('stat mem','Maximum loadable COM: 63488 bytes')
+        for bad in ('load','unload','load counter.foo','load counter extra','list extra'):
+            check('RSX updated' not in send('rsx '+bad,'Try RSX /HELP'),bad)
+        check('TICK' not in send('rsx list','TPA available: 62K'),'invalid request loaded a provider')
+        for load, unload in [('load counter','unload tick'),('load h:counter.rsx','/u tick'),
+                             ('counter.rsx','unload tick.rsx')]:
+            send('rsx '+load,'RSX updated')
+            send('rsx   list ','TICK 1.0')
+            send('rsx /l','TPA available: 62K')
+            send('rsx '+unload,'RSX updated')
+            check('TICK' not in send('rsx list','NDR '),'retired provider listed')
         send('time /provider','RTC80')
         send('time /set 01 00 12 00 00','Cannot set')
         send('pip p0:high.txt=h0:sample.txt')

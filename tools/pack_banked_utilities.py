@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a fresh cpmsim Banked 1.0.1 distribution from verified release downloads."""
+"""Build a fresh cpmsim Banked 1.0.2 candidate from verified release downloads."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -81,7 +81,7 @@ def populate(tree, kit, standard, work):
         write(kit/'manifests'/key.with_suffix('.json'), inventory(dest))
 
 
-def package(downloads, kit, work):
+def package(downloads, kit, work, *, stage=False):
     if kit.exists():
         raise FileExistsError(kit)
     for name, expected in INPUTS.items():
@@ -102,22 +102,26 @@ def package(downloads, kit, work):
         shutil.copytree(tree/folder,kit/'source'/folder,dirs_exist_ok=True)
     shutil.copytree(work/'BetterCPM-1.4.1-Documentation',kit/'Documentation/Standard-1.4.1')
     shutil.copytree(ROOT/'third_party/zsm4',kit/'source/third_party/zsm4')
-    shutil.copyfile(ROOT/'docs/releases/BANKED-1.0.1.md',kit/'README.md')
-    for name in ('BANKED-1.0.1-AUDIT.md','BANKED-1.x-ROADMAP.md'):
+    shutil.copyfile(ROOT/'docs/releases/BANKED-1.0.2.md',kit/'README.md')
+    for name in ('BANKED-1.0.2-AUDIT.md','BANKED-1.x-ROADMAP.md'):
         shutil.copyfile(ROOT/'docs/engineering'/name, kit/'source/docs/engineering'/name)
-    shutil.copyfile(kit/'README.md', kit/'source/docs/releases/BANKED-1.0.1.md')
-    evidence = ROOT/'docs/engineering/evidence/banked-1.0.1'
-    results = json.loads((evidence/'utilities.json').read_text())
-    for row in results:
-        path = kit/'manifests'/(row['profile']+'.json')
-        actual = sha256(json.dumps(json.loads(path.read_text()),sort_keys=True).encode()).hexdigest()
-        if actual != row['manifest']:
-            raise ValueError('qualification mismatch for '+row['profile'])
-    shutil.copytree(evidence,kit/'source/docs/engineering/evidence/banked-1.0.1')
+    shutil.copyfile(kit/'README.md', kit/'source/docs/releases/BANKED-1.0.2.md')
+    if not stage:
+        evidence = ROOT/'docs/engineering/evidence/banked-1.0.2'
+        results = json.loads((evidence/'utilities.json').read_text())
+        if sorted(row['profile'] for row in results) != sorted(
+                str(d.relative_to(kit/'factory')) for d in (kit/'factory').glob('*/*/*')):
+            raise ValueError('qualification profile mismatch')
+        for row in results:
+            path = kit/'manifests'/(row['profile']+'.json')
+            actual = sha256(json.dumps(json.loads(path.read_text()),sort_keys=True).encode()).hexdigest()
+            if actual != row['manifest']:
+                raise ValueError('qualification mismatch for '+row['profile'])
+        shutil.copytree(evidence,kit/'source/docs/engineering/evidence/banked-1.0.2')
     meta = json.loads((kit/'RELEASE.json').read_text())
     meta['base_revision'] = meta.pop('revision')
     meta.pop('qualified_guest')
-    meta.update(product='BetterCP/M Banked 1.0.1', status='release', inputs=INPUTS)
+    meta.update(product='BetterCP/M Banked 1.0.2', status='unqualified' if stage else 'candidate', inputs=INPUTS)
     write(kit/'RELEASE.json', meta)
     (kit/'Start.command').chmod(0o755)
     (kit/'SHA256SUMS').write_text(''.join(f'{digest(f)}  {f.relative_to(kit)}\n'
@@ -125,5 +129,7 @@ def package(downloads, kit, work):
 
 
 if __name__ == '__main__':
+    if len(sys.argv) != 3 and not (len(sys.argv)==4 and sys.argv[3]=='--stage'):
+        sys.exit('usage: pack_banked_utilities.py DOWNLOADS KIT [--stage]')
     with tempfile.TemporaryDirectory() as folder:
-        package(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), Path(folder))
+        package(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), Path(folder), stage=len(sys.argv)==4)

@@ -1,0 +1,42 @@
+{
+  "ansi/abi1/8000": {
+    "damaged": "139375d79d662e61247bdc03a7b8a56e64c5c6d4226b0438a6ced92a5e036bdf",
+    "minimal": "c4cf6897065be4b20d5f3ba2ea3baca2abf108ea92f8f422e9014e6ab9474bdf",
+    "restart": "2c63f2a1a974e3b33f66f0f148d3e9a18c8ca0ede8305f6911cc55bbed59f734"
+  },
+  "ansi/abi1/C000": {
+    "damaged": "139375d79d662e61247bdc03a7b8a56e64c5c6d4226b0438a6ced92a5e036bdf",
+    "minimal": "c4cf6897065be4b20d5f3ba2ea3baca2abf108ea92f8f422e9014e6ab9474bdf",
+    "restart": "2c63f2a1a974e3b33f66f0f148d3e9a18c8ca0ede8305f6911cc55bbed59f734"
+  },
+  "ansi/abi2/8000": {
+    "damaged": "139375d79d662e61247bdc03a7b8a56e64c5c6d4226b0438a6ced92a5e036bdf",
+    "minimal": "c4cf6897065be4b20d5f3ba2ea3baca2abf108ea92f8f422e9014e6ab9474bdf",
+    "restart": "2c63f2a1a974e3b33f66f0f148d3e9a18c8ca0ede8305f6911cc55bbed59f734"
+  },
+  "ansi/abi2/C000": {
+    "damaged": "139375d79d662e61247bdc03a7b8a56e64c5c6d4226b0438a6ced92a5e036bdf",
+    "minimal": "c4cf6897065be4b20d5f3ba2ea3baca2abf108ea92f8f422e9014e6ab9474bdf",
+    "restart": "2c63f2a1a974e3b33f66f0f148d3e9a18c8ca0ede8305f6911cc55bbed59f734"
+  },
+  "basic/abi1/8000": {
+    "damaged": "cc3f84eb6bd449390ba508168bbc55d3c095093639fc417acb9449cc6cbb9bca",
+    "minimal": "d0a8afb7e1ab59e48906a7956fffa1824f4ccc81388c9ade2853fff4c4e6cffc",
+    "restart": "3a4ce34c01d4f4dce1ea80980fea18e015ae336826f799153b09bb7e5a5404a2"
+  },
+  "basic/abi1/C000": {
+    "damaged": "cc3f84eb6bd449390ba508168bbc55d3c095093639fc417acb9449cc6cbb9bca",
+    "minimal": "d0a8afb7e1ab59e48906a7956fffa1824f4ccc81388c9ade2853fff4c4e6cffc",
+    "restart": "3a4ce34c01d4f4dce1ea80980fea18e015ae336826f799153b09bb7e5a5404a2"
+  },
+  "basic/abi2/8000": {
+    "damaged": "cc3f84eb6bd449390ba508168bbc55d3c095093639fc417acb9449cc6cbb9bca",
+    "minimal": "d0a8afb7e1ab59e48906a7956fffa1824f4ccc81388c9ade2853fff4c4e6cffc",
+    "restart": "3a4ce34c01d4f4dce1ea80980fea18e015ae336826f799153b09bb7e5a5404a2"
+  },
+  "basic/abi2/C000": {
+    "damaged": "cc3f84eb6bd449390ba508168bbc55d3c095093639fc417acb9449cc6cbb9bca",
+    "minimal": "d0a8afb7e1ab59e48906a7956fffa1824f4ccc81388c9ade2853fff4c4e6cffc",
+    "restart": "3a4ce34c01d4f4dce1ea80980fea18e015ae336826f799153b09bb7e5a5404a2"
+  }
+}

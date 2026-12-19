@@ -42,7 +42,7 @@ class Recovery:
             x(b'R', rc.HINT)
             x(b'R', menu)
             prompt = ROW(b'B31> _ ')+ROW(b'B31> ') if self.ansi else b'\rB31> _ \rB31> '
-            label = b'Banked 1.0.1   E: utilities'
+            label = b'Banked 1.0.2   E: utilities'
             check((ROW(label) if self.ansi else label) in x(b'B', prompt), 'normal startup')
         x(b'exit\r', b'System halted', b'System halted')
 
