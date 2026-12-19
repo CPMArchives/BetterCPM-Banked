@@ -49,7 +49,7 @@ python3 -B tools/check_banked_hbios_62k.py /path/to/BetterCPM-Banked-1.0.3 /path
 ```
 
 The harness assembles a temporary source tree and saves a clean image,
-two console logs and result.json. Tests write to a separate copy.
+three console logs and result.json. Tests write to a separate copy.
 The release disks remain unchanged.
 
 ## Limits and next hardware test
@@ -63,7 +63,7 @@ The engineering image embeds one 800 KiB A drive at LBA 64. It uses reserved sec
 private read-modify-write buffer for 512-byte sectors. Keep this image
 off existing media. The fixture replaces STAT and the introductory text,
 adds BIG and OVER and removes CR, UNCR, TED and EXIT for space.
-Recovery timing, configuration saves, other devices, ANSI and interrupt
+Configuration saves, other devices, ANSI and interrupt
 operation remain outside this test.
 
 Before using a physical board, capture the ROM version and boot inventory,
@@ -88,8 +88,8 @@ python3 -B tools/check_banked_hbios_62k.py "$KIT" "$HOST" "$OUT" \
 ```
 
 The RC2014 suite checks ROM verification, ACIA detection and IDE capacity
-before selecting disk 2 at the firmware menu. It repeats the same 17
-checks across two boots of IDE0. The two-sector EmulatorKit header precedes
+before selecting disk 2 at the firmware menu. It repeats the same 22
+checks across three boots of IDE0. The two-sector EmulatorKit header precedes
 the identical raw Banked image. Do not write the .ide container to hardware.
 The header, system tracks and space outside A are checked after the test.
 
@@ -97,6 +97,19 @@ Place the rc2014 executable and RCZ80_std.rom alongside the generated
 Run-Banked-RC2014.command and Banked-RC2014.ide. Launch the command, type
 2 at the firmware menu and press Return. Ctrl-\\ exits. Each launch uses a
 temporary disk. Only the qualification harness carries writes across boots.
+
+### Recovery console
+
+Press R during the brief boot prompt or start the launcher with
+`--recovery`. The launcher sets a request on a temporary disk copy.
+The loader consumes the request in RAM. The installed image stays clean.
+
+On the second boot the test requests recovery, verifies the boot disk
+with V, checks the log with L and resumes normal startup with B.
+On a third boot a damaged BCST checksum triggers recovery automatically.
+The test checks the diagnostic log and uses M to skip STARTUP.SUB,
+reach the plain A0> prompt and run the full 62 KiB BIG.COM.
+The tests do not measure the manual key window or exercise restart or halt.
 
 ### Serial interrupt handling
 
@@ -135,7 +148,7 @@ account for the 128 KiB mapped by Banked. The ROM disk is separate.
 ## Varying the HBIOS application pool
 
 One unchanged Banked image was tested with three RC2014 configurations.
-Each successful profile ran 17 checks over two cold boots, including
+Each successful profile ran 22 checks over three cold boots, including
 the 496-record COM, 497-record refusal, STAT MEM with and without paging,
 RSX LIST and persistence. The host-backed emulator passed the same checks.
 

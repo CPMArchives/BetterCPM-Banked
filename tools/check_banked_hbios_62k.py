@@ -80,7 +80,8 @@ def build_disk(work, kit):
             check(labels['BANKSET']-labels['BANKGET'] == 6 and
                   labels['BANKEND']-labels['BANKGET'] == 11, 'common bank routine ABI')
         if name == 'io':
-            check(labels['UNIT'] == 0x780f and labels['VECTOR'] == 0x7810, 'boot unit ABI')
+            check(labels['UNIT'] == 0x780f and labels['VECTOR'] == 0x7810 and
+                  labels['RESCUE'] == 0x7814, 'boot unit ABI')
         return data
 
     boot = asm('boot', 4096)
@@ -107,7 +108,7 @@ def build_disk(work, kit):
     (work/'banked.txt').write_bytes(
         b'BetterCP/M Banked 1.0.3 HBIOS study. BASIC console, A0 only.\r\n'
         b'Try BIG, RSX LIST, STAT MEM and OVER (deliberately too large).\r\n'
-        b'Use a disposable image. Recovery and configuration saves are unavailable.\r\n'.ljust(256, b'\x1a'))
+        b'Use a disposable image. R opens recovery. Configuration saves are unavailable.\r\n'.ljust(256, b'\x1a'))
     # Leave room for the oversize negative control on the temporary volume.
     cpm('cpmrm', 'a', 'a.dsk', '0:stat.com', '0:info.com', '0:cr.com', '0:uncr.com', '0:ted.com', '0:exit.com', '0:banked.txt')
     cpm('cpmcp', 'a', 'a.dsk', 'tree/stat.com', 'tree/info.com', 'banked.txt', 'big.com', 'over.com', '0:')
@@ -161,7 +162,23 @@ def test(work, host, raw, rc=None, rom=None, count=3):
     blank = bytes(len(raw))
     decoy.write_bytes(blank)
     passed = []
-    for cycle, unit in enumerate((2, 2) if rc else (3, 2), 1):
+    rescue = len(header)+4096+20
+    for cycle, unit in enumerate((2, 2, 2) if rc else (3, 2, 2), 1):
+        if cycle == 2:
+            # One-shot request in the private I/O image, just like the launcher.
+            with disk.open('r+b') as f:
+                f.seek(rescue)
+                f.write(b'R')
+        if cycle == 3:
+            # Preserve the two-boot persistence evidence before injecting a fault.
+            contents = disk.read_bytes()
+            check(contents[rescue] == ord('R'), 'boot request changed on disk')
+            contents = contents[:rescue]+bytes(1)+contents[rescue+1:]
+            damaged = bytearray(header+raw)
+            records = [i for i in range(32768, 32768+61440, 128) if raw[i:i+4] == b'BCST']
+            check(len(records) == 1, 'ambiguous startup record')
+            damaged[len(header)+records[0]+12] ^= 1
+            disk.write_bytes(damaged)
         if rc:
             cmd = [str(rc), '-b', '-a', '-f', '-r', str(rom), '-i', disk.name]
         else:
@@ -196,9 +213,47 @@ def test(work, host, raw, rc=None, rom=None, count=3):
                 term.expect('Banked needs 3 HBIOS application banks!')
                 check(disk.read_bytes() == header+raw, 'short bank boot wrote to disk')
                 return []
+            term.expect('R: recovery  Enter: boot')
+            menu = r'\[V\]erify .*\[H\]alt > '
+            if cycle == 2:
+                term.expect('BetterCP/M Banked recovery')
+                term.expect(menu)
+                os.write(term.master, b'v')
+                term.expect(f'A: HBIOS unit 0x{unit:02X}')
+                term.expect('Startup enabled')
+                term.expect('Checks passed')
+                term.expect(menu)
+                passed.append([cycle, 'recovery V', 'boot unit and checks passed'])
+                os.write(term.master, b'l')
+                term.expect(r'Startup log[\r\n]+Verify[\r\n]+Checks passed')
+                term.expect(menu)
+                passed.append([cycle, 'recovery L', 'verify recorded'])
+                os.write(term.master, b'b')
+                term.expect('Checks passed')
+            if cycle == 3:
+                term.expect('BetterCP/M Banked recovery')
+                term.expect('Startup failed')
+                term.expect(menu)
+                os.write(term.master, b'l')
+                term.expect(r'Startup log[\r\n]+Normal boot[\r\n]+Startup failed')
+                term.expect(menu)
+                passed.append([cycle, 'bad startup checksum', 'automatic recovery and log'])
+                os.write(term.master, b'm')
+                term.expect('Startup skipped')
+                term.expect('Using installed drive defaults')
+                term.expect('Checks passed')
+                term.expect(r'\rA0> _ \rA0> ')
+                check(b'Named-directory set loaded' not in term.data, 'minimal ran startup')
+                type_line('big')
+                term.expect('62 KiB COM passed')
+                term.expect(r'\rA0> _ \rA0> ')
+                passed.append([cycle, 'recovery M', 'minimal boot and 62 KiB COM passed'])
+                continue
             term.expect('BetterCP/M Banked 1.0.3 HBIOS study')
             term.expect('Named-directory set loaded')
             term.expect(PROMPT)
+            if cycle == 2:
+                passed.append([cycle, 'recovery B', 'normal startup returned to ROOT'])
 
             def send(command, marker):
                 type_line(command)
@@ -229,7 +284,9 @@ def test(work, host, raw, rc=None, rom=None, count=3):
             (work/f'{prefix}boot{cycle}.log').write_bytes(term.data)
         if not rc:
             check(decoy.read_bytes() == blank, 'non-boot disk modified')
-    contents = disk.read_bytes()
+    check(decoy.read_bytes() == blank, 'recovery changed non-boot disk')
+    check(disk.read_bytes()[:len(header)+32768+61440] == damaged[:len(header)+32768+61440],
+          'minimal boot changed damaged system area')
     check(contents.startswith(header), 'IDE header overwritten')
     after = contents[len(header):]
     check(raw[:32768+61440] == after[:32768+61440], 'system tracks changed')
@@ -273,7 +330,8 @@ if __name__ == '__main__':
         raw = build_disk(work, kit)
         checks = test(work, host, raw)
         (args.output/'Banked-HBIOS.img').write_bytes(raw)
-        record = dict(boot_units=[3, 2], checks=checks, common=report['common'], bound=report['bound'],
+        shutil.copy2(SRC/'Run-Banked-HBIOS.command', args.output)
+        record = dict(boot_units=[3, 2, 2], checks=checks, common=report['common'], bound=report['bound'],
                       free=0xfdf5-report['entry_guard']-32, image=sha256(raw).hexdigest(),
                       rom=digest(host/'emu_avw.rom'), simulator=digest(host/'romwbw_emu'),
                       big=digest(work/'big.com'))
@@ -284,7 +342,7 @@ if __name__ == '__main__':
             ide = ide_header(raw)+raw
             (args.output/'Banked-RC2014.ide').write_bytes(ide)
             shutil.copy2(SRC/'Run-Banked-RC2014.command', args.output)
-            record['rc2014'] = dict(boot_units=[2, 2], rom=digest(rom), simulator=digest(rc),
+            record['rc2014'] = dict(boot_units=[2, 2, 2], rom=digest(rom), simulator=digest(rc),
                                     image=sha256(ide).hexdigest(), matched_checks=len(rc_checks))
             print('RC2014 PASS', len(rc_checks), 'checks')
             if args.romwbw_tree:

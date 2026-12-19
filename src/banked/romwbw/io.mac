@@ -1,4 +1,4 @@
-; Bank 89h only, BASIC profile. One MMI008 volume at LBA 64.
+; System bank only, BASIC profile. One MMI008 volume at LBA 64.
         ASEG
         ORG 07800H
         JP TX
@@ -8,6 +8,7 @@
         JP SECTOR
 UNIT:   DB 0                    ; boot passes the disk unit at 780Fh
 VECTOR: DW 0,0
+RESCUE: DB 0                    ; one-shot request in a disposable image
 TX:     PUSH AF
         PUSH BC
         PUSH DE

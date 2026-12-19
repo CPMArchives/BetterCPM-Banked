@@ -32,8 +32,35 @@ def bind(name, src):
     if name in ('reader','recovery-boot'):
         src = splice(src,'READ:   LD A,D','        OR A\n        RET NZ', 'READ:   CALL 07809H')
     if name == 'recovery':
-        src = src.replace("R: recovery  Enter: boot", "HBIOS engineering boot")
-        src = splice(src,'; cpmsim seconds','AUTO:', '        JR AUTO')
+        # No RTC or periodic timer is required. The launcher can request
+        # the menu on fast emulators where the poll window is very short.
+        src = splice(src, '; cpmsim seconds', 'WAITKEY:', """        LD A,(07814H)
+        CP 'R'
+        JR NZ,NORMAL
+        XOR A
+        LD (07814H),A
+        JR ENTER
+NORMAL: LD DE,180""")
+        src = splice(src, 'TICK:   IN A,(26)', 'LIMIT:', 'TICK:')
+        src = splice(src, '        LD HL,UNIT', '        LD A,(ACTION)', """        LD A,(ACTION)
+        OR A
+        JR Z,QUIET
+        LD HL,UNIT
+        CALL SAY
+        LD A,(0780FH)
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL DIGIT
+        LD A,(0780FH)
+        CALL DIGIT
+        LD HL,NEWLINE
+        CALL SAY
+QUIET:""")
+        src = splice(src, 'UNIT:   DB', 'ENABLED:', """UNIT:   DB 'A: HBIOS unit 0x',0
+NEWLINE: DB 13,10,0""")
+        src = src.replace('BetterCP/M recovery', 'BetterCP/M Banked recovery')
     if name == 'mapper':
         src = splice(src,'  ; cpmsim geometry interface v2','        POP IX\n        XOR A', '''        LD A,(ZP_DRIVE)
         OR A
