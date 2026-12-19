@@ -10,6 +10,18 @@ In src/bdos/unified.mac, UB_RECMAP shifts the allocation block into a 16-bit rec
 
 The native provider rebuilds one active allocation vector on drive changes. With 8 KiB blocks the 128-byte vector in src/banked/gates.mac covers 1,024 blocks. The test uses SPT 256, BSH 6, BLM 63, EXM 3, DSM 1023, DRM 255, AL0 128, AL1 0, CKS 0 and OFF 0. The first block holds 256 directory entries. This leaves 8,184 KiB per letter or 127.875 MiB total before system files, extent overhead and allocation rounding. Many small files can exhaust the directory first. The volume limit says nothing about maximum individual file length.
 
+## Single 512 MiB P: reference for 1.4
+
+The reference is one CP/M 3 cpmsim P: drive. The z80pack-hdb diskdefs
+entry specifies 256 tracks of 16,384 records at 128 bytes, 16 KiB blocks,
+8,192 directory entries and zero reserved tracks. That gives 32,768 blocks
+and a 4 KiB allocation vector. Budget banked storage for this vector and
+audit callers of BDOS Function 27. A linear record index needs 22 bits,
+or the mapper can derive track and sector separately without narrowing.
+Test records 65,535, 65,536 and 4,194,303 against distinct sentinels.
+On RomWBW, reserve a separate nonoverlapping region for such a format.
+It cannot be interchanged with standard 8 MiB slices as one filesystem.
+
 ## Evidence
 
 Run with the Banked ABI 2 profile and demo roots, the modified simulator, z80asm and cpmtools with z80pack-hd and z80pack-hdb installed.

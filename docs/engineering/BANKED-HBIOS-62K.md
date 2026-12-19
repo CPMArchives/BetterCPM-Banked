@@ -13,7 +13,7 @@ reported NDR 2.0 and 62K in RSX LIST, and returned to the ROOT prompt.
 STAT MEM showed the proxy reservation. PIP copied two full 128-byte
 records on the first boot. TYPE retrieved the file on both boots and host
 extraction verified both records byte for byte. The system area and data
-outside the embedded disk stayed unchanged.
+outside the selected slice stayed unchanged.
 [Command checks and hashes](evidence/banked-hbios-62k/result.json)
 
 ## Memory budget
@@ -21,9 +21,9 @@ outside the embedded disk stayed unchanged.
 | Address | Bytes | Purpose |
 | --- | ---: | --- |
 | 0100–F8FF | 63,488 | Transient, crossing the 8000h split |
-| F900–FD29 | 1,066 | Banked common code and data |
-| FD2A–FD49 | 32 | Entry guard and stack |
-| FD4A–FDF4 | 171 | Free after installation |
+| F900–FDA9 | 1,194 | Banked common code and data |
+| FDAA–FDC9 | 32 | Entry guard and stack |
+| FDCA–FDF4 | 43 | Free after installation |
 | FDF5–FDFF | 11 | Bank translation routines |
 | FE00–FFFF | 512 | Reserved for the HBIOS proxy |
 
@@ -52,19 +52,42 @@ The harness assembles a temporary source tree and saves a clean image,
 three console logs and result.json. Tests write to a separate copy.
 The release disks remain unchanged.
 
+## Native RomWBW hd512
+
+The boot unit and slice from SYSGET BOOTINFO become A:. This build
+supports one active classic unpartitioned slice. Each slice occupies
+16,640 sectors of 512 bytes. The first 256 sectors contain the reserved
+tracks. The core starts at relative LBA 64. The CP/M allocation area
+starts at LBA 256 and spans 8 MiB, including 512 directory slots in the
+first four 4 KiB blocks. The 256-byte allocation vector uses 128 more
+common bytes than the floppy build. The TPA remains 62 KiB.
+
+The loader checks sector size and the end of the requested slice against
+device capacity. It refuses an MBR signature because partitioned hd1k
+requires different geometry. The mapper checks the full track and record
+before translating to a slice-relative sector. Writes below LBA 256
+are blocked. HBIOS receives the full physical sector including slice base.
+
+The stock RC2014 boots slice 0. The seven-bank test selects 2.4 and
+checks the entire prefix and following slice for stray writes. The host
+emulator moves the disk from unit 3 to unit 2 and checks the decoy disk.
+The test copy adds EDGE.COM and a one-block LAST.DAT in directory slot
+511. EDGE reads and rewrites record 65,535 in block 2047. Host checks
+verify the changed record and the other 31 records in that block.
+The clean image omits both test files. To independently check it, use
+the RomWBW 3.6.0 Source/Images/diskdefs in the current directory.
+
+```sh
+fsck.cpm -n -f wbw_hd512 Banked-HBIOS.img
+cpmls -f wbw_hd512 Banked-HBIOS.img
+```
+
 ## Limits and next hardware test
 
-The loader obtains the boot unit through SYSGET BOOTINFO and checks
-slice zero, 512-byte blocks and capacity for the embedded drive before
-loading the private driver. All reads and writes use that unit. The test
-boots unit 3 first, then moves the image to unit 2 for the persistence
-check and verifies that the other disk remains byte-identical each time.
-The engineering image embeds one 800 KiB A drive at LBA 64. It uses reserved sectors for startup and a
-private read-modify-write buffer for 512-byte sectors. Keep this image
-off existing media. The fixture replaces STAT and the introductory text,
-adds BIG and OVER and removes CR, UNCR, TED and EXIT for space.
-Configuration saves, other devices, ANSI and interrupt
-operation remain outside this test.
+The engineering build imports the 800 KiB distribution files, replaces
+STAT, INFO and BANKED.TXT, adds BIG and OVER and omits cpmsim's EXIT.
+Keep this build on disposable media. Multiple simultaneous mounts, hd1k,
+configuration saves, ANSI and general interrupt safety remain unqualified.
 
 Before using a physical board, capture the ROM version and boot inventory,
 check bank IDs, split, proxy, stack and disk unit, and adapt the loader to
@@ -88,7 +111,7 @@ python3 -B tools/check_banked_hbios_62k.py "$KIT" "$HOST" "$OUT" \
 ```
 
 The RC2014 suite checks ROM verification, ACIA detection and IDE capacity
-before selecting disk 2 at the firmware menu. It repeats the same 22
+before selecting disk 2 at the firmware menu. It repeats the same 23
 checks across three boots of IDE0. The two-sector EmulatorKit header precedes
 the identical raw Banked image. Do not write the .ide container to hardware.
 The header, system tracks and space outside A are checked after the test.
@@ -148,7 +171,7 @@ account for the 128 KiB mapped by Banked. The ROM disk is separate.
 ## Varying the HBIOS application pool
 
 One unchanged Banked image was tested with three RC2014 configurations.
-Each successful profile ran 22 checks over three cold boots, including
+Each successful profile ran 23 checks over three cold boots, including
 the 496-record COM, 497-record refusal, STAT MEM with and without paging,
 RSX LIST and persistence. The host-backed emulator passed the same checks.
 

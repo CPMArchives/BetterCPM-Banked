@@ -1,0 +1,44 @@
+; Test-only EDGE.COM. LAST.DAT occupies block 2047 in directory slot 511.
+        ASEG
+        ORG 0100H
+        LD C,15
+        CALL FILE
+        INC A
+        JR Z,FAIL
+        LD A,31
+        LD (FCB+32),A
+        LD C,20
+        CALL FILE
+        OR A
+        JR NZ,FAIL
+        LD HL,080H
+        LD B,128
+CHECK:  LD A,(HL)
+        CP 05AH
+        JR NZ,FAIL
+        LD (HL),0A5H
+        INC HL
+        DJNZ CHECK
+        LD A,31
+        LD (FCB+32),A
+        LD C,21
+        CALL FILE
+        OR A
+        JR NZ,FAIL
+        LD C,16
+        CALL FILE
+        INC A
+        JR Z,FAIL
+        LD DE,GOOD
+        JR PRINT
+FAIL:   LD DE,BAD
+PRINT:  LD C,9
+        CALL 5
+        JP 0
+FILE:   LD DE,FCB
+        JP 5
+GOOD:   DB 'Final record passed$'
+BAD:    DB 'Final record failed$'
+FCB:    DB 1,'LAST    DAT'
+        DS 24,0
+        END

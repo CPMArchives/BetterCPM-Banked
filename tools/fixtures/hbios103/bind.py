@@ -14,6 +14,7 @@ def bind(name, src):
     if name == 'console':
         src = src.replace('cpmsim commands', 'HBIOS study').replace('A0:EXIT halts cpmsim.', 'A0 only. BASIC.')
     if name == 'gates':
+        src = src.replace('ALVIEW: DS 128', 'ALVIEW: DS 256')
         src = src.replace('IN A,(MMU)', read).replace('OUT (MMU),A', '''PUSH AF
         CALL 0FDFBH
         POP AF''')
@@ -62,40 +63,43 @@ QUIET:""")
 NEWLINE: DB 13,10,0""")
         src = src.replace('BetterCP/M recovery', 'BetterCP/M Banked recovery')
     if name == 'mapper':
-        src = splice(src,'  ; cpmsim geometry interface v2','        POP IX\n        XOR A', '''        LD A,(ZP_DRIVE)
+        # Classic RomWBW hd512. Keep the published mapper entry addresses.
+        src = splice(src,'Z_MAP:', '        POP IX\n        XOR A', '''Z_MAP:
+        PUSH IX
+        LD A,(BIO_DRIVE)
         OR A
         JP NZ,Z_BADIX
-        LD A,(ZP_SIZE)
-        CP 2
-        JP NZ,Z_BADIX
-        LD HL,(ZP_TBYT)
-        LD DE,5120
+        LD HL,(BIO_TRACK)
+        LD DE,1040
         OR A
         SBC HL,DE
+        JP NC,Z_BADIX
+        ADD HL,DE
+        ADD HL,HL
+        ADD HL,HL
+        ADD HL,HL
+        ADD HL,HL
+        LD DE,(BIO_SECTOR)
+        LD A,D
+        OR A
         JP NZ,Z_BADIX
+        LD A,E
+        CP 64
+        JP NC,Z_BADIX
+        AND 3
+        LD (BIO_QUART),A
+        SRL E
+        SRL E
+        ADD HL,DE
+        LD (ZP_OFFSET),HL
+        LD A,2
+        LD (ZP_SIZE),A
         JP HBOK
         DS 09D6H-$
 HBOK:''')
         src = splice(src,'Z_TRANSFER:', 'Z_BOOTREAD:', '''Z_TRANSFER:
-        LD (ZP_COMMAND),A
-        LD A,(ZP_TRACK)
-        CP 160
-        JR NC,HBERR
-        LD D,A
-        LD A,(ZP_OFFSET)
-        OR A
-        JR NZ,HBERR
-        LD A,(ZP_OFFSET+1)
-        SRL A
-        JR C,HBERR
-        CP 10
-        JR NC,HBERR
-        LD E,A
-        LD A,(ZP_COMMAND)
+        LD DE,(ZP_OFFSET)
         JP 0780CH
-HBERR:  LD A,1
-        OR A
-        RET
         DS 0A60H-$''')
         src = splice(src,'Z_BOOTIO:', 'Z_API:', '''Z_BOOTIO:
         OR A

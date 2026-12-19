@@ -20,8 +20,8 @@ physical cards and production code untouched. No push or release.
 
 STARTING POINT
 
-Use CPMArchives/BetterCPM-Banked. The RomWBW work is on
-port/romwbw-bank-discovery at the time of writing. Check main for updates.
+Use CPMArchives/BetterCPM-Banked. The native slice work is on
+port/romwbw-native-slice at the time of writing. Check main for updates.
 Read these files relative to the repository root.
 
   docs/engineering/BANKED-1.x-ROADMAP.md
@@ -45,8 +45,8 @@ either. Flag assumptions specific to cpmsim, including reserved units.
 
 SEPARATE THE THREE QUESTIONS
 
-1. Can the RC2014 port boot and use one native RomWBW slice? The current
-   HBIOS test embeds an 800 KiB A: at LBA 64. Verify native geometry,
+1. Can the RC2014 port boot and use one native RomWBW slice? The HBIOS
+   fixture now boots classic hd512 slices 0 and 4 in emulation. Verify native geometry,
    reserved tracks, sector translation and slice offsets against the
    RomWBW 3.6.0 guide and firmware for both hd512 and hd1k. Boot from a
    nonzero slice. Check actual device bounds and metadata overhead before
