@@ -32,13 +32,7 @@ def check_display(raw, cmd, ansi):
     screen = [['?']*80 for _ in range(24)]
     row = col = 0
     visible = True
-    ted = cmd in ('s', b'Z')
-    if ted:
-        raw = raw[raw.index(b'\x1b[?25l'):]
-    elif ansi:
-        raw = raw.split(b'\x1bD\x1b[r',1)[1]
-    else:
-        raw = raw.split(b'\r\n',1)[1]
+    raw = raw[raw.index(b'\x1b[?25l'):]
     tokens = re.compile(rb'\x1b(?:\[[0-9;?]*[A-Za-z]|[=Y]..|.)|.',re.S)
     for token in tokens.findall(raw):
         if token in (b'\r',b'\n',b'\x1bD'):
@@ -66,16 +60,10 @@ def check_display(raw, cmd, ansi):
         else:
             check(token in (b'\x1b[r',b'\x1b[1;24r'),repr(token))
     lines = [''.join(line).rstrip() for line in screen]
-    if ted:
-        expected = 'Banked' if cmd=='s' else 'Zanked'
-        check(lines[0]=='TED  SAMPLE.TXT' and lines[1]==expected+' text test'
-              and not any(lines[2:22]) and visible and (row,col)==(1,int(cmd==b'Z')),
-              (cmd,lines[:3],row,col,visible))
-    else:
-        name = {'ansitst':'ANSI','admtst':'ADM-3A','vt52tst':'VT52'}[cmd]
-        check(lines[0]==name+'  1,1' and lines[11]==' '*19+'center'
-              and lines[23]==name+'  24,1' and sum(bool(s) for s in lines)==3,
-              (cmd,lines[0],lines[11],lines[-1]))
+    expected = 'Banked' if cmd=='s' else 'Zanked'
+    check(lines[0]=='TED  SAMPLE.TXT' and lines[1]==expected+' text test'
+          and not any(lines[2:22]) and visible and (row,col)==(1,int(cmd==b'Z')),
+          (cmd,lines[:3],row,col,visible))
 
 
 def run(kit, image, simulator, work):
@@ -92,6 +80,14 @@ def run(kit, image, simulator, work):
     for name, data in [('sample.txt',TEXT),('sample.mac',PROGRAM),('test.pat',PATCH)]:
         (work/name).write_bytes(data)
         cpm('h', name,'0:')
+    # A disposable SDK package whose provider ID differs from its filename.
+    sdk = ROOT/'sdk/banked'
+    subprocess.run(['z80asm','-fb','-ocounter.bin',sdk/'counter.mac'],cwd=work,
+                   stdout=subprocess.DEVNULL,check=True)
+    subprocess.run([sys.executable,'-B',sdk/'leaf.py','pack','COUNTER','TICK',
+                    'counter.bin','counter.rsx','--fixup','1'],cwd=work,
+                   stdout=subprocess.DEVNULL,check=True)
+    cpm('h','counter.rsx','0:')
     master, slave = pty.openpty()
     tty.setraw(slave)
     steps = []
@@ -102,19 +98,24 @@ def run(kit, image, simulator, work):
         raw = keys if isinstance(keys,bytes) else (keys+'\r').encode()
         os.write(master,raw)
         suffix = prompt(end) if isinstance(end,str) else end
+        # Full-screen menus can leave the cursor above the last row.
+        def complete():
+            if not ansi or not isinstance(end,str):
+                return output.endswith(suffix)
+            return re.sub(rb'\x1b\[[0-9]+;',b'\x1b[24;',bytes(output[-240:])).endswith(suffix)
         output = bytearray()
         deadline = time.monotonic()+15
         while time.monotonic()<deadline and len(output)<500000:
             if select.select([master],[],[],.05)[0]:
                 output.extend(os.read(master,16384))
-                if suffix and output.endswith(suffix):
+                if suffix and complete():
                     break
-            elif output and not suffix:
+            elif output and not suffix and expect.lower().encode() in ANSI.sub(b"",output).lower():
                 break
-        if keys in ('ansitst','s',b'Z') or (not ansi and keys in ('admtst','vt52tst')):
+        if keys in ('s',b'Z'):
             check_display(bytes(output),keys,ansi)
         clean = ANSI.sub(b'',output).decode('ascii','replace')
-        if not output.endswith(suffix) or expect.lower() not in clean.lower():
+        if not complete() or expect.lower() not in clean.lower():
             raise ValueError(f'{key} {keys!r} wanted {expect!r} / {end!r}: {clean[-400:]!r}')
         steps.append(str(keys))
         return clean
@@ -125,8 +126,31 @@ def run(kit, image, simulator, work):
         send(b'',end=b'Enter: boot\r\n')
         banner = send(b'\r','E: utilities','B31')
         check('Try B1:WHO,' in banner, 'unreachable WHO example')
+        send('config','Configuration options:',b'')
+        send(b'C','800 KiB',b'')
+        send(b'\r','Your choice:',b'')
+        send(b'D','Installed volumes',b'')
+        send(b'\r','Your choice:',b'')
+        send(b'F','Prompt (',b'')
+        send('Test>','Save for cold boot?',b'')
+        send(b'N','Configuration options:',b'')
+        send(b'S','Enter assignments',b'')
+        send(b'\r','Your choice:',b'')
+        send(b'\x03','','B31')
+        for command in ('config','fdb'):
+            if command=='config':
+                send(command,'Configuration options:',b'')
+                send(b'E','Entries: 108',b'')
+            else:
+                send(command,'Entries: 108',b'')
+            send('q','','B31')
+        send('dup','Format a disk',b'')
+        send(b'C','Check a disk',b'')
+        send(b'H','All tracks checked',b'')
+        send(b'\r','Your choice:',b'')
+        send(b'\x03','','B31')
         send('b1:who','From B1, user 31','B31')
-        for cmd, expect in [('path','G0:'),('ver','1.0.1'),('cpx list','F800h'),
+        for cmd, expect in [('path','G0:'),('ver','1.0.2'),('cpx list','TPA available: 62K'),
                             ('cpx load rcp','unavailable'),('cpx unload rcp','unavailable'),('rsx /l','NDR'),
                             ('stat log','Checks passed'), ('config /media','MMF017@15+80'),
                             ('config /show','800 KiB'),('mount /l','drivep.dsk +80 tracks'),
@@ -151,6 +175,32 @@ def run(kit, image, simulator, work):
         check((disks/'drivei.dsk').read_bytes()==(image/'drivei.dsk').read_bytes(),'format mismatch')
         send('h0:')
         send('stat mem',f'{64+2*(split//1024)} KiB physical RAM')
+        for cmd in ('rsx','cpx','config','dup','mount','ver','admtst','ansitst','vt52tst'):
+            help_text = send(cmd+' /help','Usage:')
+            for opt in (' /h',' /ver /help /bogus'):
+                check(send(cmd+opt,'Usage:').split('Usage:',1)[1] == help_text.split('Usage:',1)[1],cmd+opt)
+            send(cmd+' /ver','BetterCP/M Utilities')
+        send('ver','BetterCP/M Banked 1.0.2')
+        send('ver /banner','CP/M 2.2 Compatible System')
+        versions = send('ver /v','RSX: API 2.0')
+        check(all(key+': API ' in versions for key in ('CCP','BDOS','BIOS')),versions)
+        send('ver /verbose','Invalid usage')
+        send('mount /list p:', 'P:  drivep.dsk')
+        send('mount','drivep.dsk')
+        selected = send('mount /list [a,p]:','A:  drivep.dsk')
+        check('P:  drivep.dsk' in selected and 'B:  driveb.dsk' not in selected,selected)
+        send('mount /list [p,]:','No live replacement')
+        send('stat mem','Maximum loadable COM: 63488 bytes')
+        for bad in ('load','unload','load counter.foo','load counter extra','list extra'):
+            check('RSX updated' not in send('rsx '+bad,'Try RSX /HELP'),bad)
+        check('TICK' not in send('rsx list','TPA available: 62K'),'invalid request loaded a provider')
+        for load, unload in [('load counter','unload tick'),('load h:counter.rsx','/u tick'),
+                             ('counter.rsx','unload tick.rsx')]:
+            send('rsx '+load,'RSX updated')
+            send('rsx   list ','TICK 1.0')
+            send('rsx /l','TPA available: 62K')
+            send('rsx '+unload,'RSX updated')
+            check('TICK' not in send('rsx list','NDR '),'retired provider listed')
         send('time /provider','RTC80')
         send('time /set 01 00 12 00 00','Cannot set')
         send('pip p0:high.txt=h0:sample.txt')
@@ -203,7 +253,19 @@ def run(kit, image, simulator, work):
         send('d100,10f','42 61',b'')
         send('g0')
         for cmd in ('admtst','ansitst','vt52tst'):
-            send(cmd,'center')
+            send(cmd+' bogus','Invalid usage.')
+            page = send(cmd,'Press a key',b'')
+            check('Marker: row 5, column 10' in page,cmd+' position')
+            send(b' ','parser reset unavailable',b'')
+            if cmd=='admtst':
+                send(b' ','Movement:',b'')
+                send(b' ','cursor query unavailable',b'')
+                send(b' ','Keyboard:',b'')
+                send(b'A:[]','keyboard checks passed')
+            else:
+                if cmd=='vt52tst':
+                    send(b' ','VT52 erase tests',b'')
+                send(b' ','exercise complete')
         send('ted sample.txt','TED>',b'')
         send('s','Banked text test',b'')
         send(b'Z','Zanked',b'')

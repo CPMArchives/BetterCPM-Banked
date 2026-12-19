@@ -1,4 +1,4 @@
-"""Build the browser media from the published, immutable Banked 1.0.1 kit."""
+"""Build the browser media from the published, immutable Banked 1.0.2 kit."""
 from hashlib import sha256
 from pathlib import Path
 from zipfile import ZipFile
@@ -8,11 +8,11 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE = 'basic/abi2/8000'
-PREFIX = 'BetterCPM-Banked-1.0.1/'
+PREFIX = 'BetterCPM-Banked-1.0.2/'
 
 
 def pack(archive):
-    digest, name = (ROOT/'docs/releases/BANKED-1.0.1.sha256').read_text().split()
+    digest, name = (ROOT/'docs/releases/BANKED-1.0.2.sha256').read_text().split()
     if sha256(archive.read_bytes()).hexdigest() != digest:
         raise ValueError('Expected the published ' + name)
     data = bytearray()
@@ -32,5 +32,5 @@ def pack(archive):
 
 if __name__ == '__main__':
     bundle = pack(Path(sys.argv[1]))
-    (ROOT/'website/live/banked-1.0.1.bin').write_bytes(bundle)
+    (ROOT/'website/live/banked-1.0.2.bin').write_bytes(bundle)
     print(len(bundle), sha256(gzip.decompress(bundle)).hexdigest())

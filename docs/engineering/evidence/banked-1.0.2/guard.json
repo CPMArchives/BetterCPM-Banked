@@ -1,0 +1,45 @@
+{
+  "profiles": {
+    "ansi/abi1/8000": {
+      "boot": "a8a1259d28bc78dc064ceef999e5a3414185b1443c6060e557016c483f433bfb",
+      "probe": "06566bea94842b7dd89b843e82e01ae890955fe5da9c31e91bdf475da0f19c24",
+      "trace": "c61a8e36e859fff655a7d2e323ef92d32d0fd6b041bb948aa7a73444edfcc10c"
+    },
+    "ansi/abi1/C000": {
+      "boot": "0acdb8d8eb19a0ee52b19a1d3d998f4fba4cbb998eb793167c79e43655e589a1",
+      "probe": "1dde48c76325b9af9b01b123a6e0ea68eb92aeaa5a5401b14e03ef5ec7172ff1",
+      "trace": "c61a8e36e859fff655a7d2e323ef92d32d0fd6b041bb948aa7a73444edfcc10c"
+    },
+    "ansi/abi2/8000": {
+      "boot": "5819b8faa0be52bda6bef9283de3513a062d1ade5262bf0983407518c3ac9354",
+      "probe": "06566bea94842b7dd89b843e82e01ae890955fe5da9c31e91bdf475da0f19c24",
+      "trace": "c61a8e36e859fff655a7d2e323ef92d32d0fd6b041bb948aa7a73444edfcc10c"
+    },
+    "ansi/abi2/C000": {
+      "boot": "a0f97b6c5e32fa48e0079ca8d08a6055814836b8a2b8624eaaf7befb936d40ca",
+      "probe": "1dde48c76325b9af9b01b123a6e0ea68eb92aeaa5a5401b14e03ef5ec7172ff1",
+      "trace": "c61a8e36e859fff655a7d2e323ef92d32d0fd6b041bb948aa7a73444edfcc10c"
+    },
+    "basic/abi1/8000": {
+      "boot": "3ff4d04f20c16659606aa51b25ff696f457f01b5fc52bf3ddabd150743778cae",
+      "probe": "06566bea94842b7dd89b843e82e01ae890955fe5da9c31e91bdf475da0f19c24",
+      "trace": "a67cf707b0cd5fbce4d10916f6631a8ea37d183b4ffad7287f430abffaf627d3"
+    },
+    "basic/abi1/C000": {
+      "boot": "760e23bb9cdc6629f881cd00818267ed304a9538594c7393136b5ef80bd9821e",
+      "probe": "1dde48c76325b9af9b01b123a6e0ea68eb92aeaa5a5401b14e03ef5ec7172ff1",
+      "trace": "a67cf707b0cd5fbce4d10916f6631a8ea37d183b4ffad7287f430abffaf627d3"
+    },
+    "basic/abi2/8000": {
+      "boot": "fda15973f30ac74098547103696beecfe39fdb2c7f78726c5b54df1beffa6e27",
+      "probe": "06566bea94842b7dd89b843e82e01ae890955fe5da9c31e91bdf475da0f19c24",
+      "trace": "a67cf707b0cd5fbce4d10916f6631a8ea37d183b4ffad7287f430abffaf627d3"
+    },
+    "basic/abi2/C000": {
+      "boot": "79784b79cd4364f107e79731a09125bab5bfccfbc7bd9f16aefee69e2c7796a9",
+      "probe": "1dde48c76325b9af9b01b123a6e0ea68eb92aeaa5a5401b14e03ef5ec7172ff1",
+      "trace": "a67cf707b0cd5fbce4d10916f6631a8ea37d183b4ffad7287f430abffaf627d3"
+    }
+  },
+  "simulator": "0f6b256cd6beea2ab7bf0eab8a9cc2a5241ed772408e811150c3f6e0f5cff4e8"
+}

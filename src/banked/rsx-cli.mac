@@ -1,4 +1,4 @@
-; RSX /L, RSX NAME.RSX [R] or RSX /U [ID]. Use the first standard FCB, current
+; Use the first standard FCB for the original package syntax, current
 ; user and optional explicit drive. Close the file before admission.
         ASEG
         ORG 0100H
@@ -9,7 +9,7 @@ FCB     EQU 05CH
         LD HL,082H
         LD A,(HL)
         CP '/'
-        JP NZ,OPEN
+        JP NZ,VERBS
         INC HL
         LD A,(HL)
         CP 'U'
@@ -122,6 +122,9 @@ CLOSEBAD:
 FAIL:   LD DE,BAD
         JR SAY
 HELP:   LD DE,USAGE
+        LD C,9
+        CALL 5
+        JP 0
 SAY:    LD C,9
         JP 5
 FILE:   LD DE,FCB
@@ -137,7 +140,7 @@ FETCH:  LD A,(ORDINAL)
         RET
 LIST:   CALL FETCH
         CP 10
-        RET Z
+        JP Z,BKTPA
         OR A
         JP NZ,FAIL
         LD HL,REQUEST+4
@@ -180,6 +183,142 @@ DIGIT:  PUSH AF
         LD E,A
 EMIT:   LD C,2
         JP 5
+        INCLUDE tpa.inc
+; Compare complete verbs. Never let an invalid LOAD or UNLOAD fall
+; through to the legacy filename loader. IDs are not package names.
+VERBS:  LD DE,LWORD
+        CALL VERB
+        JR NZ,VLOAD
+        LD A,B
+        OR A
+        JP Z,LIST
+        JP HELP
+VLOAD:  LD DE,LDWORD
+        CALL VERB
+        JR Z,LOAD
+        LD DE,UNWORD
+        CALL VERB
+        JP NZ,OPEN
+        LD DE,WANTED
+        LD C,4
+        CALL NAME
+        JP SEARCH
+LOAD:   LD DE,FCB
+        XOR A
+        LD (DE),A
+        INC DE
+        LD A,B
+        CP 3
+        JR C,NODRV
+        INC HL
+        LD A,(HL)
+        DEC HL
+        CP ':'
+        JR NZ,NODRV
+        LD A,(HL)
+        SUB 'A'
+        CP 16
+        JP NC,HELP
+        INC A
+        LD (FCB),A
+        INC HL
+        INC HL
+        DEC B
+        DEC B
+NODRV:  PUSH HL
+        PUSH BC
+        LD HL,FCB+1
+        LD B,8
+PAD:    LD (HL),' '
+        INC HL
+        DJNZ PAD
+        LD B,27
+CLEAR:  LD (HL),0
+        INC HL
+        DJNZ CLEAR
+        POP BC
+        POP HL
+        LD C,8
+        CALL NAME
+        LD HL,EXT
+        LD DE,FCB+9
+        LD BC,3
+        LDIR
+        LD B,0
+        JP MODE
+; HL/B is the bounded operand. Accept a nonempty name and optional .RSX.
+NAME:   LD A,B
+        OR A
+        JP Z,HELP
+        LD A,(HL)
+        CP '.'
+        JP Z,HELP
+VCHAR:  LD A,(HL)
+        CP '.'
+        JR Z,SUFFIX
+        CP ' '
+        JP C,HELP
+        JP Z,HELP
+        CP '*'
+        JP Z,HELP
+        CP '?'
+        JP Z,HELP
+        CP ':'
+        JP Z,HELP
+        CP '/'
+        JP Z,HELP
+        DEC C
+        JP M,HELP
+        LD (DE),A
+        INC DE
+        INC HL
+        DJNZ VCHAR
+        RET
+SUFFIX: LD A,B
+        CP 4
+        JP NZ,HELP
+        LD DE,DOTEXT
+EXTCHK: LD A,(DE)
+        CP (HL)
+        JP NZ,HELP
+        INC HL
+        INC DE
+        DJNZ EXTCHK
+        RET
+VERB:   LD HL,082H
+        LD A,(080H)
+        DEC A
+        LD B,A
+VCMP:   LD A,(DE)
+        OR A
+        JR Z,VEND
+        LD A,B
+        OR A
+        JR Z,VNO
+        LD A,(DE)
+        CP (HL)
+        RET NZ
+        INC DE
+        INC HL
+        DEC B
+        JR VCMP
+VEND:   LD A,B
+        OR A
+        RET Z
+        LD A,(HL)
+        CP ' '
+        RET NZ
+        INC HL
+        DEC B
+        XOR A
+        RET
+VNO:    OR 1
+        RET
+LWORD:  DB 'LIST',0
+LDWORD: DB 'LOAD',0
+UNWORD: DB 'UNLOAD',0
+DOTEXT: DB '.'
+EXT:    DB 'RSX'
 ORDINAL: DB 0
 REQUEST: DB 1,20,1,0
         DS 16,0
@@ -187,7 +326,7 @@ WANTED: DB '    '
 ACTION: DB 0
 GOOD:   DB 'RSX updated',13,10,'$'
 BAD:    DB 'RSX rejected',13,10,'$'
-USAGE:  DB 'RSX /L, RSX NAME.RSX [R] or RSX /U [ID]',13,10,'$'
+USAGE:  DB 'RSX LIST or /L, LOAD name, UNLOAD id. Try RSX /HELP.',13,10,'$'
 RECORDS: DB 0
 IMAGE   EQU $    ; TPA scratch for 29 records and one excess-record probe
         END

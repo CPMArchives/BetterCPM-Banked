@@ -10,7 +10,9 @@ var report = (() => {
   };
   run('', 'Try B1:WHO');
   if (vm.stats.split !== 32768 || vm.ports[20] !== 3) throw Error('Wrong memory profile');
-  run('VER','Banked 1.0.1');
+  run('VER','Banked 1.0.2');
+  run('RSX LIST','TPA available: 62K');
+  run('CONFIG /SHOW','800 KiB');
   run('B1:WHO','From B1, user 31');
   run('STAT MEM','63488 bytes');
   run('BIG','62 KiB COM passed');

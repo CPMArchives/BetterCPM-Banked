@@ -1,0 +1,82 @@
+{
+  "ansi/abi1/8000": {
+    "boots": 4,
+    "cancel": true,
+    "command": "G0:VER",
+    "routes": [
+      "NUL",
+      "CRT"
+    ],
+    "restored": true
+  },
+  "ansi/abi1/C000": {
+    "boots": 4,
+    "cancel": true,
+    "command": "G0:VER",
+    "routes": [
+      "NUL",
+      "CRT"
+    ],
+    "restored": true
+  },
+  "ansi/abi2/8000": {
+    "boots": 4,
+    "cancel": true,
+    "command": "G0:VER",
+    "routes": [
+      "NUL",
+      "CRT"
+    ],
+    "restored": true
+  },
+  "ansi/abi2/C000": {
+    "boots": 4,
+    "cancel": true,
+    "command": "G0:VER",
+    "routes": [
+      "NUL",
+      "CRT"
+    ],
+    "restored": true
+  },
+  "basic/abi1/8000": {
+    "boots": 4,
+    "cancel": true,
+    "command": "G0:VER",
+    "routes": [
+      "NUL",
+      "CRT"
+    ],
+    "restored": true
+  },
+  "basic/abi1/C000": {
+    "boots": 4,
+    "cancel": true,
+    "command": "G0:VER",
+    "routes": [
+      "NUL",
+      "CRT"
+    ],
+    "restored": true
+  },
+  "basic/abi2/8000": {
+    "boots": 4,
+    "cancel": true,
+    "command": "G0:VER",
+    "routes": [
+      "NUL",
+      "CRT"
+    ],
+    "restored": true
+  },
+  "basic/abi2/C000": {
+    "boots": 4,
+    "cancel": true,
+    "command": "G0:VER",
+    "routes": [
+      "NUL",
+      "CRT"
+    ],
+    "restored": true
+  }
+}

@@ -2,16 +2,85 @@
         ASEG
         ORG 0100H
         LD A,(80H)
-        CP 3
-        JR NZ,HELP
-        LD HL,(82H)
-        LD DE,04C2FH
         OR A
-        SBC HL,DE
-        JR NZ,HELP
+        JP Z,ALL
+        LD B,A
+        LD HL,81H
+        LD DE,LONG
+        CALL OPTION
+        JR Z,ARG
+        LD HL,81H
+        LD A,(80H)
+        LD B,A
+        LD DE,SHORT
+        CALL OPTION
+        JP NZ,HELP
+ARG:    LD A,B
+        OR A
+        JP Z,ALL
+        CP 3
+        JP C,HELP
+        LD A,(HL)
+        CP ' '
+        JP NZ,HELP
+        INC HL
+        DEC B
+        LD A,(HL)
+        CP '['
+        JR Z,GROUP
+        LD A,B
+        CP 2
+        JP NZ,HELP
+        CALL SELECT
+        JR COLON
+GROUP:  INC HL
+        DEC B
+        LD A,B
+        CP 3
+        JP C,HELP
+        CALL SELECT
+        LD A,(HL)
+        CP ','
+        JR Z,GROUP
+        CP ']'
+        JP NZ,HELP
+        LD A,B
+        CP 2
+        JP NZ,HELP
+        INC HL
+COLON:  LD A,(HL)
+        CP ':'
+        JP NZ,HELP
+        JR REPORT
+SELECT: LD A,(HL)
+        SUB 'A'
+        CP 16
+        JP NC,HELP
+        LD E,A
+        LD D,0
+        PUSH HL
+        LD HL,FLAGS
+        ADD HL,DE
+        LD (HL),1
+        POP HL
+        INC HL
+        DEC B
+        RET
+ALL:    LD HL,FLAGS
+        LD B,16
+ENABLE: LD (HL),1
+        INC HL
+        DJNZ ENABLE
+REPORT:
         LD DE,TITLE
         CALL PRINT
 LOOP:   LD A,(REQ)
+        LD E,A
+        LD D,0
+        LD HL,FLAGS
+        ADD HL,DE
+        BIT 0,(HL)
+        JR Z,SKIP
         ADD A,'A'
         CALL OUTCH
         LD DE,SEP
@@ -20,7 +89,7 @@ LOOP:   LD A,(REQ)
         LD BC,03B5H
         CALL 5
         OR A
-        JR NZ,HELP
+        JP NZ,HELP
         LD A,(REQ+1)
         CP 16
         JR NC,HOLE
@@ -38,12 +107,30 @@ HOLE:   LD DE,EMPTY
         CALL PRINT
 NEXT:   LD DE,NL
         CALL PRINT
-        LD HL,REQ
+SKIP:   LD HL,REQ
         INC (HL)
         LD A,(HL)
         CP 16
         JR C,LOOP
         JP 0
+OPTION: LD A,(DE)
+        OR A
+        RET Z
+        LD A,B
+        OR A
+        JR Z,SHORTARG
+        LD A,(DE)
+        CP (HL)
+        RET NZ
+        INC HL
+        INC DE
+        DEC B
+        JR OPTION
+SHORTARG: OR 1
+        RET
+LONG:   DB ' /LIST',0
+SHORT:  DB ' /L',0
+FLAGS:  DS 16,0
 HELP:   LD DE,HELPMSG
         CALL PRINT
         JP 0
@@ -59,6 +146,6 @@ DISK:   DB 'a.dsk$'
 NL:     DB 13,10,'$'
 UPPER:  DB ' +80 tracks$'
 EMPTY:  DB 'offline$'
-HELPMSG: DB 'MOUNT /L only. Use CONFIG /SHOW or /MEDIA. No live replacement.',13,10,'$'
+HELPMSG: DB 'MOUNT [/L | /LIST] [d:]. Use CONFIG /SHOW or /MEDIA. No live replacement.',13,10,'$'
 REQ:    DS 80,0
         END
