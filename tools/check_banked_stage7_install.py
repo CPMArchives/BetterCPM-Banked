@@ -72,7 +72,7 @@ def refuse(source, expected, target):
 
 def check_startup(original, after):
     slot = after.index(b'\xe5$$$     SUB')
-    path = b'B0:PATH B0: E0: F0: G0:'
+    path = b'B0:PATH B0:' if b'B0:PATH B0:\r\n' in original else b'B0:PATH B0: E0: F0: G0:'
     job = (path+b'\r\nB0:INFO\r\n').ljust(128,b'\x1a')
     if job in original:
         # SUBMIT queues commands in reverse order and leaves the tail of
@@ -84,8 +84,12 @@ def check_startup(original, after):
     record = after.index(payload)
     end = record+len(payload)
     entry = after[slot:slot+32]
+    # MMI008 uses 16-bit block references. MMF017 uses 8-bit entries.
+    block_size = 2 if len(original)==819200 else 1
+    block = int.from_bytes(entry[16:16+block_size], 'little')
     check(slot % 32 == record % 128 == 0 and entry[12:16] == bytes([0, 0, 0, 1])
-          and entry[16] and entry[17:] == bytes(15), 'startup queue')
+          and 0 < block < (400 if block_size==2 else 256)
+          and entry[16+block_size:] == bytes(16-block_size), 'startup queue')
     check(original[slot:slot+32] == b'\xe5'*32 and original[record:end] == b'\xe5'*len(payload),
           'startup reused a nonblank record')
     expected = bytearray(original)

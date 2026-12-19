@@ -39,6 +39,10 @@ def trial(work, image, args):
                          f'BIOS EQU {bios}\nSPLIT EQU {split}\n'+source, 256)
     (work/'guard.com').write_bytes(binary)
     shutil.copyfile(ROOT/'sdk/banked/diskdefs', work/'diskdefs')
+    if report['storage']['drives']['B']['format']=='MMI008':
+        from build_banked import disk_definition
+        from fdf_format import select_fdf
+        (work/'diskdefs').write_text(disk_definition(select_fdf(ROOT/'metadata/DISK.FDF','MMI008')))
     b = disks/'driveb.dsk'
     subprocess.run(['cpmcp', '-T', 'raw', '-f', 'banked', b, 'guard.com', '31:GUARD.COM'],
                    cwd=work, check=True)

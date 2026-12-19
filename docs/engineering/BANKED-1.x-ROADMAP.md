@@ -18,6 +18,8 @@ features already shipped.
 - Maintain parity with Standard where practical. Record intentional differences.
 - Publish application interfaces with the facilities that use them.
   Update manuals and HELP, and run compatibility and memory regressions.
+- Check each utility's “For detailed help” instruction on the shipped disks.
+  Verify the named topic opens from the startup prompt and a work area.
 
 ## Investigation order
 
@@ -39,6 +41,30 @@ off the guest command path. Reserve functional expansion for later releases.
 restart and independently check compatibility, terminal behavior and TPA.
 Exercise the recovery console with startup skipped, ANSI suppressed and a
 damaged installation record. Verify the offline restore path.
+
+## 1.0.3 — Distribution reorganization
+
+Consolidate utilities and overlays in B0 on an 800 KiB disk. Put documentation
+in C0, examples in D0 and only the startup script in B31. Reserve E through P
+for work. Run qualification programs on disposable copies. Preserve the boot
+store on physical A and the existing guest A mapping.
+
+
+**HELP access.** Reproduce the 1.0.2 browser report where `STAT /HELP`
+directs the user to `HELP STAT` and the prompt at `B1 [LAB]>` returns `?`.
+Compare the startup PATH with the named-directory example. Try both
+`HELP STAT` and `F0:HELP STAT` to distinguish finding HELP.COM from finding
+HELP.LBR and its STAT topic. Verify the documented workflows from B31,
+B1 (LAB) and H0 in cpmsim and Try It Live! Preserve the user's drive,
+user area and search path. Document how to reach help with a custom PATH.
+
+**STAT paging.** Add an optional `/PAUSE` to STAT reports. On an 80×24
+screen, run `STAT MEM /PAUSE` and verify that the first page stays visible
+until the user continues. Count wrapped lines and leave room for the pause
+prompt. Check that continuing shows every remaining line exactly once and
+that quitting returns to the command prompt. Keep ordinary `STAT MEM` and
+batch output uninterrupted. Document the switch in both `STAT /HELP` and
+`HELP STAT`.
 
 ## 1.1 — System services and Banked architecture
 
@@ -122,7 +148,21 @@ changed between stops while preserving the application's workspace.
 ## 1.6 — TED, HELP and terminal services
 
 Expand TED with larger documents, multiple buffers, undo and redo, split views
-and a persistent clipboard. Index HELP and link related topics. Qualify reliable
+and a persistent clipboard.
+
+Build out HELP as a browsable Banked reference. Provide a subject index
+and direct command lookup. Cover resident commands, utilities, named
+directories, startup and recovery. Give each command its syntax, options,
+worked examples using the shipped disks, common errors and related topics.
+Explain differences from Standard where they affect the user's task.
+Keep quick help concise and use the full topic for examples and explanations.
+Check that every index entry and cross-reference resolves on the release media.
+
+**Demonstration.** From LAB, browse from the memory topic to STAT, find
+`STAT MEM /PAUSE` and follow a related link to RSX. Confirm that direct
+`HELP STAT` reaches the same topic.
+
+Qualify reliable
 application suspension and return before adding pop-up help. Expand TCAP
 coverage, shared screen routines, screen restoration and limited-terminal support.
 

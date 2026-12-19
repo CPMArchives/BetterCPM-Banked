@@ -32,12 +32,12 @@ BAD:    LD DE,INVALID
 SHOW:   LD C,9
         JP 5
 OPT:    DB ' /BANNER'
-SHORT:  DB 'BetterCP/M Banked 1.0.2',13,10,'$'
-LONG:   DB 'BetterCP/M Banked 1.0.2   cpmsim',13,10
+SHORT:  DB 'BetterCP/M Banked 1.0.3',13,10,'$'
+LONG:   DB 'BetterCP/M Banked 1.0.3   cpmsim',13,10
 ; @subsystems@
         DB '$'
 BOX:    DB ' - - -                                                  - - -',13,10
-        DB '|              BetterCP/M Banked 1.0.2 - cpmsim              |',13,10
+        DB '|              BetterCP/M Banked 1.0.3 - cpmsim              |',13,10
         DB '                  CP/M 2.2 Compatible System',13,10
         DB '                    Type HELP for more',13,10
         DB ' - - -                                                  - - -',13,10,'$'

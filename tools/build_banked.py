@@ -60,6 +60,14 @@ SAVED_BASE = 0x7e00
 SAVED_IMAGE = 0x2c00
 
 
+def disk_definition(fmt, name='banked'):
+    skew = ','.join(str(i-1) for i in fmt.sector_ids)
+    return (
+        f'diskdef {name}\n seclen {fmt.sector_bytes}\n tracks {fmt.raw_tracks}\n'
+        f' sectrk {len(fmt.sector_ids)}\n blocksize {fmt.block_bytes}\n maxdir {fmt.drm+1}\n'
+        f' skewtab {skew}\n boottrk {fmt.off}\n os p2dos\nend\n')
+
+
 def media_formats(spec):
     """Provision distinct physical volumes before assigning them to drives."""
     media = dict.fromkeys(LETTERS, 'MMF017')
@@ -68,8 +76,9 @@ def media_formats(spec):
     seen = set()
     for item in spec.split(','):
         unit, _, fmt = item.partition('=')
-        if unit not in {str(i) for i in range(2, 15)} or unit in seen or fmt not in NATIVE_PROFILES[1:]:
-            raise ValueError('expected distinct units 2..14 with MMF017, MMI008 or MMF055')
+        if (unit not in {str(i) for i in range(1, 15)} or unit in seen or
+                fmt not in NATIVE_PROFILES[1:] or (unit == '1' and fmt != 'MMI008')):
+            raise ValueError('expected optional 1=MMI008 and distinct units 2..14 with MMF017, MMI008 or MMF055')
         seen.add(unit)
         media[LETTERS[int(unit)]] = fmt
     return media
@@ -1009,11 +1018,7 @@ LGOTHER: CALL    ISMEM
 
     def write_diskdefs(self, fmt=None):
         fmt = fmt or self.format
-        skew = ','.join(str(i-1) for i in fmt.sector_ids)
-        (self.work / 'diskdefs').write_text(
-            f'diskdef banked\n seclen {fmt.sector_bytes}\n tracks {fmt.raw_tracks}\n'
-            f' sectrk {len(fmt.sector_ids)}\n blocksize {fmt.block_bytes}\n maxdir {fmt.drm+1}\n'
-            f' skewtab {skew}\n boottrk {fmt.off}\n os p2dos\nend\n')
+        (self.work / 'diskdefs').write_text(disk_definition(fmt))
 
     def data_disk(self, *, stat=None):
         """Make a minimal B disk. The larger interactive demo belongs to qualification."""
@@ -1049,9 +1054,9 @@ LGOTHER: CALL    ISMEM
                 'profile-binding.inc': directives(self.format.binding(1)[1:])})[0]
         if stat is not None:
             files['31:STAT.COM'] = stat
-        self.write_diskdefs()
+        self.write_diskdefs(self.volumes['B'])
         disk = self.work / 'driveb.dsk'
-        disk.write_bytes(b'\xe5' * self.format.image_bytes)
+        disk.write_bytes(b'\xe5' * self.volumes['B'].image_bytes)
         for name, content in files.items():
             (self.work / 'seed').write_bytes(content)
             subprocess.run(['cpmcp', '-T', 'raw', '-f', 'banked', disk.name, 'seed', name],

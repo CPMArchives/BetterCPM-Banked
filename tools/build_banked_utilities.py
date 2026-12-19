@@ -23,6 +23,13 @@ def adapt(tree):
             raise ValueError(f'{file}: expected one {before!r}')
         file.write_text(src.replace(before, after))
 
+    edit('utilities/stat.mac','        CALL    CHECKSLASH              ; reject unknown slash options first\n        CALL    FOLDTAIL                ; CCP preserves original command-tail case',
+         '        CALL    FOLDTAIL\n        CALL    PGPARSE\n        CALL    CHECKSLASH')
+    edit('utilities/stat.mac','PRINT:  LD      C,9                     ; print $-terminated string',
+         (tree/'src/banked/stat-pause.inc').read_text()+
+         'PRINT:  LD A,(PGEN)\n        OR A\n        JP NZ,PGTEXT\n        LD C,9')
+    edit('utilities/stat.mac','        LD      E,A\n        LD      C,2\n        CALL    BDOS\n        POP     BC',
+         '        LD E,A\n        LD A,(PGEN)\n        OR A\n        LD A,E\n        JR Z,PGRAW\n        CALL PGCHAR\n        JR PGPOP\nPGRAW:  LD C,2\n        CALL BDOS\nPGPOP:  POP BC')
     # Standard utility menus and terminal routines, with Banked persistence.
     from banked_disk_ui import config
     edit('banked/config-save.inc','        CALL SPACES\n        JP Z,SHOW\n        LD DE,OPTION',
@@ -45,7 +52,7 @@ def adapt(tree):
     edit('../tools/utility_help.py', "('/SET LL HH HR MN SC', 'Set day bytes and BCD time (hex).')",
          "('', 'Host clock is read-only on Banked.')")
     edit('../tools/utility_help.py', "('CON:=CRT:', 'Assign a logical device (example).')",
-         "('MEM | LOG', 'Show bank layout or startup checks.')")
+         "('MEM | LOG', 'Memory or startup. Add /PAUSE for paging.')")
     # DU_PARSE produces exactly 64 bytes (16 drives times 32 users).
     # Standard rejects bytes 16..63. On Banked every bitmap bit is in range.
     for name, end, replacement in [
@@ -86,36 +93,49 @@ def adapt(tree):
     edit('banked/config-show.mac', "NAMEF:  DB 'MMF055$'", "NAMEF:  DB 'MMF055  320 KiB$'")
     edit('banked/config-show.mac', "TITLE:  DB 'BetterCP/M Banked  Active drives',13,10,'$'",
          "TITLE:  DB 'Active drives (image sizes). Same unit means shared media.',13,10,'$'")
-    edit('banked/info-variables.mac', "TEXT:   DB 'VAR", """TEXT:   DB 'Banked 1.0.2   E: utilities   F: archives and help   G: file tools',13,10
-        DB 'Use H0: for work. STAT MEM shows the active bank layout.',13,10
-        DB 'VAR""")
-    edit('banked/info-variables.mac', 'Try WHO,', 'Try B1:WHO,')
+    info = tree/'src/banked/info-variables.mac'
+    info.write_text(info.read_text().split('TEXT:')[0]+"""TEXT:   DB 'Banked 1.0.3   B: utilities   C: documentation   D: examples',13,10
+        DB 'Try HELP, STAT MEM /PAUSE or CONFIG. EXIT halts cpmsim.',13,10,0
+        END
+""")
     module = tree/'tools/build_banked.py'
-    text = module.read_text().replace('BetterCP/M Banked 1.0   Memory map (cpmsim trial)', 'BetterCP/M Banked 1.0.2 Memory map (cpmsim)').replace(
+    text = module.read_text().replace('BetterCP/M Banked 1.0   Memory map (cpmsim trial)', 'BetterCP/M Banked 1.0.3 Memory map (cpmsim)').replace(
         "f'MMU split {split:04X}", """f'3 private banks x {split//1024} KiB + {(65536-split)//1024} KiB shared'
               f' = {(65536+2*split)//1024} KiB physical RAM\\r\\n'
               f'MMU split {split:04X}""")
     text = text.replace('    return header.encode(), body.encode()',
                         r"    body += f'Maximum loadable COM: {gate-256} bytes\r\n'"+'\n    return header.encode(), body.encode()')
     module.write_text(text)
-    commands = tree/'tools/build_banked_commands.py'
-    script = commands.read_text()
-    original = r'BIG\r\nWHO\r\n\x1a'
-    if script.count(original) != 1:
-        raise ValueError('review example job')
-    commands.write_text(script.replace(original,r'BIG\r\nB1:WHO\r\n\x1a'))
+    edit('utilities/common/noahresident-data.inc','NR_DEFPATH: DB 1,0','NR_DEFPATH: DB 2,0')
+    edit('utilities/common/noahresident.inc','NR_OPEN:\n LD A,(NR_DRIVE)', 'NR_OPEN:\n JR NR_DEFAULT\n LD A,(NR_DRIVE)')
+    from banked_support import adapt_fdb
+    adapt_fdb(tree, edit)
     topics = tree/'src/help'
     for file in topics.glob('*.HLP'):
-        body = re.sub(r'B0:(?=(?:CR|DASM|DDT|DLINK|DSYM|DUMP|LZH|MD5SUM|SEARCH|SQ|UNCR|UNLZH|USQ|ZSM4))',
-                      'E0:',file.read_text())
-        body = re.sub(r'C0:(?=COMPARE|PATCH|NOAH)', 'F0:', body)
+        body = re.sub(r'C0:(?=COMPARE|PATCH|NOAH)', 'B0:', file.read_text())
         if file.stem == 'NOAH':
-            body = body.replace('C0:', 'F0:').replace('A0:HELP','F0:HELP')
+            body = body.replace('A0:HELP','B0:HELP').replace(
+                'On the experimental\nset, enter C0: before running the following commands.',
+                'Banked loads the\noverlay from B0. Run NOAH from your work area.')
         file.write_text(body)
+    index = topics/'_INDEX.HLP'
+    index.write_text(index.read_text().replace('Manage command processor extensions.',
+        'Inspect the fixed command processor.').replace('Mount a host image in cpmsim.',
+        'List backing images.').replace('Read or set the clock.', 'Read the host clock.').replace(
+        'Install or export a boot system.', 'Back up or install disks offline.') + """
+## Banked session
+
+- [INFO](INFO.HLP) Find utilities, documentation and examples.
+- [ENV](ENV.HLP) Inspect session variables.
+- [DEV](DEV.HLP) Inspect and change list routing.
+- [MONITOR](MONITOR.HLP) Choose the console.
+- [COLD](COLD.HLP) Restart Banked.
+- [EXIT](EXIT.HLP) Stop cpmsim.
+""")
     for part in (tree/'src/banked/utility-help.txt').read_text().split('# ')[1:]:
         (topics/(part.split()[0]+'.HLP')).write_text('# '+part)
 
-    edit('banked/console.mac', 'Banked 1.0   cpmsim', 'Banked 1.0.2 cpmsim')
+    edit('banked/console.mac', 'Banked 1.0   cpmsim', 'Banked 1.0.3 cpmsim')
     edit('banked/config-save.inc', '        CALL DETECT\n        CALL PRINT', '''        CALL DETECT
         LD B,6
 MEDID:  LD A,(DE)
@@ -135,7 +155,7 @@ MEDID:  LD A,(DE)
             count += n
     if count != 8:
         raise ValueError('PIP drive validation drift')
-    edit('utilities/help.mac', 'default_path: DB 1,1,0', 'default_path: DB 1,6,0')
+    edit('utilities/help.mac', 'default_path: DB 1,1,0', 'default_path: DB 1,3,0')
     edit('utilities/help/help-args.inc', '        LD HL,layout_table', '        JR path_default\n        LD HL,layout_table')
 
 
@@ -163,6 +183,13 @@ def local():
     from check_banked_calls import assemble
     asm = Path(shutil.which('z80asm'))
     out = ROOT/'build/utilities'
+    import build_fdb
+    build_fdb.build(asm, out)
+    size = (out/'FDB.COM').stat().st_size
+    if size > 0x5f80:
+        raise ValueError('FDB exceeds CONFIG staging memory')
+    menu = ROOT/'src/banked/config-show.mac'
+    menu.write_text(menu.read_text().replace('FDSIZE EQU 21376',f'FDSIZE EQU {(size+127)//128*128}'))
     build_ted._build(asm, out)
     build_help.assemble_reader(asm, out)
     (out/'HELP.LBR').write_bytes(build_help.help_library(ROOT/'src/help'))

@@ -1,0 +1,130 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BetterCP/M Banked • 1.0.3 disk guide</title>
+<style>
+:root{color-scheme:light dark;--ink:#143f30;--paper:#f8f3e6;--rule:#acbfab;--accent:#825019}
+@media(prefers-color-scheme:dark){:root{--paper:#0d1c15;--ink:#ccefc6;--accent:#ffd289;--rule:#456857}}
+body{background:var(--paper);color:var(--ink);max-width:58rem;margin:auto;padding:3vw;font:17px/1.48 system-ui}
+h1,h2,h3,code,table,.label{font-family:ui-monospace,monospace}h1{letter-spacing:-.05em;line-height:1.12;font-size:clamp(2rem,5vw,3.4rem);margin:.4em 0}
+h2{margin-top:2em;border-top:3px solid;padding-top:.6em}h3{margin-bottom:.3em}
+a,.label{color:var(--accent);font-weight:bold}a{text-underline-offset:3px}
+table{width:100%;border-collapse:collapse;font-size: .94em}td,th{padding:.4em;border-bottom:1px solid var(--rule);text-align:right}td:first-child,th:first-child{text-align:left}
+code{overflow-wrap:anywhere}article{break-inside:avoid}p{max-width:75ch}section p{margin:0}
+@media print{body{color:black;background:white;font-size:10pt}section{break-before:page}a{color:black}}
+</style>
+<header class="label">BETTERCP/M &nbsp; / &nbsp; BANKED &nbsp; / &nbsp; 1.0.3</header>
+<h1>Distribution disks</h1>
+<p>Start with <strong>800 KiB</strong> for the complete suite on A. Use 160 KiB to try
+the 21-file minimum. Each row opens a complete packing list.</p>
+<table id="index"><thead><tr><th>KiB</th><th>Disks</th><th>A0 files</th><th>Used¹</th><th>Free¹</th></tr></thead><tbody><tr><td><a href="#s160">160</a></td><td>5</td>
+        <td>21</td><td>97</td><td>5</td></tr><tr><td><a href="#s180">180</a></td><td>4</td>
+        <td>24</td><td>115</td><td>4</td></tr><tr><td><a href="#s250.25">250.25</a></td><td>3</td>
+        <td>28</td><td>182</td><td>7</td></tr><tr><td><a href="#s320">320</a></td><td>3</td>
+        <td>33</td><td>244</td><td>18</td></tr><tr><td><a href="#s360">360</a></td><td>3</td>
+        <td>42</td><td>292</td><td>6</td></tr><tr><td><a href="#s720">720</a></td><td>2</td>
+        <td>61</td><td>610</td><td>46</td></tr><tr><td><a href="#s800">800</a></td><td>1</td>
+        <td>71</td><td>662</td><td>74</td></tr><tr><td><a href="#s1200">1200</a></td><td>1</td>
+        <td>71</td><td>662</td><td>474</td></tr><tr><td><a href="#s1440">1440</a></td><td>1</td>
+        <td>71</td><td>662</td><td>710</td></tr></tbody></table><small>¹ KiB on A. Used counts allocated file blocks.
+    Free also accounts for system tracks, directory blocks and trailing partial blocks.</small>
+    <h2>First boot</h2>
+    <p>Extract the whole ZIP to a writable folder. On macOS, install the Apple Command
+    Line Tools and Python 3. Open Terminal in the extracted folder and run
+    <code>sh Start.command</code>. The first run builds the included cpmsim.
+    To choose another size, run <code>sh Start.command 160</code> or substitute a size
+    from the table. Use <code>250.25</code> for the 256,256-byte image.</p>
+    <p>Press Return to boot. At <code>A0 [ROOT]&gt;</code> try <code>DIR</code>,
+    <code>HELP STAT</code>, <code>STAT MEM /PAUSE</code> or <code>CONFIG</code>.
+    Use <code>H0:</code> for scratch files and <code>ROOT:</code> to return.
+    Type <code>EXIT</code> to halt. For recovery, press R at the boot prompt.
+    V verifies the system and M skips startup for one boot.</p>
+    <p>Each size has its own writable <code>state</code> folder. Run one session
+    per size. Keep all images in a set together. To reset a set, exit and rename
+    its state subfolder as a backup. The launcher creates fresh copies next time.
+    Transfer individual files from older versions. Their drive layouts differ.</p>
+    <h2>Media and compatibility</h2>
+    <p>The included patched cpmsim runs the BASIC console, ABI 2, 8000h split.
+    Each A image includes the bootstrap, recovery console and filesystem.
+    All distribution disks are mounted together. The launcher creates empty
+    work drives for the remaining letters. Stop the emulator before changing images.</p>
+    <p>These are reference emulator geometries. Matching capacity alone does
+    not establish compatibility with a physical drive or another BIOS.
+    Each set includes cpmtools diskdefs keyed by lowercase drive letter.
+    In the disk folder, try <code>cpmls -T raw -f a drivea.dsk</code>.</p>
+    <p>CPX LIST reports a fixed command processor. Dynamic package loading is deferred.
+    FDB and its viewer stay with DISK.FDB. Keep the default drive assignments
+    for access to overlays, help and LINK. The working boot disk needs free space
+    for the SUBMIT queue. Smaller disks have little room for new files.</p><section id="s160"><h2>160 KiB &nbsp; · &nbsp; 5 disk(s)</h2>
+        <p>System tracks occupy 56 KiB. Blocks are 1 KiB.
+        Each directory has 64 entries. Files live in user area 0.</p>
+        <p><code>PATH A0: B0: C0: D0: E0:</code></p><article><h3>A0: [ROOT] &nbsp; drivea.dsk</h3>
+            <p>21 files · 97 KiB allocated · 5 KiB free</p>
+            <code>BANKED.TXT &nbsp; COLD.COM &nbsp; CONFIG.COM &nbsp; DEV.COM &nbsp; DIR.COM &nbsp; ERA.COM &nbsp; EXIT.COM &nbsp; INFO.COM &nbsp; MONITOR.COM &nbsp; NDR.COM &nbsp; PATH.COM &nbsp; PIP.COM &nbsp; REN.COM &nbsp; RSX.COM &nbsp; STARTUP.SUB &nbsp; STAT.COM &nbsp; SUBMIT.COM &nbsp; SYSTEM.NDR &nbsp; TYPE.COM &nbsp; VER.COM &nbsp; XSUB.COM</code></article><article><h3>B0: [UTILS] &nbsp; driveb.dsk</h3>
+            <p>18 files · 138 KiB allocated · 20 KiB free</p>
+            <code>ADMTST.COM &nbsp; ANSITST.COM &nbsp; BYE.COM &nbsp; COPY.COM &nbsp; CPX.COM &nbsp; DISK.FDB &nbsp; DUP.COM &nbsp; ED.COM &nbsp; ENV.COM &nbsp; FDB.COM &nbsp; FDBVIEW.OVL &nbsp; HELP.COM &nbsp; HELP.LBR &nbsp; MOUNT.COM &nbsp; R.COM &nbsp; TIME.COM &nbsp; VT52TST.COM &nbsp; W.COM</code></article><article><h3>C0: [FILES] &nbsp; drivec.dsk</h3>
+            <p>9 files · 151 KiB allocated · 7 KiB free</p>
+            <code>COMPARE.COM &nbsp; CRCKSUM.COM &nbsp; MD5SUM.COM &nbsp; NOAH.COM &nbsp; NOAH.OVL &nbsp; PATCH.COM &nbsp; SEARCH.COM &nbsp; TED.COM &nbsp; TEDCOPY.TXT</code></article><article><h3>D0: [ARCHIVES] &nbsp; drived.dsk</h3>
+            <p>6 files · 103 KiB allocated · 55 KiB free</p>
+            <code>CR.COM &nbsp; LZH.COM &nbsp; SQ.COM &nbsp; UNCR.COM &nbsp; UNLZH.COM &nbsp; USQ.COM</code></article><article><h3>E0: [BUILD] &nbsp; drivee.dsk</h3>
+            <p>17 files · 131 KiB allocated · 27 KiB free</p>
+            <code>ASK.COM &nbsp; ASK.SUB &nbsp; DASM.COM &nbsp; DASM.TXT &nbsp; DASMCOPY.TXT &nbsp; DDT.COM &nbsp; DLINK.COM &nbsp; DSYM.COM &nbsp; DUMP.COM &nbsp; LINK.COM &nbsp; LINKCOPY.TXT &nbsp; README.TXT &nbsp; SUPPDISK.FDB &nbsp; SUPPDISK.FDF &nbsp; WORK.NDR &nbsp; ZSM4.COM &nbsp; ZSM4COPY.TXT</code></article><p><a href="#index">Back to disk sizes</a></p></section><section id="s180"><h2>180 KiB &nbsp; · &nbsp; 4 disk(s)</h2>
+        <p>System tracks occupy 58.5 KiB. Blocks are 1 KiB.
+        Each directory has 64 entries. Files live in user area 0.</p>
+        <p><code>PATH A0: B0: C0: D0:</code></p><h3>Added to A0</h3><code>COPY.COM · ENV.COM · TIME.COM</code><article><h3>A0: [ROOT] &nbsp; drivea.dsk</h3>
+            <p>24 files · 115 KiB allocated · 4 KiB free</p>
+            <code>BANKED.TXT &nbsp; COLD.COM &nbsp; CONFIG.COM &nbsp; COPY.COM &nbsp; DEV.COM &nbsp; DIR.COM &nbsp; ENV.COM &nbsp; ERA.COM &nbsp; EXIT.COM &nbsp; INFO.COM &nbsp; MONITOR.COM &nbsp; NDR.COM &nbsp; PATH.COM &nbsp; PIP.COM &nbsp; REN.COM &nbsp; RSX.COM &nbsp; STARTUP.SUB &nbsp; STAT.COM &nbsp; SUBMIT.COM &nbsp; SYSTEM.NDR &nbsp; TIME.COM &nbsp; TYPE.COM &nbsp; VER.COM &nbsp; XSUB.COM</code></article><article><h3>B0: [UTILS] &nbsp; driveb.dsk</h3>
+            <p>19 files · 165 KiB allocated · 13 KiB free</p>
+            <code>ADMTST.COM &nbsp; ANSITST.COM &nbsp; BYE.COM &nbsp; CPX.COM &nbsp; DISK.FDB &nbsp; DUP.COM &nbsp; ED.COM &nbsp; FDB.COM &nbsp; FDBVIEW.OVL &nbsp; HELP.COM &nbsp; HELP.LBR &nbsp; MOUNT.COM &nbsp; R.COM &nbsp; SQ.COM &nbsp; TED.COM &nbsp; TEDCOPY.TXT &nbsp; USQ.COM &nbsp; VT52TST.COM &nbsp; W.COM</code></article><article><h3>C0: [ARCHIVES] &nbsp; drivec.dsk</h3>
+            <p>9 files · 169 KiB allocated · 9 KiB free</p>
+            <code>COMPARE.COM &nbsp; CR.COM &nbsp; LZH.COM &nbsp; NOAH.COM &nbsp; NOAH.OVL &nbsp; PATCH.COM &nbsp; SEARCH.COM &nbsp; UNCR.COM &nbsp; UNLZH.COM</code></article><article><h3>D0: [BUILD] &nbsp; drived.dsk</h3>
+            <p>19 files · 171 KiB allocated · 7 KiB free</p>
+            <code>ASK.COM &nbsp; ASK.SUB &nbsp; CRCKSUM.COM &nbsp; DASM.COM &nbsp; DASM.TXT &nbsp; DASMCOPY.TXT &nbsp; DDT.COM &nbsp; DLINK.COM &nbsp; DSYM.COM &nbsp; DUMP.COM &nbsp; LINK.COM &nbsp; LINKCOPY.TXT &nbsp; MD5SUM.COM &nbsp; README.TXT &nbsp; SUPPDISK.FDB &nbsp; SUPPDISK.FDF &nbsp; WORK.NDR &nbsp; ZSM4.COM &nbsp; ZSM4COPY.TXT</code></article><p><a href="#index">Back to disk sizes</a></p></section><section id="s250.25"><h2>250.25 KiB &nbsp; · &nbsp; 3 disk(s)</h2>
+        <p>System tracks occupy 58.5 KiB. Blocks are 1 KiB.
+        Each directory has 64 entries. Files live in user area 0.</p>
+        <p><code>PATH A0: B0: C0:</code></p><h3>Added to A0</h3><code>DUP.COM · ED.COM · HELP.COM · HELP.LBR</code><article><h3>A0: [ROOT] &nbsp; drivea.dsk</h3>
+            <p>28 files · 182 KiB allocated · 7 KiB free</p>
+            <code>BANKED.TXT &nbsp; COLD.COM &nbsp; CONFIG.COM &nbsp; COPY.COM &nbsp; DEV.COM &nbsp; DIR.COM &nbsp; DUP.COM &nbsp; ED.COM &nbsp; ENV.COM &nbsp; ERA.COM &nbsp; EXIT.COM &nbsp; HELP.COM &nbsp; HELP.LBR &nbsp; INFO.COM &nbsp; MONITOR.COM &nbsp; NDR.COM &nbsp; PATH.COM &nbsp; PIP.COM &nbsp; REN.COM &nbsp; RSX.COM &nbsp; STARTUP.SUB &nbsp; STAT.COM &nbsp; SUBMIT.COM &nbsp; SYSTEM.NDR &nbsp; TIME.COM &nbsp; TYPE.COM &nbsp; VER.COM &nbsp; XSUB.COM</code></article><article><h3>B0: [UTILS] &nbsp; driveb.dsk</h3>
+            <p>28 files · 225 KiB allocated · 20 KiB free</p>
+            <code>ADMTST.COM &nbsp; ANSITST.COM &nbsp; ASK.COM &nbsp; ASK.SUB &nbsp; BYE.COM &nbsp; COMPARE.COM &nbsp; CPX.COM &nbsp; CRCKSUM.COM &nbsp; DISK.FDB &nbsp; FDB.COM &nbsp; FDBVIEW.OVL &nbsp; MD5SUM.COM &nbsp; MOUNT.COM &nbsp; NOAH.COM &nbsp; NOAH.OVL &nbsp; PATCH.COM &nbsp; R.COM &nbsp; README.TXT &nbsp; SEARCH.COM &nbsp; SQ.COM &nbsp; SUPPDISK.FDB &nbsp; SUPPDISK.FDF &nbsp; TED.COM &nbsp; TEDCOPY.TXT &nbsp; USQ.COM &nbsp; VT52TST.COM &nbsp; W.COM &nbsp; WORK.NDR</code></article><article><h3>C0: [BUILD] &nbsp; drivec.dsk</h3>
+            <p>15 files · 213 KiB allocated · 32 KiB free</p>
+            <code>CR.COM &nbsp; DASM.COM &nbsp; DASM.TXT &nbsp; DASMCOPY.TXT &nbsp; DDT.COM &nbsp; DLINK.COM &nbsp; DSYM.COM &nbsp; DUMP.COM &nbsp; LINK.COM &nbsp; LINKCOPY.TXT &nbsp; LZH.COM &nbsp; UNCR.COM &nbsp; UNLZH.COM &nbsp; ZSM4.COM &nbsp; ZSM4COPY.TXT</code></article><p><a href="#index">Back to disk sizes</a></p></section><section id="s320"><h2>320 KiB &nbsp; · &nbsp; 3 disk(s)</h2>
+        <p>System tracks occupy 56 KiB. Blocks are 2 KiB.
+        Each directory has 64 entries. Files live in user area 0.</p>
+        <p><code>PATH A0: B0: C0:</code></p><h3>Added to A0</h3><code>MOUNT.COM · R.COM · TED.COM · TEDCOPY.TXT · W.COM</code><article><h3>A0: [ROOT] &nbsp; drivea.dsk</h3>
+            <p>33 files · 244 KiB allocated · 18 KiB free</p>
+            <code>BANKED.TXT &nbsp; COLD.COM &nbsp; CONFIG.COM &nbsp; COPY.COM &nbsp; DEV.COM &nbsp; DIR.COM &nbsp; DUP.COM &nbsp; ED.COM &nbsp; ENV.COM &nbsp; ERA.COM &nbsp; EXIT.COM &nbsp; HELP.COM &nbsp; HELP.LBR &nbsp; INFO.COM &nbsp; MONITOR.COM &nbsp; MOUNT.COM &nbsp; NDR.COM &nbsp; PATH.COM &nbsp; PIP.COM &nbsp; R.COM &nbsp; REN.COM &nbsp; RSX.COM &nbsp; STARTUP.SUB &nbsp; STAT.COM &nbsp; SUBMIT.COM &nbsp; SYSTEM.NDR &nbsp; TED.COM &nbsp; TEDCOPY.TXT &nbsp; TIME.COM &nbsp; TYPE.COM &nbsp; VER.COM &nbsp; W.COM &nbsp; XSUB.COM</code></article><article><h3>B0: [UTILS] &nbsp; driveb.dsk</h3>
+            <p>21 files · 276 KiB allocated · 38 KiB free</p>
+            <code>ADMTST.COM &nbsp; ANSITST.COM &nbsp; BYE.COM &nbsp; COMPARE.COM &nbsp; CPX.COM &nbsp; CR.COM &nbsp; CRCKSUM.COM &nbsp; DISK.FDB &nbsp; FDB.COM &nbsp; FDBVIEW.OVL &nbsp; LZH.COM &nbsp; MD5SUM.COM &nbsp; NOAH.COM &nbsp; NOAH.OVL &nbsp; PATCH.COM &nbsp; SEARCH.COM &nbsp; SQ.COM &nbsp; UNCR.COM &nbsp; UNLZH.COM &nbsp; USQ.COM &nbsp; VT52TST.COM</code></article><article><h3>C0: [BUILD] &nbsp; drivec.dsk</h3>
+            <p>17 files · 142 KiB allocated · 172 KiB free</p>
+            <code>ASK.COM &nbsp; ASK.SUB &nbsp; DASM.COM &nbsp; DASM.TXT &nbsp; DASMCOPY.TXT &nbsp; DDT.COM &nbsp; DLINK.COM &nbsp; DSYM.COM &nbsp; DUMP.COM &nbsp; LINK.COM &nbsp; LINKCOPY.TXT &nbsp; README.TXT &nbsp; SUPPDISK.FDB &nbsp; SUPPDISK.FDF &nbsp; WORK.NDR &nbsp; ZSM4.COM &nbsp; ZSM4COPY.TXT</code></article><p><a href="#index">Back to disk sizes</a></p></section><section id="s360"><h2>360 KiB &nbsp; · &nbsp; 3 disk(s)</h2>
+        <p>System tracks occupy 58.5 KiB. Blocks are 2 KiB.
+        Each directory has 64 entries. Files live in user area 0.</p>
+        <p><code>PATH A0: B0: C0:</code></p><h3>Added to A0</h3><code>ADMTST.COM · ANSITST.COM · BYE.COM · COMPARE.COM · PATCH.COM · SEARCH.COM · SQ.COM · USQ.COM · VT52TST.COM</code><article><h3>A0: [ROOT] &nbsp; drivea.dsk</h3>
+            <p>42 files · 292 KiB allocated · 6 KiB free</p>
+            <code>ADMTST.COM &nbsp; ANSITST.COM &nbsp; BANKED.TXT &nbsp; BYE.COM &nbsp; COLD.COM &nbsp; COMPARE.COM &nbsp; CONFIG.COM &nbsp; COPY.COM &nbsp; DEV.COM &nbsp; DIR.COM &nbsp; DUP.COM &nbsp; ED.COM &nbsp; ENV.COM &nbsp; ERA.COM &nbsp; EXIT.COM &nbsp; HELP.COM &nbsp; HELP.LBR &nbsp; INFO.COM &nbsp; MONITOR.COM &nbsp; MOUNT.COM &nbsp; NDR.COM &nbsp; PATCH.COM &nbsp; PATH.COM &nbsp; PIP.COM &nbsp; R.COM &nbsp; REN.COM &nbsp; RSX.COM &nbsp; SEARCH.COM &nbsp; SQ.COM &nbsp; STARTUP.SUB &nbsp; STAT.COM &nbsp; SUBMIT.COM &nbsp; SYSTEM.NDR &nbsp; TED.COM &nbsp; TEDCOPY.TXT &nbsp; TIME.COM &nbsp; TYPE.COM &nbsp; USQ.COM &nbsp; VER.COM &nbsp; VT52TST.COM &nbsp; W.COM &nbsp; XSUB.COM</code></article><article><h3>B0: [UTILS] &nbsp; driveb.dsk</h3>
+            <p>12 files · 228 KiB allocated · 124 KiB free</p>
+            <code>CPX.COM &nbsp; CR.COM &nbsp; CRCKSUM.COM &nbsp; DISK.FDB &nbsp; FDB.COM &nbsp; FDBVIEW.OVL &nbsp; LZH.COM &nbsp; MD5SUM.COM &nbsp; NOAH.COM &nbsp; NOAH.OVL &nbsp; UNCR.COM &nbsp; UNLZH.COM</code></article><article><h3>C0: [BUILD] &nbsp; drivec.dsk</h3>
+            <p>17 files · 142 KiB allocated · 210 KiB free</p>
+            <code>ASK.COM &nbsp; ASK.SUB &nbsp; DASM.COM &nbsp; DASM.TXT &nbsp; DASMCOPY.TXT &nbsp; DDT.COM &nbsp; DLINK.COM &nbsp; DSYM.COM &nbsp; DUMP.COM &nbsp; LINK.COM &nbsp; LINKCOPY.TXT &nbsp; README.TXT &nbsp; SUPPDISK.FDB &nbsp; SUPPDISK.FDF &nbsp; WORK.NDR &nbsp; ZSM4.COM &nbsp; ZSM4COPY.TXT</code></article><p><a href="#index">Back to disk sizes</a></p></section><section id="s720"><h2>720 KiB &nbsp; · &nbsp; 2 disk(s)</h2>
+        <p>System tracks occupy 58.5 KiB. Blocks are 2 KiB.
+        Each directory has 128 entries. Files live in user area 0.</p>
+        <p><code>PATH A0: B0:</code></p><h3>Added to A0</h3><code>CR.COM · CRCKSUM.COM · DASM.COM · DASM.TXT · DASMCOPY.TXT · DDT.COM · DLINK.COM · DSYM.COM · DUMP.COM · LINK.COM · LINKCOPY.TXT · LZH.COM · MD5SUM.COM · NOAH.COM · NOAH.OVL · UNCR.COM · UNLZH.COM · ZSM4.COM · ZSM4COPY.TXT</code><article><h3>A0: [ROOT] &nbsp; drivea.dsk</h3>
+            <p>61 files · 610 KiB allocated · 46 KiB free</p>
+            <code>ADMTST.COM &nbsp; ANSITST.COM &nbsp; BANKED.TXT &nbsp; BYE.COM &nbsp; COLD.COM &nbsp; COMPARE.COM &nbsp; CONFIG.COM &nbsp; COPY.COM &nbsp; CR.COM &nbsp; CRCKSUM.COM &nbsp; DASM.COM &nbsp; DASM.TXT &nbsp; DASMCOPY.TXT &nbsp; DDT.COM &nbsp; DEV.COM &nbsp; DIR.COM &nbsp; DLINK.COM &nbsp; DSYM.COM &nbsp; DUMP.COM &nbsp; DUP.COM &nbsp; ED.COM &nbsp; ENV.COM &nbsp; ERA.COM &nbsp; EXIT.COM &nbsp; HELP.COM &nbsp; HELP.LBR &nbsp; INFO.COM &nbsp; LINK.COM &nbsp; LINKCOPY.TXT &nbsp; LZH.COM &nbsp; MD5SUM.COM &nbsp; MONITOR.COM &nbsp; MOUNT.COM &nbsp; NDR.COM &nbsp; NOAH.COM &nbsp; NOAH.OVL &nbsp; PATCH.COM &nbsp; PATH.COM &nbsp; PIP.COM &nbsp; R.COM &nbsp; REN.COM &nbsp; RSX.COM &nbsp; SEARCH.COM &nbsp; SQ.COM &nbsp; STARTUP.SUB &nbsp; STAT.COM &nbsp; SUBMIT.COM &nbsp; SYSTEM.NDR &nbsp; TED.COM &nbsp; TEDCOPY.TXT &nbsp; TIME.COM &nbsp; TYPE.COM &nbsp; UNCR.COM &nbsp; UNLZH.COM &nbsp; USQ.COM &nbsp; VER.COM &nbsp; VT52TST.COM &nbsp; W.COM &nbsp; XSUB.COM &nbsp; ZSM4.COM &nbsp; ZSM4COPY.TXT</code></article><article><h3>B0: [UTILS] &nbsp; driveb.dsk</h3>
+            <p>10 files · 52 KiB allocated · 658 KiB free</p>
+            <code>ASK.COM &nbsp; ASK.SUB &nbsp; CPX.COM &nbsp; DISK.FDB &nbsp; FDB.COM &nbsp; FDBVIEW.OVL &nbsp; README.TXT &nbsp; SUPPDISK.FDB &nbsp; SUPPDISK.FDF &nbsp; WORK.NDR</code></article><p><a href="#index">Back to disk sizes</a></p></section><section id="s800"><h2>800 KiB &nbsp; · &nbsp; 1 disk(s)</h2>
+        <p>System tracks occupy 60 KiB. Blocks are 2 KiB.
+        Each directory has 128 entries. Files live in user area 0.</p>
+        <p><code>PATH A0:</code></p><h3>Added to A0</h3><code>ASK.COM · ASK.SUB · CPX.COM · DISK.FDB · FDB.COM · FDBVIEW.OVL · README.TXT · SUPPDISK.FDB · SUPPDISK.FDF · WORK.NDR</code><article><h3>A0: [ROOT] &nbsp; drivea.dsk</h3>
+            <p>71 files · 662 KiB allocated · 74 KiB free</p>
+            <code>ADMTST.COM &nbsp; ANSITST.COM &nbsp; ASK.COM &nbsp; ASK.SUB &nbsp; BANKED.TXT &nbsp; BYE.COM &nbsp; COLD.COM &nbsp; COMPARE.COM &nbsp; CONFIG.COM &nbsp; COPY.COM &nbsp; CPX.COM &nbsp; CR.COM &nbsp; CRCKSUM.COM &nbsp; DASM.COM &nbsp; DASM.TXT &nbsp; DASMCOPY.TXT &nbsp; DDT.COM &nbsp; DEV.COM &nbsp; DIR.COM &nbsp; DISK.FDB &nbsp; DLINK.COM &nbsp; DSYM.COM &nbsp; DUMP.COM &nbsp; DUP.COM &nbsp; ED.COM &nbsp; ENV.COM &nbsp; ERA.COM &nbsp; EXIT.COM &nbsp; FDB.COM &nbsp; FDBVIEW.OVL &nbsp; HELP.COM &nbsp; HELP.LBR &nbsp; INFO.COM &nbsp; LINK.COM &nbsp; LINKCOPY.TXT &nbsp; LZH.COM &nbsp; MD5SUM.COM &nbsp; MONITOR.COM &nbsp; MOUNT.COM &nbsp; NDR.COM &nbsp; NOAH.COM &nbsp; NOAH.OVL &nbsp; PATCH.COM &nbsp; PATH.COM &nbsp; PIP.COM &nbsp; R.COM &nbsp; README.TXT &nbsp; REN.COM &nbsp; RSX.COM &nbsp; SEARCH.COM &nbsp; SQ.COM &nbsp; STARTUP.SUB &nbsp; STAT.COM &nbsp; SUBMIT.COM &nbsp; SUPPDISK.FDB &nbsp; SUPPDISK.FDF &nbsp; SYSTEM.NDR &nbsp; TED.COM &nbsp; TEDCOPY.TXT &nbsp; TIME.COM &nbsp; TYPE.COM &nbsp; UNCR.COM &nbsp; UNLZH.COM &nbsp; USQ.COM &nbsp; VER.COM &nbsp; VT52TST.COM &nbsp; W.COM &nbsp; WORK.NDR &nbsp; XSUB.COM &nbsp; ZSM4.COM &nbsp; ZSM4COPY.TXT</code></article><p><a href="#index">Back to disk sizes</a></p></section><section id="s1200"><h2>1200 KiB &nbsp; · &nbsp; 1 disk(s)</h2>
+        <p>System tracks occupy 60 KiB. Blocks are 2 KiB.
+        Each directory has 128 entries. Files live in user area 0.</p>
+        <p><code>PATH A0:</code></p><article><h3>A0: [ROOT] &nbsp; drivea.dsk</h3>
+            <p>71 files · 662 KiB allocated · 474 KiB free</p>
+            <code>ADMTST.COM &nbsp; ANSITST.COM &nbsp; ASK.COM &nbsp; ASK.SUB &nbsp; BANKED.TXT &nbsp; BYE.COM &nbsp; COLD.COM &nbsp; COMPARE.COM &nbsp; CONFIG.COM &nbsp; COPY.COM &nbsp; CPX.COM &nbsp; CR.COM &nbsp; CRCKSUM.COM &nbsp; DASM.COM &nbsp; DASM.TXT &nbsp; DASMCOPY.TXT &nbsp; DDT.COM &nbsp; DEV.COM &nbsp; DIR.COM &nbsp; DISK.FDB &nbsp; DLINK.COM &nbsp; DSYM.COM &nbsp; DUMP.COM &nbsp; DUP.COM &nbsp; ED.COM &nbsp; ENV.COM &nbsp; ERA.COM &nbsp; EXIT.COM &nbsp; FDB.COM &nbsp; FDBVIEW.OVL &nbsp; HELP.COM &nbsp; HELP.LBR &nbsp; INFO.COM &nbsp; LINK.COM &nbsp; LINKCOPY.TXT &nbsp; LZH.COM &nbsp; MD5SUM.COM &nbsp; MONITOR.COM &nbsp; MOUNT.COM &nbsp; NDR.COM &nbsp; NOAH.COM &nbsp; NOAH.OVL &nbsp; PATCH.COM &nbsp; PATH.COM &nbsp; PIP.COM &nbsp; R.COM &nbsp; README.TXT &nbsp; REN.COM &nbsp; RSX.COM &nbsp; SEARCH.COM &nbsp; SQ.COM &nbsp; STARTUP.SUB &nbsp; STAT.COM &nbsp; SUBMIT.COM &nbsp; SUPPDISK.FDB &nbsp; SUPPDISK.FDF &nbsp; SYSTEM.NDR &nbsp; TED.COM &nbsp; TEDCOPY.TXT &nbsp; TIME.COM &nbsp; TYPE.COM &nbsp; UNCR.COM &nbsp; UNLZH.COM &nbsp; USQ.COM &nbsp; VER.COM &nbsp; VT52TST.COM &nbsp; W.COM &nbsp; WORK.NDR &nbsp; XSUB.COM &nbsp; ZSM4.COM &nbsp; ZSM4COPY.TXT</code></article><p><a href="#index">Back to disk sizes</a></p></section><section id="s1440"><h2>1440 KiB &nbsp; · &nbsp; 1 disk(s)</h2>
+        <p>System tracks occupy 63 KiB. Blocks are 2 KiB.
+        Each directory has 128 entries. Files live in user area 0.</p>
+        <p><code>PATH A0:</code></p><article><h3>A0: [ROOT] &nbsp; drivea.dsk</h3>
+            <p>71 files · 662 KiB allocated · 710 KiB free</p>
+            <code>ADMTST.COM &nbsp; ANSITST.COM &nbsp; ASK.COM &nbsp; ASK.SUB &nbsp; BANKED.TXT &nbsp; BYE.COM &nbsp; COLD.COM &nbsp; COMPARE.COM &nbsp; CONFIG.COM &nbsp; COPY.COM &nbsp; CPX.COM &nbsp; CR.COM &nbsp; CRCKSUM.COM &nbsp; DASM.COM &nbsp; DASM.TXT &nbsp; DASMCOPY.TXT &nbsp; DDT.COM &nbsp; DEV.COM &nbsp; DIR.COM &nbsp; DISK.FDB &nbsp; DLINK.COM &nbsp; DSYM.COM &nbsp; DUMP.COM &nbsp; DUP.COM &nbsp; ED.COM &nbsp; ENV.COM &nbsp; ERA.COM &nbsp; EXIT.COM &nbsp; FDB.COM &nbsp; FDBVIEW.OVL &nbsp; HELP.COM &nbsp; HELP.LBR &nbsp; INFO.COM &nbsp; LINK.COM &nbsp; LINKCOPY.TXT &nbsp; LZH.COM &nbsp; MD5SUM.COM &nbsp; MONITOR.COM &nbsp; MOUNT.COM &nbsp; NDR.COM &nbsp; NOAH.COM &nbsp; NOAH.OVL &nbsp; PATCH.COM &nbsp; PATH.COM &nbsp; PIP.COM &nbsp; R.COM &nbsp; README.TXT &nbsp; REN.COM &nbsp; RSX.COM &nbsp; SEARCH.COM &nbsp; SQ.COM &nbsp; STARTUP.SUB &nbsp; STAT.COM &nbsp; SUBMIT.COM &nbsp; SUPPDISK.FDB &nbsp; SUPPDISK.FDF &nbsp; SYSTEM.NDR &nbsp; TED.COM &nbsp; TEDCOPY.TXT &nbsp; TIME.COM &nbsp; TYPE.COM &nbsp; UNCR.COM &nbsp; UNLZH.COM &nbsp; USQ.COM &nbsp; VER.COM &nbsp; VT52TST.COM &nbsp; W.COM &nbsp; WORK.NDR &nbsp; XSUB.COM &nbsp; ZSM4.COM &nbsp; ZSM4COPY.TXT</code></article><p><a href="#index">Back to disk sizes</a></p></section></html>
