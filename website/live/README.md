@@ -1,4 +1,4 @@
-# Try It Live! • BetterCP/M Banked 1.0.1
+# Try It Live! • BetterCP/M Banked 1.0.2
 
 Select **Try It Live!** on the [Banked website](https://cpmarchives.github.io/BetterCPM-Banked/). Enter commands at B31, or use a shortcut with an empty command line. Try `VER`, `STAT MEM`, `BIG`, `DIR G0:*.COM` and `SUBMIT ASK`. For a file copy, select `H0:`, enter `PIP NOTES.TXT=E0:DASM.TXT` and then `DIR`.
 
@@ -11,10 +11,10 @@ Select **Try It Live!** on the [Banked website](https://cpmarchives.github.io/Be
 
 [journal.js](journal.js) uses the BetterJOUR/NAL Z80 interpreter and cpmsim memory and disk functions from *At the Prompt 02 — You Mean I Can Do That With DIR?*. The browser adapter adds RTC80 reads for TIME and bounds DMA at 64 KiB. [console.js](console.js) adapts the Journal keyboard and terminal session to Banked. The emulator and media load on demand. Commands and disk writes stay in memory in this tab.
 
-The [complete 1.0.1 distribution](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/v1.0.1/BetterCPM-Banked-1.0.1.zip) includes corresponding sources, manuals and license notices. See also [the release source tree](https://github.com/CPMArchives/BetterCPM-Banked/tree/v1.0.1), [license](../../LICENSE) and [notices](../../NOTICE). Original emulator code is GPL-2.0-or-later. Third-party programs retain their own terms.
+The [complete 1.0.2 distribution](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/v1.0.2/BetterCPM-Banked-1.0.2.zip) includes corresponding sources, manuals and license notices. See also [the release source tree](https://github.com/CPMArchives/BetterCPM-Banked/tree/v1.0.2), [license](../../LICENSE) and [notices](../../NOTICE). Original emulator code is GPL-2.0-or-later. Third-party programs retain their own terms.
 
 ## Rebuild and check
 
-From the repository root run `python3 tools/pack_live.py /path/to/BetterCPM-Banked-1.0.1.zip`. The packer checks the published ZIP and each of the sixteen factory images. The gzip payload consists of sixteen little-endian 32-bit lengths followed by the exact physical images in a–p order. The browser checks the uncompressed SHA-256 before boot. Serve website/ over HTTPS or localhost in a modern browser with DecompressionStream.
+From the repository root run `python3 tools/pack_live.py /path/to/BetterCPM-Banked-1.0.2.zip`. The packer checks the published ZIP and each of the sixteen factory images. The gzip payload consists of sixteen little-endian 32-bit lengths followed by the exact physical images in a–p order. The browser checks the uncompressed SHA-256 before boot. Serve website/ over HTTPS or localhost in a modern browser with DecompressionStream.
 
 For the CPU smoke test, load journal.js and [check_live.js](../../tools/check_live.js) in the same JavaScript context with a fresh array named `disks` containing these sixteen Uint8Arrays. The script throws on failure and returns run counters in `report`. It exercises startup, application loading, time, cross-drive I/O, batch input and CPU halt.

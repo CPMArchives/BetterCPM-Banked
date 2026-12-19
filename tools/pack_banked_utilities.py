@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a fresh cpmsim Banked 1.0.2 candidate from verified release downloads."""
+"""Build a fresh cpmsim Banked 1.0.2 release from verified release downloads."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -131,7 +131,7 @@ def package(downloads, kit, work, *, stage=False):
     meta = json.loads((kit/'RELEASE.json').read_text())
     meta['base_revision'] = meta.pop('revision')
     meta.pop('qualified_guest')
-    meta.update(product='BetterCP/M Banked 1.0.2', candidate='RC2', status='unqualified' if stage else 'candidate', inputs=INPUTS)
+    meta.update(product='BetterCP/M Banked 1.0.2', status='unqualified' if stage else 'released', inputs=INPUTS)
     write(kit/'RELEASE.json', meta)
     (kit/'Start.command').chmod(0o755)
     (kit/'SHA256SUMS').write_text(''.join(f'{digest(f)}  {f.relative_to(kit)}\n'

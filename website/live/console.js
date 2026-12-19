@@ -18,12 +18,12 @@
         document.head.append(script);
       });
     }
-    const reply = await fetch('live/banked-1.0.1.bin');
+    const reply = await fetch('live/banked-1.0.2.bin');
     if (!reply.ok) throw Error('Disk download failed.');
     const bytes = await new Response(reply.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
     const hex = Array.from(digest, b => b.toString(16).padStart(2,'0')).join('');
-    if (hex !== 'bbeb9b513b0a0d090164338887ea8e63ab472c4972516e1f79b69ec5c2dc586f')
+    if (hex !== '12d3edc13db6722ac501ba9feaa16db2daee92d6b663e7a7934fc31fae070345')
       throw Error('Disk verification failed.');
     const table = new DataView(bytes);
     let offset = 64;
@@ -142,7 +142,7 @@
     loading = true;
     failed = false;
     vm = null;
-    screen.textContent = 'BetterCP/M Banked 1.0.1\nPreparing 16 temporary disks…';
+    screen.textContent = 'BetterCP/M Banked 1.0.2\nPreparing 16 temporary disks…';
     status('Loading…');
     try {
       factory ??= await loadFactory();

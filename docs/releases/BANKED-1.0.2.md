@@ -1,6 +1,6 @@
-# BetterCP/M Banked 1.0.2 RC2
+# BetterCP/M Banked 1.0.2
 
-This qualification candidate targets macOS with the included patched cpmsim. Use fresh disks and an 80 × 24 ANSI terminal. Install Python 3 and the Apple Command Line Tools. Extract the entire kit to a writable directory, open Terminal there and run
+This release targets macOS with the included patched cpmsim. Use fresh disks and an 80 × 24 ANSI terminal. Install Python 3 and the Apple Command Line Tools. Extract the entire kit to a writable directory, open Terminal there and run
 
     shasum -a 256 -c SHA256SUMS
     sh Start.command
