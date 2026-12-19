@@ -95,6 +95,12 @@ command interpreter would require separate design decisions.
 - Give applications and bundled tools the same documented extended-memory
   operations. Discover capacity, reserve and release space, transfer data,
   track ownership and reclaim allocations when an application exits.
+- Include [single-user task switching](BetterCPM-Banked-Task-Switching-Handoff.txt)
+  in the extended-memory feasibility study. Test whether two unmodified
+  applications can take turns using the full 62 KiB TPA. Share allocation,
+  ownership and transfer services with applications and BetterDE/BUG.
+  Measure the cost of restoring the console and safeguarding open files.
+  Schedule implementation only after the study establishes feasibility.
 - Let applications, utilities and command processors query the same read-only
   system information. Return numeric values directly. Define units, resource
   selection and how to distinguish unavailable information from zero.
