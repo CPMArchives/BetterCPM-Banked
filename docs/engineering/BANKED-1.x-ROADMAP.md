@@ -92,15 +92,16 @@ boot. Keep diagnostics available without the CCP, a filesystem or TCAP.
 Measure the boot space cost on both splits. Persistent repairs and a general
 command interpreter would require separate design decisions.
 
-- Give applications and bundled tools the same documented extended-memory
-  operations. Discover capacity, reserve and release space, transfer data,
-  track ownership and reclaim allocations when an application exits.
-  The task switcher must use this same manager. It owns task state
-  and decides when to suspend or resume. The memory manager alone tracks
-  available banks, reservations, ownership, transfers and reclamation.
-  Keep hardware mapping in the platform layer. With task switching
-  disabled, all otherwise available capacity remains usable by other
-  clients. Verify this through the same accounting used by STAT MEM.
+- Design the memory manager around two peer services from the outset.
+  Extended memory gives applications and bundled tools a documented way
+  to reserve space and transfer data. Task switching saves and restores
+  execution state and decides when a task can safely suspend or resume.
+  Neither service requires the other to be enabled.
+- Evaluate each proposed memory architecture against both workloads
+  before fixing its interfaces. Share capacity discovery, allocation,
+  ownership, transfer, accounting and reclamation. Keep hardware mapping
+  in the platform layer. Verify through STAT MEM that disabling task
+  switching leaves the full spare pool available to other clients.
 - Let applications, utilities and command processors query the same read-only
   system information. Return numeric values directly. Define units, resource
   selection and how to distinguish unavailable information from zero.
@@ -127,7 +128,7 @@ Leave the delivery milestone open pending the memory and terminal tests.
 
 The service owns each screen, cursor, attributes and terminal interpreter
 state. Use TCAP to render that state on the attached terminal. Reserve
-screen buffers through the shared extended-memory manager and account
+screen buffers through the shared memory manager and account
 for them in STAT MEM. Keep the 62 KiB TPA intact. If memory or terminal
 capabilities are insufficient, preserve the ordinary console and keep
 raw recovery available independently.
