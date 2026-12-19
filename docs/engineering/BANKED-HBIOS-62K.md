@@ -47,7 +47,13 @@ The release disks remain unchanged.
 
 ## Limits and next hardware test
 
-Only unit 2, slice zero is supported. The engineering image embeds one
+The loader obtains the boot unit through SYSGET BOOTINFO and checks
+slice zero, 512-byte blocks and capacity for the embedded drive before
+loading the private driver. All reads and writes use that unit. The test
+boots unit 3 first, then moves the image to unit 2 for the persistence
+check and verifies that the other disk remains byte-identical each time.
+The application bank IDs and initial bank are still firmware-specific.
+ The engineering image embeds one
 800 KiB A drive at LBA 64. It uses reserved sectors for startup and a
 private read-modify-write buffer for 512-byte sectors. Keep this image
 off existing media. The fixture replaces STAT and the introductory text,

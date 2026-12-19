@@ -1,4 +1,4 @@
-; Engineering disk, unit 2 slice zero. Enter in RomWBW's user bank.
+; Engineering disk, firmware boot unit slice zero. Enter in RomWBW's user bank.
         ASEG
         ORG 01000H
         DI
@@ -6,10 +6,29 @@
         LD BC,0F8E0H
         CALL 0FFF0H
         JP NZ,BAD
-        LD HL,0200H
+        LD A,E
+        OR A
+        JP NZ,BAD               ; only slice zero is addressed
+        LD A,D
+        LD (UNIT),A
+        LD C,A
+        LD B,01AH               ; DIOCAP returns block size BC and count DE:HL
+        CALL 0FFF0H
+        JP NZ,BAD
+        LD A,B
+        CP 2
+        JP NZ,BAD
+        LD A,C
+        OR A
+        JP NZ,BAD
+        LD A,D
+        OR E
+        JR NZ,CAPOK
+        LD DE,1664              ; LBA 64 + 1600 sectors
         OR A
         SBC HL,DE
-        JP NZ,BAD
+        JP C,BAD
+CAPOK:
         LD BC,0F8F5H
         CALL 0FFF0H
         JP NZ,BAD
@@ -22,16 +41,22 @@
         LD A,C
         CP 08EH
         JP NZ,BAD
-        LD BC,01202H
+        LD A,(UNIT)
+        LD C,A
+        LD B,012H
         LD DE,08000H
         LD HL,8
         CALL 0FFF0H
         JP NZ,BAD
-        LD BC,01302H
+        LD A,(UNIT)
+        LD C,A
+        LD B,013H
         LD DE,08E03H
         LD HL,09000H
         CALL 0FFF0H
         JP NZ,BAD
+        LD A,(UNIT)
+        LD (0900FH),A           ; private I/O vector block, offset 15
         LD HL,STUB
         LD DE,08400H
         LD BC,LAST-STUB
@@ -41,6 +66,8 @@ BAD:    LD BC,0100H
         LD E,'!'
         CALL 0FFF0H
         HALT
+        JR BAD
+UNIT:   DB 0
 STUB:   LD A,089H
         CALL 0FFF3H
         LD HL,09000H

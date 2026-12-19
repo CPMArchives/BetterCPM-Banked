@@ -57,7 +57,11 @@ def link(work, kit):
 
 def build_disk(work, kit):
     def asm(name, origin):
-        return assemble(work, shutil.which('z80asm'), name, (SRC/(name+'.mac')).read_text(), origin)[0]
+        path = ROOT/'src/banked/romwbw'/(name+'.mac')
+        data, labels = assemble(work, shutil.which('z80asm'), name, path.read_text(), origin)
+        if name == 'io':
+            check(labels['UNIT'] == 0x780f, 'boot unit ABI')
+        return data
 
     boot = asm('boot', 4096)
     io = asm('io', 0x7800)
@@ -94,12 +98,19 @@ def build_disk(work, kit):
 def test(work, host, raw):
     disk = work/'study.img'
     disk.write_bytes(raw)
-    cmd = [str(host/'romwbw_emu'), '--romwbw='+str(host/'emu_avw.rom'), '--disk0=study.img',
-           '--boot=2', '--no-config', '--strict-io', '--escape=none', '--max-instructions=800000000']
+    # Move the same disk between controllers. A stale unit must never be written.
+    decoy = work/'decoy.img'
+    blank = bytes(len(raw))
+    decoy.write_bytes(blank)
     passed = []
-    for cycle in (1, 2):
+    for cycle, unit in enumerate((3, 2), 1):
+        cmd = [str(host/'romwbw_emu'), '--romwbw='+str(host/'emu_avw.rom'),
+               f'--disk{unit-2}=study.img', f'--disk{3-unit}=decoy.img',
+               f'--boot={unit}', '--no-config', '--strict-io', '--escape=none',
+               '--max-instructions=800000000']
         term = Terminal(host/'romwbw_emu', work, command=cmd)
         try:
+            term.expect(f"Booting Disk Unit {unit}, Slice 0")
             term.expect('BetterCP/M Banked 1.0.3 HBIOS study')
             term.expect('Named-directory set loaded')
             term.expect(PROMPT)
@@ -122,6 +133,7 @@ def test(work, host, raw):
         finally:
             term.close()
             (work/f'boot{cycle}.log').write_bytes(term.data)
+        check(decoy.read_bytes() == blank, 'non-boot disk modified')
     after = disk.read_bytes()
     check(raw[:32768+61440] == after[:32768+61440], 'system tracks changed')
     check(raw[32768+819200:] == after[32768+819200:], 'write outside A')
@@ -153,7 +165,7 @@ if __name__ == '__main__':
         raw = build_disk(work, kit)
         checks = test(work, host, raw)
         (args.output/'Banked-HBIOS.img').write_bytes(raw)
-        record = dict(checks=checks, common=report['common'], bound=report['bound'],
+        record = dict(boot_units=[3, 2], checks=checks, common=report['common'], bound=report['bound'],
                       free=0xfe00-report['entry_guard']-32, image=sha256(raw).hexdigest(),
                       rom=digest(host/'emu_avw.rom'), simulator=digest(host/'romwbw_emu'),
                       big=digest(work/'big.com'))

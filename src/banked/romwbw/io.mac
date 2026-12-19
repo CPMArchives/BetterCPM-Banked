@@ -6,6 +6,7 @@
         JP STATUS
         JP RECORD
         JP SECTOR
+UNIT:   DB 0                    ; boot passes the disk unit at 780Fh
 TX:     PUSH AF
         PUSH BC
         PUSH DE
@@ -116,13 +117,16 @@ DOIO:   LD (BUFFER),DE
         LD DE,64
         ADD HL,DE
         LD DE,08000H
-        LD BC,01202H
+        LD A,(UNIT)
+        LD C,A
+        LD B,012H
         CALL 0FFF0H
         OR A
         RET NZ
+        LD A,(UNIT)
+        LD C,A
         LD A,(CMD)
         LD B,A
-        LD C,2
         LD DE,08901H
         LD HL,(BUFFER)
         CALL 0FFF0H

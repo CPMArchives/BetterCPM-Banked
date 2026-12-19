@@ -1,4 +1,8 @@
 {
+  "boot_units": [
+    3,
+    2
+  ],
   "checks": [
     [
       1,
@@ -79,7 +83,7 @@
   "common": 63744,
   "bound": 64844,
   "free": 148,
-  "image": "c8c5a4293a31b12bfb735bf2ce13992d4c073612a9644340f931a742197abac6",
+  "image": "a07dedbdd685e47b8f4168af81c0f6e12aae01ee2033098b7e8d1d79ad801eed",
   "rom": "4b11402a29fad22de304775b7c415eb6a74600df06bd57828b9931a7e9693258",
   "simulator": "ef364369012ee2a6f2bfb685c4249da120bb52d30ad5feb9cee235c882dc4474",
   "big": "051ae79510fed14869b62665be8520165eeccd819002e860781f4e66fd4501e5"
