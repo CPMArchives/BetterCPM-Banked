@@ -57,7 +57,22 @@ CAPOK:
         JP NZ,BAD
         LD A,(UNIT)
         LD (0900FH),A           ; private I/O vector block, offset 15
-        LD HL,STUB
+        ; Stock RCZ80_std supplies CALL <common proxy>,40h at RST 38h.
+        ; Preserve it from the loader bank before entering private RAM.
+        LD A,(0038H)
+        CP 0CDH
+        JR NZ,NOVEC
+        LD A,(003AH)
+        CP 0FFH
+        JR NZ,NOVEC
+        LD A,(003BH)
+        CP 040H
+        JR NZ,NOVEC
+        LD HL,0038H
+        LD DE,09010H
+        LD BC,4
+        LDIR
+NOVEC:  LD HL,STUB
         LD DE,08400H
         LD BC,LAST-STUB
         LDIR

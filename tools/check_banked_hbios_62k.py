@@ -1,10 +1,12 @@
-"""Boot the real Banked 1.0.3 core on the pinned emu_avw HBIOS. Engineering only."""
+"""Boot the real Banked 1.0.3 core on emu_avw and optionally EmulatorKit RC2014. Engineering only."""
 import argparse
 import json
 import os
 import shutil
 import subprocess
+import struct
 import sys
+import time
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -27,6 +29,9 @@ def link(work, kit):
     # Keep the release generator, placement checks, boot CRCs and map IDs.
     tree = work/'tree'
     stage(tree)
+    change(tree/'src/banked/info-variables.mac',
+           'Try HELP, STAT MEM /PAUSE or CONFIG. EXIT halts cpmsim.',
+           'Try BIG, STAT MEM /PAUSE or RSX LIST. A0 only.')
     tools = tree/'tools'
     shutil.copyfile(SRC/'bind.py', tools/'bind.py')
     base = tools/'build_banked.py'
@@ -43,6 +48,7 @@ def link(work, kit):
     script = tools/'build_banked_floppies.py'
     change(script, '    stat = builder.recovery_stat(report)', '''    (ROOT/'report.json').write_text(json.dumps(report))
     (ROOT/'core').write_bytes(builder.disk[:61440])
+    (ROOT/'info.com').write_bytes(builder.assemble('info',0x100,includes={})[0])
     (ROOT/'stat.com').write_bytes(builder.recovery_stat(report))
     return''')
     shutil.copyfile(kit/'disks/layout.json', work/'layout.json')
@@ -60,7 +66,7 @@ def build_disk(work, kit):
         path = ROOT/'src/banked/romwbw'/(name+'.mac')
         data, labels = assemble(work, shutil.which('z80asm'), name, path.read_text(), origin)
         if name == 'io':
-            check(labels['UNIT'] == 0x780f, 'boot unit ABI')
+            check(labels['UNIT'] == 0x780f and labels['VECTOR'] == 0x7810, 'boot unit ABI')
         return data
 
     boot = asm('boot', 4096)
@@ -89,34 +95,72 @@ def build_disk(work, kit):
         b'Try BIG, RSX LIST, STAT MEM and OVER (deliberately too large).\r\n'
         b'Use a disposable image. Recovery and configuration saves are unavailable.\r\n'.ljust(256, b'\x1a'))
     # Leave room for the oversize negative control on the temporary volume.
-    cpm('cpmrm', 'a', 'a.dsk', '0:stat.com', '0:cr.com', '0:uncr.com', '0:ted.com', '0:exit.com', '0:banked.txt')
-    cpm('cpmcp', 'a', 'a.dsk', 'tree/stat.com', 'banked.txt', 'big.com', 'over.com', '0:')
+    cpm('cpmrm', 'a', 'a.dsk', '0:stat.com', '0:info.com', '0:cr.com', '0:uncr.com', '0:ted.com', '0:exit.com', '0:banked.txt')
+    cpm('cpmcp', 'a', 'a.dsk', 'tree/stat.com', 'tree/info.com', 'banked.txt', 'big.com', 'over.com', '0:')
     raw[32768:32768+len(disk)] = (work/'a.dsk').read_bytes()
     return bytes(raw)
 
 
-def test(work, host, raw):
-    disk = work/'study.img'
-    disk.write_bytes(raw)
-    # Move the same disk between controllers. A stale unit must never be written.
+def ide_header(raw):
+    # EmulatorKit ide.c uses a magic sector and an ATA IDENTIFY sector.
+    # Disk LBA 0 follows these two host-only sectors.
+    check(len(raw) == 260*4*16*512, 'expected one hd512 slice')
+    words = [0]*256
+    words[0] = 0x8040
+    words[1] = words[54] = 260
+    words[3] = words[55] = 4
+    words[6] = words[56] = 16
+    words[8] = words[57] = words[60] = len(raw)//512
+    words[49] = 1 << 9
+    words[53] = 1
+    return b'1DED15C0'.ljust(512, b'\0') + struct.pack('<256H', *words)
+
+
+def test(work, host, raw, rc=None, rom=None):
+    prefix = 'rc-' if rc else ''
+    header = ide_header(raw) if rc else b''
+    disk = work/(prefix+'study.img')
+    disk.write_bytes(header+raw)
     decoy = work/'decoy.img'
     blank = bytes(len(raw))
     decoy.write_bytes(blank)
     passed = []
-    for cycle, unit in enumerate((3, 2), 1):
-        cmd = [str(host/'romwbw_emu'), '--romwbw='+str(host/'emu_avw.rom'),
-               f'--disk{unit-2}=study.img', f'--disk{3-unit}=decoy.img',
-               f'--boot={unit}', '--no-config', '--strict-io', '--escape=none',
-               '--max-instructions=800000000']
-        term = Terminal(host/'romwbw_emu', work, command=cmd)
+    for cycle, unit in enumerate((2, 2) if rc else (3, 2), 1):
+        if rc:
+            cmd = [str(rc), '-b', '-a', '-f', '-r', str(rom), '-i', disk.name]
+        else:
+            # Move the disk between controllers. Never write to a stale unit.
+            cmd = [str(host/'romwbw_emu'), '--romwbw='+str(host/'emu_avw.rom'),
+                   f'--disk{unit-2}=study.img', f'--disk{3-unit}=decoy.img',
+                   f'--boot={unit}', '--no-config', '--strict-io', '--escape=none',
+                   '--max-instructions=800000000']
+        term = Terminal(Path(cmd[0]), work, command=cmd)
+
+        def type_line(command):
+            if rc:
+                for byte in (command+'\r').encode():
+                    os.write(term.master, bytes([byte]))
+                    time.sleep(0.065)
+            else:
+                os.write(term.master, (command+'\r').encode())
+
         try:
+            if rc:
+                term.expect(r'RomWBW HBIOS v3[.]6[.]0')
+                term.expect(r'RCBus \[RCZ80_std\] Z80')
+                term.expect('ROM VERIFY: .*PASS')
+                term.expect('ACIA0: .*115200')
+                term.expect('Disk 2 +IDE0: +Hard Disk +8MB,LBA')
+                term.expect(r'Boot \[H=Help\]:')
+                time.sleep(0.35)  # ROM flushes input as the menu opens
+                type_line('2')
             term.expect(f"Booting Disk Unit {unit}, Slice 0")
             term.expect('BetterCP/M Banked 1.0.3 HBIOS study')
             term.expect('Named-directory set loaded')
             term.expect(PROMPT)
 
             def send(command, marker):
-                os.write(term.master, (command+'\r').encode())
+                type_line(command)
                 term.expect(marker, 8)
                 term.expect(PROMPT, 8)
                 passed.append([cycle, command, marker])
@@ -132,9 +176,12 @@ def test(work, host, raw):
             send('ver', 'BetterCP/M Banked 1.0.3')
         finally:
             term.close()
-            (work/f'boot{cycle}.log').write_bytes(term.data)
-        check(decoy.read_bytes() == blank, 'non-boot disk modified')
-    after = disk.read_bytes()
+            (work/f'{prefix}boot{cycle}.log').write_bytes(term.data)
+        if not rc:
+            check(decoy.read_bytes() == blank, 'non-boot disk modified')
+    contents = disk.read_bytes()
+    check(contents.startswith(header), 'IDE header overwritten')
+    after = contents[len(header):]
     check(raw[:32768+61440] == after[:32768+61440], 'system tracks changed')
     check(raw[32768+819200:] == after[32768+819200:], 'write outside A')
     (work/'after.dsk').write_bytes(after[32768:32768+819200])
@@ -149,7 +196,14 @@ if __name__ == '__main__':
     parser.add_argument('kit', type=Path)
     parser.add_argument('host', type=Path)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--rc2014', type=Path, help='EmulatorKit rc2014 executable')
+    parser.add_argument('--rc-rom', type=Path, help='unmodified RomWBW 3.6.0 RCZ80_std.rom')
     args = parser.parse_args()
+    if bool(args.rc2014) != bool(args.rc_rom):
+        parser.error('--rc2014 and --rc-rom are required together')
+    if args.rc2014:
+        check(digest(args.rc_rom) == 'd05ce96c8d36dcf3b599a6c36c2b698c56198a7d54708f2d64e856b4f6bbd5cb',
+              'unexpected RCZ80_std firmware')
     host, kit = args.host.resolve(), args.kit.resolve()
     for path, expected in (
         (kit/'disks/800/drivea.dsk', '6d2893fb50831e3beb3d12e573b40da835336c119cfd0e51f681af48bb086300'),
@@ -169,7 +223,17 @@ if __name__ == '__main__':
                       free=0xfe00-report['entry_guard']-32, image=sha256(raw).hexdigest(),
                       rom=digest(host/'emu_avw.rom'), simulator=digest(host/'romwbw_emu'),
                       big=digest(work/'big.com'))
+        if args.rc2014:
+            rc, rom = args.rc2014.resolve(), args.rc_rom.resolve()
+            rc_checks = test(work, host, raw, rc, rom)
+            check(rc_checks == checks, 'RC2014 qualification differs')
+            ide = ide_header(raw)+raw
+            (args.output/'Banked-RC2014.ide').write_bytes(ide)
+            shutil.copy2(SRC/'Run-Banked-RC2014.command', args.output)
+            record['rc2014'] = dict(boot_units=[2, 2], rom=digest(rom), simulator=digest(rc),
+                                    image=sha256(ide).hexdigest(), matched_checks=len(rc_checks))
+            print('RC2014 PASS', len(rc_checks), 'checks')
         (args.output/'result.json').write_text(json.dumps(record, indent=2)+'\n')
-        for log in work.glob('boot*.log'):
+        for log in work.glob('*boot*.log'):
             shutil.copyfile(log, args.output/log.name)
         print('PASS', len(checks), 'checks,', record['free'], 'bytes free below proxy')

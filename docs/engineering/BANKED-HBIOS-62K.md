@@ -65,3 +65,43 @@ Before using a physical board, capture the ROM version and boot inventory,
 check bank IDs, split, proxy, stack and disk unit, and adapt the loader to
 the actual allocation. Repeat the boundary and persistence tests on
 disposable media, then test interrupt handling and real device timing.
+
+## RC2014 with stock RomWBW firmware
+
+The second test uses [EmulatorKit](https://github.com/EtchedPixels/EmulatorKit/tree/b145b9003d94af73f92cca7f73c0ab1c6be6951d)
+and Binary/RCZ80_std.rom from the [RomWBW 3.6.0 package](https://github.com/wwarthen/RomWBW/releases/tag/v3.6.0).
+The unmodified ROM reports an RCBus Z80 at 7.372 MHz with 512 KiB each of
+ROM and RAM, a Z2 MMU, IM1, an ACIA at 80h and IDE at 10h. Fast mode
+runs without real-time pacing. This is the standard RC2014 configuration.
+The Easy Z80 uses different peripherals and needs its own qualification.
+
+Pass both extra options to the build command above to run both suites.
+
+```sh
+python3 -B tools/check_banked_hbios_62k.py "$KIT" "$HOST" "$OUT" \
+  --rc2014 "$EMULATORKIT/rc2014" --rc-rom "$ROMWBW/Binary/RCZ80_std.rom"
+```
+
+The RC2014 suite checks ROM verification, ACIA detection and IDE capacity
+before selecting disk 2 at the firmware menu. It repeats the same 15
+checks across two boots of IDE0. The two-sector EmulatorKit header precedes
+the identical raw Banked image. Do not write the .ide container to hardware.
+The header, system tracks and space outside A are checked after the test.
+
+Place the rc2014 executable and RCZ80_std.rom alongside the generated
+Run-Banked-RC2014.command and Banked-RC2014.ide. Launch the command, type
+2 at the firmware menu and press Return. Ctrl-\\ exits. Each launch uses a
+temporary disk. Only the qualification harness carries writes across boots.
+
+### Serial interrupt handling
+
+The initial build printed the prompt but could not receive keystrokes.
+The stock ACIA driver fills its receive queue through IM1. Banked starts
+with interrupts masked and reuses location 0038h in the private system bank.
+The loader copies the firmware's four-byte IM1 dispatch instruction from
+the user bank. The private I/O wrapper installs it temporarily, enables
+interrupts during the HBIOS call, masks them on return and restores the
+original bytes before returning to Banked. The vector is absent on the
+host-backed profile. No common RAM was added. Serial input was paced.
+Continuous high-speed input, arbitrary interrupt-enabled applications,
+physical bus timing and other firmware profiles remain unqualified.
