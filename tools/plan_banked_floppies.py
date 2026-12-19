@@ -46,8 +46,11 @@ def plan(kit, work):
         row = dict(kib=size,tracks=tracks,block=block,entries=entries,disks=[])
         found = []
         for idx,(name,groups) in enumerate(volumes.items()):
-            if groups in ('all','all-except-examples'):
-                groups = ' '.join(k for k in GROUPS if k!='Examples' or groups=='all')
+            if groups == 'all':
+                groups = ' '.join(GROUPS)
+            elif groups == 'all-except-supplements':
+                supplements = volumes['UTILS'].split()
+                groups = ' '.join(k for k in GROUPS if k not in supplements)
             files = [n for k in groups.split() for n in GROUPS[k]]
             found.extend(files)
             drive = chr(65+idx)+'0:'
@@ -76,7 +79,14 @@ def plan(kit, work):
                                      free=free//1024,slots=used_entries,groups=groups,files=files))
         if Counter(found)!=expected:
             raise ValueError((size,Counter(found)-expected,expected-Counter(found)))
-        row['path']='PATH '+' '.join(d['area'] for d in row['disks'] if d['name']!='SAMPLES')
+        root = row['disks'][0]
+        if root['name'] != 'ROOT' or not set(GROUPS['Core']).issubset(root['files']):
+            raise ValueError((size, 'missing A0 essentials'))
+        if len(volumes) > 1:
+            utils = row['disks'][1]
+            if utils['name'] != 'UTILS' or 'CPX.COM' not in utils['files']:
+                raise ValueError((size, 'expected CPX.COM on B0'))
+        row['path']='PATH '+' '.join(d['area'] for d in row['disks'])
         result.append(row)
     return result
 

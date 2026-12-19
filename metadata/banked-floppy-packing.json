@@ -2,10 +2,11 @@
   "minimum_free_kib": 4,
   "system_budget_kib": 56,
   "groups": {
-    "Core": "STARTUP.SUB SYSTEM.NDR SUBMIT XSUB PATH NDR DIR STAT CONFIG PIP TYPE ERA VER INFO DEV MONITOR EXIT COLD RSX BANKED.TXT",
-    "Editing": "REN ED",
+    "Core": "STARTUP.SUB SYSTEM.NDR SUBMIT XSUB PATH NDR DIR STAT CONFIG PIP TYPE ERA REN VER INFO DEV MONITOR EXIT COLD RSX BANKED.TXT",
+    "Editing": "ED",
     "Copying": "COPY DUP",
-    "System": "R W MOUNT TIME ENV CPX",
+    "System": "R W MOUNT TIME ENV",
+    "CPX": "CPX",
     "Formats": "FDB DISK.FDB FDBVIEW.OVL",
     "Help": "HELP HELP.LBR",
     "Editor": "TED TEDCOPY.TXT",
@@ -23,33 +24,33 @@
   "profiles": [
     [160,40,1024,64, {
       "ROOT":"Core",
-      "UTILS":"Editing Copying System Formats Help Terminal",
+      "UTILS":"CPX Editing Copying System Formats Help Terminal",
       "FILES":"Editor Inspection Checksums Libraries",
       "ARCHIVES":"Crunch LZH Squeeze",
       "BUILD":"Toolchain Debugging Examples"
     }],
     [180,40,1024,64, {
       "ROOT":"Core Editing Terminal",
-      "UTILS":"Copying System Formats Help Editor Squeeze",
+      "UTILS":"CPX Copying System Formats Help Editor Squeeze",
       "ARCHIVES":"Libraries Crunch LZH Inspection",
       "BUILD":"Toolchain Debugging Checksums Examples"
     }],
     [250.25,77,1024,64, {
       "ROOT":"Core Editing Copying System Formats Terminal",
-      "UTILS":"Help Editor Inspection Checksums Libraries Squeeze Examples",
+      "UTILS":"CPX Help Editor Inspection Checksums Libraries Squeeze Examples",
       "BUILD":"Toolchain Debugging Crunch LZH"
     }],
     [320,80,2048,64, {
       "ROOT":"Core Editing Copying System Formats Help",
-      "UTILS":"Editor Inspection Checksums Libraries Crunch LZH Squeeze Terminal",
+      "UTILS":"CPX Editor Inspection Checksums Libraries Crunch LZH Squeeze Terminal",
       "BUILD":"Toolchain Debugging Examples"
     }],
     [360,80,2048,64, {
       "ROOT":"Core Editing Copying System Formats Help Editor Terminal",
-      "UTILS":"Inspection Checksums Libraries Crunch LZH Squeeze",
+      "UTILS":"CPX Inspection Checksums Libraries Crunch LZH Squeeze",
       "BUILD":"Toolchain Debugging Examples"
     }],
-    [720,160,2048,128, {"ROOT":"all-except-examples","SAMPLES":"Examples"}],
+    [720,160,2048,128, {"ROOT":"all-except-supplements","UTILS":"CPX Examples"}],
     [800,160,2048,128, {"ROOT":"all"}],
     [1200,160,2048,128, {"ROOT":"all"}],
     [1440,160,2048,128, {"ROOT":"all"}]
