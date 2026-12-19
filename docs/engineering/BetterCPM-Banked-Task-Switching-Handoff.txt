@@ -87,10 +87,23 @@ Treat two extra banks per task as a hypothesis, not a supported capacity.
 
 ONE EXTENDED-MEMORY SERVICE
 
-Evaluate one allocator and transfer mechanism shared by task images,
-ordinary application data and BetterDE/BUG snapshots. Keep physical bank
-numbers inside platform code. Test owner-bound handles, range checks,
-stale handles after reuse, reservation before switching and cleanup.
+Use one memory manager for task images, application data, virtual consoles
+and BetterDE/BUG snapshots. Treat this as an architectural requirement.
+The switcher decides when to park or resume a task and what state to save.
+The manager supplies reservation, ownership, transfer and reclamation.
+Keep physical bank numbers and mapping instructions in the platform layer.
+If an operation is missing, describe the smallest extension to the shared
+service and its cost before introducing any task-specific workaround.
+
+Demonstrate this with the same pool under three conditions. With switching
+disabled, record the capacity available to an ordinary application. Enable switching and park
+a task and show the corresponding charges by owner in STAT MEM. Close the
+task and release its console, then allocate the recovered space to an
+application or debugger without rebooting. Keep other clients unchanged.
+Reject designs that require a separate bank pool or free list for tasks.
+
+Test owner-bound handles, range checks, stale handles after reuse,
+reservation before switching and cleanup.
 Distinguish the manager's saved image from a program's own allocations.
 Suspension must preserve both. An ordinary exit or Ctrl-C should reclaim
 only the affected task's resources. Define warm boot, cold boot, reset

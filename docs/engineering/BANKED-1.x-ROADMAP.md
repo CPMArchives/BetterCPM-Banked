@@ -95,6 +95,12 @@ command interpreter would require separate design decisions.
 - Give applications and bundled tools the same documented extended-memory
   operations. Discover capacity, reserve and release space, transfer data,
   track ownership and reclaim allocations when an application exits.
+  The task switcher must use this same manager. It owns task state
+  and decides when to suspend or resume. The memory manager alone tracks
+  available banks, reservations, ownership, transfers and reclamation.
+  Keep hardware mapping in the platform layer. With task switching
+  disabled, all otherwise available capacity remains usable by other
+  clients. Verify this through the same accounting used by STAT MEM.
 - Let applications, utilities and command processors query the same read-only
   system information. Return numeric values directly. Define units, resource
   selection and how to distinguish unavailable information from zero.
