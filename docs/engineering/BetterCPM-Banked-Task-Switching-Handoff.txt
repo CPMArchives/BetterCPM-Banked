@@ -123,16 +123,54 @@ dirty directory buffer could undo another task's writes. Demonstrate
 two disjoint files first, then a conflicting rename, delete or write.
 If a case cannot be made safe, specify when to refuse the switch.
 
-VIRTUAL CONSOLES
+VIRTUAL CONSOLES, TCAP AND EXTENDED MEMORY
 
-The generic emulator offers one virtual display. The tested RC2014 uses
-one ACIA serial console. Selecting another firmware console does not
-recover a suspended program's display. Test a per-task shadow screen in
-extended memory against application redraw and a documented text-only
-fallback. Check output via BDOS, BIOS and direct device access separately.
-Include cursor addressing, clear, scrolling, reverse video and a partial
-escape sequence. Measure the time to repaint over 115200 baud. Distinguish
-a successful memory resume from a faithful interactive screen restore.
+Treat the virtual console as an independent system service. The generic
+emulator has one virtual display and the RC2014 has one ACIA console.
+Both must support the experiment through a single physical endpoint.
+
+First test one program with two logical consoles. Write an editor screen,
+display diagnostics on the other console, then return. Verify the original
+cells, attributes, cursor and input focus without suspending a task.
+Use this as the control for the subsequent two-task experiment.
+
+Divide responsibilities as follows and report any conflict with the code.
+
+  - The console service interprets application output for a documented
+    terminal personality. Track cells, cursor, attributes, scroll region,
+    pending escape sequences and input per console. Trace BDOS and BIOS
+    paths so each byte is processed once. Identify direct hardware output
+    that bypasses capture.
+  - The renderer uses TCAP to select physical terminal operations. Check
+    which capabilities actually exist. Do not assume an output capability
+    table can parse arbitrary application escape sequences. Repaint from
+    stored state without feeding the repaint back into the interpreter.
+    Specify what happens if positioning or an attribute is unavailable.
+  - The extended-memory manager owns allocation and transfers. Give each
+    console its own handle and lifetime, separate from the task image.
+    A parked task keeps its console. Switching focus must not release it.
+    Charge screen storage, optional scrollback, metadata and staging to
+    the shared pool. Show the effect in STAT MEM and verify reclamation
+    on close. Include a debugger console competing with an application
+    allocation. Budget resident code and stack space separately.
+  - The task manager associates a task with a console handle. At a safe
+    point, reserve all required storage before changing the active task.
+    Restore the incoming display and input routing before resuming it.
+    Define how to recover the outgoing task and console after a failed
+    transfer or interrupted repaint. Keep raw recovery independent of
+    TCAP and extended memory.
+
+Test a switch halfway through a cursor-addressing sequence. Complete it
+after resuming the first console and verify that the second never sees
+its bytes. Test pending keystrokes, scrolling, clear and reverse video.
+Compare the terminal's visible result with an independent expected screen.
+Measure bytes sent and repaint time at 115200 baud separately from memory
+copy time. Distinguish emulator fast mode from serial line timing.
+
+Compare a full shadow screen with application redraw and a text-only
+fallback. If storage is exhausted, demonstrate that the ordinary console
+remains usable. Report console feasibility separately from task switching.
+A restored CPU context alone cannot demonstrate interactive continuity.
 
 MINIMUM EVIDENCE AND DECISION
 
@@ -154,7 +192,7 @@ MINIMUM EVIDENCE AND DECISION
    programs or hardware as untested.
 5. Return a short decision with a memory map, measured switch and redraw
    times, maximum demonstrated task count per profile, failure cases and
-   reproducible evidence. Identify what the 1.1 extended-memory interface
-   must accommodate now and what can wait. If 62 KiB fails, quantify the
+   reproducible evidence. Identify what the 1.1 extended-memory, TCAP and virtual
+   console interfaces must accommodate now and what can wait. If 62 KiB fails, quantify the
    shortfall and report any 61 KiB alternative separately. Do not count
    a reduced TPA as a pass.

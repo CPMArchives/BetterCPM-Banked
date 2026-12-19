@@ -39,10 +39,10 @@ See the [62 KiB HBIOS experiment](BANKED-HBIOS-62K.md) for the emulator results 
 
 ## Investigation order
 
-Begin five investigations together during 1.1. Study STAT and CONFIG alongside
-shared system information, extended memory, TCAP, the command environment and
-their memory costs. Trace large-volume requirements at the same time so that
-early interfaces can represent later capacities. Delivery follows the sequence
+During 1.1, study STAT and CONFIG alongside shared system information,
+extended memory, TCAP, virtual consoles and the command environment.
+Measure their combined memory costs. Trace large-volume requirements early so
+interfaces can represent later capacities. Delivery follows the sequence
 below. The [1.0 architecture roadmap](2.0-ARCHITECTURE-ROADMAP.md) records the
 earlier design stages and review policy.
 
@@ -99,7 +99,8 @@ command interpreter would require separate design decisions.
   in the extended-memory feasibility study. Test whether two unmodified
   applications can take turns using the full 62 KiB TPA. Share allocation,
   ownership and transfer services with applications and BetterDE/BUG.
-  Measure the cost of restoring the console and safeguarding open files.
+  Use the virtual console service to restore each task's display. Measure
+  the cost of switching consoles and safeguarding open files.
   Schedule implementation only after the study establishes feasibility.
 - Let applications, utilities and command processors query the same read-only
   system information. Return numeric values directly. Define units, resource
@@ -117,6 +118,25 @@ command interpreter would require separate design decisions.
 **Demonstration.** A third-party program uses extra memory without managing bank
 switching, reports the same free space as STAT for an unchanged drive and
 releases its resources on exit.
+
+### Virtual consoles as a system service
+
+Define a CCP-independent service during 1.1 that can maintain several
+logical screens on one terminal. A debugger, screen capture tool or
+scrollback viewer should be able to use it before task switching exists.
+Leave the delivery milestone open pending the memory and terminal tests.
+
+The service owns each screen, cursor, attributes and terminal interpreter
+state. Use TCAP to render that state on the attached terminal. Reserve
+screen buffers through the shared extended-memory manager and account
+for them in STAT MEM. Keep the 62 KiB TPA intact. If memory or terminal
+capabilities are insufficient, preserve the ordinary console and keep
+raw recovery available independently.
+
+**Demonstration.** With one program running, display a diagnostic console,
+then restore the original screen, cursor and input focus. Repeat with
+limited terminal capabilities and with no spare banks. Verify that a
+failed request leaves the active console usable and leaks no memory.
 
 ## 1.2 — Command environment
 
@@ -184,9 +204,9 @@ Check that every index entry and cross-reference resolves on the release media.
 `STAT MEM /PAUSE` and follow a related link to RSX. Confirm that direct
 `HELP STAT` reaches the same topic.
 
-Qualify reliable
-application suspension and return before adding pop-up help. Expand TCAP
-coverage, shared screen routines, screen restoration and limited-terminal support.
+Qualify reliable application suspension and return before adding pop-up
+help. Use the [virtual console service](#virtual-consoles-as-a-system-service)
+for display restoration. Expand TCAP coverage and limited-terminal support.
 
 **Demonstration.** Switch buffers, consult HELP and return with text, cursor
 and terminal state intact.
