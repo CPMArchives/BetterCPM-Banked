@@ -95,13 +95,6 @@ command interpreter would require separate design decisions.
 - Give applications and bundled tools the same documented extended-memory
   operations. Discover capacity, reserve and release space, transfer data,
   track ownership and reclaim allocations when an application exits.
-- Include [single-user task switching](BetterCPM-Banked-Task-Switching-Handoff.txt)
-  in the extended-memory feasibility study. Test whether two unmodified
-  applications can take turns using the full 62 KiB TPA. Share allocation,
-  ownership and transfer services with applications and BetterDE/BUG.
-  Use the virtual console service to restore each task's display. Measure
-  the cost of switching consoles and safeguarding open files.
-  Schedule implementation only after the study establishes feasibility.
 - Let applications, utilities and command processors query the same read-only
   system information. Return numeric values directly. Define units, resource
   selection and how to distinguish unavailable information from zero.
@@ -137,6 +130,45 @@ raw recovery available independently.
 then restore the original screen, cursor and input focus. Repeat with
 limited terminal capabilities and with no spare banks. Verify that a
 failed request leaves the active console usable and leaks no memory.
+
+### Single-user task switching — 1.1 feasibility candidate
+
+Continue the [task switching study](BetterCPM-Banked-Task-Switching-Handoff.txt)
+alongside extended memory and virtual consoles. Keep delivery unassigned.
+Only one task runs at a time. Preserve the full 62 KiB TPA for each task.
+
+**Evidence from the 19 December 2026 study, _Parking a 62K program_
+(baseline `fd911aed`).** Two cooperating Z80 probes completed 100 verified
+returns at each cpmsim split (8000h and C000h). The experiment replaced
+the gateway and ran without BDOS or firmware. Both stock RomWBW profiles
+ran one transient and had no spare application banks. A host model tested
+two logical screens, allocation contention and rollback. Resuming two
+unmodified applications under Banked remains unproven.
+
+**Memory budget.** One parked image including page zero, a register frame
+and two 4 KiB consoles require at least 71,958 bytes before allocator
+overhead or scrollback. Budget at least three additional 32 KiB banks
+with packing for that design. The measured switch code, frame, transfer
+window and temporary pushes total 297 bytes against 148 bytes free in
+HBIOS common RAM. Test reuse of the idle transfer window and move saved
+state into private RAM. Measure peak stack use with the real gateway.
+
+**Next experiments, in order**
+
+1. Retry one outer BDOS Function 1 console read with a single task.
+   Verify queued input arrives exactly once, the switch request never
+   echoes and the firmware interrupt vector is restored. Defer switching
+   while firmware, nested calls or disk transfers are active.
+2. Qualify two virtual consoles on one endpoint. Use TCAP for repaint
+   and the shared extended-memory allocator for separate screen, task,
+   application and debugger storage. Test resource exhaustion and failed
+   repaint before transferring input focus.
+3. On an expanded profile, run BIG and OVER in each task and resume an
+   unsaved full-screen edit after using a second unmodified application.
+   Protect the parked task's volume until file conflicts can be detected.
+   Test conflicting writes, renames and deletes, Ctrl-C, exit, failed
+   restore and device loss. Verify safe refusal on the stock profile
+   in Banked itself. The study's refusal check ran in ROOM.COM.
 
 ## 1.2 — Command environment
 
