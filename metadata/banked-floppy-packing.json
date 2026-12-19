@@ -4,8 +4,10 @@
   "groups": {
     "Core": "STARTUP.SUB SYSTEM.NDR SUBMIT XSUB PATH NDR DIR STAT CONFIG PIP TYPE ERA REN VER INFO DEV MONITOR EXIT COLD RSX BANKED.TXT",
     "Editing": "ED",
-    "Copying": "COPY DUP",
-    "System": "R W MOUNT TIME ENV",
+    "Copying": "COPY",
+    "Disk": "DUP",
+    "Session": "TIME ENV",
+    "System": "R W MOUNT",
     "CPX": "CPX",
     "Formats": "FDB DISK.FDB FDBVIEW.OVL",
     "Help": "HELP HELP.LBR",
@@ -24,33 +26,33 @@
   "profiles": [
     [160,40,1024,64, {
       "ROOT":"Core",
-      "UTILS":"CPX Editing Copying System Formats Help Terminal",
+      "UTILS":"CPX Editing Copying Disk Session System Formats Help Terminal",
       "FILES":"Editor Inspection Checksums Libraries",
       "ARCHIVES":"Crunch LZH Squeeze",
       "BUILD":"Toolchain Debugging Examples"
     }],
     [180,40,1024,64, {
-      "ROOT":"Core Editing Terminal",
-      "UTILS":"CPX Copying System Formats Help Editor Squeeze",
+      "ROOT":"Core Copying Session",
+      "UTILS":"CPX Editing Disk System Formats Help Editor Squeeze Terminal",
       "ARCHIVES":"Libraries Crunch LZH Inspection",
       "BUILD":"Toolchain Debugging Checksums Examples"
     }],
     [250.25,77,1024,64, {
-      "ROOT":"Core Editing Copying System Formats Terminal",
-      "UTILS":"CPX Help Editor Inspection Checksums Libraries Squeeze Examples",
+      "ROOT":"Core Copying Session Disk Help Editing",
+      "UTILS":"CPX System Formats Terminal Editor Inspection Checksums Libraries Squeeze Examples",
       "BUILD":"Toolchain Debugging Crunch LZH"
     }],
     [320,80,2048,64, {
-      "ROOT":"Core Editing Copying System Formats Help",
-      "UTILS":"CPX Editor Inspection Checksums Libraries Crunch LZH Squeeze Terminal",
+      "ROOT":"Core Copying Session Disk Help Editing Editor System",
+      "UTILS":"CPX Formats Inspection Checksums Libraries Crunch LZH Squeeze Terminal",
       "BUILD":"Toolchain Debugging Examples"
     }],
     [360,80,2048,64, {
-      "ROOT":"Core Editing Copying System Formats Help Editor Terminal",
-      "UTILS":"CPX Inspection Checksums Libraries Crunch LZH Squeeze",
+      "ROOT":"Core Copying Session Disk Help Editing Editor System Inspection Squeeze Terminal",
+      "UTILS":"CPX Formats Checksums Libraries Crunch LZH",
       "BUILD":"Toolchain Debugging Examples"
     }],
-    [720,160,2048,128, {"ROOT":"all-except-supplements","UTILS":"CPX Examples"}],
+    [720,160,2048,128, {"ROOT":"all-except-supplements","UTILS":"CPX Formats Examples"}],
     [800,160,2048,128, {"ROOT":"all"}],
     [1200,160,2048,128, {"ROOT":"all"}],
     [1440,160,2048,128, {"ROOT":"all"}]
