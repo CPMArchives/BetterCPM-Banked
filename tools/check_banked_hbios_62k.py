@@ -41,6 +41,16 @@ def link(work, kit):
            '        path.write_text(expand_layout(source)')
     change(base, 'free = 65536 - stack - 32', 'free = 0xfe00 - stack - 32')
     change(base, 'Memory map (cpmsim)', 'Memory map (HBIOS)')
+    # Insert live HBIOS counts between the title and the linked layout.
+    change(base, "('BMLOW', header+b'$')",
+           "('BMTITLE', header.split(b'\\r\\n', 2)[1]+b'\\r\\n$'), "
+           "('BMLOW', header.split(b'\\r\\n', 2)[2]+b'$')")
+    stat = tree/'src/banked/stat-log.inc'
+    change(stat, '        LD DE,BMLOW',
+           '        CALL CRLF\n        LD DE,BMTITLE\n        CALL PRINT\n'
+           '        CALL HBBANKS\n        LD DE,BMLOW')
+    with stat.open('a') as f:
+        f.write('\n'+(ROOT/'src/banked/romwbw/stat-banks.inc').read_text())
     change(base, 'KiB physical RAM', 'KiB mapped RAM')
     change(base, "+ row(stack+32, free, 'Unassigned common RAM')",
            "+ row(stack+32, free, 'Free after startup')\n"
@@ -168,7 +178,16 @@ def test(work, host, raw, rc=None, rom=None):
             send('big', '62 KiB COM passed')
             send('rsx list', r'NDR +2[.]0[\s\S]*TPA available: 62K')
             send('over', 'FILE WILL NOT FIT')
-            send('stat mem', r'63488 bytes[\s\S]*FE00-FFFF +512 +HBIOS proxy')
+            banks = r'RAM banks: 16 x 32 KiB = 512 KiB total +HBIOS application banks: 3'
+            marker = banks + r'[\s\S]*63488 bytes[\s\S]*FE00-FFFF +512 +HBIOS proxy'
+            send('stat mem', marker)
+            type_line('stat mem /pause')
+            term.expect(marker, 12)
+            term.expect('-- More --', 12)
+            os.write(term.master, b' ')
+            term.expect('Maximum loadable COM: 63488 bytes', 12)
+            term.expect(PROMPT, 12)
+            passed.append([cycle, 'stat mem /pause', 'bank counts, paging and maximum COM'])
             if cycle == 1:
                 send('pip proof.txt=banked.txt[O]', '')
             send('type proof.txt', 'BetterCP/M Banked 1.0.3')

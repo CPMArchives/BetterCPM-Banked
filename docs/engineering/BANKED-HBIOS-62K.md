@@ -83,7 +83,7 @@ python3 -B tools/check_banked_hbios_62k.py "$KIT" "$HOST" "$OUT" \
 ```
 
 The RC2014 suite checks ROM verification, ACIA detection and IDE capacity
-before selecting disk 2 at the firmware menu. It repeats the same 15
+before selecting disk 2 at the firmware menu. It repeats the same 17
 checks across two boots of IDE0. The two-sector EmulatorKit header precedes
 the identical raw Banked image. Do not write the .ide container to hardware.
 The header, system tracks and space outside A are checked after the test.
@@ -105,3 +105,24 @@ original bytes before returning to Banked. The vector is absent on the
 host-backed profile. No common RAM was added. Serial input was paced.
 Continuous high-speed input, arbitrary interrupt-enabled applications,
 physical bus timing and other firmware profiles remain unqualified.
+
+## Interpreting STAT MEM
+
+STAT queries SYSGET MEMINFO (F8F1h) for installed RAM banks and SYSGET
+APPBNKS (F8F5h) for the application pool at runtime. The pool size includes
+the banks Banked already uses. Both tested ROMs have the same allocation
+bytes at 01D8h–01E1h. The roles below follow RomWBW 3.6.0 Source/HBIOS/std.asm.
+
+| Bank IDs | Role |
+| --- | --- |
+| 80h | HBIOS |
+| 81h–88h | RAM disk |
+| 89h–8Bh | Banked system, transient and resident services respectively |
+| 8Ch | OS buffers, including CP/M 3 |
+| 8Dh | Auxiliary OS bank |
+| 8Eh | Default user bank and initial disk loader |
+| 8Fh | Common upper 32 KiB |
+
+These are firmware assignments. They do not establish continuous occupancy
+or permission to reuse an OS bank. The three private banks and common bank
+account for the 128 KiB mapped by Banked. The ROM disk is separate.
