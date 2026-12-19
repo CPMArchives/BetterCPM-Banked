@@ -126,11 +126,13 @@
   "common": 63744,
   "bound": 64938,
   "free": 43,
-  "image": "c81d5df11cd6ea1c378196be48067d30069cc6ff68c3c04d79734b64b7190009",
+  "image": "94f3e6993b142a07c6d79d7ae71c07b1e01f5549ff5a48964700bbf3b0b64093",
   "rom": "4b11402a29fad22de304775b7c415eb6a74600df06bd57828b9931a7e9693258",
   "simulator": "ef364369012ee2a6f2bfb685c4249da120bb52d30ad5feb9cee235c882dc4474",
   "big": "051ae79510fed14869b62665be8520165eeccd819002e860781f4e66fd4501e5",
   "rc2014": {
+    "native_drives": 16,
+    "final_records_verified": 16,
     "boot_units": [
       2,
       2,
@@ -138,7 +140,7 @@
     ],
     "rom": "d05ce96c8d36dcf3b599a6c36c2b698c56198a7d54708f2d64e856b4f6bbd5cb",
     "simulator": "b81143060845619b3794d70f3bd1ac1d064b714643d62725336b829d68e5300f",
-    "image": "36cadb742c2bb0be313fb2461d6ac2efac6526774e2fe8fb54be16f5bc58f044",
+    "image": "b880efab4f66499beb26e6657923f250463b60e20cbdc6c986c0b6453481df9a",
     "matched_checks": 23,
     "alternate_profiles": {
       "2": {

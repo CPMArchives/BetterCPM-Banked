@@ -10,6 +10,14 @@ UNIT:   DB 0                    ; boot passes the disk unit at 780Fh
 VECTOR: DW 0,0
 RESCUE: DB 0                    ; one-shot request in a disposable image
 BASE:   DW 0,0                  ; boot slice LBA, low word first
+LIMIT:  DW 0,0
+SLICE:  DB 0
+COUNT:  DB 1                    ; explicit image extent, including A
+        JP INIT                 ; 781Fh, HL points at private selectors
+SLOT:   DB 0                    ; 7822h, set on every mapped transfer
+FORMAT: DB 0                    ; 7823h, D profile in the private session
+        JP CHANGE               ; 7824h, DE = archive number, 0 ejects
+IMAGE:  DW 0
 TX:     PUSH AF
         PUSH BC
         PUSH DE
@@ -72,6 +80,7 @@ RECORD: PUSH BC
         ADD HL,DE
         LD DE,07C00H
         XOR A
+        LD (SLOT),A             ; raw startup always belongs to A
         CALL DOIO
         POP DE
         JR NZ,DONE
@@ -99,9 +108,18 @@ SECTOR: PUSH BC
         OR A
         JR Z,ALLOW
         ; Direct BIOS writes must never replace the reserved tracks.
-        INC H
-        DEC H
+        LD A,(SLOT)
+        CP 3
+        JR NZ,RESERVED
+        LD A,(FORMAT)
+        CP 2                    ; IBM archive images are read only
+        JR Z,DENY
+RESERVED:
+        LD A,H
+        OR A
+        LD A,1
         JR NZ,ALLOW
+DENY:
         LD A,1
         OR A
         JR FINISH
@@ -113,11 +131,65 @@ FINISH: POP HL
 DOIO:   LD (BUFFER),DE
         ADD A,013H
         LD (CMD),A
-        LD DE,(BASE)
+        LD A,(SLOT)
+        CP 16
+        JR NC,INVALID
+        LD C,A
+        LD A,(ONLINE)
+        CP C
+        JR C,INVALID
+        JR Z,INVALID
+        LD A,C
+        CP 3
+        JR NZ,NATIVE
+        LD A,(FORMAT)
+        CP 2
+        JR NZ,NATIVE
+        LD DE,(IMAGE)
+        LD A,D
+        OR E
+        JR Z,INVALID
+        ; Library starts after sixteen hd512 slices at LBA 41000h.
+        ; Each 3740 image has a 512-sector slot. Drop the mapper bias.
+        DEC H
+        LD A,H
+        CP 2
+        JR NC,INVALID
+        LD A,E
+        ADD A,A
+        ADD A,H
+        LD H,A
+        SLA E
+        RL D
+        LD E,D
+        LD D,0
+        LD BC,01000H
+        ADD HL,BC
+        JR NC,UPPER
+        INC DE
+UPPER:  INC DE
+        INC DE
+        INC DE
+        INC DE
+        JR SEEK
+NATIVE: LD DE,(BASE)
         ADD HL,DE
         LD DE,(BASE+2)
-        JR NC,SEEK
+        JR NC,ADVANCE
         INC DE
+ADVANCE: LD A,C
+        OR A
+        JR Z,SEEK
+        LD BC,16640
+MORE:   ADD HL,BC
+        JR NC,NEXT
+        INC DE
+NEXT:   DEC A
+        JR NZ,MORE
+        JR SEEK
+INVALID: LD A,1
+        OR A
+        RET
 SEEK:   SET 7,D
         LD A,(UNIT)
         LD C,A
@@ -169,4 +241,120 @@ FW:     DI
         POP HL
         RET
 OLD:    DW 0,0
+
+; Rebuild identity selectors on normal and minimum boot. Admit only
+; configured, complete slices starting at the boot slice, without wrap.
+ONLINE: DB 1
+INIT:   PUSH IX
+        PUSH HL
+        POP IX
+        LD B,16
+CLEAR:  LD (HL),255
+        INC HL
+        DJNZ CLEAR
+        LD HL,(LIMIT)
+        LD BC,(BASE)
+        OR A
+        SBC HL,BC
+        LD DE,(LIMIT+2)
+        EX DE,HL
+        LD BC,(BASE+2)
+        SBC HL,BC
+        EX DE,HL
+        XOR A
+ADMIT:  LD BC,16640
+        OR A
+        SBC HL,BC
+        JR NC,FULL
+        LD B,A
+        LD A,D
+        OR E
+        LD A,B
+        JR Z,READY
+        DEC DE
+FULL:   LD (IX+0),A
+        INC IX
+        INC A
+        CP 16
+        JR Z,READY
+        LD B,A
+        LD A,(COUNT)
+        CP B
+        LD A,B
+        JR C,READY
+        JR Z,READY
+        LD A,(SLICE)
+        ADD A,B
+        LD A,B
+        JR NC,ADMIT
+READY:  LD (ONLINE),A
+        POP IX
+        CP 4
+        RET C
+        LD A,(FORMAT)
+        OR A
+        RET Z
+        LD HL,MMBIND
+        CP 1
+        JR Z,COPY
+        LD HL,IBMBIND
+        CP 2
+        JR NZ,NOIMAGE
+        XOR A
+        LD (IMAGE),A
+        LD (IMAGE+1),A
+        CALL COPY
+NOIMAGE:
+        LD A,255
+        LD (045F3H),A           ; fail closed on an unknown D profile
+        RET
+COPY:   LD DE,05100H            ; private D binding at 5000h + 3*80 + 16
+        LD BC,64
+        LDIR
+        RET
+; Private engineering extension of Function 181. Image presence is
+; declared by the launcher. Never redirect a native writable volume.
+CHANGE: LD A,(FORMAT)
+        CP 2
+        JR NZ,REJECT
+        LD A,(ONLINE)
+        CP 4
+        JR C,REJECT
+        LD A,(SLICE)
+        OR A
+        JR NZ,REJECT
+        LD A,D
+        CP 4
+        JR NC,REJECT
+        OR E
+        LD A,255
+        JR Z,COMMIT
+        LD H,D
+        LD L,E
+        LD B,3
+DIV8:   SRL H
+        RR L
+        DJNZ DIV8
+        LD BC,07B80H
+        ADD HL,BC
+        LD A,E
+        AND 7
+        LD B,A
+        INC B
+        LD A,080H
+MASK:   RLCA
+        DJNZ MASK
+        AND (HL)
+        JR Z,REJECT
+        LD A,3
+COMMIT: LD (IMAGE),DE
+        LD (045F3H),A
+        XOR A
+        LD HL,0
+        RET
+REJECT: LD HL,1
+        LD A,L
+        RET
+MMBIND: DS 64,0
+IBMBIND: DS 64,0
         END

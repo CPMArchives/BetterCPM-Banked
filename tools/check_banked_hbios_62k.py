@@ -13,6 +13,7 @@ from tempfile import TemporaryDirectory
 
 from build_banked_floppies import stage, change
 from check_banked_calls import assemble, check
+from fdf_format import FDFFormat, select_fdf
 from romwbw_media import DIRECTORY, DISKDEFS, SIZE, image
 from test_romwbw_system import Terminal
 
@@ -31,7 +32,7 @@ def link(work, kit):
     stage(tree)
     change(tree/'src/banked/info-variables.mac',
            'Try HELP, STAT MEM /PAUSE or CONFIG. EXIT halts cpmsim.',
-           'Try BIG, STAT MEM /PAUSE or RSX LIST. A0 only.')
+           'Try BIG, STAT MEM /PAUSE or RSX LIST. A: boot.')
     tools = tree/'tools'
     shutil.copyfile(SRC/'bind.py', tools/'bind.py')
     base = tools/'build_banked.py'
@@ -59,10 +60,12 @@ def link(work, kit):
     script = tools/'build_banked_floppies.py'
     # The floppy FDF stores cylinders in one byte. Zero marks LBA media.
     # Only the HBIOS mapper consumes this binding. Its track is 16 bits.
+    change(script, "saved_media='14=MMF055'", "saved_media='ccs'")
     change(base, 'fmt.dsm >= 1024', 'fmt.dsm >= 2048')
     change(script, '    formats = [geometry(row,v) for v in volumes]', '''
     formats = [fdf_format.FDFFormat('ROOT',64,5,31,1,2047,511,240,0,0,16,
-                                    16,2,0,0,tuple(range(1,17)))]''')
+                                    16,2,0,0,tuple(range(1,17)))] * 16
+    ''')
     change(script, '    stat = builder.recovery_stat(report)', '''    (ROOT/'report.json').write_text(json.dumps(report))
     (ROOT/'core').write_bytes(builder.disk[:61440])
     (ROOT/'info.com').write_bytes(builder.assemble('info',0x100,includes={})[0])
@@ -87,12 +90,21 @@ def build_disk(work, kit):
                   labels['BANKEND']-labels['BANKGET'] == 11, 'common bank routine ABI')
         if name == 'io':
             check(labels['UNIT'] == 0x780f and labels['VECTOR'] == 0x7810 and
-                  labels['RESCUE'] == 0x7814 and labels['BASE'] == 0x7815, 'boot unit ABI')
+                  labels['RESCUE'] == 0x7814 and labels['BASE'] == 0x7815 and
+                  labels['COUNT'] == 0x781e and labels['SLOT'] == 0x7822 and
+                  labels['FORMAT'] == 0x7823, 'boot unit ABI')
+            mm = select_fdf(ROOT/'metadata/DISK.FDF', 'MMI008')
+            ids = tuple(1+(n*6)%26+n//13 for n in range(26))
+            ibm = FDFFormat('IBM3740',26,3,7,0,242,63,192,0,16,2,26,0,77,0,ids)
+            data = bytearray(data)
+            for label, fmt in [('MMBIND', mm), ('IBMBIND', ibm)]:
+                start = labels[label]-origin
+                data[start:start+64] = fmt.binding(3)
         return data
 
     boot = asm('boot', 4096)
     io = asm('io', 0x7800)
-    check(len(io) <= 1024, 'I/O overlaps sector buffer')
+    check(len(io) <= 896, 'I/O overlaps image inventory')
 
     core = (work/'tree/core').read_bytes()
     disk = bytearray((kit/'disks/800/drivea.dsk').read_bytes())
@@ -109,15 +121,43 @@ def build_disk(work, kit):
     (work/'over.com').write_bytes(big+bytes(128))
     # Compare two complete CP/M records, independent of host byte-count metadata.
     (work/'banked.txt').write_bytes(
-        b'BetterCP/M Banked 1.0.3 HBIOS study. BASIC console, A0 only.\r\n'
+        b'BetterCP/M Banked 1.0.3 HBIOS study. BASIC console, A: boot.\r\n'
         b'Try BIG, RSX LIST, STAT MEM and OVER (deliberately too large).\r\n'
         b'Use a disposable image. R opens recovery. Configuration saves are unavailable.\r\n'.ljust(256, b'\x1a'))
+    # Keep the existing MOUNT parser and read-only BDOS query.
+    mount = (ROOT/'src/banked/mount-list.mac').read_text()
+    mount = mount.replace('        LD A,(80H)', '        JP PARSE', 1)
+    mount = mount.replace('        OR A', 'LIST:   LD A,(80H)\n        OR A', 1)
+    mount = mount[:mount.index("        ADD A,'a'")] + """        LD A,(REQ+2)
+        LD DE,NATIVE
+        CP 64
+        JR Z,SHOW
+        LD DE,FLOPPY
+        CP 40
+        JR Z,SHOW
+        LD DE,ARCHIVE
+SHOW:   CALL PRINT
+        JR NEXT
+""" + mount[mount.index('HOLE:'):]
+    mount = mount[:mount.index('TITLE:')] + """TITLE:  DB 'RomWBW boot slice and following volumes',13,10,'$'
+SEP:    DB ':  $'
+NATIVE: DB 'hd512   8 MiB$'
+FLOPPY: DB 'MMI008  800 KiB$'
+ARCHIVE: DB 'IBM 3740 read only$'
+NL:     DB 13,10,'$'
+EMPTY:  DB 'offline$'
+HELPMSG: DB 'MOUNT /L or MOUNT D: 104 or MOUNT D: /U$'
+REQ:    DS 80,0
+        END
+"""
+    mount = mount[:mount.rindex('        END')] + (SRC/'mount.inc').read_text()
+    (work/'mount.com').write_bytes(assemble(work, shutil.which('z80asm'), 'mount', mount, 256)[0])
     files = work/'files'
     files.mkdir()
     cpm('cpmcp', 'a', 'a.dsk', '0:*', files)
     # EXIT halts cpmsim. Keep the other distribution files.
     (files/'exit.com').unlink()
-    for name in ('tree/stat.com', 'tree/info.com', 'banked.txt', 'big.com', 'over.com'):
+    for name in ('tree/stat.com', 'tree/info.com', 'mount.com', 'banked.txt', 'big.com', 'over.com'):
         shutil.copy(work/name, files)
     payload = [(f.name, f.read_bytes()) for f in sorted(files.iterdir())]
     raw = bytearray(image(bytes(20480), boot, payload))
@@ -201,7 +241,9 @@ def reject_media(work, rc, rom, ide):
 def test(work, host, raw, rc=None, rom=None, count=3):
     prefix = ('rc-' if count == 3 else f'rc{count}-') if rc else ''
     # Add the boundary probe only to the test copy.
-    probe, _ = assemble(work, shutil.which('z80asm'), 'edge', (SRC/'edge.mac').read_text(), 256)
+    drives = 16 if rc and count == 3 else 1
+    code = f'DRIVES EQU {drives}\n' + (SRC/'edge.mac').read_text()
+    probe, _ = assemble(work, shutil.which('z80asm'), 'edge', code, 256)
     (work/'edge.com').write_bytes(probe)
     scratch = work/'test.dsk'
     scratch.write_bytes(raw)
@@ -212,12 +254,18 @@ def test(work, host, raw, rc=None, rom=None, count=3):
     check(data[slot] == 0xe5 and data[-4096:] == b'\xe5'*4096, 'edge probe overlap')
     data[slot:slot+32] = struct.pack('<B11s4BH14x', 0, b'LAST    DAT', 0, 0, 0, 32, 2047)
     data[-128:] = b'Z'*128
+    data[4096+30] = drives
     raw = bytes(data)
     # Slice 4 crosses the 16-bit LBA boundary. Guard both neighbors.
     index = 4 if rc and count == 7 else 0
-    header = ide_header(raw, index+2 if index else 1) if rc else b''
+    header = ide_header(raw, index+2 if index else drives) if rc else b''
     header += b'G'*(SIZE*index)
-    tail = b'T'*SIZE if index else b''
+    tail = bytearray(b'T'*SIZE if index else b'')
+    for drive in range(1, drives):
+        volume = bytearray(b'\xe5'*SIZE)
+        volume[slot:slot+32] = data[slot:slot+32]
+        volume[-128:] = bytes([90+drive])*128
+        tail.extend(volume)
     disk = work/(prefix+'study.img')
     disk.write_bytes(header+raw+tail)
     decoy = work/'decoy.img'
@@ -319,7 +367,7 @@ def test(work, host, raw, rc=None, rom=None, count=3):
 
             def send(command, marker):
                 type_line(command)
-                term.expect(marker, 8)
+                term.expect(marker, 45 if command == 'edge' else 8)
                 term.expect(PROMPT, 8)
                 passed.append([cycle, command, marker])
 
@@ -352,7 +400,9 @@ def test(work, host, raw, rc=None, rom=None, count=3):
           'minimal boot changed damaged system area')
     check(contents.startswith(header), 'IDE header or earlier slice overwritten')
     after = contents[len(header):len(header)+SIZE]
-    check(contents[len(header)+SIZE:] == tail, 'adjacent slice modified')
+    for drive in range(1, drives):
+        tail[drive*SIZE-128:drive*SIZE] = bytes([165-drive])*128
+    check(contents[len(header)+SIZE:] == tail, 'data slices or guard changed unexpectedly')
     check(after[-4096:-128] == raw[-4096:-128] and after[-128:] == b'\xa5'*128,
           'wrong final record or deblocking damage')
     check(disk.read_bytes() == damaged, 'minimal boot changed media')
@@ -407,11 +457,14 @@ if __name__ == '__main__':
             rc, rom = args.rc2014.resolve(), args.rc_rom.resolve()
             rc_checks = test(work, host, raw, rc, rom)
             check(rc_checks == checks, 'RC2014 qualification differs')
-            ide = ide_header(raw)+raw
-            reject_media(work, rc, rom, ide)
+            reject_media(work, rc, rom, ide_header(raw)+raw)
+            boot = bytearray(raw)
+            boot[4096+30] = 16
+            ide = ide_header(raw, 16)+boot+b'\xe5'*(15*SIZE)
+            shutil.copy2(SRC/'sigm_media.py', args.output)
             (args.output/'Banked-RC2014.ide').write_bytes(ide)
             shutil.copy2(SRC/'Run-Banked-RC2014.command', args.output)
-            record['rc2014'] = dict(boot_units=[2, 2, 2], rom=digest(rom), simulator=digest(rc),
+            record['rc2014'] = dict(native_drives=16, final_records_verified=16, boot_units=[2, 2, 2], rom=digest(rom), simulator=digest(rc),
                                     image=sha256(ide).hexdigest(), matched_checks=len(rc_checks))
             print('RC2014 PASS', len(rc_checks), 'checks')
             if args.romwbw_tree:

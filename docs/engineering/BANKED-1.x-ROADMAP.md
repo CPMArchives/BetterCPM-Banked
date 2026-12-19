@@ -20,7 +20,7 @@ board combination separately.
 
 For the RC2014 port, qualify boot and ordinary file I/O on a native
 RomWBW slice through HBIOS, including CompactFlash on IDE. The engineering build
-boots a native classic hd512 slice as A: on the emulator. Physical media
+maps up to sixteen simultaneous classic hd512 slices in emulation. Physical media
 still need testing. Automatic mounting and larger native filesystems
 remain separate work.
 
@@ -237,6 +237,15 @@ independently of NDR. Let NDR resolve a directory marker to a volume
 and user area and request a floating drive through that same service.
 Keep fixed assignments stable. Preserve existing drive and user names
 when automatic mounting is disabled.
+
+**Disk-image library.** Provide a persistent storage partition containing
+ordinary floppy image files. From a running system, list the library,
+mount a file by name using its disk definition, eject it and select
+another without rebuilding the media. The partition supplies images
+independently of the sixteen drive letters. Evaluate a FAT partition for
+easy interchange with a modern computer. Start read-only. The RC2014
+[image experiment](BANKED-HBIOS-62K.md#removable-image-experiments)
+demonstrates live SIG/M changes with a temporary numbered store only.
 
 **Demonstration.** With I: through L: floating, enter `INFOCOM:` to
 select the marked user area. Reuse an existing mapping when possible.

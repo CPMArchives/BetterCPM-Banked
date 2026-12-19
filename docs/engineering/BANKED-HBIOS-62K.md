@@ -13,7 +13,7 @@ reported NDR 2.0 and 62K in RSX LIST, and returned to the ROOT prompt.
 STAT MEM showed the proxy reservation. PIP copied two full 128-byte
 records on the first boot. TYPE retrieved the file on both boots and host
 extraction verified both records byte for byte. The system area and data
-outside the selected slice stayed unchanged.
+outside the intended writes stayed unchanged.
 [Command checks and hashes](evidence/banked-hbios-62k/result.json)
 
 ## Memory budget
@@ -54,8 +54,10 @@ The release disks remain unchanged.
 
 ## Native RomWBW hd512
 
-The boot unit and slice from SYSGET BOOTINFO become A:. This build
-supports one active classic unpartitioned slice. Each slice occupies
+The boot unit and slice from SYSGET BOOTINFO become A:. On RC2014, B: through P:
+use consecutive complete hd512 slices after the boot slice. Boot checks
+the configured count, remaining device capacity, 16-drive limit and
+8-bit slice limit. The standalone host image requests only A:. Each slice occupies
 16,640 sectors of 512 bytes. The first 256 sectors contain the reserved
 tracks. The core starts at relative LBA 64. The CP/M allocation area
 starts at LBA 256 and spans 8 MiB, including 512 directory slots in the
@@ -68,7 +70,14 @@ requires different geometry. The mapper checks the full track and record
 before translating to a slice-relative sector. Writes below LBA 256
 are blocked. HBIOS receives the full physical sector including slice base.
 
-The stock RC2014 boots slice 0. The seven-bank test selects 2.4 and
+The stock RC2014 boots slice 0. Its 130 MiB ATA disk contains sixteen
+8 MiB allocation areas plus 128 KiB reserved per slice. The mapper adds
+the slot offset with carry into the upper LBA word. Bank 0 holds the
+selectors and disk definitions. All drives use the same active allocation
+vector. EDGE.COM writes a distinct final record on every drive from A:
+through P: with the same filename and block number. The host compares
+all fifteen data slices byte for byte after a second cold boot.
+The seven-bank test selects 2.4 and
 checks the entire prefix and following slice for stray writes. The host
 emulator moves the disk from unit 3 to unit 2 and checks the decoy disk.
 The test copy adds EDGE.COM and a one-block LAST.DAT in directory slot
@@ -86,7 +95,7 @@ cpmls -f wbw_hd512 Banked-HBIOS.img
 
 The engineering build imports the 800 KiB distribution files, replaces
 STAT, INFO and BANKED.TXT, adds BIG and OVER and omits cpmsim's EXIT.
-Keep this build on disposable media. Multiple simultaneous mounts, hd1k,
+Keep this build on disposable media. Partitioned hd1k,
 configuration saves, ANSI and general interrupt safety remain unqualified.
 
 Before using a physical board, capture the ROM version and boot inventory,
@@ -113,13 +122,60 @@ python3 -B tools/check_banked_hbios_62k.py "$KIT" "$HOST" "$OUT" \
 The RC2014 suite checks ROM verification, ACIA detection and IDE capacity
 before selecting disk 2 at the firmware menu. It repeats the same 23
 checks across three boots of IDE0. The two-sector EmulatorKit header precedes
-the identical raw Banked image. Do not write the .ide container to hardware.
-The header, system tracks and space outside A are checked after the test.
+the boot slice and fifteen blank data slices. Do not write the .ide container to hardware.
+The header, reserved tracks and data slice boundaries are checked after the test.
 
 Place the rc2014 executable and RCZ80_std.rom alongside the generated
-Run-Banked-RC2014.command and Banked-RC2014.ide. Launch the command, type
+Run-Banked-RC2014.command, sigm_media.py and Banked-RC2014.ide. Launch the command, type
 2 at the firmware menu and press Return. Ctrl-\\ exits. Each launch uses a
 temporary disk. Only the qualification harness carries writes across boots.
+
+### Removable image experiments
+
+At A0> run `MOUNT /L` to see the live drive formats. Normal sessions
+have sixteen native drives. The following launcher options replace D:
+for the duration of the disposable session. Python 3 is needed to prepare
+these copies. Keep the originals outside the temporary session.
+
+* `./Run-Banked-RC2014.command --mmi008 DATA.DSK` copies an 819,200-byte
+  Montezuma Micro data image into D: after the reserved tracks. The
+  MMI008 mapping uses the FDF sector order. The remaining 7,392 KiB of
+  the allocation area is unused. Test writes affect the session only.
+* `./Run-Banked-RC2014.command --sigm /path/to/DSK` prepares a read-only
+  library of raw IBM 3740 images named SIGMV001.DSK through SIGMV999.DSK.
+  The launcher accepts a single file too. Select 2 at the firmware menu.
+  D: starts offline. At A0> try the following with volumes 104 and 105.
+
+```text
+MOUNT D: 104
+DIR D:
+TYPE D:-CATALOG.104
+PIP P:CAT104.TXT=D:-CATALOG.104[O]
+MOUNT D: /U
+MOUNT D: 105
+TYPE D:-CATALOG.105
+TYPE P:CAT104.TXT
+```
+
+A new number can replace the previous one directly. Leave D: before
+switching. MOUNT resets D: through BDOS 37 and asks the private HBIOS
+adapter via function 181, B=49h, to select a present image or eject.
+An unavailable number leaves the previous assignment intact. Use only
+at an idle prompt with no outstanding file references. There is no
+general open-file or suspended-task protection in this experiment.
+
+The launcher indexes filenames once. It copies raw files into numbered
+256 KiB slots after the sixteen native slices in the temporary IDE image.
+The 128-byte presence bitmap lives at 7B80h in private RAM. Reads map
+skewed 128-byte records into 512-byte HBIOS sectors through a staging
+buffer. Unwritten tails use E5h padding. Size alone cannot identify a
+format. Supply only known IBM 3740 images. The prototype has no FAT
+partition parser, folder refresh or arbitrary image-format detection.
+
+Run `python3 -B tools/check_banked_hbios_media.py /path/to/RC2014 /path/to/DSK`
+with the RC2014 executable, stock ROM and generated IDE disk in the first
+directory and SIG/M 104 and 105 from CPMArchives/SIGM in the second.
+This exercises both D: profiles and checks the protected regions.
 
 ### Recovery console
 
