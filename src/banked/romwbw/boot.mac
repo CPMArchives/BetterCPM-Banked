@@ -1,4 +1,4 @@
-; Engineering disk, firmware boot unit slice zero. Enter in RomWBW's user bank.
+; Engineering disk, firmware boot unit and classic hd512 slice. Enter in RomWBW's user bank.
         ASEG
         ORG 01000H
         DI
@@ -7,8 +7,7 @@
         CALL 0FFF0H
         JP NZ,BAD
         LD A,E
-        OR A
-        JP NZ,BAD               ; only slice zero is addressed
+        LD (SLICE),A
         LD A,D
         LD (UNIT),A
         LD C,A
@@ -21,13 +20,36 @@
         LD A,C
         OR A
         JP NZ,BAD
-        LD A,D
-        OR E
-        JR NZ,CAPOK
-        LD DE,1664              ; LBA 64 + 1600 sectors
+        LD (LIMIT),HL
+        LD (LIMIT+2),DE
+        LD HL,0
+        LD DE,0
+        LD BC,16640             ; 16 reserved tracks + 1024 data tracks
+        LD A,(SLICE)
+NEXT:   OR A
+        JR Z,FOUND
+        ADD HL,BC
+        JR NC,SKIP
+        INC DE
+SKIP:   DEC A
+        JR NEXT
+FOUND:  LD (BASE),HL
+        LD (BASE+2),DE
+        ADD HL,BC
+        JR NC,COMPARE
+        INC DE
+COMPARE: LD BC,(LIMIT)
         OR A
-        SBC HL,DE
-        JP C,BAD
+        SBC HL,BC
+        EX DE,HL
+        LD BC,(LIMIT+2)
+        SBC HL,BC
+        JR C,CAPOK
+        LD A,H
+        OR L
+        OR D
+        OR E
+        JP NZ,BAD
 CAPOK:
         ; Discover the BIOS and loader banks, then verify the caller.
         LD BC,0F8F2H
@@ -73,11 +95,36 @@ CAPOK:
         LD DE,0FDF5H
         LD BC,BANKEND-BANKGET
         LDIR
+        ; Refuse partitioned media. RomWBW uses a different stride and
+        ; partition offset there. Never guess at a writable hd512 base.
         LD A,(UNIT)
         LD C,A
         LD B,012H
         LD DE,08000H
-        LD HL,8
+        LD HL,0
+        CALL 0FFF0H
+        JP NZ,BAD
+        LD A,(UNIT)
+        LD C,A
+        LD B,013H
+        LD A,(USERID)
+        LD D,A
+        LD E,1
+        LD HL,09000H
+        CALL 0FFF0H
+        JP NZ,BAD
+        LD HL,(091FEH)
+        LD DE,0AA55H
+        OR A
+        SBC HL,DE
+        JP Z,BAD
+        LD A,(UNIT)
+        LD C,A
+        LD B,012H
+        LD DE,(BASE+2)
+        SET 7,D
+        LD HL,(BASE)
+        LD L,8                  ; hd512 base is always a multiple of 256
         CALL 0FFF0H
         JP NZ,BAD
         LD A,(UNIT)
@@ -91,6 +138,10 @@ CAPOK:
         JP NZ,BAD
         LD A,(UNIT)
         LD (0900FH),A           ; private I/O vector block, offset 15
+        LD HL,BASE
+        LD DE,09015H
+        LD BC,4
+        LDIR
         ; Stock RCZ80_std supplies CALL <common proxy>,40h at RST 38h.
         ; Preserve it from the loader bank before entering private RAM.
         LD A,(0038H)
@@ -128,6 +179,9 @@ BAD:    LD BC,0100H
         CALL 0FFF0H
         HALT
         JR BAD
+SLICE:  DB 0
+BASE:   DW 0,0
+LIMIT:  DW 0,0
 UNIT:   DB 0
 USERID: DB 0
 BIOSID: DB 0

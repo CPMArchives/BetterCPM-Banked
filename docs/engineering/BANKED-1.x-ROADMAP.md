@@ -19,9 +19,10 @@ and return to a working command prompt. Report each tested firmware and
 board combination separately.
 
 For the RC2014 port, qualify boot and ordinary file I/O on a native
-RomWBW slice through HBIOS, including CompactFlash on IDE. The current
-800 KiB filesystem inside an IDE image is an engineering fixture. A usable
-boot slice need not wait for automatic mounting or large native filesystems.
+RomWBW slice through HBIOS, including CompactFlash on IDE. The engineering build
+boots a native classic hd512 slice as A: on the emulator. Physical media
+still need testing. Automatic mounting and larger native filesystems
+remain separate work.
 
 Keep cpmsim as the regression reference and IMSAI Z80 as the priority
 vintage target. Direct RC2014 paging is a secondary option. Keep its

@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 
 from build_banked_floppies import stage, change
 from check_banked_calls import assemble, check
-from romwbw_media import image
+from romwbw_media import DIRECTORY, DISKDEFS, SIZE, image
 from test_romwbw_system import Terminal
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,6 +57,12 @@ def link(work, kit):
            "             + row(0xfdf5, 11, 'HBIOS bank translation')\n"
            "             + row(0xfe00, 512, 'HBIOS proxy')")
     script = tools/'build_banked_floppies.py'
+    # The floppy FDF stores cylinders in one byte. Zero marks LBA media.
+    # Only the HBIOS mapper consumes this binding. Its track is 16 bits.
+    change(base, 'fmt.dsm >= 1024', 'fmt.dsm >= 2048')
+    change(script, '    formats = [geometry(row,v) for v in volumes]', '''
+    formats = [fdf_format.FDFFormat('ROOT',64,5,31,1,2047,511,240,0,0,16,
+                                    16,2,0,0,tuple(range(1,17)))]''')
     change(script, '    stat = builder.recovery_stat(report)', '''    (ROOT/'report.json').write_text(json.dumps(report))
     (ROOT/'core').write_bytes(builder.disk[:61440])
     (ROOT/'info.com').write_bytes(builder.assemble('info',0x100,includes={})[0])
@@ -81,21 +87,18 @@ def build_disk(work, kit):
                   labels['BANKEND']-labels['BANKGET'] == 11, 'common bank routine ABI')
         if name == 'io':
             check(labels['UNIT'] == 0x780f and labels['VECTOR'] == 0x7810 and
-                  labels['RESCUE'] == 0x7814, 'boot unit ABI')
+                  labels['RESCUE'] == 0x7814 and labels['BASE'] == 0x7815, 'boot unit ABI')
         return data
 
     boot = asm('boot', 4096)
     io = asm('io', 0x7800)
     check(len(io) <= 1024, 'I/O overlaps sector buffer')
-    raw = bytearray(image(bytes(20480), boot, []))
+
     core = (work/'tree/core').read_bytes()
-    raw[4096:5120] = io.ljust(1024, b'\0')
-    raw[5120:5248] = core[:128]
     disk = bytearray((kit/'disks/800/drivea.dsk').read_bytes())
-    disk[:len(core)] = core
     (work/'a.dsk').write_bytes(disk)
     (work/'diskdefs').write_bytes((ROOT/'sdk/banked/diskdefs').read_bytes()+b'\n'+
-                                  (kit/'disks/800/diskdefs').read_bytes())
+                                  (kit/'disks/800/diskdefs').read_bytes()+b'\n'+DISKDEFS.encode())
 
     def cpm(cmd, fmt, *args):
         subprocess.run([cmd, '-T', 'raw', '-f', fmt, *args], cwd=work, check=True)
@@ -109,23 +112,34 @@ def build_disk(work, kit):
         b'BetterCP/M Banked 1.0.3 HBIOS study. BASIC console, A0 only.\r\n'
         b'Try BIG, RSX LIST, STAT MEM and OVER (deliberately too large).\r\n'
         b'Use a disposable image. R opens recovery. Configuration saves are unavailable.\r\n'.ljust(256, b'\x1a'))
-    # Leave room for the oversize negative control on the temporary volume.
-    cpm('cpmrm', 'a', 'a.dsk', '0:stat.com', '0:info.com', '0:cr.com', '0:uncr.com', '0:ted.com', '0:exit.com', '0:banked.txt')
-    cpm('cpmcp', 'a', 'a.dsk', 'tree/stat.com', 'tree/info.com', 'banked.txt', 'big.com', 'over.com', '0:')
-    raw[32768:32768+len(disk)] = (work/'a.dsk').read_bytes()
+    files = work/'files'
+    files.mkdir()
+    cpm('cpmcp', 'a', 'a.dsk', '0:*', files)
+    # EXIT halts cpmsim. Keep the other distribution files.
+    (files/'exit.com').unlink()
+    for name in ('tree/stat.com', 'tree/info.com', 'banked.txt', 'big.com', 'over.com'):
+        shutil.copy(work/name, files)
+    payload = [(f.name, f.read_bytes()) for f in sorted(files.iterdir())]
+    raw = bytearray(image(bytes(20480), boot, payload))
+    check(len(core) <= DIRECTORY-32768, 'reserved track overflow')
+    raw[4096:5120] = io.ljust(1024, b'\0')
+    raw[5120:5248] = core[:128]
+    raw[32768:32768+len(core)] = core
     return bytes(raw)
 
 
-def ide_header(raw):
+def ide_header(raw, slices=1):
     # EmulatorKit ide.c uses a magic sector and an ATA IDENTIFY sector.
     # Disk LBA 0 follows these two host-only sectors.
     check(len(raw) == 260*4*16*512, 'expected one hd512 slice')
     words = [0]*256
     words[0] = 0x8040
-    words[1] = words[54] = 260
+    words[1] = words[54] = 260*slices
     words[3] = words[55] = 4
     words[6] = words[56] = 16
-    words[8] = words[57] = words[60] = len(raw)//512
+    sectors = len(raw)//512*slices
+    words[8] = words[57] = words[60] = sectors & 65535
+    words[58] = words[61] = sectors >> 16
     words[49] = 1 << 9
     words[53] = 1
     return b'1DED15C0'.ljust(512, b'\0') + struct.pack('<256H', *words)
@@ -153,11 +167,59 @@ def profile(work, tree, assembler, stock, count):
     return rom
 
 
+def reject_media(work, rc, rom, ide):
+    """The host emulator filters bad sizes before boot. Exercise the loader on RC2014."""
+    disk = work/'invalid.ide'
+    for case in ('short', 'mbr'):
+        data = bytearray(ide)
+        if case == 'short':
+            # Remove one 64-sector cylinder and update ATA IDENTIFY.
+            for word in (1, 54):
+                struct.pack_into('<H', data, 512+word*2, 259)
+            for word in (8, 57, 60):
+                struct.pack_into('<H', data, 512+word*2, 259*64)
+            del data[-32768:]
+        else:
+            data[1024+510:1024+512] = bytes.fromhex('55AA')
+        disk.write_bytes(data)
+        cmd = [str(rc), '-b', '-a', '-f', '-r', str(rom), '-i', disk.name]
+        term = Terminal(rc, work, command=cmd)
+        try:
+            term.expect(r'Boot \[H=Help\]:')
+            time.sleep(0.4)
+            os.write(term.master, b'2')
+            time.sleep(0.12)
+            os.write(term.master, b'\r')
+            term.expect('Booting Disk Unit 2, Slice 0')
+            term.expect(r'entry @ 0x1000\][.]+!', 5)
+        finally:
+            term.close()
+            (work/f'{case}-boot.log').write_bytes(term.data)
+        check(disk.read_bytes() == data, f'{case} refusal modified media')
+
+
 def test(work, host, raw, rc=None, rom=None, count=3):
     prefix = ('rc-' if count == 3 else f'rc{count}-') if rc else ''
-    header = ide_header(raw) if rc else b''
+    # Add the boundary probe only to the test copy.
+    probe, _ = assemble(work, shutil.which('z80asm'), 'edge', (SRC/'edge.mac').read_text(), 256)
+    (work/'edge.com').write_bytes(probe)
+    scratch = work/'test.dsk'
+    scratch.write_bytes(raw)
+    subprocess.run(['cpmcp', '-T', 'raw', '-f', 'bettercpm-romwbw', scratch, 'edge.com',
+                    '0:edge.com'], cwd=work, check=True)
+    data = bytearray(scratch.read_bytes())
+    slot = DIRECTORY + 511*32
+    check(data[slot] == 0xe5 and data[-4096:] == b'\xe5'*4096, 'edge probe overlap')
+    data[slot:slot+32] = struct.pack('<B11s4BH14x', 0, b'LAST    DAT', 0, 0, 0, 32, 2047)
+    data[-128:] = b'Z'*128
+    raw = bytes(data)
+    # Slice 4 crosses the 16-bit LBA boundary. Guard both neighbors.
+    index = 4 if rc and count == 7 else 0
+    header = ide_header(raw, index+2 if index else 1) if rc else b''
+    header += b'G'*(SIZE*index)
+    tail = b'T'*SIZE if index else b''
     disk = work/(prefix+'study.img')
-    disk.write_bytes(header+raw)
+    disk.write_bytes(header+raw+tail)
     decoy = work/'decoy.img'
     blank = bytes(len(raw))
     decoy.write_bytes(blank)
@@ -174,8 +236,8 @@ def test(work, host, raw, rc=None, rom=None, count=3):
             contents = disk.read_bytes()
             check(contents[rescue] == ord('R'), 'boot request changed on disk')
             contents = contents[:rescue]+bytes(1)+contents[rescue+1:]
-            damaged = bytearray(header+raw)
-            records = [i for i in range(32768, 32768+61440, 128) if raw[i:i+4] == b'BCST']
+            damaged = bytearray(header+raw+tail)
+            records = [i for i in range(32768, DIRECTORY, 128) if raw[i:i+4] == b'BCST']
             check(len(records) == 1, 'ambiguous startup record')
             damaged[len(header)+records[0]+12] ^= 1
             disk.write_bytes(damaged)
@@ -204,11 +266,11 @@ def test(work, host, raw, rc=None, rom=None, count=3):
                 term.expect('ROM VERIFY: .*PASS')
                 term.expect('ACIA0: .*115200')
                 term.expect(f'RAMDISK={(11-count)*32}KB')
-                term.expect('Disk 2 +IDE0: +Hard Disk +8MB,LBA')
+                term.expect(r'Disk 2 +IDE0: +Hard Disk +[0-9]+MB,LBA')
                 term.expect(r'Boot \[H=Help\]:')
                 time.sleep(0.35)  # ROM flushes input as the menu opens
-                type_line('2')
-            term.expect(f"Booting Disk Unit {unit}, Slice 0")
+                type_line(f'2.{index}' if index else '2')
+            term.expect(f"Booting Disk Unit {unit}, Slice {index}")
             if count < 3:
                 term.expect('Banked needs 3 HBIOS application banks!')
                 check(disk.read_bytes() == header+raw, 'short bank boot wrote to disk')
@@ -275,6 +337,7 @@ def test(work, host, raw, rc=None, rom=None, count=3):
             term.expect(PROMPT, 12)
             passed.append([cycle, 'stat mem /pause', 'bank counts, paging and maximum COM'])
             if cycle == 1:
+                send('edge', 'Final record passed')
                 send('pip proof.txt=banked.txt[O]', '')
             send('type proof.txt', 'BetterCP/M Banked 1.0.3')
             send('big', '62 KiB COM passed')
@@ -285,15 +348,19 @@ def test(work, host, raw, rc=None, rom=None, count=3):
         if not rc:
             check(decoy.read_bytes() == blank, 'non-boot disk modified')
     check(decoy.read_bytes() == blank, 'recovery changed non-boot disk')
-    check(disk.read_bytes()[:len(header)+32768+61440] == damaged[:len(header)+32768+61440],
+    check(disk.read_bytes()[:len(header)+DIRECTORY] == damaged[:len(header)+DIRECTORY],
           'minimal boot changed damaged system area')
-    check(contents.startswith(header), 'IDE header overwritten')
-    after = contents[len(header):]
-    check(raw[:32768+61440] == after[:32768+61440], 'system tracks changed')
-    check(raw[32768+819200:] == after[32768+819200:], 'write outside A')
-    (work/'after.dsk').write_bytes(after[32768:32768+819200])
+    check(contents.startswith(header), 'IDE header or earlier slice overwritten')
+    after = contents[len(header):len(header)+SIZE]
+    check(contents[len(header)+SIZE:] == tail, 'adjacent slice modified')
+    check(after[-4096:-128] == raw[-4096:-128] and after[-128:] == b'\xa5'*128,
+          'wrong final record or deblocking damage')
+    check(disk.read_bytes() == damaged, 'minimal boot changed media')
+    check(raw[:DIRECTORY] == after[:DIRECTORY], 'system tracks changed')
+    check(len(after) == SIZE, 'slice size changed')
+    (work/'after.dsk').write_bytes(after)
     for f in ('banked.txt', 'proof.txt'):
-        subprocess.run(['cpmcp', '-T', 'raw', '-f', 'a', 'after.dsk', '0:'+f, f], cwd=work, check=True)
+        subprocess.run(['cpmcp', '-T', 'raw', '-f', 'bettercpm-romwbw', 'after.dsk', '0:'+f, f], cwd=work, check=True)
     check((work/'banked.txt').read_bytes() == (work/'proof.txt').read_bytes(), 'PIP mismatch')
     return passed
 
@@ -331,7 +398,8 @@ if __name__ == '__main__':
         checks = test(work, host, raw)
         (args.output/'Banked-HBIOS.img').write_bytes(raw)
         shutil.copy2(SRC/'Run-Banked-HBIOS.command', args.output)
-        record = dict(boot_units=[3, 2, 2], checks=checks, common=report['common'], bound=report['bound'],
+        record = dict(format='wbw_hd512', allocation_bytes=SIZE-DIRECTORY,
+                      boot_units=[3, 2, 2], checks=checks, common=report['common'], bound=report['bound'],
                       free=0xfdf5-report['entry_guard']-32, image=sha256(raw).hexdigest(),
                       rom=digest(host/'emu_avw.rom'), simulator=digest(host/'romwbw_emu'),
                       big=digest(work/'big.com'))
@@ -340,6 +408,7 @@ if __name__ == '__main__':
             rc_checks = test(work, host, raw, rc, rom)
             check(rc_checks == checks, 'RC2014 qualification differs')
             ide = ide_header(raw)+raw
+            reject_media(work, rc, rom, ide)
             (args.output/'Banked-RC2014.ide').write_bytes(ide)
             shutil.copy2(SRC/'Run-Banked-RC2014.command', args.output)
             record['rc2014'] = dict(boot_units=[2, 2, 2], rom=digest(rom), simulator=digest(rc),
@@ -356,7 +425,7 @@ if __name__ == '__main__':
                     check([c[:2] for c in trial] == ([c[:2] for c in checks] if count >= 3 else []),
                           'unexpected alternate firmware checks')
                     profiles[str(count)] = dict(rom=digest(alt), first_bank=0x8c-count,
-                                                refused=count < 3, checks=len(trial))
+                                                boot_slice=4 if count == 7 else 0, refused=count < 3, checks=len(trial))
                     print('RC2014 PASS', count, 'application banks', flush=True)
                 record['rc2014']['alternate_profiles'] = profiles
         (args.output/'result.json').write_text(json.dumps(record, indent=2)+'\n')

@@ -1,4 +1,4 @@
-; System bank only, BASIC profile. One MMI008 volume at LBA 64.
+; System bank only, BASIC profile. Classic hd512 boot slice.
         ASEG
         ORG 07800H
         JP TX
@@ -9,6 +9,7 @@
 UNIT:   DB 0                    ; boot passes the disk unit at 780Fh
 VECTOR: DW 0,0
 RESCUE: DB 0                    ; one-shot request in a disposable image
+BASE:   DW 0,0                  ; boot slice LBA, low word first
 TX:     PUSH AF
         PUSH BC
         PUSH DE
@@ -67,6 +68,8 @@ RECORD: PUSH BC
         RR L
         SRL H
         RR L
+        LD DE,64                ; core starts at slice sector 64
+        ADD HL,DE
         LD DE,07C00H
         XOR A
         CALL DOIO
@@ -88,37 +91,34 @@ SHIFT:  ADD HL,HL
 DONE:   POP DE
         POP BC
         RET
-; A=direction, HL=buffer, DE=track and sector index (zero based).
+; A=direction, HL=buffer, DE=slice-relative 512-byte LBA.
 SECTOR: PUSH BC
         PUSH DE
         PUSH HL
-        PUSH AF
         EX DE,HL
-        LD C,L
-        LD L,H
-        LD H,0
-        ADD HL,HL
-        LD B,H
-        LD A,L
-        ADD HL,HL
-        ADD HL,HL
-        ADD A,C
-        LD C,A
-        JR NC,NOCARRY
-        INC B
-NOCARRY: ADD HL,BC
-        POP AF
-        CALL DOIO
-        POP HL
+        OR A
+        JR Z,ALLOW
+        ; Direct BIOS writes must never replace the reserved tracks.
+        INC H
+        DEC H
+        JR NZ,ALLOW
+        LD A,1
+        OR A
+        JR FINISH
+ALLOW:  CALL DOIO
+FINISH: POP HL
         POP DE
         POP BC
         RET
 DOIO:   LD (BUFFER),DE
         ADD A,013H
         LD (CMD),A
-        LD DE,64
+        LD DE,(BASE)
         ADD HL,DE
-        LD DE,08000H
+        LD DE,(BASE+2)
+        JR NC,SEEK
+        INC DE
+SEEK:   SET 7,D
         LD A,(UNIT)
         LD C,A
         LD B,012H
