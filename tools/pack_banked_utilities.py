@@ -56,6 +56,13 @@ def populate(tree, kit, standard, work):
     if shipped != routed | NATIVE | {'link','sysgen'}:
         raise ValueError('review changed inventory '+str(shipped ^ (routed | NATIVE | {'link','sysgen'})))
     write(kit/'Utility-inventory.json', {f.name:digest(f) for f in files.iterdir()})
+    # Use the actual released SUBMIT. Only the destination of $$$.SUB
+    # changes. The Banked CCP polls B, leaving A for the boot store.
+    submit = (files/'submit.com').read_bytes()
+    fcb = b'\x01$$$     SUB'
+    if submit.count(fcb)!=1:
+        raise ValueError('Standard SUBMIT output FCB drift')
+    (work/'submit.com').write_bytes(submit.replace(fcb,b'\x02'+fcb[1:]))
     boot = work/'startup.sub'
     boot.write_bytes(b'B0:PATH B0: E0: F0: G0:\r\nB0:INFO\r\n'.ljust(128,b'\x1a'))
     for src in sorted((tree/'factory').glob('*/*/*')):
@@ -65,7 +72,10 @@ def populate(tree, kit, standard, work):
         disk = dest/'driveb.dsk'
         cpm('cpmcp', disk, '31:stat.com', work/'stat.com')
         cpm('cpmrm', disk, '31:startup.sub')
-        cpm('cpmcp', disk, boot, '31:')
+        cpm('cpmcp', disk, boot, files/'disk.fdb', files/'fdbview.ovl', '31:')
+        for command in ('submit.com','xsub.com'):
+            cpm('cpmrm',disk,'0:'+command)
+        cpm('cpmcp',disk,work/'submit.com',files/'xsub.com','0:')
         cpm('cpmcp', disk, work/'stat.com', files/'link.com', files/'linkcopy.txt','0:')
         for drive, names in LAYOUT.items():
             items = []
@@ -121,7 +131,7 @@ def package(downloads, kit, work, *, stage=False):
     meta = json.loads((kit/'RELEASE.json').read_text())
     meta['base_revision'] = meta.pop('revision')
     meta.pop('qualified_guest')
-    meta.update(product='BetterCP/M Banked 1.0.2', status='unqualified' if stage else 'candidate', inputs=INPUTS)
+    meta.update(product='BetterCP/M Banked 1.0.2', candidate='RC2', status='unqualified' if stage else 'candidate', inputs=INPUTS)
     write(kit/'RELEASE.json', meta)
     (kit/'Start.command').chmod(0o755)
     (kit/'SHA256SUMS').write_text(''.join(f'{digest(f)}  {f.relative_to(kit)}\n'

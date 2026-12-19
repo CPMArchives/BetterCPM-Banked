@@ -9,7 +9,7 @@ from check_banked_calls import check
 
 OPTIONS = ('/help','/h','/ver','/ver /help /bogus')
 TRANSIENT = {'copy','dir','era','ren','type'}
-NATIVE_UI = {'config','rsx','ver','dup','cpx','mount','admtst','ansitst','vt52tst'}
+NATIVE_UI = {'config','rsx','ver','dup','cpx','mount'}
 PROFILE = NATIVE_UI | {'stat','time'}
 
 

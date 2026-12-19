@@ -12,7 +12,11 @@ SCREENS_BANKED = {
         ('LIST', 'Show fixed CCP and available TPA.'),
         ('', 'LOAD and UNLOAD are unavailable.')]),
     'CONFIG': ('System Configuration', 'CONFIG [options]', [
+        ('', 'No options opens the configuration menu.'),
         ('/SHOW', 'Show active drives and image sizes.'),
+        ('/STARTUP="text"', 'Set pending cold-boot command.'),
+        ('/DEFAULT', 'Restore pending B0:INFO command.'),
+        ('/IOBYTE=n', 'Save list route (1, 65 or 193).'),
         ('/MEDIA', 'List installed media selectors.'),
         ('/SAVE assignments', 'Save a drive map for next cold boot.'),
         ('/PROMPT [template]', 'Save or reset the prompt template.')]),
@@ -20,7 +24,8 @@ SCREENS_BANKED = {
         ('/L /LIST', 'Show backing images. Default is all.'),
         ('d: or [B,C,D]:', 'Select one or more drives.'),
         ('', 'No live replacement. See CONFIG /SHOW.')]),
-    'DUP': ('Disk Utilities', 'DUP operation', [
+    'DUP': ('Disk Utilities', 'DUP [operation]', [
+        ('', 'No operation opens the interactive menu.'),
         ('/CHECK d:', 'Read-check a logical volume.'),
         ('/COPY s: d:', 'Overwrite and verify a matching volume.'),
         ('/FORMAT d:', 'Erase the volume, including boot tracks.'),
@@ -29,9 +34,6 @@ SCREENS_BANKED = {
         ('/V', 'Show subsystem versions and TPA.'),
         ('/BANNER', 'Display the Banked startup banner.')]),
 }
-for name, title in [('ADMTST','ADM-3A'), ('VT52TST','VT52'), ('ANSITST','ANSI')]:
-    SCREENS_BANKED[name] = (title+' Console Test',name,[('', 'Run on a compatible terminal.')])
-
 def frontend(root, cmd, program):
     # This runs only in the private Banked build tree.
     SCREENS[cmd] = SCREENS_BANKED[cmd]
@@ -56,6 +58,15 @@ BKMAIN:
 """
     if cmd in ('RSX','CPX','MOUNT','DUP','VER'):
         prefix += (root/'src/banked/cli-spaces.inc').read_text()
+    if cmd in ('RSX','CPX'):
+        prefix += """        LD A,(80H)
+        OR A
+        JR NZ,BKARGS
+        LD DE,UH_TEXT
+        LD C,9
+        JP 5
+BKARGS:
+"""
     marker = '        ORG 0100H\n'
     if program.count(marker)!=1:
         raise ValueError(cmd+' entry point changed')

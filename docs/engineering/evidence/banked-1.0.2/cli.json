@@ -1,7 +1,7 @@
 {
   "utilities": {
-    "admtst": "Banked profile",
-    "ansitst": "Banked profile",
+    "admtst": "identical",
+    "ansitst": "identical",
     "bye": "identical",
     "compare": "identical",
     "config": "Banked profile",
@@ -44,7 +44,7 @@
     "unlzh": "identical",
     "usq": "identical",
     "ver": "Banked profile",
-    "vt52tst": "Banked profile",
+    "vt52tst": "identical",
     "w": "identical",
     "xsub": "identical",
     "zsm4": "identical"
@@ -84,6 +84,6 @@
   "query_digests": {
     "standard": "30394bc567688ac68d4ccf7bcab061107a2a3d25708ec342461f6bf03e15b2f7",
     "previous": "add1771350d0a3dbc21204e5ba9dbaedcb77fee17d865e12ca996840da496718",
-    "candidate": "55ad500d3585a1874505edd62c2e8bf606b511d33eb24e20d73a4f37a259911f"
+    "candidate": "c1e13ed1b85814217ef85a4c956cd7290cc2023357278971d7933d925d618e52"
   }
 }

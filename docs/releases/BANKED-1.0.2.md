@@ -1,4 +1,4 @@
-# BetterCP/M Banked 1.0.2
+# BetterCP/M Banked 1.0.2 RC2
 
 This qualification candidate targets macOS with the included patched cpmsim. Use fresh disks and an 80 × 24 ANSI terminal. Install Python 3 and the Apple Command Line Tools. Extract the entire kit to a writable directory, open Terminal there and run
 
@@ -12,6 +12,14 @@ Press Return to boot. The default profile is basic/abi2/8000. For another profil
 At B31 try `RSX LIST`, `CPX LIST`, `VER /HELP`, `VER /V`, `:VER /BANNER` and `MOUNT /LIST [A,P]:`. The command tests and comparison with Standard 1.4.1 are in source/docs/engineering/BANKED-1.0.2-AUDIT.md.
 
 RSX LOAD accepts an optional drive and .RSX suffix in the current user area. RSX UNLOAD takes the provider ID shown by LIST. The SDK example is COUNTER.RSX with provider ID TICK. Existing /L, /U and package replacement syntax still work. Use only Banked packages.
+
+## Using the Standard menus on Banked
+
+Run CONFIG without arguments. A stages a startup command and B selects the list device. S saves pending changes to B31:STARTUP.SUB after confirmation. CONFIG preserves the factory PATH line and declines scripts outside the supported one-record layout. Back up a customized script before editing it. /STARTUP="G0:VER" and /DEFAULT enter the startup editor with a pending command. Press Return, then Ctrl-C to return to the menu and select S. /IOBYTE=65 (CRT), 1 (SER) or 193 (NUL) saves the list route directly. These changes take effect through startup on the next cold boot. Minimal recovery skips startup.
+
+C and D show the current bindings and available formats. E transfers to the Standard FDB workbench. Enter Q and Return to exit to the CCP. The factory catalogue and overlay are also available in B31. The editor cannot install arbitrary geometry in the Banked BIOS. F saves a prompt template. With no pending startup edits, S accepts a drive map such as C=14 O=2. /SHOW keeps the drive listing available to scripts.
+
+DUP opens Standard's format, copy and check menu. Select C followed by H to check the work disk. Use Ctrl-C at the main menu to exit. Treat format and copy as destructive.
 
 ## If startup fails
 
@@ -73,7 +81,7 @@ The Standard 1.4.1 manuals in Documentation/Standard-1.4.1 are reference materia
 * STAT MEM accounts for three private banks and one shared region. 8000h gives 128 KiB physical RAM and C000h gives 160 KiB. Both have a 62 KiB TPA. STAT LOG displays startup checks. STAT P: DSK: reports filesystem geometry. CONFIG /SHOW includes reserved tracks in image sizes. CONFIG /MEDIA retains format@unit selectors. CONFIG /SAVE validates a complete assignment for cold boot. Back up before editing. B stays on 1. P and A normally share drivep.dsk. Physical drivea.dsk contains the system.
 * MOUNT, MOUNT /L and MOUNT /LIST list assignments. Live replacement and eject are disabled to protect the boot image and shared slices. Inspect the catalogue with FDB G:DISK.FDB and leave with Q. Keep active-drive changes in CONFIG. The FDB editor and hardware-specific workflows have not been qualified here.
 * DUP /CHECK D: reads a volume. DUP /COPY H: I: replaces the entire matching I volume and reads it back. DUP /FORMAT I: fills all tracks with E5. These include reserved tracks. Check the destination before answering uppercase Y. A failed write can leave partial data. B is protected. Use factory formats only.
-* TIME reads the simulator host clock in factory BCD mode. /PROVIDER identifies it. /SET is unavailable. TED uses direct ANSI output. At TED> type S for screen mode. Ctrl-K X saves and exits. Ctrl-K Q quits with a safeguard. Use BASIC with the matching external emulation for ADMTST and VT52TST. Use ANSITST for ANSI. The last line may scroll as the prompt returns. TED requires an ANSI-capable host even with BASIC. These checks do not certify TCAP or a terminal personality.
+* TIME reads the simulator host clock in factory BCD mode. /PROVIDER identifies it. /SET is unavailable. TED uses direct ANSI output. At TED> type S for screen mode. Ctrl-K X saves and exits. Ctrl-K Q quits with a safeguard. Use BASIC with the matching external emulation for ADMTST and VT52TST. Use ANSITST for ANSI. The Standard exercise pages pause for input. ADMTST also asks for A:[] without Return. The RSX 1 parser reset, cursor query and VT52 identification services are unavailable. TED requires an ANSI-capable host even with BASIC. These checks do not certify TCAP or a terminal personality.
 * RSX LIST or RSX /L lists Banked providers. Use Banked RSX 2 packages only. XSUB uses Banked batch input. Standard CPX LOAD/UNLOAD, RCP.CPX, BATCHIO.RSX and RSX 1 drivers are incompatible with this fixed CCP profile. CPX LIST reports the fixed profile and TPA. Use the offline procedure below for SYSGEN. No Standard boot tracks or runtime modules should be installed.
 * See source/docs/releases/BANKED-1.0-RELEASE-NOTES.md for inherited BIOS hook, disk-table and reset differences. The storage and compatibility qualifications for 1.0 do not constitute a full regression of this build.
 

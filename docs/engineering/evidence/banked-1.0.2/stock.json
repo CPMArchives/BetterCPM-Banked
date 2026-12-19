@@ -1,0 +1,817 @@
+{
+  "admtst": {
+    "returned": true,
+    "output": "No MCON provider loaded. Load ADM3A.RSX and its screen backend.",
+    "truncated": false
+  },
+  "admtst /help": {
+    "returned": true,
+    "output": "ADMTST 1.0 (008-dev)\n  - - -\n | ADM-3A Console Test\n |\n |   Usage: ADMTST\n\n   Options:\n     /H /HELP       Display this help.\n     /VER           Display utility identification.\nFor detailed help, see HELP ADMTST",
+    "truncated": false
+  },
+  "admtst /ver": {
+    "returned": true,
+    "output": "ADMTST 1.0 (008-dev)\n  - - -\n | BetterCP/M Utilities\n | ADM-3A Terminal Test",
+    "truncated": false
+  },
+  "ansitst": {
+    "returned": true,
+    "output": "No MCON provider loaded. Load ANSI.RSX.",
+    "truncated": false
+  },
+  "ansitst /help": {
+    "returned": true,
+    "output": "ANSITST 1.0 (007-dev)\n  - - -\n | ANSI Console Test\n |\n |   Usage: ANSITST\n\n   Options:\n     /H /HELP       Display this help.\n     /VER           Display utility identification.\nFor detailed help, see HELP ANSITST",
+    "truncated": false
+  },
+  "ansitst /ver": {
+    "returned": true,
+    "output": "ANSITST 1.0 (007-dev)\n  - - -\n | BetterCP/M Utilities\n | ANSI Terminal Test",
+    "truncated": false
+  },
+  "bye": {
+    "returned": false,
+    "output": "Exit cpmsim? (Y/N) [N]:",
+    "truncated": false
+  },
+  "bye /help": {
+    "returned": true,
+    "output": "BYE 1.0 (005-dev)\n  - - -\n | Exit the cpmsim emulator\n |\n |   Usage: BYE [options]\n\n   Options:\n     /Y          Exit without confirmation.\n\n     /H /HELP    Display this help.\n     /VER        Display utility identification.\nFor detailed help, see HELP BYE",
+    "truncated": false
+  },
+  "bye /ver": {
+    "returned": true,
+    "output": "BYE 1.0 (005-dev)\n  - - -\n | BetterCP/M Utilities\n | cpmsim Emulator Exit",
+    "truncated": false
+  },
+  "compare": {
+    "returned": true,
+    "output": "COMPARE: Exactly two file operands required",
+    "truncated": false
+  },
+  "compare /help": {
+    "returned": true,
+    "output": "COMPARE 1.0 (005-dev)\n  - - -\n | Binary File Comparison\n |\n |   Usage: COMPARE [options] file1 file2 [options]\n\n   Options:\n     /LIST         List differences (default).\n     /SIDE         Show bytes side by side.\n     /SUM /SUMMARY Show totals only.\n     /COUNT=n      Limit listed differences (decimal 1..65535).\n     /ALL          List every difference.\n     /FROM=hex[H]  Set both starting offsets.\n     /FROM2=hex[H] Set file 2 starting offset.\n     /LEN=hex[H]   Limit comparison positions.\n     /P            Pause detailed output.\n     /40           Narrow /SIDE display.\n\n     /H /HELP     ",
+    "truncated": true
+  },
+  "compare /ver": {
+    "returned": true,
+    "output": "COMPARE 1.0 (005-dev)\n  - - -\n | BetterCP/M Utilities\n | Binary File Comparison",
+    "truncated": false
+  },
+  "config": {
+    "returned": true,
+    "output": "Requires matching BetterCP/M private build.",
+    "truncated": false
+  },
+  "config /help": {
+    "returned": true,
+    "output": "CONFIG 1.0 (021-dev)\n  - - -\n | BetterCP/M Utilities\n | System Configuration\n |\n |   Usage: CONFIG [options]\n\n   Options:\n     /SHOW                 Show active and startup settings.\n     /STARTUP=\"text\"       Set pending cold-boot command.\n     /DEFAULT              Reset pending startup command.\n     /IOBYTE=n             Save boot routes; live unchanged.\n     /PHYSICAL=n fields    Set physical profile (0-3).\n     /LOGICAL=d /PHYSICAL=n /FORMAT=\"name\"   Bind drive B-D.\n     /LOGICAL=d /UNBIND     Remove binding (B-D).\n     /EDIT=d fields        Edit disk definition (B-D).\n     Physical: /TYP",
+    "truncated": true
+  },
+  "config /ver": {
+    "returned": true,
+    "output": "CONFIG 1.0 (021-dev)\n  - - -\n | BetterCP/M Utilities\n | System Configuration",
+    "truncated": false
+  },
+  "copy": {
+    "returned": true,
+    "output": "COPY source destination OR destination=source [/O|/S] [/B] [/V]",
+    "truncated": false
+  },
+  "copy /help": {
+    "returned": true,
+    "output": "COPY 1.0 (015-dev)\n  - - -\n | BetterCP/M Utilities\n | File Copying\n |\n |   Usage: COPY source destination [options]\n |          COPY destination=source [options]\n\n   Options:\n     /O       Overwrite writable destination files.\n     /S       Skip existing writable files (excludes /O).\n     /B       Batch mode; collisions need /O or /S.\n     /V       Verify copied data by reading it back.\n     /BACKUP  Clear source archive flag after backup.\n\n     /H /HELP Display this help.\n     /VER     Display utility identification.\nFor detailed help, see HELP COPY",
+    "truncated": false
+  },
+  "copy /ver": {
+    "returned": true,
+    "output": "COPY 1.0 (015-dev)\n  - - -\n | BetterCP/M Utilities\n | File Copying",
+    "truncated": false
+  },
+  "cpx": {
+    "returned": true,
+    "output": "CPX: Invalid usage.\nCPX 1.0 (008-dev)\n  - - -\n | Command Processor Extension Management\n |\n |   Usage: CPX LIST | LOAD name[.CPX] | UNLOAD name[.CPX]\n\n   Options:\n     /H /HELP       Display this help.\n     /VER           Display utility identification.\nFor detailed help, see HELP CPX",
+    "truncated": false
+  },
+  "cpx /help": {
+    "returned": true,
+    "output": "CPX 1.0 (008-dev)\n  - - -\n | Command Processor Extension Management\n |\n |   Usage: CPX LIST | LOAD name[.CPX] | UNLOAD name[.CPX]\n\n   Options:\n     /H /HELP       Display this help.\n     /VER           Display utility identification.\nFor detailed help, see HELP CPX",
+    "truncated": false
+  },
+  "cpx /ver": {
+    "returned": true,
+    "output": "CPX 1.0 (008-dev)\n  - - -\n | BetterCP/M Utilities\n | Command Processor Extension Management",
+    "truncated": false
+  },
+  "cr": {
+    "returned": true,
+    "output": "Usage: CR [drive:]file [destination-drive:]\nUse CR /HELP for help.",
+    "truncated": false
+  },
+  "cr /help": {
+    "returned": true,
+    "output": "CR 1.0 (007-dev)\n  - - -\n | CRUNCH compression\n |\n |   Usage: CR [drive:]file [destination-drive:]\n\n   Options:\n     /H /HELP    Display this help.\n     /VER        Display utility identification.\nFor detailed help, see HELP CR",
+    "truncated": false
+  },
+  "cr /ver": {
+    "returned": true,
+    "output": "CR 1.0 (007-dev)\n  - - -\n | BetterCP/M Utilities\n | CRUNCH File Compression",
+    "truncated": false
+  },
+  "crcksum": {
+    "returned": true,
+    "output": "B31:\n; BetterCP/M CRC list\nNAME     EXT  RECS  CRCK  CRCK5  CHEK  CRC32     SUM8  SUM16  KERM6  KERM12\n-------- ---  ----  ----  -----  ----  --------  ----  -----  -----  ------\nASK      SUB     1  EFF1   6CFB  9389  06988847    B8   0BB8     3A     BB8\nDISK     FDB    66  C80A   1919  09FC  8F045D33    46   3F46     07     F46\nFDBVIEW  OVL    37  F743   BCB3  CAEE  29C69CCA    C4   7BC4     07     BC4\nSTARTUP  SUB     1  C3AE   49DA  4155  3E8ECC21    A7   10A7     29     0A7\nSTAT     COM    81  CA27   12B8  20C8  7E52EB7A    E7   36E7     2A     6E7\n5 files calculated.",
+    "truncated": false
+  },
+  "crcksum /help": {
+    "returned": true,
+    "output": "CRCKSUM 1.0 (011-dev)\n  - - -\n | File Integrity Checking\n |\n |   Usage: CRCKSUM [options] [filespec ...] [options]\n\n   Options:\n     /CRCK       Historical CRCK.\n     /CRCK5      Corrected CRCK.\n     /CHEK       CHEK (CRC-16/XMODEM).\n     /CRC32      CRC-32/ISO-HDLC.\n     /SUM8 /SUM16  8-bit / 16-bit byte sums.\n     /KERM6 /KERM12  Kermit 6-bit / 12-bit checksums.\n     /FILE=name  Write a master list.\n     /LOCAL=name Write a list in each target DU.\n     /LEGACY     Use historical CRCKLIST format; force CRCK.\n     /CHECK[=name] Verify against a list in each target DU.\n     /40         Grouped ",
+    "truncated": true
+  },
+  "crcksum /ver": {
+    "returned": true,
+    "output": "CRCKSUM 1.0 (011-dev)\n  - - -\n | BetterCP/M Utilities\n | File Integrity Checking",
+    "truncated": false
+  },
+  "dasm": {
+    "returned": false,
+    "output": "DASM 1.0 (005-dev)\n  - - -\n | BetterCP/M Utilities\n | Z80 Disassembler\n\nRichard Conn DASM engine, upstream version 1.5\nDASM for ZILOG-Standard Mnemonics\n        Derived from ZZSOURCE/RESOURCE\n\nType H for Help, ? for Stats\n*",
+    "truncated": false
+  },
+  "dasm /help": {
+    "returned": true,
+    "output": "DASM 1.0 (005-dev)\n  - - -\n | Disassembler\n |\n |   Usage: DASM [file]\n\n   Options:\n     /H /HELP       Display this help.\n     /VER           Display utility identification.\nFor detailed help, see HELP DASM",
+    "truncated": false
+  },
+  "dasm /ver": {
+    "returned": true,
+    "output": "DASM 1.0 (005-dev)\n  - - -\n | BetterCP/M Utilities\n | Z80 Disassembler",
+    "truncated": false
+  },
+  "ddt": {
+    "returned": false,
+    "output": "DDT 1.0 (005-dev)\n  - - -\n | BetterCP/M Utilities\n | Dynamic Debugging Tool\n\n-_                       \b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b",
+    "truncated": false
+  },
+  "ddt /help": {
+    "returned": true,
+    "output": "DDT 1.0 (005-dev)\n  - - -\n | Debugger\n |\n |   Usage: DDT [file]\n\n   Options:\n     /H /HELP       Display this help.\n     /VER           Display utility identification.\nFor detailed help, see HELP DDT",
+    "truncated": false
+  },
+  "ddt /ver": {
+    "returned": true,
+    "output": "DDT 1.0 (005-dev)\n  - - -\n | BetterCP/M Utilities\n | Dynamic Debugging Tool",
+    "truncated": false
+  },
+  "dir": {
+    "returned": true,
+    "output": "B31:\nASK      SUB   2K : DISK     FDB  10K : FDBVIEW  OVL   6K : STARTUP  SUB   2K\nSTAT     COM  12K\n---- 5 FILES, 32K TOTAL, 78K FREE ----",
+    "truncated": false
+  },
+  "dir /help": {
+    "returned": true,
+    "output": "DIR 1.0 (018-dev)\n  - - -\n | Directory Listing\n |\n |   Usage: DIR [filespec] [options]\n\n   Options:\n     /WHEREIS             Locate names across drives/users.\n     /A                   Display attributes.\n     /P                   Page output.\n     /Z /Z=K              Show allocated KiB.\n     /Z=S /Z=E            Show records / directory entries.\n     /C=1|2|4             Select display columns.\n     /S=N|T|Z|U           Sort by name/type/size/directory order.\n\n     /H /HELP       Display this help.\n     /VER           Display utility identification.\nFor detailed help, see HELP DIR",
+    "truncated": false
+  },
+  "dir /ver": {
+    "returned": true,
+    "output": "DIR 1.0 (018-dev)\n  - - -\n | BetterCP/M Utilities\n | Directory Listing",
+    "truncated": false
+  },
+  "dlink": {
+    "returned": true,
+    "output": "Usage: DLINK [DU:]base [[DU:]module[.REL] ...]\nNew COM/SYM/LOG only; modules must use the output user.",
+    "truncated": false
+  },
+  "dlink /help": {
+    "returned": true,
+    "output": "DLINK 1.0 (003-dev)\n  - - -\n | Checked LINK Launcher\n |\n |   Usage: DLINK [LINK command tail]\n\n   Options:\n     /H /HELP       Display this help.\n     /VER           Display utility identification.\nFor detailed help, see HELP DLINK",
+    "truncated": false
+  },
+  "dlink /ver": {
+    "returned": true,
+    "output": "DLINK 1.0 (003-dev)\n  - - -\n | BetterCP/M Utilities\n | Checked LINK Report Capture",
+    "truncated": false
+  },
+  "dsym": {
+    "returned": true,
+    "output": "Usage: DSYM [DU:]file.LOG [destination-DU:]\nComplete DLINK report only; output is file.DSY.\nAt most 255 names, 12 characters; existing output is refused.",
+    "truncated": false
+  },
+  "dsym /help": {
+    "returned": true,
+    "output": "DSYM 1.0 (004-dev)\n  - - -\n | Verified LINK Symbol Conversion\n |\n |   Usage: DSYM [DU:]file.LOG [destination-DU:]\n\n   Options:\n     /H /HELP       Display this help.\n     /VER           Display utility identification.\nFor detailed help, see HELP DSYM",
+    "truncated": false
+  },
+  "dsym /ver": {
+    "returned": true,
+    "output": "DSYM 1.0 (004-dev)\n  - - -\n | BetterCP/M Utilities\n | Verified LINK Symbol Conversion",
+    "truncated": false
+  },
+  "dump": {
+    "returned": true,
+    "output": "DUMP: Invalid option or operand:",
+    "truncated": false
+  },
+  "dump /help": {
+    "returned": true,
+    "output": "DUMP 1.0 (008)\n  - - -\n | Hexadecimal File Display\n |\n |   Usage: DUMP [options] file [options]\n\n   Options:\n     /P                   Use the paged viewer.\n     /40                  Show eight bytes per row.\n     /FROM=hex[H]         Start at this file byte offset.\n     /LEN=hex[H]          Limit displayed bytes.\n     /BARE                Use the original CP/M display.\n\n     /H /HELP       Display this help.\n     /VER           Display utility identification.\nFor detailed help, see HELP DUMP",
+    "truncated": false
+  },
+  "dump /ver": {
+    "returned": true,
+    "output": "DUMP 1.0 (008)\n  - - -\n | BetterCP/M Utilities\n | Hexadecimal File Display",
+    "truncated": false
+  },
+  "dup": {
+    "returned": false,
+    "output": "Requires BetterCP/M disk BIOS ABI 5 (four drives).\n\nPush ENTER for menu.",
+    "truncated": false
+  },
+  "dup /help": {
+    "returned": true,
+    "output": "DUP 1.0 (011-dev)\n  - - -\n | Disk Utilities\n |\n |   Usage: DUP [operation]\n\n   Options:\n     /FORMAT d:           Format a physical drive.\n     /COPY s: d:          Copy a physical disk.\n     /CHECK d:            Read-check a physical disk.\n                          No operation opens the interactive menu.\n\n     /H /HELP       Display this help.\n     /VER           Display utility identification.\nFor detailed help, see HELP DUP",
+    "truncated": false
+  },
+  "dup /ver": {
+    "returned": true,
+    "output": "DUP 1.0 (011-dev)\n  - - -\n | BetterCP/M Utilities\n | Disk Duplication",
+    "truncated": false
+  },
+  "ed": {
+    "returned": true,
+    "output": "Invalid filespec.",
+    "truncated": false
+  },
+  "ed /help": {
+    "returned": true,
+    "output": "ED 1.0 (006-dev)\n  - - -\n | Text Editor\n |\n |   Usage: ED [drive:]filename.typ\n\n   Options:\n     /H /HELP       Display this help.\n     /VER           Display utility identification.\nFor detailed help, see HELP ED",
+    "truncated": false
+  },
+  "ed /ver": {
+    "returned": true,
+    "output": "ED 1.0 (006-dev)\n  - - -\n | BetterCP/M Utilities\n | Line Text Editor",
+    "truncated": false
+  },
+  "era": {
+    "returned": true,
+    "output": "NO FILE",
+    "truncated": false
+  },
+  "era /help": {
+    "returned": true,
+    "output": "ERA 1.0 (008-dev)\n  - - -\n | File Erasure\n |\n |   Usage: ERA filespec [options]\n\n   Options:\n     /Y                   Approve ordinary confirmations.\n     /Q                   Suppress routine output.\n     /C                   Confirm each file.\n     /R                   Allow selected read-only files.\n     /D                   Destructively erase selected files.\n\n     /H /HELP       Display this help.\n     /VER           Display utility identification.\nFor detailed help, see HELP ERA",
+    "truncated": false
+  },
+  "era /ver": {
+    "returned": true,
+    "output": "ERA 1.0 (008-dev)\n  - - -\n | BetterCP/M Utilities\n | File Deletion",
+    "truncated": false
+  },
+  "fdb": {
+    "returned": false,
+    "output": "FDB 1.01 (003-dev)\n\nWorking catalogue: B31:DISK.FDB   Entries: 108   Unmodified\n\n[ F ] Open a catalogue from disk\n[ N ] New empty working catalogue\n\n[ L ] List or find formats\n[ D ] Display format details\n[ P ] Compare two formats\n\n[ A ] Edit the format of an active logical drive\n[ B ] Load a catalogue entry into the editor\n[ C ] Create a new format\n[ E ] Resume the working format editor\n\n[ I ] Import into the working catalogue (.FDB or .FDF)\n[ O ] Export from the working catalogue (.FDB or .FDF)\n[ S ] Save catalogue or apply working format to a drive\n\nSelect [ F, N, L, D, P, A-C, E, I, O, S o",
+    "truncated": true
+  },
+  "fdb /help": {
+    "returned": true,
+    "output": "FDB 1.01 (003-dev)\n  - - -\n | Disk Format Catalogue Workbench\n |\n |   Usage: FDB [source [destination]]\n\n   Forms:\n     FDB                   Open DISK.FDB in the workbench.\n     FDB file.FDB          Open a named catalogue in the workbench.\n     FDB in.FDB out.FDF    Export a catalogue as FDF text.\n     FDB in.FDF out.FDB    Compile FDF text to a catalogue.\n\n   Options:\n     /H /HELP    Display this help.\n     /VER        Display utility identification.\nFor detailed help, see HELP FDB",
+    "truncated": false
+  },
+  "fdb /ver": {
+    "returned": true,
+    "output": "FDB 1.01 (003-dev)\n  - - -\n | BetterCP/M Utilities\n | Disk Format Catalogue Workbench",
+    "truncated": false
+  },
+  "help": {
+    "returned": true,
+    "output": "No help archive was found.",
+    "truncated": false
+  },
+  "help /help": {
+    "returned": true,
+    "output": "HELP 1.0 (002-dev)\n  - - -\n | Topic Help Reader\n |\n |   Usage: HELP [topic [section]] [options]\n\n   Options:\n     /S= /SOURCE=   Read an exact help file or archive.\n     /R /REPORT     Report where a topic was found.\n\n     /H /HELP       Display this help.\n     /VER           Display utility identification.\nFor detailed help, see HELP HELP",
+    "truncated": false
+  },
+  "help /ver": {
+    "returned": true,
+    "output": "HELP 1.0 (002-dev)\n  - - -\n | BetterCP/M Utilities\n | Topic Help Reader",
+    "truncated": false
+  },
+  "link": {
+    "returned": true,
+    "output": "LINK 1.3 \n?",
+    "truncated": false
+  },
+  "link /help": {
+    "returned": true,
+    "output": "LINK 1.3 \nNO FILE: /HELP.REL",
+    "truncated": false
+  },
+  "link /ver": {
+    "returned": true,
+    "output": "LINK 1.3 \nNO FILE: /VER.REL",
+    "truncated": false
+  },
+  "lzh": {
+    "returned": true,
+    "output": "Usage: LZH [drive:]file [destination-drive:]\nUse LZH /HELP for help.",
+    "truncated": false
+  },
+  "lzh /help": {
+    "returned": true,
+    "output": "LZH 1.0 (007-dev)\n  - - -\n | CrLZH compression\n |\n |   Usage: LZH [drive:]file [destination-drive:]\n\n   Options:\n     /H /HELP    Display this help.\n     /VER        Display utility identification.\nFor detailed help, see HELP LZH",
+    "truncated": false
+  },
+  "lzh /ver": {
+    "returned": true,
+    "output": "LZH 1.0 (007-dev)\n  - - -\n | BetterCP/M Utilities\n | CrLZH File Compression",
+    "truncated": false
+  },
+  "md5sum": {
+    "returned": true,
+    "output": "B31:\n9b7edceae20e1c41b011db944016ba5f *ASK.SUB\na44a11fc339adbae99ff1054fbae3b61 *DISK.FDB\na30a30aa696dc8c3e4ad50dacb9b9aab *FDBVIEW.OVL\nff085915659bb3b9dc105c70b647bb1a *STARTUP.SUB\n874b6e7769a1a35870f6b193d2b376d3 *STAT.COM\n5 files calculated.",
+    "truncated": false
+  },
+  "md5sum /help": {
+    "returned": true,
+    "output": "MD5SUM 1.0 (005-dev)\n  - - -\n | MD5 File Digests\n |\n |   Usage: MD5SUM [options] [filespec ...] [options]\n\n   Options:\n     /FILE=name  Write a master list.\n     /LOCAL=name Write a list in each target DU.\n     /CHECK[=name] Verify a list in each target DU.\n     /40         Narrow screen display.\n\n     /H /HELP    Display this help.\n     /VER        Display utility identification.\nFor detailed help, see HELP MD5SUM",
+    "truncated": false
+  },
+  "md5sum /ver": {
+    "returned": true,
+    "output": "MD5SUM 1.0 (005-dev)\n  - - -\n | BetterCP/M Utilities\n | MD5 File Digests",
+    "truncated": false
+  },
+  "mount": {
+    "returned": true,
+    "output": "A: <test>/disks/drivea.dsk  raw  RW\nB: <test>/disks/driveb.dsk  raw  RW\nC: <test>/disks/drivec.dsk  raw  RW\nD: <test>/disks/drived.dsk  raw  RW\nE: <test>/disks/drivee.dsk  raw  RW\nF: <test>/disks/drivef.dsk  raw  RW\nG: <test>/disks/driveg.dsk  raw  RW\nH: <test>/disks/driveh.dsk  raw  RW\nI: <test>/disks/drivei.dsk  raw  RW\nJ: <test>/disks/drivej.dsk  raw  RW\nK: <test>/disks/drivek.dsk  raw  RW\nL: <test>/disks/drivel.dsk  raw  RW\nM: <test>/disks/drivem.dsk  raw  RW\nN: <test>/disks/driven.dsk  raw  RW\nO: <test>/disks/driveo.dsk  raw  RW\nP: <test>/disks/drivep.dsk  raw  RW",
+    "truncated": false
+  },
+  "mount /help": {
+    "returned": true,
+    "output": "MOUNT 1.0 (003-dev)\n  - - -\n | Disk Image Mounting\n |\n |   Usage: MOUNT X: \"host image path\"\n |          MOUNT [options] [drive selector]\n\n   Options:\n     /U /UNMOUNT   Unmount the selected drives.\n     /L /LIST      List selected drives; default is all.\n     /H /HELP      Display this help.\n     /VER          Display utility identification.\n\n   A selector is X: or a list such as [B,C,D]:.\n   Unmounting requires an explicit selector.\n   Bare MOUNT lists all supported drives.\n   Paths preserve case; quote paths containing spaces.\n   Relative paths use the emulator working directory.\n   Changin",
+    "truncated": true
+  },
+  "mount /ver": {
+    "returned": true,
+    "output": "MOUNT 1.0 (003-dev)\n  - - -\n | BetterCP/M Utilities\n | Disk Image Mounting",
+    "truncated": false
+  },
+  "ndr": {
+    "returned": true,
+    "output": "NDR.RSX is not loaded. Use RSX LOAD NDR.",
+    "truncated": false
+  },
+  "ndr /help": {
+    "returned": true,
+    "output": "NDR 1.0 (002-dev)\n  - - -\n | Named Directory Management\n |\n |   Usage: NDR [name DU: | operation]\n\n   Options:\n     name DU:             Assign a name (1..8 letters/digits).\n     /DEL name            Delete a name before reassignment.\n     /CLEAR               Discard all live names.\n     /LOAD [DU:]file      Replace names from a saved .NDR set.\n     /SAVE [DU:]file      Save names to a new .NDR file.\n     /DEFAULT [DU:]file.RSXEmbed names for the next provider load.\n                          List names: up to four columns, eight per column.\n\n     /H /HELP       Display this help.\n     /VER   ",
+    "truncated": true
+  },
+  "ndr /ver": {
+    "returned": true,
+    "output": "NDR 1.0 (002-dev)\n  - - -\n | BetterCP/M Utilities\n | Named Directory Management",
+    "truncated": false
+  },
+  "noah": {
+    "returned": true,
+    "output": "NOAH: Invalid or unsupported usage.\nUsage: NOAH [/LIST|/TEST] archives [member]\n       NOAH /EXTRACT archives [destination:pattern]\nUse NOAH /HELP for current scope.",
+    "truncated": false
+  },
+  "noah /help": {
+    "returned": true,
+    "output": "NOAH 1.0 (022)\n  - - -\n | Archive Utility\n |\n |   Usage: NOAH [operation] operands [options]\n\n   Options:\n     /LIST /L           List archive members.\n     /TEST /T           Test member data and integrity.\n     /EXTRACT /X        Extract selected members.\n     /ADD /A            Add files to one archive.\n     /REMOVE            Remove selected members.\n     /COMPACT           Rebuild without deleted data.\n     /SQ /CR /EXPAND    Compress or expand files.\n     /CAPACITY=n        Set LBR directory capacity.\n     /FORMAT=LBR|ARK    Set format for an unknown extension.\n     /Y                 Ap",
+    "truncated": true
+  },
+  "noah /ver": {
+    "returned": true,
+    "output": "NOAH 1.0 (022)\n  - - -\n | BetterCP/M Utilities\n | Archive Utility",
+    "truncated": false
+  },
+  "patch": {
+    "returned": true,
+    "output": "PATCH: Invalid command.\nUsage: PATCH patchfile [/INPUT=file] [/OUTPUT=file] [/VERBOSE]\nUse PATCH /HELP for help.",
+    "truncated": false
+  },
+  "patch /help": {
+    "returned": true,
+    "output": "PATCH 1.0 (003-dev)\n  - - -\n | Verified binary file replacements\n |\n |   Usage: PATCH patchfile [options]\n\n   Options:\n     /INPUT=file  Override original input.\n     /OUTPUT=file Override separate output.\n     /VERBOSE     Show instruction validation details.\n\n     /H /HELP     Display this help.\n     /VER         Display utility identification.\nFor detailed help, see HELP PATCH",
+    "truncated": false
+  },
+  "patch /ver": {
+    "returned": true,
+    "output": "PATCH 1.0 (003-dev)\n  - - -\n | BetterCP/M Utilities\n | Verified Binary Patching",
+    "truncated": false
+  },
+  "path": {
+    "returned": true,
+    "output": "PATH requires a matching BetterCP/M numeric PATH system.",
+    "truncated": false
+  },
+  "path /help": {
+    "returned": true,
+    "output": "PATH 1.0 (006-dev)\n  - - -\n | Numeric Command Search Path\n |\n |   Usage: PATH [location ... | /A location | /D location | /DEFAULT]\n\n   Options:\n     location       Numeric DU or NAME:; current DU is always first.\n     NAME:          Resolve once through the loaded NDR provider.\n     /A /ADD DU     Append one entry to the list.\n     /D /DEL DU     Delete one entry; at least one must remain.\n     /DEFAULT       Restore current DU followed by A0:.\n\n     /H /HELP       Display this help.\n     /VER           Display utility identification.\nFor detailed help, see HELP PATH",
+    "truncated": false
+  },
+  "path /ver": {
+    "returned": true,
+    "output": "PATH 1.0 (006-dev)\n  - - -\n | BetterCP/M Utilities\n | Numeric Command Search Path",
+    "truncated": false
+  },
+  "pip": {
+    "returned": false,
+    "output": "*",
+    "truncated": false
+  },
+  "pip /help": {
+    "returned": true,
+    "output": "PIP 1.0 (033-dev)\n  - - -\n | File and Device Transfer\n |\n |   Usage: PIP [destination=source[,source...]]\n\n   Options:\n                          No operands opens the interactive prompt.\n                          Transfer parameters follow files in brackets.\n                          Sources: B[-]:*.COM or [B0,C[1-3]]:*.COM.\n                          Selectors: one destination DU; at most 64 files.\n                          Duplicate names reject selection before copying.\n\n     /H /HELP       Display this help.\n     /VER           Display utility identification.\nFor detailed help, see HELP PIP",
+    "truncated": false
+  },
+  "pip /ver": {
+    "returned": true,
+    "output": "PIP 1.0 (033-dev)\n  - - -\n | BetterCP/M Utilities\n | File and Device Transfers",
+    "truncated": false
+  },
+  "r": {
+    "returned": true,
+    "output": "R 1.0 (006-dev)\n  - - -\n | Read a host file into CP/M\n |\n |   Usage: R hostfile [[DU:]destfile | DU:] [options]\n\n   Options:\n     /H /HELP   Display this help.\n     /VER       Display utility identification.\n\n   Host names preserve case; quote names containing spaces.\n   Host access is limited to the emulator working directory.\n   Long imports require an explicit CP/M 8.3 filename.\n   One file per command; wildcards are not supported.\n   DU: means drive A-P and optional user 0-15 (e.g. B3:).\n   Omitted destination name retains the source name.\n   Default CP/M location is the current drive and ",
+    "truncated": true
+  },
+  "r /help": {
+    "returned": true,
+    "output": "R 1.0 (006-dev)\n  - - -\n | Read a host file into CP/M\n |\n |   Usage: R hostfile [[DU:]destfile | DU:] [options]\n\n   Options:\n     /H /HELP   Display this help.\n     /VER       Display utility identification.\n\n   Host names preserve case; quote names containing spaces.\n   Host access is limited to the emulator working directory.\n   Long imports require an explicit CP/M 8.3 filename.\n   One file per command; wildcards are not supported.\n   DU: means drive A-P and optional user 0-15 (e.g. B3:).\n   Omitted destination name retains the source name.\n   Default CP/M location is the current drive and ",
+    "truncated": true
+  },
+  "r /ver": {
+    "returned": true,
+    "output": "R 1.0 (006-dev)\n  - - -\n | BetterCP/M Utilities\n | Read a host file into CP/M",
+    "truncated": false
+  },
+  "ren": {
+    "returned": true,
+    "output": "Invalid filespec.",
+    "truncated": false
+  },
+  "ren /help": {
+    "returned": true,
+    "output": "REN 1.0 (012-dev)\n  - - -\n | File Renaming\n |\n |   Usage: REN newname=oldname [options]\n\n   Options:\n     /C                   Confirm each rename.\n     /Y                   Approve ordinary confirmations.\n     /N /DRY              Preview without renaming.\n     /P                   Allow selected protected files.\n     /Q /QQ               Suppress routine / most normal output.\n\n     /H /HELP       Display this help.\n     /VER           Display utility identification.\nFor detailed help, see HELP REN",
+    "truncated": false
+  },
+  "ren /ver": {
+    "returned": true,
+    "output": "REN 1.0 (012-dev)\n  - - -\n | BetterCP/M Utilities\n | File Renaming",
+    "truncated": false
+  },
+  "rsx": {
+    "returned": true,
+    "output": "RSX: Invalid usage.\nRSX 1.0 (010-dev)\n  - - -\n | Resident Extension Management\n |\n |   Usage: RSX LIST | LOAD [DU:]name[.RSX] | UNLOAD name[.RSX]\n\n   Options:\n     /H /HELP       Display this help.\n     /VER           Display utility identification.\nFor detailed help, see HELP RSX",
+    "truncated": false
+  },
+  "rsx /help": {
+    "returned": true,
+    "output": "RSX 1.0 (010-dev)\n  - - -\n | Resident Extension Management\n |\n |   Usage: RSX LIST | LOAD [DU:]name[.RSX] | UNLOAD name[.RSX]\n\n   Options:\n     /H /HELP       Display this help.\n     /VER           Display utility identification.\nFor detailed help, see HELP RSX",
+    "truncated": false
+  },
+  "rsx /ver": {
+    "returned": true,
+    "output": "RSX 1.0 (010-dev)\n  - - -\n | BetterCP/M Utilities\n | Resident Extension Management",
+    "truncated": false
+  },
+  "search": {
+    "returned": true,
+    "output": "SEARCH: Invalid command.\nUsage: SEARCH [options] \"pattern\" filespec [options]\nUse SEARCH /HELP for help.",
+    "truncated": false
+  },
+  "search /help": {
+    "returned": true,
+    "output": "SEARCH 1.0 (003-dev)\n  - - -\n | File Content Search\n |\n |   Usage: SEARCH [options] \"pattern\" filespec [options]\n\n   Options:\n     /NOHEX     Disable HEX interpretation.\n     /NOTEXT    Disable TEXT; require valid HEX.\n     /NOCASE    Ignore ASCII letter case in TEXT.\n     /P         Page results forward.\n\n     /H /HELP   Display this help.\n     /VER       Display utility identification.\nFor detailed help, see HELP SEARCH",
+    "truncated": false
+  },
+  "search /ver": {
+    "returned": true,
+    "output": "SEARCH 1.0 (003-dev)\n  - - -\n | BetterCP/M Utilities\n | File Content Search",
+    "truncated": false
+  },
+  "sq": {
+    "returned": true,
+    "output": "Usage: SQ [drive:]file [destination-drive:]\nUse SQ /HELP for help.",
+    "truncated": false
+  },
+  "sq /help": {
+    "returned": true,
+    "output": "SQ 1.0 (007-dev)\n  - - -\n | Squeeze compression\n |\n |   Usage: SQ [drive:]file [destination-drive:]\n\n   Options:\n     /H /HELP    Display this help.\n     /VER        Display utility identification.\nFor detailed help, see HELP SQ",
+    "truncated": false
+  },
+  "sq /ver": {
+    "returned": true,
+    "output": "SQ 1.0 (007-dev)\n  - - -\n | BetterCP/M Utilities\n | Squeeze File Compression",
+    "truncated": false
+  },
+  "stat": {
+    "returned": true,
+    "output": "Logged-in drives:\n\nB: R/W, Space: 78K\n\nH: R/W, Space: 18K",
+    "truncated": false
+  },
+  "stat /help": {
+    "returned": true,
+    "output": "STAT 1.0 (010-dev)\n  - - -\n | System and File Statistics\n |\n |   Usage: STAT [drive: | filespec | request]\n\n   Options:\n                          No operand: drives logged since warm boot.\n     d:                   Query free space on that drive directly.\n     VAL:                 Show syntax and valid device assignments.\n     DSK:                 Show disk parameters for logged drives.\n     USR:                 Show user areas on the selected drive.\n     DEV:                 Show logical device assignments.\n     d:=R/O               Make a drive temporarily read-only.\n     file attribute     ",
+    "truncated": true
+  },
+  "stat /ver": {
+    "returned": true,
+    "output": "STAT 1.0 (010-dev)\n  - - -\n | BetterCP/M Utilities\n | File, Disk and System Information",
+    "truncated": false
+  },
+  "submit": {
+    "returned": true,
+    "output": "Error On Line 001 No 'SUB' File Present",
+    "truncated": false
+  },
+  "submit /help": {
+    "returned": true,
+    "output": "SUBMIT 1.0 (006-dev)\n  - - -\n | Batch Command Processing\n |\n |   Usage: SUBMIT filename [arguments]\n\n   Options:\n     /H /HELP       Display this help.\n     /VER           Display utility identification.\nFor detailed help, see HELP SUBMIT",
+    "truncated": false
+  },
+  "submit /ver": {
+    "returned": true,
+    "output": "SUBMIT 1.0 (006-dev)\n  - - -\n | BetterCP/M Utilities\n | Command File Execution",
+    "truncated": false
+  },
+  "sysgen": {
+    "returned": true,
+    "output": "Private utility build mismatch.",
+    "truncated": false
+  },
+  "sysgen /help": {
+    "returned": true,
+    "output": "SYSGEN 1.0 (011-dev)\n  - - -\n | System Installation\n |\n |   Usage: SYSGEN [source destination]\n\n   Options:\n     A: B:                Install system tracks onto prepared media.\n     package B:           Install a checked system package.\n     A: package           Export system tracks to a package.\n                          No operands opens the interactive menu.\n\n     /H /HELP       Display this help.\n     /VER           Display utility identification.\nFor detailed help, see HELP SYSGEN",
+    "truncated": false
+  },
+  "sysgen /ver": {
+    "returned": true,
+    "output": "SYSGEN 1.0 (011-dev)\n  - - -\n | BetterCP/M Utilities\n | System Installation",
+    "truncated": false
+  },
+  "ted": {
+    "returned": true,
+    "output": "TED requires SCRN 1.1, 80x24, and an active console personality.",
+    "truncated": false
+  },
+  "ted /help": {
+    "returned": true,
+    "output": "TED 1.0 (006-dev)\n  - - -\n | Full-screen Text Editor\n |\n |   Usage: TED [DU:]file\n\n   Options:\n     /H /HELP       Display this help.\n     /VER           Display utility identification.\nFor detailed help, see HELP TED",
+    "truncated": false
+  },
+  "ted /ver": {
+    "returned": true,
+    "output": "TED 1.0 (006-dev)\n  - - -\n | BetterCP/M Utilities\n | Full-screen Text Editor",
+    "truncated": false
+  },
+  "time": {
+    "returned": true,
+    "output": "No TIME provider is loaded; service status 01",
+    "truncated": false
+  },
+  "time /help": {
+    "returned": true,
+    "output": "TIME 1.0 (006-dev)\n  - - -\n | Date and Time\n |\n |   Usage: TIME [options]\n\n   Options:\n     /PROVIDER            Identify the active clock provider.\n     /SET LL HH HR MN SC  Set day bytes and BCD time (hex).\n\n     /H /HELP       Display this help.\n     /VER           Display utility identification.\nFor detailed help, see HELP TIME",
+    "truncated": false
+  },
+  "time /ver": {
+    "returned": true,
+    "output": "TIME 1.0 (006-dev)\n  - - -\n | BetterCP/M Utilities\n | Clock Display and Setting",
+    "truncated": false
+  },
+  "type": {
+    "returned": true,
+    "output": "Invalid filespec.",
+    "truncated": false
+  },
+  "type /help": {
+    "returned": true,
+    "output": "TYPE 1.0 (010-dev)\n  - - -\n | Text File Display\n |\n |   Usage: TYPE filespec [options]\n\n   Options:\n     /P                   Page output and navigate files.\n     /7                   Strip high bits.\n     /T                   Expand tabs to eight-column stops.\n     /CTL                 Show controls in caret notation.\n\n     /H /HELP       Display this help.\n     /VER           Display utility identification.\nFor detailed help, see HELP TYPE",
+    "truncated": false
+  },
+  "type /ver": {
+    "returned": true,
+    "output": "TYPE 1.0 (010-dev)\n  - - -\n | BetterCP/M Utilities\n | Text File Display",
+    "truncated": false
+  },
+  "uncr": {
+    "returned": true,
+    "output": "Usage: UNCR [drive:]file [destination-drive:]\nUse UNCR /HELP for help.",
+    "truncated": false
+  },
+  "uncr /help": {
+    "returned": true,
+    "output": "UNCR 1.0 (007-dev)\n  - - -\n | CRUNCH expansion\n |\n |   Usage: UNCR [drive:]file [destination-drive:]\n\n   Options:\n     /H /HELP    Display this help.\n     /VER        Display utility identification.\nFor detailed help, see HELP UNCR",
+    "truncated": false
+  },
+  "uncr /ver": {
+    "returned": true,
+    "output": "UNCR 1.0 (007-dev)\n  - - -\n | BetterCP/M Utilities\n | CRUNCH File Expansion",
+    "truncated": false
+  },
+  "unlzh": {
+    "returned": true,
+    "output": "Usage: UNLZH [drive:]file [destination-drive:]\nUse UNLZH /HELP for help.",
+    "truncated": false
+  },
+  "unlzh /help": {
+    "returned": true,
+    "output": "UNLZH 1.0 (007-dev)\n  - - -\n | CrLZH expansion\n |\n |   Usage: UNLZH [drive:]file [destination-drive:]\n\n   Options:\n     /H /HELP    Display this help.\n     /VER        Display utility identification.\nFor detailed help, see HELP UNLZH",
+    "truncated": false
+  },
+  "unlzh /ver": {
+    "returned": true,
+    "output": "UNLZH 1.0 (007-dev)\n  - - -\n | BetterCP/M Utilities\n | CrLZH File Expansion",
+    "truncated": false
+  },
+  "usq": {
+    "returned": true,
+    "output": "Usage: USQ [drive:]file [destination-drive:]\nUse USQ /HELP for help.",
+    "truncated": false
+  },
+  "usq /help": {
+    "returned": true,
+    "output": "USQ 1.0 (007-dev)\n  - - -\n | Squeeze expansion\n |\n |   Usage: USQ [drive:]file [destination-drive:]\n\n   Options:\n     /H /HELP    Display this help.\n     /VER        Display utility identification.\nFor detailed help, see HELP USQ",
+    "truncated": false
+  },
+  "usq /ver": {
+    "returned": true,
+    "output": "USQ 1.0 (007-dev)\n  - - -\n | BetterCP/M Utilities\n | Squeezed File Expansion",
+    "truncated": false
+  },
+  "ver": {
+    "returned": true,
+    "output": "BetterCP/M 1.4.1",
+    "truncated": false
+  },
+  "ver /help": {
+    "returned": true,
+    "output": "VER 1.0 (015-dev)\n  - - -\n | Version Information\n |\n |   Usage: VER [/BANNER]\n\n   Options:\n     /H /HELP       Display this help.\n     /VER           Display utility identification.\nFor detailed help, see HELP VER",
+    "truncated": false
+  },
+  "ver /ver": {
+    "returned": true,
+    "output": "VER 1.0 (015-dev)\n  - - -\n | BetterCP/M Utilities\n | System Version Information",
+    "truncated": false
+  },
+  "vt52tst": {
+    "returned": true,
+    "output": "No MCON provider loaded. Load VT52.RSX.",
+    "truncated": false
+  },
+  "vt52tst /help": {
+    "returned": true,
+    "output": "VT52TST 1.0 (008-dev)\n  - - -\n | VT52 Console Test\n |\n |   Usage: VT52TST\n\n   Options:\n     /H /HELP       Display this help.\n     /VER           Display utility identification.\nFor detailed help, see HELP VT52TST",
+    "truncated": false
+  },
+  "vt52tst /ver": {
+    "returned": true,
+    "output": "VT52TST 1.0 (008-dev)\n  - - -\n | BetterCP/M Utilities\n | VT52 Terminal Test",
+    "truncated": false
+  },
+  "w": {
+    "returned": true,
+    "output": "W 1.0 (006-dev)\n  - - -\n | Write a CP/M file to the host\n |\n |   Usage: W [DU:]file [hostfile] [options]\n\n   Options:\n     /H /HELP   Display this help.\n     /VER       Display utility identification.\n\n   Host names preserve case; quote names containing spaces.\n   Host access is limited to the emulator working directory.\n   Long imports require an explicit CP/M 8.3 filename.\n   One file per command; wildcards are not supported.\n   DU: means drive A-P and optional user 0-15 (e.g. B3:).\n   Omitted destination name retains the source name.\n   Default CP/M location is the current drive and user.\n ",
+    "truncated": true
+  },
+  "w /help": {
+    "returned": true,
+    "output": "W 1.0 (006-dev)\n  - - -\n | Write a CP/M file to the host\n |\n |   Usage: W [DU:]file [hostfile] [options]\n\n   Options:\n     /H /HELP   Display this help.\n     /VER       Display utility identification.\n\n   Host names preserve case; quote names containing spaces.\n   Host access is limited to the emulator working directory.\n   Long imports require an explicit CP/M 8.3 filename.\n   One file per command; wildcards are not supported.\n   DU: means drive A-P and optional user 0-15 (e.g. B3:).\n   Omitted destination name retains the source name.\n   Default CP/M location is the current drive and user.\n ",
+    "truncated": true
+  },
+  "w /ver": {
+    "returned": true,
+    "output": "W 1.0 (006-dev)\n  - - -\n | BetterCP/M Utilities\n | Write a CP/M file to the host",
+    "truncated": false
+  },
+  "xsub": {
+    "returned": true,
+    "output": "",
+    "truncated": false
+  },
+  "xsub /help": {
+    "returned": true,
+    "output": "XSUB 1.0 (008-dev)\n  - - -\n | Batch Console Input\n |\n |   Usage: XSUB [DU:]\n\n   Options:\n     /H /HELP       Display this help.\n     /VER           Display utility identification.\nFor detailed help, see HELP XSUB",
+    "truncated": false
+  },
+  "xsub /ver": {
+    "returned": true,
+    "output": "XSUB 1.0 (008-dev)\n  - - -\n | BetterCP/M Utilities\n | Batch Program Input Support",
+    "truncated": false
+  },
+  "zsm4": {
+    "returned": false,
+    "output": "Z80/Z180/Z280 Macro-Assembler V4.7\n\n*",
+    "truncated": false
+  },
+  "zsm4 /help": {
+    "returned": true,
+    "output": "Z80/Z180/Z280 Macro-Assembler V4.7\nCommand syntax error",
+    "truncated": false
+  },
+  "zsm4 /ver": {
+    "returned": true,
+    "output": "Z80/Z180/Z280 Macro-Assembler V4.7\nCommand syntax error",
+    "truncated": false
+  },
+  "rsx list": {
+    "returned": false,
+    "output": ": BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n : BDOS 0\n ",
+    "truncated": true
+  },
+  "cpx list": {
+    "returned": true,
+    "output": "No CPXs loaded\nTPA available: 62K",
+    "truncated": false
+  },
+  "stat mem": {
+    "returned": true,
+    "output": "Private utility build mismatch.",
+    "truncated": false
+  },
+  "stat log": {
+    "returned": true,
+    "output": "File Not Found",
+    "truncated": false
+  },
+  "config /show": {
+    "returned": true,
+    "output": "Requires matching BetterCP/M private build.",
+    "truncated": false
+  },
+  "dup /check h:": {
+    "returned": true,
+    "output": "Usage: DUP [/FORMAT A: | /COPY A: B: | /CHECK A: | /VER]",
+    "truncated": false
+  },
+  "dir p:": {
+    "returned": true,
+    "output": "INVALID DRIVE",
+    "truncated": false
+  },
+  "time /provider": {
+    "returned": true,
+    "output": "No TIME provider is loaded; service status 01",
+    "truncated": false
+  },
+  "ver /v": {
+    "returned": true,
+    "output": "?",
+    "truncated": false
+  },
+  "ndr /load b0:work.ndr": {
+    "returned": true,
+    "output": "NDR.RSX is not loaded. Use RSX LOAD NDR.",
+    "truncated": false
+  },
+  "mount /l": {
+    "returned": true,
+    "output": "A: <test>/disks/drivea.dsk  raw  RW\nB: <test>/disks/driveb.dsk  raw  RW\nC: <test>/disks/drivec.dsk  raw  RW\nD: <test>/disks/drived.dsk  raw  RW\nE: <test>/disks/drivee.dsk  raw  RW\nF: <test>/disks/drivef.dsk  raw  RW\nG: <test>/disks/driveg.dsk  raw  RW\nH: <test>/disks/driveh.dsk  raw  RW\nI: <test>/disks/drivei.dsk  raw  RW\nJ: <test>/disks/drivej.dsk  raw  RW\nK: <test>/disks/drivek.dsk  raw  RW\nL: <test>/disks/drivel.dsk  raw  RW\nM: <test>/disks/drivem.dsk  raw  RW\nN: <test>/disks/driven.dsk  raw  RW\nO: <test>/disks/driveo.dsk  raw  RW\nP: <test>/disks/drivep.dsk  raw  RW",
+    "truncated": false
+  },
+  "pip p:tmp.txt=h:readme.txt": {
+    "returned": true,
+    "output": "INVALID DRIVE",
+    "truncated": false
+  },
+  "copy h:readme.txt p: /v": {
+    "returned": true,
+    "output": "INVALID DRIVE",
+    "truncated": false
+  },
+  "type h:readme.txt": {
+    "returned": true,
+    "output": "Invalid drive.",
+    "truncated": false
+  },
+  "era p:missing.txt": {
+    "returned": true,
+    "output": "INVALID DRIVE",
+    "truncated": false
+  },
+  "ren p:test.txt=missing.txt": {
+    "returned": true,
+    "output": "Invalid filespec.",
+    "truncated": false
+  },
+  "noah /test p:missing.lbr": {
+    "returned": true,
+    "output": "NOAH: NOAH.OVL not found; operation stopped.",
+    "truncated": false
+  },
+  "ted notes.txt": {
+    "returned": true,
+    "output": "TED requires SCRN 1.1, 80x24, and an active console personality.",
+    "truncated": false
+  },
+  "path /a p0:": {
+    "returned": true,
+    "output": "PATH requires a matching BetterCP/M numeric PATH system.",
+    "truncated": false
+  }
+}

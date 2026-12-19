@@ -2297,6 +2297,9 @@ USNEXT: LD      HL,USERNO               ; usnext
 ; ECB Validation and Map
 ; -------------------------------------------------------------------------------
 
+PL_XRAM EQU 0                           ; no Standard paired-ROM hooks on Banked
+PL_XSUB EQU 0
+SM_DUAL EQU 0                           ; cpmsim paired disks supply the ROM map
 MEMREPORT:                              ; report BetterCP/M memory map
         IF BP_CHECKED EQ 1
         CALL P12CHECK
@@ -2316,6 +2319,28 @@ MEMREPORT:                              ; report BetterCP/M memory map
         CALL PH_VALIDATE
         JP NZ,MEMBAD
         LD (PM_LOW),HL
+        IF SM_DUAL EQ 1
+  ; The gateway installs the BIOS WBOOT vector in page zero. Address 0006h
+  ; moves when RSXs load, so it cannot identify the fixed memory layout.
+        IF PL_XSUB EQ 1
+        CALL    SM_BIOS
+        ELSE
+        LD      HL,(0001H)
+        ENDIF
+        LD      DE,SM_WBOOT
+        OR      A
+        SBC     HL,DE
+        JP      Z,SM_ROM
+        IF PL_XSUB EQ 1
+        CALL    SM_BIOS
+        ELSE
+        LD      HL,(0001H)
+        ENDIF
+        LD      DE,LY_BIOS+3
+        OR      A
+        SBC     HL,DE
+        JP      NZ,SM_UNKNOWN
+        ENDIF
         LD      DE,MMEMHEAD
         CALL    PRINT
         IF LY_TOPRSV NE 0
@@ -2364,10 +2389,60 @@ MEMREPORT:                              ; report BetterCP/M memory map
         LD      BC,LY_BDOS-1
         LD      DE,MSYSGATE
         CALL    MAPLINE
+SM_LIVE:
         LD      HL,(PM_LOW)
         LD      BC,LY_SYS-1
         LD      DE,MPDS
         CALL    MAPLINE
+        IF SM_DUAL*PL_XSUB+PL_XRAM EQ 1
+        LD      HL,(ECB+8)
+        LD      BC,(PM_LOW)
+        LD      A,H
+        CP      B
+        JR      NZ,SM_NATIVE
+        LD      A,L
+        CP      C
+        JR      Z,SM_GATE
+SM_NATIVE:
+        DEC     BC
+        LD      DE,MRSX
+        CALL    MAPLINE
+SM_GATE:
+        LD      BC,(ECB+8)
+        DEC     BC
+        IF PL_XSUB EQ 1
+        LD      A,C
+        CP      048H
+        JR      NZ,SM_NO_GAP
+        LD      H,B
+        LD      L,9
+        LD      DE,SM_GAP
+        CALL    MAPLINE
+        LD      BC,(ECB+8)
+        LD      C,8
+SM_NO_GAP:
+        ENDIF
+        LD      H,B
+        LD      L,C
+        DEC     HL
+        DEC     HL
+        LD      DE,MGATE
+        CALL    MAPLINE
+        IF PL_XRAM EQ 1
+        LD      A,(0001H)
+        CP      02FH
+        ELSE
+        LD      A,(0054H)
+        DEC     A
+        ENDIF
+        JR      NZ,SM_COMMAND
+        LD      HL,(ECB+16)
+        LD      BC,(0056H)
+        DEC     BC
+        LD      DE,SM_XMSG
+        CALL    MAPLINE
+        JR      SM_COMMAND
+        ENDIF
         LD      HL,(ECB+16)
         INC     HL
         INC     HL
@@ -2394,6 +2469,7 @@ MRGATE:LD      HL,(ECB+16)              ; mrgate
         POP     HL
         LD      DE,MGATE
         CALL    MAPLINE
+SM_COMMAND:
         LD      HL,(ECB+12)
         LD      DE,(ECB+14)
         ADD     HL,DE
@@ -2447,6 +2523,199 @@ MRTPA: LD      HL,(ECB+12)              ; mrtpa
         LD      DE,MBYTESUNIT
         CALL    PRINT
         JP      FINISH
+
+        IF PL_XRAM EQ 1
+; Only STAT MEM accepts an indirect WBOOT. Check the public hook before
+; P12CHECK compares the saved BIOS entry and all 16 identity bytes.
+SM_WARM:
+        LD A,L
+        CP 02FH
+        RET NZ
+        LD A,H
+        CP 040H
+        JP C,P12BAD
+        CP LY_SYS/256
+        JP NC,P12BAD
+        LD A,(0054H)
+        DEC A
+        JP NZ,P12BAD
+        LD DE,(0052H)
+        OR A
+        SBC HL,DE
+        JP NZ,P12BAD
+        EX DE,HL
+        LD L,6
+        LD DE,(0006H)
+        OR A
+        SBC HL,DE
+        JP NZ,P12BAD
+        LD HL,(0050H)
+        OR A
+        SBC HL,DE
+        JP NZ,P12BAD
+        EX DE,HL
+        LD A,(HL)
+        CP 0C3H
+        JP NZ,P12BAD
+        LD L,9
+        LD DE,SM_SIG
+        LD B,4
+SM_MATCH:
+        LD A,(DE)
+        CP (HL)
+        JP NZ,P12BAD
+        INC DE
+        INC HL
+        DJNZ SM_MATCH
+        LD L,02AH
+        LD A,(HL)
+        CP 0C3H
+        JP NZ,P12BAD
+        INC HL
+        LD E,(HL)
+        INC HL
+        LD D,(HL)
+        INC HL
+        PUSH HL
+        LD HL,(0056H)
+        OR A
+        SBC HL,DE
+        POP HL
+        JP NZ,P12BAD
+        LD E,(HL)
+        INC HL
+        LD D,(HL)
+        EX DE,HL
+        RET
+SM_SIG: DB      'xsub'
+SM_XMSG: DB     'DRI XSUB reservation','$'
+        ENDIF
+        IF SM_DUAL EQ 1
+        IF PL_XSUB EQ 1
+; Paired cpmsim D506h profile. Recognize the pinned DRI layout only when
+; the worker, active vectors and both saved jumps agree with live owners.
+SM_BIOS:
+        LD      HL,(0001H)
+        LD      A,(0054H)
+        DEC     A
+        RET     NZ
+        LD      DE,(0052H)
+        OR      A
+        SBC     HL,DE
+        JP      NZ,SM_UNKNOWN
+        LD      HL,(ECB+16)
+        LD      A,L
+        OR      A
+        JP      NZ,SM_UNKNOWN
+        LD      A,H
+        CP      040H
+        JP      C,SM_UNKNOWN
+        LD      DE,(0056H)
+        OR      A
+        SBC     HL,DE
+        JP      NC,SM_UNKNOWN
+        LD      HL,(PM_LOW)
+        LD      BC,(ECB+8)
+        OR      A
+        SBC     HL,BC
+        JP      C,SM_UNKNOWN
+        LD      HL,(ECB+8)
+        DEC     HL
+        DEC     HL
+        DEC     HL
+        LD      A,L
+        CP      046H
+        JR      NZ,SM_SAVED
+        LD      L,6
+SM_SAVED:
+        OR      A
+        SBC     HL,DE
+        JP      NZ,SM_UNKNOWN
+        LD      HL,(ECB+16)
+        LD      L,6
+        LD      DE,(0006H)
+        OR      A
+        SBC     HL,DE
+        JP      NZ,SM_UNKNOWN
+        LD      HL,(0050H)
+        OR      A
+        SBC     HL,DE
+        JP      NZ,SM_UNKNOWN
+        EX      DE,HL
+        LD      A,(HL)
+        CP      0C3H
+        JP      NZ,SM_UNKNOWN
+        LD      L,9
+        LD      DE,SM_SIG
+        LD      B,4
+SM_SIGCHECK:
+        LD      A,(DE)
+        CP      (HL)
+        JP      NZ,SM_UNKNOWN
+        INC     HL
+        INC     DE
+        DJNZ    SM_SIGCHECK
+        LD      L,02FH
+        LD      DE,(0001H)
+        OR      A
+        SBC     HL,DE
+        JP      NZ,SM_UNKNOWN
+        EX      DE,HL
+        LD      L,02BH
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        INC     HL
+        PUSH    HL
+        LD      HL,(0056H)
+        OR      A
+        SBC     HL,DE
+        POP     HL
+        JP      NZ,SM_UNKNOWN
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        EX      DE,HL
+        RET
+SM_GAP: DB      'Gateway alignment gap','$'
+SM_SIG: DB      'xsub'
+SM_XMSG: DB     'DRI XSUB reservation','$'
+        ENDIF
+SM_UNKNOWN:
+        LD      DE,SM_BAD
+        CALL    PRINT
+        JP      FINISH
+SM_BAD: DB 13,10,'STAT MEM cannot identify the BIOS layout',13,10,'$'
+
+SM_ROM:
+        LD      DE,MMEMHEAD
+        CALL    PRINT
+        LD      HL,SM_ROWS
+        LD      BC,0                    ; exclusive upper bound wraps at 64 KiB
+        LD      A,SM_COUNT
+SM_NEXT:
+        PUSH    AF
+        DEC     BC                      ; inclusive high address
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        INC     HL
+        PUSH    DE                      ; row low address
+        LD      E,(HL)
+        INC     HL
+        LD      D,(HL)
+        INC     HL
+        EX      (SP),HL                 ; save cursor, recover low address
+        PUSH    HL
+        CALL    MAPLINE
+        POP     BC                      ; next exclusive upper bound
+        POP     HL
+        POP     AF
+        DEC     A
+        JR      NZ,SM_NEXT
+        JP      SM_LIVE
+; @cpmsim-stat-rows@
+        ENDIF
 
 MEMBAD: LD      DE,MMEMBAD              ; membad
         CALL    PRINT
@@ -2879,6 +3148,7 @@ SUMMARY:                                ; dynamic summaries above the COM image
         .DEPHASE
         IF BP_CHECKED EQ 1
 P12CONFIG EQU 0
+P12HOOK EQU PL_XRAM
         INCLUDE private-utility.inc
         ENDIF
         END     START

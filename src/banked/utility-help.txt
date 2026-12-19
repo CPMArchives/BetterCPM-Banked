@@ -4,6 +4,10 @@ space. The three banks share the high region. STAT LOG reports startup
 checks. STAT P: DSK: shows usable geometry. Compare CONFIG /SHOW for
 raw image size, including reserved tracks. STAT alone lists logged drives.
 # CONFIG - Active drives and saved maps
+CONFIG opens the menu. A and B stage startup and list routes. Use S
+to save them. /STARTUP="text" and /DEFAULT open the startup editor.
+Use /IOBYTE=65 (CRT), 1 (SER) or 193 (NUL) to save the list route.
+C and D show drives and formats. E opens FDB. F saves the prompt.
 CONFIG /SHOW identifies each logical drive and image capacity.
 CONFIG /MEDIA shows installed format@unit selectors. A and P share
 drivep.dsk. CONFIG /SAVE C=14 O=2 swaps the two default MMF055
@@ -18,6 +22,7 @@ MOUNT lists all backing images. MOUNT /LIST [A,P]: selects two drives.
 The upper slice of drivep.dsk starts at track 80. Stop cpmsim before
 changing media. There is no hot swap in this build.
 # DUP - Check, copy and format logical volumes
+DUP opens the format, copy and check menu.
 DUP /CHECK D: reads each record. DUP /COPY H: I: overwrites all of I
 including reserved tracks and verifies each write. Formats must match.
 DUP /FORMAT I: erases all tracks using E5. Uppercase Y confirms.
@@ -61,10 +66,10 @@ manage mounted media. Active-drive edits are outside this qualification.
 # VER - Version
 VER identifies Banked. VER /V shows subsystem versions and TPA.
 VER /BANNER displays the startup banner.
-# ADMTST - ADM-3A output probe
-Run on a compatible display. Inspect the labels at top left, middle
-and bottom left. This direct output probe does not select a personality.
-# ANSITST - ANSI output probe
-Run on an ANSI display. Check the first and last rows and center label.
-# VT52TST - VT52 output probe
-Use a VT52 display. Check the first and last rows and center label.
+# ADMTST - ADM-3A exercise
+Use BASIC and an ADM-3A terminal. Inspect movement, video, erase and
+bell. Type A:[] at the keyboard prompt. MCON queries are unavailable.
+# ANSITST - ANSI exercise
+Inspect the marker, reverse video and erase. Press a key at each pause.
+# VT52TST - VT52 exercise
+Use BASIC and a VT52 terminal. Inspect placement, margins and erase.
