@@ -23,6 +23,6 @@ jobs:
           git merge --allow-unrelated-histories --no-commit -s ours "$source"
           git read-tree --reset -u "$source"
           git restore --source=HEAD --staged --worktree -- README.md .github
-          git rm -r --ignore-unmatch website
+          git restore --source=HEAD --staged --worktree -- website
           git commit -m "Import BetterCP/M Banked history through original PR #814"
           git push origin HEAD:main
