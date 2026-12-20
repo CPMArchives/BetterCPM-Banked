@@ -36,9 +36,12 @@ def exercise(lab, source):
             term = Terminal(rc, work, command=command)
 
             def send(line, marker):
-                for byte in (line+'\r').encode():
-                    os.write(term.master, bytes([byte]))
-                    time.sleep(.065)
+                if len(line) > 24:
+                    term.type_command(line)
+                else:
+                    for byte in (line+'\r').encode():
+                        os.write(term.master, bytes([byte]))
+                        time.sleep(.065)
                 term.expect(marker, 45)
                 term.expect(PROMPT, 30)
 
@@ -48,15 +51,21 @@ def exercise(lab, source):
                 send('2', 'Named-directory set loaded')
                 if archive:
                     send('mount d: 104', 'mounted read only')
+                    send('config /show', 'D: +IBM 3740 image')
+                    send('config /logical=d /physical=2 /format=hd512', 'Image format is fixed')
+                    send('dup /format d:', 'DUP needs a writable floppy image')
                     send('pip p:test.txt=d:-catalog.104[O]', '')
                     send('mount d: /u', 'D: offline')
                     send('mount /l d:', 'D: +offline')
+                    send('config /logical=d /physical=2 /format=hd512', 'Drive unavailable')
                     send('mount d: 105', 'mounted read only')
                     send('type d:-catalog.105', 'Volume 105')
                     send('mount d: 000', 'MOUNT /L or')
                     send('dir d:', 'CATALOG +105')
                     send('type p:test.txt', 'Volume 104')
                 else:
+                    send('config /show', 'D: +MMI008 image')
+                    send('config /logical=d /physical=2 /format=hd512', 'Image format is fixed')
                     send('pip d:copy.com=a:mount.com[O]', '')
                     send('pip p:back.com=d:copy.com[O]', '')
                     send('p:back /l', 'D: +MMI008')

@@ -1,0 +1,231 @@
+; Integrated cpmsim only. Bank 0, BASIC monitor. A slot owns a DPH, a
+; checksum vector and a format, independently of the physical unit.
+; Never accept caller-supplied DPBs or pointers. Only publish checked IDs.
+        ASEG
+        ORG 07800H
+; Function 181/4 after GET and drive validation. Request +1 unit, +2..7 ID.
+SETALIAS:
+        LD (OPCODE),A
+        CP 043H                    ; check only, even for a saved hole
+        JR Z,VALIDATE
+        CP 4
+        JR NZ,UNSUPPORTED
+VALIDATE: LD A,(DEGRADED)
+        OR A
+        JR NZ,REJECT
+        LD A,(WINDOW+1)
+        CP 255
+        JP Z,UNLINK
+        CP 16
+        JR NC,REJECT
+        LD HL,FORMATS
+        LD C,1
+LOOKUP: PUSH HL
+        LD DE,WINDOW+2
+        LD B,6
+MATCH:  LD A,(DE)
+        CP (HL)
+        JR NZ,MISS
+        INC HL
+        INC DE
+        DJNZ MATCH
+        POP HL
+        LD A,(OPCODE)
+        CP 043H
+        JP Z,ACCEPT
+        LD A,(WINDOW)
+        CALL ROUTE
+        JR Z,FOUND
+        ; A saved hole can borrow any unselected DPH.
+        PUSH BC
+        XOR A
+FREE:   LD HL,SELECTORS
+        LD BC,16
+        PUSH AF
+        CPIR
+        JR NZ,CLAIM
+        POP AF
+        INC A
+        CP 16
+        JR C,FREE
+        POP BC
+        JR REJECT
+CLAIM:  POP AF
+        POP BC
+        LD HL,SELECTORS
+        LD E,A
+        LD A,(WINDOW)
+        ADD A,L
+        LD L,A
+        LD (HL),E
+        LD A,E
+        JR FOUND
+MISS:   POP HL
+        LD DE,43
+        ADD HL,DE
+        INC C
+        LD A,C
+        CP NFMT+1
+        JR C,LOOKUP
+REJECT: LD HL,1
+        JR RESULT
+UNSUPPORTED:
+        LD HL,2
+        JR RESULT
+FOUND:  PUSH AF
+        CALL PAIR
+        LD A,(WINDOW+1)
+        LD (HL),A
+        INC HL
+        LD (HL),C
+        POP AF
+        CALL INSTALL
+RELOGIN:CALL INVALIDATE
+        LD DE,0FFFFH
+        CALL UB_RSTDRV
+ACCEPT: LD HL,0
+RESULT: LD A,L
+        LD B,H
+        OR A
+        RET
+
+; FF detaches a logical letter without changing the media or sibling slots.
+UNLINK: LD A,(WINDOW)
+        OR A
+        JR Z,REJECT
+        LD E,A
+        LD D,0
+        LD HL,SELECTORS
+        ADD HL,DE
+        LD A,(OPCODE)
+        CP 043H
+        JR Z,ACCEPT
+        LD (HL),255
+        JR RELOGIN
+
+; Index by independent slot. Slot zero has no implicit track offset.
+PAIR:   LD HL,PAIRS
+        ADD A,A
+        LD E,A
+        LD D,0
+        ADD HL,DE
+        RET
+PROFILE:
+        LD HL,FORMATS-43
+        LD DE,43
+        LD B,A
+STRIDE: ADD HL,DE
+        DJNZ STRIDE
+        RET
+; Publish ID and original slot in the spare tail of the 80-byte query.
+DESCRIBE:
+        PUSH AF
+        LD (WINDOW+67),A
+        LD A,1                     ; flexible floppy backend
+        LD (WINDOW+75),A
+        LD A,(WINDOW+67)
+        CALL PAIR
+        INC HL
+        LD A,(HL)
+        LD (WINDOW+68),A
+        OR A
+        JR Z,DEFAULT
+        CALL PROFILE
+        LD DE,WINDOW+69
+        LD BC,6
+        LDIR
+DEFAULT: POP AF
+        RET
+
+INSTALL:
+        PUSH AF
+        CALL PAIR
+        LD C,(HL)
+        INC HL
+        LD B,(HL)
+        POP AF
+        PUSH BC
+        CALL Z_DPH
+        LD DE,16
+        ADD HL,DE
+        POP BC
+        LD (HL),C
+        INC HL
+        PUSH HL
+        LD A,B
+        CALL PROFILE
+        LD DE,6
+        ADD HL,DE
+        POP DE
+        LD BC,37
+        LDIR
+        XOR A
+        LD B,26
+CLEAR:  LD (DE),A
+        INC DE
+        DJNZ CLEAR
+        RET
+
+; Saved bytes 32..63 are (unit,format number) pairs in slot order.
+; Zero/zero keeps the factory definition. The CRC and build tag cover
+; the pairs and the installed catalogue respectively.
+CHECKPAIRS:
+        LD HL,STAGE+32
+        LD B,16
+TEST:   LD A,(HL)
+        CP 16
+        JR NC,BAD
+        LD C,A
+        INC HL
+        LD A,(HL)
+        CP NFMT+1
+        JR NC,BAD
+        INC HL
+        OR A
+        JR NZ,OK
+        OR C
+        RET NZ
+OK:     DJNZ TEST
+        XOR A
+        LD B,62
+PAD:    OR (HL)
+        INC HL
+        DJNZ PAD
+        OR A
+        RET
+BAD:    OR 1
+        RET
+RESTORE:
+        LD HL,STAGE+32
+        LD DE,PAIRS
+        LD BC,32
+        LDIR
+        XOR A
+REST:   PUSH AF
+        PUSH AF
+        CALL PAIR
+        INC HL
+        LD B,(HL)
+        POP AF
+        INC B
+        DEC B
+        CALL NZ,INSTALL
+        POP AF
+        INC A
+        CP 16
+        JR C,REST
+        XOR A
+        RET
+SAVEP:
+        LD HL,PAIRS
+        LD BC,32
+        LDIR
+        XOR A
+        LD B,62
+        RET
+OPCODE: DB 0
+DEGRADED: DB 0
+PAIRS:  DS 32,0
+FORMATS:
+        INCLUDE floppy-profiles.inc
+        END

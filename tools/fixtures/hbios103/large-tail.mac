@@ -1,0 +1,44 @@
+; Disposable Z80HDB fixture only. Exercise the final record in the last block.
+        ASEG
+        ORG 0100H
+        LD C,15
+        CALL IO
+        CP 4
+        JR NC,FAIL
+        LD A,127
+        LD (FCB+32),A
+        LD C,20
+        CALL IO
+        OR A
+        JR NZ,FAIL
+        LD HL,80H
+        LD B,128
+CHECK:  LD A,(HL)
+        CP 127
+        JR NZ,FAIL
+        LD (HL),05AH
+        INC HL
+        DJNZ CHECK
+        LD A,127
+        LD (FCB+32),A
+        LD C,21
+        CALL IO
+        OR A
+        JR NZ,FAIL
+        LD C,16
+        CALL IO
+        CP 4
+        JR NC,FAIL
+        LD DE,PASS
+        JR SAY
+IO:     LD DE,FCB
+        JP 5
+FAIL:   LD DE,ERROR
+SAY:    LD C,9
+        CALL 5
+        JP 0
+PASS:   DB 'Last record updated',13,10,'$'
+ERROR:  DB 'Tail test failed',13,10,'$'
+FCB:    DB 8,'LAST    BIN'
+        DS 24,0
+        END

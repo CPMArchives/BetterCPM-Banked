@@ -27,3 +27,5 @@ Nine disk sets from 160 to 1,440 KiB share the cpmsim BASIC profile with ABI 2 a
 Banked development moved from the original BetterCPM repository's 2.0 branch to this repository's main branch. The inherited history includes shared sources, historical Standard documentation and platform work. Use the Banked release guide for this edition.
 
 See [LICENSE](LICENSE) and [NOTICE](NOTICE) for terms and third-party acknowledgments.
+
+See the [family engineering principle](docs/engineering/FAMILY-ENGINEERING.md) for shared CONFIG behavior and platform limits.

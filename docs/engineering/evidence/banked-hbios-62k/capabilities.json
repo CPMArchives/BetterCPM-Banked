@@ -1,0 +1,151 @@
+{
+  "format": "wbw_hd512",
+  "allocation_bytes": 8388608,
+  "boot_units": [
+    3,
+    2,
+    2
+  ],
+  "checks": [
+    [
+      1,
+      "big",
+      "62 KiB COM passed"
+    ],
+    [
+      1,
+      "rsx list",
+      "NDR +2[.]0[\\s\\S]*TPA available: 62K"
+    ],
+    [
+      1,
+      "over",
+      "FILE WILL NOT FIT"
+    ],
+    [
+      1,
+      "stat mem",
+      "RAM banks: 16 x 32 KiB = 512 KiB total +HBIOS application banks: 3\\b[\\s\\S]*63488 bytes[\\s\\S]*FE00-FFFF +512 +HBIOS proxy"
+    ],
+    [
+      1,
+      "stat mem /pause",
+      "bank counts, paging and maximum COM"
+    ],
+    [
+      1,
+      "device capabilities",
+      "CONFIG, DUP, BIOS and unchanged media"
+    ],
+    [
+      1,
+      "edge",
+      "Final record passed"
+    ],
+    [
+      1,
+      "pip proof.txt=banked.txt[O]",
+      ""
+    ],
+    [
+      1,
+      "type proof.txt",
+      "BetterCP/M Banked 1.0.3"
+    ],
+    [
+      1,
+      "big",
+      "62 KiB COM passed"
+    ],
+    [
+      1,
+      "ver",
+      "BetterCP/M Banked 1.0.3"
+    ],
+    [
+      2,
+      "recovery V",
+      "boot unit and checks passed"
+    ],
+    [
+      2,
+      "recovery L",
+      "verify recorded"
+    ],
+    [
+      2,
+      "recovery B",
+      "normal startup returned to ROOT"
+    ],
+    [
+      2,
+      "big",
+      "62 KiB COM passed"
+    ],
+    [
+      2,
+      "rsx list",
+      "NDR +2[.]0[\\s\\S]*TPA available: 62K"
+    ],
+    [
+      2,
+      "over",
+      "FILE WILL NOT FIT"
+    ],
+    [
+      2,
+      "stat mem",
+      "RAM banks: 16 x 32 KiB = 512 KiB total +HBIOS application banks: 3\\b[\\s\\S]*63488 bytes[\\s\\S]*FE00-FFFF +512 +HBIOS proxy"
+    ],
+    [
+      2,
+      "stat mem /pause",
+      "bank counts, paging and maximum COM"
+    ],
+    [
+      2,
+      "type proof.txt",
+      "BetterCP/M Banked 1.0.3"
+    ],
+    [
+      2,
+      "big",
+      "62 KiB COM passed"
+    ],
+    [
+      2,
+      "ver",
+      "BetterCP/M Banked 1.0.3"
+    ],
+    [
+      3,
+      "bad startup checksum",
+      "automatic recovery and log"
+    ],
+    [
+      3,
+      "recovery M",
+      "minimal boot and 62 KiB COM passed"
+    ]
+  ],
+  "common": 63744,
+  "bound": 64938,
+  "free": 43,
+  "image": "75ba495fde379abf1dfd607b98e1c3a4982ea2acfbe0c38518d95b4d404eb128",
+  "rom": "4b11402a29fad22de304775b7c415eb6a74600df06bd57828b9931a7e9693258",
+  "simulator": "ef364369012ee2a6f2bfb685c4249da120bb52d30ad5feb9cee235c882dc4474",
+  "big": "051ae79510fed14869b62665be8520165eeccd819002e860781f4e66fd4501e5",
+  "rc2014": {
+    "native_drives": 16,
+    "final_records_verified": 16,
+    "boot_units": [
+      2,
+      2,
+      2
+    ],
+    "rom": "d05ce96c8d36dcf3b599a6c36c2b698c56198a7d54708f2d64e856b4f6bbd5cb",
+    "simulator": "b81143060845619b3794d70f3bd1ac1d064b714643d62725336b829d68e5300f",
+    "image": "32a4f3d4ae4ba9a66e2689741bd2c0b0da0a03b801150ed5468564a68f61b8e5",
+    "matched_checks": 24
+  }
+}

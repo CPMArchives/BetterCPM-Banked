@@ -31,7 +31,11 @@ def config():
     menu = menu.replace('LD HL,TITLE','LD HL,CFHEAD').replace('JP Z,DONE','JP Z,0')
     menu = menu.replace('JR Z,PHYSMENU','JP Z,PHYSMENU')
     labels = section(src,'MAINMSG:DB','PHYHEAD:DB').replace(' (SYSGEN)',' (Banked)')
-    return common()+menu+labels+(ROOT/'src/banked/config-menu.inc').read_text()
+    loader = (UTIL/'disk/run-fdb.inc').read_text().replace('LDTABLE','LOGMENU')
+    # BDOS 2 polls for BREAK during output. Keep an early ^C for KEY.
+    console = common().replace('LD C,2\n        CALL BDOS','LD C,6\n        CALL BDOS')
+    console = console.replace('INVPLAIN:LD C,2','INVPLAIN:LD C,6')
+    return console+menu+labels+(ROOT/'src/banked/config-menu.inc').read_text().replace('; @run-fdb@',loader)
 
 
 def dup():

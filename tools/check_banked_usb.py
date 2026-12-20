@@ -1,0 +1,394 @@
+"""RC2014 CH375 + independent FAT32 USB device. Lab profile only."""
+import argparse
+from pathlib import Path
+import os
+import shutil
+import struct
+import subprocess
+import time
+from tempfile import TemporaryDirectory
+
+from check_banked_hbios_62k import (PROMPT, Terminal, check,
+                                    link, build_disk, ide_header, SIZE, digest)
+from check_banked_fat32 import volume, FULL, DATA, SECTORS
+
+START = 2048
+KIT = '6d2893fb50831e3beb3d12e573b40da835336c119cfd0e51f681af48bb086300'
+
+
+def build(work, kit, dest):
+    check(digest(kit/'disks/800/drivea.dsk') == KIT, 'expected Banked 1.0.3')
+    report = link(work, kit, usb=True)
+    raw = bytearray(build_disk(work, kit, usb=True))
+    raw[4096+30] = 16
+    with dest.open('xb') as f:
+        f.write(ide_header(raw,16))
+        f.write(raw)
+        for _ in range(15):
+            f.write(bytes([229])*SIZE)
+    print('IDE ready, TPA', report['common']-256, flush=True)
+
+
+def library(work, source, dest):
+    from check_banked_hbios_62k import catalogue
+    table = catalogue()
+    sizes = {struct.unpack_from('<I',table,i+8)[0] for i in range(0,len(table),128)}
+    fat, used = volume(work,source,start=START,sizes=sizes)
+    mbr = bytearray(512)
+    struct.pack_into('<B3sB3sII',mbr,446,0,b'\xfe\xff\xff',12,b'\xfe\xff\xff',START,SECTORS)
+    mbr[510:] = b'\x55\xaa'
+    with dest.open('xb') as f, fat.open('rb') as src:
+        f.truncate((START+SECTORS)*512)
+        f.write(mbr)
+        f.seek(START*512)
+        f.write(src.read(DATA*512))
+        for n in sorted(used):
+            pos = DATA*512+(n-2)*8192
+            src.seek(pos)
+            f.seek(START*512+pos)
+            f.write(src.read(8192))
+
+
+def boot(work, lab, usb, actions, *, timeout=25):
+    rc = lab/'rc2014-usb'
+    os.environ['RC2014_USB0'] = str(usb)
+    cmd = [str(rc),'-b','-a','-f','-r',str(lab/'RCZ80_std.rom'),'-i','session.ide']
+    term = Terminal(rc,work,command=cmd)
+    try:
+        term.expect('Disk 5 +CHUSB0: +USB Drive +601MB,LBA',10)
+        term.expect(r'Boot \[H=Help\]:')
+        time.sleep(.4)
+        os.write(term.master,b'2')
+        time.sleep(.15)
+        os.write(term.master,bytes([13]))
+        term.expect(PROMPT,40)
+        after_startup = digest(work/'session.ide')
+        for line,marker in actions:
+            print(line,flush=True)
+            term.type_command(line)
+            if isinstance(marker,list):
+                for pattern,keys in marker:
+                    term.expect(pattern,25)
+                    for byte in keys.encode('ascii'):
+                        os.write(term.master,bytes([byte]))
+                        time.sleep(.12)
+            else:
+                term.expect(marker,timeout)
+            term.expect(r'\r[A-P]0(?: \[ROOT\])?> _ \r[A-P]0(?: \[ROOT\])?> ',max(40,timeout))
+        return after_startup
+    finally:
+        term.close()
+        with (work/'console.log').open('ab') as log:
+            log.write(term.data)
+
+
+def read_image(f, filename):
+    """Independently follow the FAT and reassemble the fragmented image."""
+    def get(offset,count):
+        f.seek(offset)
+        return f.read(count)
+    base = struct.unpack('<I',get(454,4))[0]*512
+    bpb = get(base,512)
+    bps,spc,reserved,copies = struct.unpack_from('<HBHB',bpb,11)
+    fat_size = struct.unpack_from('<I',bpb,36)[0]
+    data = base+(reserved+copies*fat_size)*bps
+    def chain(n):
+        seen = set()
+        while 2 <= n < 0xffffff8:
+            check(n not in seen and len(seen)<64, 'bad cluster chain')
+            seen.add(n)
+            yield data+(n-2)*bps*spc
+            n = struct.unpack('<I',get(base+reserved*bps+n*4,4))[0] & 0xfffffff
+    n = struct.unpack_from('<I',bpb,44)[0]
+    for name in [b'SIGM       ',filename]:
+        buf = b''.join(get(offset,bps*spc) for offset in chain(n))
+        row = next(buf[i:i+32] for i in range(0,len(buf),32) if buf[i:i+11]==name)
+        n = (int.from_bytes(row[20:22],'little')<<16)+int.from_bytes(row[26:28],'little')
+    check(int.from_bytes(row[28:32],'little')==FULL,'wrong file size')
+    offsets = list(chain(n))
+    check(len(offsets)==32 and any(b<a for a,b in zip(offsets,offsets[1:])), 'not fragmented')
+    return b''.join(get(offset,bps*spc) for offset in offsets)[:FULL],offsets
+
+
+def verify(work,lab,usb,disk):
+    from romwbw_media import DISKDEFS
+    with usb.open('rb') as f:
+        image,offsets = read_image(f,b'WORK    DSK')
+        src,_ = read_image(f,b'SIGMV104DSK')
+        check(src == (lab/'SIGM/SIGMV104.DSK').read_bytes().ljust(FULL,b'\xe5'),'source modified')
+        # Reconstruct the initial whole partition by replacing just WORK.DSK
+        # with its original bytes. This includes file slack and both FATs.
+        with (work/'library.fat').open('rb') as old:
+            f.seek(START*512)
+            for base in range(START*512,usb.stat().st_size,1048576):
+                chunk = bytearray(f.read(1048576))
+                for k,pos in enumerate(offsets):
+                    length = min(8192,FULL-8192*k)
+                    left,right = max(base,pos),min(base+len(chunk),pos+length)
+                    if left<right:
+                        chunk[left-base:right-base] = bytes([229])*(right-left)
+                check(chunk == old.read(len(chunk)), 'bytes outside WORK.DSK changed')
+    # Independently decode IBM 3740 record order, directory and allocation.
+    def logical(raw):
+        return b''.join(raw[p:p+128] for track in range(77) for sector in range(26)
+                        for p in [128*(track*26+(sector*6)%26+sector//13)])
+    def extract(raw,name):
+        area = logical(raw)[2*26*128:]
+        entries = [area[p:p+32] for p in range(0,2048,32)
+                   if area[p]==0 and area[p+1:p+12]==name]
+        check(len(entries)==1 and entries[0][15]==96,'expected one 96-record extent')
+        blocks = list(entries[0][16:28])
+        check(len(set(blocks))==12 and min(blocks)>=2 and max(blocks)<=242,'allocation')
+        return b''.join(area[k*1024:(k+1)*1024] for k in blocks)
+    expected = extract(src,b'ZCPR2   IDX')
+    copied = extract(image,b'CHECK   IDX')
+    (work/'diskdefs').write_text(DISKDEFS)
+    with disk.open('rb') as f:
+        f.seek(1024+15*SIZE)
+        (work/'back.img').write_bytes(f.read(SIZE))
+    subprocess.run(['cpmcp','-T','raw','-f','bettercpm-romwbw','back.img',
+                    '0:back.idx','back.idx'],cwd=work,check=True)
+    check(len(expected)==12288 and expected==copied==(work/'back.idx').read_bytes(),
+          'PIP byte comparison')
+    print('PASS USB0 FAT32, two simultaneous images, cold boot, 62 KiB TPA')
+    print('PASS only WORK.DSK changed, 12288 bytes matched',digest(work/'back.idx'))
+
+
+def exercise(work,lab):
+    source = work/'source'
+    source.mkdir()
+    shutil.copyfile(lab/'SIGM/SIGMV104.DSK',source/'SIGMV104.DSK')
+    (source/'WORK.DSK').write_bytes(bytes([229])*FULL)
+    disk = work/'session.ide'
+    shutil.copyfile(lab/'Banked-USB.ide',disk)
+    usb = work/'usb.img'
+    library(work,source,usb)
+    with usb.open('rb') as f:
+        prefix = f.read(START*512)
+    baseline = boot(work,lab,usb,[
+        ('mount d: usb0:/sigm/sigmv104.dsk','mounted read/write'),
+        ('dir d:', 'CATALOG +104'),
+        ('mount e: usb0:/sigm/work.dsk','mounted read/write'),
+        ('mount e: usb0:/sigm/sigmv104.dsk','Assignment unchanged'),
+        ('mount e: usb0:/sigm/missing.dsk','Assignment unchanged'),
+        ('config /show', 'E: +IBM3740 +250 KiB +USB0 +/SIGM/WORK.DSK'),
+        ('big','62 KiB COM passed'),
+        ('pip e:check.idx=d:zcpr2.idx[O]',''),
+        ('dir e:', 'CHECK +IDX'),
+        ('dup /format e:', 'DUP needs a writable floppy image'),
+        ('mount e: /u','Image offline'),
+        ('mount d: /u','Image offline'),
+    ])
+    check(digest(disk)==baseline, 'IDE changed after startup during USB copy')
+    boot(work,lab,usb,[
+        ('mount d: usb0:/sigm/work.dsk','mounted read/write'),
+        ('dir d:', 'CHECK +IDX'),
+        ('pip p:back.idx=d:check.idx[O]',''),
+        ('big','62 KiB COM passed'),
+    ])
+
+
+    with usb.open('rb') as f:
+        check(f.read(START*512)==prefix,'USB partition table changed')
+    verify(work,lab,usb,disk)
+
+
+def add_pin_probe(w, fixture='alias-pin.mac'):
+    """Modify only slice 0 of the disposable test session."""
+    from check_banked_calls import assemble
+    from romwbw_media import DISKDEFS
+    source = Path(__file__).parent/'fixtures/hbios103'/fixture
+    (w/'diskdefs').write_text(DISKDEFS)
+    (w/'pin.com').write_bytes(assemble(w,shutil.which('z80asm'),'pin',source.read_text(),256)[0])
+    with (w/'session.ide').open('r+b') as disk:
+        disk.seek(1024)
+        (w/'boot.img').write_bytes(disk.read(SIZE))
+        subprocess.run(['cpmcp','-T','raw','-f','bettercpm-romwbw','boot.img','pin.com','0:pin.com'],
+                       cwd=w,check=True)
+        disk.seek(1024)
+        disk.write((w/'boot.img').read_bytes())
+
+
+def runtime(w,lab,*,exchange=False):
+    src=w/'source'
+    src.mkdir()
+    for k,n in [('KAY',400),('MM',800)]:
+        (src/(k+'.DSK')).write_bytes(bytes([229])*n*1024)
+    usb=w/'usb'
+    library(w,src,usb)
+    shutil.copy(lab/'Banked-USB.ide',w/'session.ide')
+    ready = r'Your choice: \[ \]\x08\x08'
+    if exchange:
+        boot(w,lab,usb,[
+            ('config',[(ready,'D'),(ready,'E'),(ready,'C'),('pending',''),
+                       (ready,'\x03'),(r'\[E\]  04  USB0',''),(ready,'E'),
+                       (ready,'C'),(ready,'S'),('Push ENTER','\r'),
+                       (r'\[E\]  --  Unassigned',''),(ready,'X'),('Entries: 108','Q\r')]),
+
+            ('config /bind d 3 mmf046','Drive changed'),
+            ('config /bind e 3 mmi008','Drive changed'),
+            # Both format IDs occupy eight columns before the description.
+            ('config',[(ready,'D'),(r'\[A\]  00  IDE0  HD512   Native slice 0',''),
+                       (r'\[D\]  03  USB0  MMF046  Kaypro',''),
+                       (ready,'\x03'),(ready,'\x03')]),
+            ('mount d: usb0:/sigm/kay.dsk','mounted read/write'),
+            ('pip d:kay.com=a:ver.com[O]',''),
+            ('mount e: usb0:/sigm/mm.dsk','mounted read/write'),
+            ('dir e:','NO FILE'),
+            ('pip e:mm.com=a:ver.com[O]',''),
+            ('mount d: usb0:/sigm/kay.dsk','mounted read/write'),
+            ('dir d:','KAY +COM'),
+            ('mount e: usb0:/sigm/mm.dsk','mounted read/write'),
+            ('dir e:','MM +COM'),
+            ('config /show','Media active on E'),
+            ('big','62 KiB COM passed')])
+        return
+    add_pin_probe(w)
+    boot(w,lab,usb,[
+        ('config',[('Your choice','C'),('Physical device','\x03'),
+                   ('Your choice','C'),('Physical device','1\x03'),
+                   ('Your choice','C'),('Physical device','\r'),(ready,'\x03')]),
+        ('config',[('Your choice','C'),('Physical device','03\r'),('Unassign','N'),
+                   ('IDE0 slice','03\r'),('Clear bindings','Y'),('Push ENTER','\r'),
+                   ('03: +-- +IDE0 +Fixed slice 3',''),('Physical device','04\r'),('Unassign','N'),
+                   ('IDE0 slice','04\r'),('Clear bindings','Y'),('Push ENTER','\r'),
+                   ('04: +-- +IDE0 +Fixed slice 4',''),('Physical device','03\r'),('Unassign','V'),
+                   ('Sides','D'),('Density','D'),('Tracks per side','80\r'),
+                   ('Clear bindings','Y'),('Push ENTER','\r'),
+                   ('03: +-- +USB0 +Virtual floppy DSDD 80T',''),('Physical device','\r'),
+                   ('Your choice','D'),('Select drive','E'),('Apply changes','A'),
+                   ('Device number','04\r'),('Apply changes','S'),('Push ENTER','\r'),
+                   ('Select drive','\x03'),
+                   ('Your choice','C'),('Physical device','8\r'),('Unassign','V'),
+                   ('Sides','D'),('Density','D'),('Tracks per side','80\r'),
+                   ('Clear bindings','Y'),('Push ENTER','\r'),
+                   ('Physical device','\x03'),('Your choice','D'),('Select drive','I'),('Apply changes','A'),
+                   ('Device number','8\r'),('Apply changes','B'),('Previous','.'),
+                   ('MMI008',','),('MMF046','K'),('Apply changes','S'),
+                   ('Push ENTER','\r'),('Select drive','\x03'),(ready,'\x03')]),
+        ('config',[('Your choice','C'),('Physical device','7\r'),('Unassign','V'),
+                   ('Sides','S'),('Density','S'),('Tracks per side','77\r'),
+                   ('Clear bindings','Y'),('Push ENTER','\r'),('Physical device','\r'),(ready,'\x03')]),
+        ('config /bind h 7 mmf046','Incompatible'),
+        ('config /set h usb0 mmf046','Incompatible'),
+        ('config /bind h 7 ibm3740','Drive changed'),
+        ('config /bind d 8 mmi008','Drive changed'),
+        ('config /devices','08:  DI      USB0  Virtual floppy DSDD 80T'),
+        ('config /bind f 4 mmf046','already assigned'),
+        ('config /bind f 8 hd512','Incompatible'),
+        ('mount i: usb0:/sigm/kay.dsk','mounted read/write'),
+        ('pip i:test.com=a:ver.com[O]',''),
+        ('pin','Open alias protected'),
+        ('i:',''),
+        ('a:mount d: /u','Leave all aliases'),
+        ('a:',''),
+        ('config /show','Media active on I'),
+        ('config /bind d 3 ibm3740','Eject'),
+        ('mount d: /u','offline'),
+        ('mount d: usb0:/sigm/mm.dsk','mounted read/write'),
+        ('config /show','Media active on D'),
+        ('dir d:','NO FILE'),
+        ('mount i: /u','offline'),
+        ('config /bind d 3 ibm3740','Drive changed'),
+        ('config /set d ide0 4','already assigned'),
+        ('config /show','I: +MMF046'),
+        ('config /set p usb0 mmi008','Drive changed'),
+        ('mount p: usb0:/sigm/kay.dsk','Image size'),
+        ('mount i: usb0:/sigm/kay.dsk','mounted read/write'),
+        ('mount p: usb0:/sigm/mm.dsk','mounted read/write'),
+        ('config /set p off','Eject'),
+        ('dir i:','TEST +COM'),
+        ('pip p:back.com=i:test.com[O]',''),
+        ('p:back','BetterCP/M'),
+        ('config /show','P: +MMI008'),
+        ('big','62 KiB COM passed'),
+        ('mount p: /u','offline'),
+        ('config /set p ide0 15','Drive changed'),
+        ('dir p:','NO FILE'),
+        ('config /set a off','protected'),
+        ('stat mem','Volume gateway'),
+        ('c:',''),
+        ('a:config /swap a b','Drive changed'),
+        ('b:config /set b off','protected'),
+        ('b:config /bind a 3 mmi008','Drive changed'),
+        ('b:mount a: usb0:/sigm/mm.dsk','mounted read/write'),
+        ('b:dir a:','BACK +COM'),
+        ('b:mount a: /u','offline'),
+        ('b:config /swap a b','Drive changed'),
+        ('a:',''),
+        ('mount i: /u','offline'),
+        *[(f'config /set {letter} usb0 ibm3740','Drive changed')
+          for letter in 'bcdefghijklmnop'],
+        ('config /show', r'(?s)' + '.*'.join(letter+': +IBM3740' for letter in 'BCDEFGHIJKLMNOP')),
+        ('big','62 KiB COM passed'),
+    ])
+
+
+def interactive(work,lab,library_file,folder):
+    import signal
+    import fcntl
+    if not library_file.exists():
+        source = work/'source'
+        source.mkdir()
+        for p in (folder or lab/'SIGM').iterdir():
+            if p.is_file() and p.suffix.upper()=='.DSK':
+                shutil.copyfile(p,source/p.name)
+        if not any(p.name.upper()=='WORK.DSK' for p in source.iterdir()):
+            (source/'WORK.DSK').write_bytes(bytes([229])*FULL)
+        library(work,source,library_file)
+    elif folder:
+        raise SystemExit('Use a new --usb path to seed another collection. Existing USB left intact.')
+    check(library_file.is_file() and not library_file.is_symlink()
+          and library_file.stat().st_size==(START+SECTORS)*512,'expected lab USB image')
+    with library_file.open('rb') as handle:
+        try:
+            fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise SystemExit(
+                f'USB image already in use: {library_file}\n'
+                r'Close files, unmount images and press Ctrl-\ in the other emulator.' '\n'
+                'Or use --usb with a new image path for a separate session.'
+            ) from None
+        shutil.copyfile(lab/'Banked-USB.ide',work/'session.ide')
+        print('Persistent USB0',library_file)
+        print('Boot unit 2. Example commands for the supplied collection')
+        print('MOUNT D: USB0:/SIGM/SIGMV104.DSK')
+        print('MOUNT E: USB0:/SIGM/WORK.DSK')
+        print(r'Close files and use MOUNT E: /U and MOUNT D: /U before Ctrl-\.')
+        print('IDE session changes are discarded on exit.',flush=True)
+        signal.signal(signal.SIGQUIT,lambda *_: None)
+        result = subprocess.run([lab/'rc2014-usb','-b','-a','-f','-r',lab/'RCZ80_std.rom',
+                                 '-i','session.ide'],cwd=work,
+                                env=dict(os.environ,RC2014_USB0=str(library_file)))
+        if result.returncode not in (0,-signal.SIGQUIT):
+            result.check_returncode()
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('lab',type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--build',type=Path)
+    mode.add_argument('--runtime',action='store_true',help='exercise CONFIG, device guards and A-P')
+    mode.add_argument('--exchange',action='store_true',help='replace media through two aliases')
+    mode.add_argument('--interactive',action='store_true')
+    parser.add_argument('--folder',type=Path,help='seed a new lab USB with supported raw .DSK files')
+    parser.add_argument('--usb',type=Path,help='persistent lab USB image')
+    parser.add_argument('--log',type=Path,help='save regression transcript')
+    args = parser.parse_args()
+    lab = args.lab.resolve()
+    with TemporaryDirectory() as t:
+        work = Path(t)
+        if args.build:
+            build(work,args.build.resolve(),lab/'Banked-USB.ide')
+        elif args.interactive:
+            interactive(work,lab,args.usb.absolute() if args.usb else lab/'Banked-USB.img',args.folder)
+        else:
+            if args.runtime or args.exchange:
+                runtime(work,lab,exchange=args.exchange)
+            else:
+                exercise(work,lab)
+            if args.log:
+                with args.log.open('xb') as f:
+                    f.write((work/'console.log').read_bytes())
+            print('Verified console transcript',len((work/'console.log').read_bytes()),'bytes')

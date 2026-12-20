@@ -32,23 +32,31 @@ TAG:    LD A,(DE)
         LD DE,SELECTORS
         LD BC,16
         LDIR
+; @aliases@
+        JP RESTORE
+; @original@
         XOR A
         RET
+; @end-aliases@
 SUM:    LD DE,STAGE
         LD BC,126
         LD HL,0FFFFH
         JP CRC16
-; Unit zero is never a mapped volume. Slot 0 denotes unit 15 track 80.
-; Repeated slots would give two independent allocation maps for one disk.
+; Keep slot ownership unique. The floppy profile stores physical units
+; separately and permits any number of independent slots on the same unit.
 VALID:  LD A,(STAGE+17)
         DEC A
         RET NZ
+; @aliases@
+        CALL CHECKPAIRS
+; @original@
         LD B,94
         LD HL,STAGE+32
 ZERO:   OR (HL)
         INC HL
         DJNZ ZERO
         OR A
+; @end-aliases@
         RET NZ
         LD HL,STAGE+16
         LD B,16
@@ -77,7 +85,11 @@ BAD:    OR 1
 
 ; Function 181, B=53h. Input is a complete 16-byte logical-to-slot map.
 ; This entry never publishes changes to the active selectors.
+; @aliases@
+; DEGRADED is part of the resident alias table.
+; @original@
 DEGRADED: DB 0
+; @end-aliases@
 SAVEMAP:
         LD A,(DEGRADED)
         OR A
@@ -97,8 +109,12 @@ SAVEMAP:
         LD HL,WINDOW
         LD C,16
         LDIR
+; @aliases@
+        CALL SAVEP
+; @original@
         XOR A
         LD B,94
+; @end-aliases@
 FILL:   LD (DE),A
         INC DE
         DJNZ FILL

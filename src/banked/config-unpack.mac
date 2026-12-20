@@ -1,0 +1,29 @@
+; Relocated by a short COM header. Preserve page zero and the CCP stack.
+; 01..7F literal bytes, 84..FF copy from an earlier absolute address.
+        ASEG
+        ORG 6000H
+        LD HL,PACKED
+        LD DE,100H
+NEXT:   LD A,(HL)
+        INC HL
+        OR A
+        JP Z,100H
+        LD B,0
+        JP M,COPY
+        LD C,A
+        LDIR
+        JR NEXT
+COPY:   AND 127
+        LD C,A
+        PUSH DE
+        LD E,(HL)
+        INC HL
+        LD D,(HL)
+        INC HL
+        EX (SP),HL
+        EX DE,HL
+        LDIR
+        POP HL
+        JR NEXT
+PACKED:
+        END

@@ -24,73 +24,11 @@ LOGMENU:
         CALL UI_CLEAR
         JP MEDIA
 
-; Use the Standard FDB workbench to create or edit catalogue entries.
-; Read the released COM from G0 into a bounded staging area. Switch back
-; to the original user before running it and never execute a partial load.
-EDITDRIVE:
-        LD E,0
-        CALL CFUSER
-        LD DE,FDFCB
-        LD C,15
-        CALL 5
-        CP 4
-        JP NC,FDFAIL
-        LD HL,8000H
-FDNEXT: PUSH HL
-        EX DE,HL
-        LD C,26
-        CALL 5
-        LD DE,FDFCB
-        LD C,20
-        CALL 5
-        POP HL
-        CP 1
-        JR Z,FDEOF
-        OR A
-        JR NZ,FDFAIL
-        LD DE,128
-        ADD HL,DE
-        LD A,H
-        CP 0E0H
-        JR C,FDNEXT
-        JR FDFAIL
-FDEOF:  LD DE,8000H
-        OR A
-        SBC HL,DE
-        LD DE,FDSIZE
-        OR A
-        SBC HL,DE
-        JR NZ,FDFAIL
-        CALL CFREST
-        XOR A
-        LD (80H),A
-        LD HL,5CH
-        LD (HL),A
-        INC HL
-        LD B,11
-FDFILL: LD (HL),' '
-        INC HL
-        DJNZ FDFILL
-        LD HL,FDJUMP
-        LD DE,0E000H
-        LD BC,FDEND-FDJUMP
-        LDIR
-        JP 0E000H
-FDJUMP: LD HL,8000H
-        LD DE,100H
-        LD BC,FDSIZE
-        LDIR
-        LD SP,0E000H
-        LD HL,0
-        PUSH HL
-        JP 100H
-FDEND:
-FDFAIL: CALL CFREST
-        LD DE,FDMISS
-        JP DONE
+
+; @run-fdb@
 FDFCB:  DB 2,'FDB     COM'
         DS 24,0
-FDMISS: DB 'Cannot read B0:FDB.COM. Check the utility disk.',13,10,'$'
+FDMISS: DB 'Cannot read B0:FDB.COM. Check the utility disk.',13,10,0
 
 ; Prompt templates and drive maps retain the validated Banked writers.
 PD_MENU:LD HL,FHEAD
@@ -155,6 +93,7 @@ VERIFYQ:DB 'Save for cold boot? [Y/N] ',0
 INBUF:  DB 100,0
         DS 102,0
 INTERACT: DB 0
+LDDIRTY:
 DIRTY:  DB 0
 
 ; Banked boots B31:STARTUP.SUB. Preserve its PATH and the other setting.

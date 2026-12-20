@@ -6,11 +6,16 @@
 ; @end-drives@
         ASEG
         ORG CHECKBASE
+; @aliases@
+; Any drive can acquire an extended format after boot, even if every
+; saved binding is simple. Always check the installed service itself.
+; @original@
         LD A,(BINDING+19)
         AND 15
         LD HL,BINDING+52
         OR (HL)
         JR Z,INVALID
+; @end-aliases@
         LD DE,FDFPOS
         LD HL,FDFBASE
         LD B,FDFLEN/128
