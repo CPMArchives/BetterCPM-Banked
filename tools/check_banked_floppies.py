@@ -15,7 +15,7 @@ MENU = b'[H]alt > '
 BOOT = b'Enter: boot\r\n'
 
 
-def check(kit, volume, sim):
+def check(kit, volume, sim, exercise=None):
     info = json.loads((volume/'inventory.json').read_text())
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
@@ -61,6 +61,9 @@ def check(kit, volume, sim):
             try:
                 send(b'',end=BOOT)
                 send(b'\r','Named-directory set loaded')
+                if exercise:
+                    exercise(send, volume, work)
+                    return count
                 send('stat log','Checks passed')
                 send('stat mem','63488 bytes')
                 send('path','[ROOT]')
@@ -91,7 +94,8 @@ def check(kit, volume, sim):
                 send('Q','Entries: 108',b'')
                 send('Q')
                 send('config', 'Your choice:', b'')
-                send(b'E','Entries: 108',b'')
+                send(b'D','[X] FDB',b'')
+                send(b'X','Entries: 108',b'')
                 send('Q')
                 send('big','62 KiB COM passed')
                 send('cpx list','62K')

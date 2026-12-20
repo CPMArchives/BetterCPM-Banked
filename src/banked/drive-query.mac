@@ -49,8 +49,12 @@ REQUEST:
 ; @end-saved@
         CP 3
         JR Z,LOGICAL
+; @aliases@
+        JP SETALIAS
+; @original@
         LD HL,2                    ; setters, format and other operations
         JR RETURN
+; @end-aliases@
 INVALID:
         LD HL,1
 RETURN: LD A,L
@@ -95,10 +99,14 @@ VOLUME:
         CALL ROUTE
         JR NZ,HOLE
 ; @end-saved@
+; @aliases@
+        CALL DESCRIBE
+; @original@
         OR A
         JR NZ,BOUND
         LD HL,SLICE_TRACKS
         LD (WINDOW+65),HL
+; @end-aliases@
 BOUND:  CALL Z_DPH
         LD DE,16
         ADD HL,DE

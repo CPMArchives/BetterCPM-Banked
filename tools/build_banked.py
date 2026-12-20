@@ -280,6 +280,9 @@ def memory_text(report):
     if 'selectors' in parts:
         body += row(parts['selectors']['address'], parts['selectors']['size'], 'Bank 0 drive selectors')
     if 'saved_map' in report:
+        if 'alias-code' in parts:
+            body += row(0x7800, parts['alias-code']['size']+parts['alias-data']['size'], 'Bank 0 floppy formats and mapping')
+            body += row(0x7d00, 256, 'Bank 0 extra checksums')
         part = parts['saved-map']
         body += row(part['resident'], part['size'], 'Bank 0 drive configuration')
         extra = report['saved_map']['extra_csv_bytes']
@@ -289,6 +292,7 @@ def memory_text(report):
 
 
 class Builder:
+    floppy_profiles = None
     pd2 = 0x17f4
 
     def __init__(self, workspace, work, assembler, *, recovery=False, monitor=False, separate_mapper=False,
@@ -346,6 +350,13 @@ class Builder:
     def assemble(self, name, origin, source=None, includes=None, **links):
         if source is None:
             source = (BANK / (name + '.mac')).read_text()
+        if self.floppy_profiles:
+            if name == 'saved-map':
+                links.update(select(self.aliases, 'RESTORE CHECKPAIRS SAVEP DEGRADED'))
+            if name == 'drive-query':
+                links.update(select(self.aliases, 'SETALIAS DESCRIBE'))
+            if name == 'recovery':
+                links['ALIASLEN'] = self.map['alias-data']['size']
 
         def include(match):
             filename = match[1]
@@ -357,6 +368,8 @@ class Builder:
         source = ''.join(f'{k} EQU {v}\n' for k, v in links.items()) + source
         for _ in range(2):  # first.mac includes reader.inc which includes crc.inc
             source = re.sub(r'^ +INCLUDE (\S+) *$', include, source, flags=re.M)
+        source = re.sub(r'^; @aliases@\n(.*?)^; @original@\n(.*?)^; @end-aliases@\n',
+                        lambda m: m[1 if self.floppy_profiles else 2], source, flags=re.M | re.S)
         # Keep the pre-map comparison builds byte-for-byte reproducible.
         source = re.sub(r'^; @mapped@\n(.*?)^; @legacy@\n(.*?)^; @end-map@\n',
                         lambda m: m[1 if self.drive_map else 2], source, flags=re.M | re.S)
@@ -421,7 +434,11 @@ class Builder:
             if self.drive_map:
                 slot = LETTERS.index(letter)
             csv = checksums + slot*stride
-            if self.saved:
+            if self.floppy_profiles:
+                # Each slot can acquire a 32-byte checksum vector, even if
+                # its original format needed less. I-P use the second page.
+                csv = (FULL_CHECKSUMS if slot < 8 else 0x7d00) + (slot % 8)*32
+            elif self.saved:
                 expected = {'MMF017': (80, 256), 'MMI008': (160, 512), 'MMF055': (80, 256)}
                 if (fmt.raw_tracks, fmt.sector_bytes) != expected[self.media[letter]]:
                     raise ValueError('unsupported slice geometry')
@@ -817,6 +834,22 @@ class Builder:
                                     LY_TAB=self.tables, **select(bios, 'ROUTE'), LY_BIOS=LAYOUT['LY_BIOS'])
             saved = {}
             if self.saved:
+                if self.floppy_profiles:
+                    if self.monitor or not self.has_fdf or not self.recovery:
+                        raise ValueError('floppy aliases require BASIC, FDF and recovery')
+                    block, aliases = self.assemble(
+                        'floppy-alias', 0x7800,
+                        includes={'floppy-profiles.inc': directives(b''.join(self.floppy_profiles))},
+                        NFMT=len(self.floppy_profiles), SELECTORS=SELECTORS,
+                        **select(links, 'STAGE WINDOW'), **select(raw, 'INVALIDATE'),
+                        **select(ub, 'UB_RSTDRV'), **select(mapper, 'Z_DPH'),
+                        **select(bios, 'ROUTE'))
+                    if len(block) > 0x500:
+                        raise ValueError(f'floppy aliases exceed private space: {len(block)}')
+                    # Recovery copies both checked fragments before CCP load.
+                    self.place('alias-code', 0x2d60, 0x3000, block[:0x2a0])
+                    self.place('alias-data', 0x3600, 0x3900, block[0x2a0:])
+                    self.aliases = aliases
                 code, saved = self.assemble(
                     'saved-map', SAVED_BASE, MAPBASE=SAVED_BASE, MAPPOS=position(SAVED_RECORD),
                     BOOTIO=mapper['Z_BOOTIO'], MAPID=install_id, SELECTORS=SELECTORS,

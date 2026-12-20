@@ -13,7 +13,7 @@ reported NDR 2.0 and 62K in RSX LIST, and returned to the ROOT prompt.
 STAT MEM showed the proxy reservation. PIP copied two full 128-byte
 records on the first boot. TYPE retrieved the file on both boots and host
 extraction verified both records byte for byte. The system area and data
-outside the selected slice stayed unchanged.
+outside the intended writes stayed unchanged.
 [Command checks and hashes](evidence/banked-hbios-62k/result.json)
 
 ## Memory budget
@@ -23,7 +23,7 @@ outside the selected slice stayed unchanged.
 | 0100–F8FF | 63,488 | Transient, crossing the 8000h split |
 | F900–FDA9 | 1,194 | Banked common code and data |
 | FDAA–FDC9 | 32 | Entry guard and stack |
-| FDCA–FDF4 | 43 | Free after installation |
+| FDCA–FDF4 | 43 | Free after installation in the native build, reserved for the volume gateway and stack in the USB build |
 | FDF5–FDFF | 11 | Bank translation routines |
 | FE00–FFFF | 512 | Reserved for the HBIOS proxy |
 
@@ -54,8 +54,10 @@ The release disks remain unchanged.
 
 ## Native RomWBW hd512
 
-The boot unit and slice from SYSGET BOOTINFO become A:. This build
-supports one active classic unpartitioned slice. Each slice occupies
+The boot unit and slice from SYSGET BOOTINFO become A:. On RC2014, B: through P:
+use consecutive complete hd512 slices after the boot slice. Boot checks
+the configured count, remaining device capacity, 16-drive limit and
+8-bit slice limit. The standalone host image requests only A:. Each slice occupies
 16,640 sectors of 512 bytes. The first 256 sectors contain the reserved
 tracks. The core starts at relative LBA 64. The CP/M allocation area
 starts at LBA 256 and spans 8 MiB, including 512 directory slots in the
@@ -68,7 +70,49 @@ requires different geometry. The mapper checks the full track and record
 before translating to a slice-relative sector. Writes below LBA 256
 are blocked. HBIOS receives the full physical sector including slice base.
 
-The stock RC2014 boots slice 0. The seven-bank test selects 2.4 and
+### Device capabilities and format checks
+
+`CONFIG /SHOW` reports the HBIOS unit and slice for each online letter.
+On a stock 16-slice test disk, D maps to HBIOS unit 2, slice 3.
+`CONFIG /LOGICAL=D /PHYSICAL=2 /FORMAT=HD512` confirms the current
+binding without writing. The same request with MMF046 (Kaypro) fails.
+Image-backed D has its own fixed geometry. MOUNT retains ownership of
+the read-only IBM 3740 image selection. Use the [floppy profile](BANKED-FLOPPY-ALIASES.md)
+for flexible floppy aliases.
+
+Function 181 subfunction 3 returns the device kind in byte 75 of an
+online binding. Kind 1 is a configurable cpmsim floppy, 2 is native
+hd512, 3 is the MMI008 image and 4 is the read-only IBM image.
+For HBIOS the actual unit and slice are bytes 76 and 77. For an archive
+the slice field identifies the logical slot's underlying native slice,
+not the archive's storage address. Check for an offline binding first.
+
+Subfunction 43h checks a proposed assignment without applying it.
+Subfunction 4 independently repeats validation. The native backend only
+acknowledges the current unit and the six-byte ID `HD512 ` (space padded).
+It refuses an offline target, different format, image or unit. Subfunction
+5 cannot format a slice. DUP refuses native drives before its floppy
+track loop. Neither protection stops ordinary file writes or a program
+deliberately issuing raw writes to the writable data area. There is no
+native directory initialization command in this build.
+
+The [capability checks and image hashes](evidence/banked-hbios-62k/capabilities.json)
+cover the host emulator and stock RC2014. The test compares the complete
+disk before and after CONFIG, DUP and direct Function 181 requests on every
+online drive, before deliberately writing the last records. The seven-bank
+RC2014 profile also passed 24 checks with slice 4 as A. The earlier 23-check
+results below describe the original bank-count study.
+
+### Slice boundary checks
+
+The stock RC2014 boots slice 0. Its 130 MiB ATA disk contains sixteen
+8 MiB allocation areas plus 128 KiB reserved per slice. The mapper adds
+the slot offset with carry into the upper LBA word. Bank 0 holds the
+selectors and disk definitions. All drives use the same active allocation
+vector. EDGE.COM writes a distinct final record on every drive from A:
+through P: with the same filename and block number. The host compares
+all fifteen data slices byte for byte after a second cold boot.
+The seven-bank test selects 2.4 and
 checks the entire prefix and following slice for stray writes. The host
 emulator moves the disk from unit 3 to unit 2 and checks the decoy disk.
 The test copy adds EDGE.COM and a one-block LAST.DAT in directory slot
@@ -86,7 +130,7 @@ cpmls -f wbw_hd512 Banked-HBIOS.img
 
 The engineering build imports the 800 KiB distribution files, replaces
 STAT, INFO and BANKED.TXT, adds BIG and OVER and omits cpmsim's EXIT.
-Keep this build on disposable media. Multiple simultaneous mounts, hd1k,
+Keep this build on disposable media. Partitioned hd1k,
 configuration saves, ANSI and general interrupt safety remain unqualified.
 
 Before using a physical board, capture the ROM version and boot inventory,
@@ -111,15 +155,62 @@ python3 -B tools/check_banked_hbios_62k.py "$KIT" "$HOST" "$OUT" \
 ```
 
 The RC2014 suite checks ROM verification, ACIA detection and IDE capacity
-before selecting disk 2 at the firmware menu. It repeats the same 23
+before selecting disk 2 at the firmware menu. It repeats the same 24
 checks across three boots of IDE0. The two-sector EmulatorKit header precedes
-the identical raw Banked image. Do not write the .ide container to hardware.
-The header, system tracks and space outside A are checked after the test.
+the boot slice and fifteen blank data slices. Do not write the .ide container to hardware.
+The header, reserved tracks and data slice boundaries are checked after the test.
 
 Place the rc2014 executable and RCZ80_std.rom alongside the generated
-Run-Banked-RC2014.command and Banked-RC2014.ide. Launch the command, type
+Run-Banked-RC2014.command, sigm_media.py and Banked-RC2014.ide. Launch the command, type
 2 at the firmware menu and press Return. Ctrl-\\ exits. Each launch uses a
 temporary disk. Only the qualification harness carries writes across boots.
+
+### Removable image experiments
+
+At A0> run `MOUNT /L` to see the live drive formats. Normal sessions
+have sixteen native drives. The following launcher options replace D:
+for the duration of the disposable session. Python 3 is needed to prepare
+these copies. Keep the originals outside the temporary session.
+
+* `./Run-Banked-RC2014.command --mmi008 DATA.DSK` copies an 819,200-byte
+  Montezuma Micro data image into D: after the reserved tracks. The
+  MMI008 mapping uses the FDF sector order. The remaining 7,392 KiB of
+  the allocation area is unused. Test writes affect the session only.
+* `./Run-Banked-RC2014.command --sigm /path/to/DSK` prepares a read-only
+  library of raw IBM 3740 images named SIGMV001.DSK through SIGMV999.DSK.
+  The launcher accepts a single file too. Select 2 at the firmware menu.
+  D: starts offline. At A0> try the following with volumes 104 and 105.
+
+```text
+MOUNT D: 104
+DIR D:
+TYPE D:-CATALOG.104
+PIP P:CAT104.TXT=D:-CATALOG.104[O]
+MOUNT D: /U
+MOUNT D: 105
+TYPE D:-CATALOG.105
+TYPE P:CAT104.TXT
+```
+
+A new number can replace the previous one directly. Leave D: before
+switching. MOUNT resets D: through BDOS 37 and asks the private HBIOS
+adapter via function 181, B=49h, to select a present image or eject.
+An unavailable number leaves the previous assignment intact. Use only
+at an idle prompt with no outstanding file references. There is no
+general open-file or suspended-task protection in this experiment.
+
+The launcher indexes filenames once. It copies raw files into numbered
+256 KiB slots after the sixteen native slices in the temporary IDE image.
+The 128-byte presence bitmap lives at 7B80h in private RAM. Reads map
+skewed 128-byte records into 512-byte HBIOS sectors through a staging
+buffer. Unwritten tails use E5h padding. Size alone cannot identify a
+format. Supply only known IBM 3740 images. The prototype has no FAT
+partition parser, folder refresh or arbitrary image-format detection.
+
+Run `python3 -B tools/check_banked_hbios_media.py /path/to/RC2014 /path/to/DSK`
+with the RC2014 executable, stock ROM and generated IDE disk in the first
+directory and SIG/M 104 and 105 from CPMArchives/SIGM in the second.
+This exercises both D: profiles and checks the protected regions.
 
 ### Recovery console
 
@@ -197,3 +288,268 @@ standard configuration include. It recalculates the bank checksum and
 retains the release loader and ROM disk. The three-bank rebuild must match
 the entire stock ROM byte for byte before either alternate profile runs.
 Both alternate ROMs are temporary test inputs. No physical board was flashed.
+
+### FAT32 floppy library experiment
+
+Run `./Run-Banked-FAT32.command` from the Banked tree on the lab Mac.
+The launcher expects the capability-validation IDE build in the adjacent
+PlatformLab/RC2014 directory, z80asm 2.1 and cpmtools. Boot unit 2.
+At the idle A0 prompt try the following commands.
+
+```
+MOUNT D: /SIGM/SIGMV104.DSK
+DIR D:
+BIG
+PIP P:CHECK.IDX=D:ZCPR2.IDX[O]
+MOUNT D: /SIGM/SIGMV105.DSK
+TYPE D:-CATALOG.105
+MOUNT D: /U
+```
+
+Ctrl-\\ exits and discards session changes. For other known raw IBM 3740
+images use `--folder /path/to/folder` with 1 to 240 .DSK files. Use unique
+one-to-eight character stems containing letters, digits, hyphens or
+underscores. The launcher prepares a temporary /SIGM directory once at
+startup and fills omitted trailing bytes with E5h. Size alone cannot
+establish geometry. Close files and leave D before changing images.
+
+This experiment replaces the numbered archive interface in a disposable
+copy only. It reserves D, uses the existing read-only IBM mapping, and
+places a 600 MiB FAT32 volume at LBA 41000h after 16 classic slices on
+IDE0. There is no MBR. The transient checks a fixed BPB, scans short
+directory entries and follows the first FAT. Each path component can
+span up to 16 directory clusters. The 32 absolute LBAs for one image
+are installed through private 181/49 only after a complete chain ending
+in EOC. The transient uses shared TPA at 9000h through 93FFh while
+running. The retained 128-byte map replaces the old inventory at
+7B80h in bank 0. An ordinary read selects a cluster and sector in that
+map, then uses HBIOS. No resident host service resolves paths.
+
+Run `python3 -B tools/check_banked_fat32.py ../PlatformLab/RC2014`
+for the two-volume regression. The fixture alternates clusters across
+the 65536 boundary and places filenames beyond the first directory
+sector. The test checks BIG with D mounted, missing-file preservation,
+replacement, format refusal, ejection, the entire FAT volume against
+its initial bytes and a 12,288-byte PIP copy from volume 104 against
+independently unskewed source records. This is a trusted-media demo.
+Partition discovery, other cluster sizes, USB hardware, writable images,
+multiple active images and open-file protection remain unqualified.
+
+### Independent USB0 read/write experiment
+
+On the lab Mac launch `Run-Banked-USB.command` and boot unit 2.
+RomWBW RCZ80_std 3.6.0 enumerates IDE0 as unit 2 and CHUSB0 as
+unit 5. The new emulator implements the CH375 host disk commands used
+by the stock CHUSB driver at 3Eh/3Fh, including eight 64-byte packets
+per sector. Its only storage abstraction is a separate sector image
+named by RC2014_USB0. No USB device, bus traffic or physical timing was
+tested. The normal emulator, boot image and source DSKs stay unchanged.
+
+On first launch the script seeds PlatformLab/RC2014/Banked-USB.img
+with copies of the two SIG/M disks and an empty WORK.DSK. Subsequent
+sessions reuse this writable USB image. The IDE boot disk is a fresh
+session copy each time. Use only disposable data. To seed another
+volume, pass `--usb NEW.img --folder DIRECTORY` with up to 239 supported
+raw images using simple short names. The folder is imported once.
+
+```
+MOUNT D: USB0:/SIGM/SIGMV104.DSK
+MOUNT E: USB0:/SIGM/WORK.DSK
+PIP E:CHECK.IDX=D:ZCPR2.IDX[O]
+DIR E:
+BIG
+MOUNT E: /U
+MOUNT D: /U
+```
+
+Exit with Ctrl-\\. Relaunch, boot 2, then mount WORK.DSK on D and
+run DIR D:. Do not switch with files open. No hot removal or
+suspended-task protection is provided.
+
+### Runtime CONFIG on the RC2014 USB build
+
+Device numbers 0–15 belong to BetterCP/M. Each device refers to an
+HBIOS storage unit. Multiple virtual drives can use the same USB unit
+while holding different images. On cold boot, devices 3 and 4 are
+empty virtual drives on USB0, bound to D and E as IBM3740. The rest
+are native IDE0 slices, initially mapped one to one.
+
+* **C — Physical media devices** lists the devices and the letters
+  assigned to each. Enter a device number, then N for a native slice,
+  V for a virtual floppy, H for a virtual hard disk or U to disable it. For V, set the
+  maximum sides, density and tracks per side. A double-sided drive
+  accepts single-sided formats and DD accepts SD. Mechanical timing
+  settings have no effect on images and are omitted. Confirming a
+  device edit clears its old bindings. It leaves the media intact.
+  Press Enter after confirmation to refresh the device list and edit
+  another device. At the device-number prompt, press Enter on an empty
+  line or Ctrl-C to return to the main menu.
+* **D — Disk formats** lists all sixteen drive letters. Pick the letter
+  first. A selects a device by number. B shows compatible formats, with
+  comma and period for paging. Native slices accept HD512 only. Several
+  letters may share a virtual drive. C stages removal and S applies the
+  change until cold boot. Ctrl-C discards the draft and returns to the
+  list. Use CONFIG /SHOW to see the active image and any offline aliases.
+* **X** from the D list starts the FDB workbench. Quit to CP/M.
+  The earlier fixed HBIOS profile offers inspection and X only.
+* **MOUNT** inserts an image into the device reached through the
+  specified letter. Its size must match that letter's format.
+  The selected letter becomes active. Other bindings on that
+  device remain configured but offline, even for equal-size formats.
+  Mounting another image replaces the medium for every alias.
+  Ejecting through any alias empties the device. The transient
+  resets the whole alias mask with BDOS 37 before changing media.
+
+For example, start from the default configuration. Device 3 can
+already accept both the SIG/M format and an 800 KiB Montezuma Micro
+disk. This example needs a full MMI008 image named DATA.DSK in the
+collection in addition to SIGMV104.DSK.
+
+```
+CONFIG /DEVICES
+CONFIG /FORMATS
+CONFIG /BIND D 3 IBM3740
+CONFIG /BIND E 3 MMI008
+MOUNT D: USB0:/SIGM/SIGMV104.DSK
+DIR D:
+CONFIG /SHOW
+MOUNT E: USB0:/SIGM/DATA.DSK
+DIR E:
+CONFIG /SHOW
+MOUNT E: /U
+```
+
+For a two-drive copy, leave E on device 4 instead. The earlier
+`/SET E USB0 MMI008` and `/SET E IDE0 4` shortcuts use the device
+number corresponding to the letter and require exclusive use.
+`/SET E OFF` removes the binding only. Prefer `/BIND` for explicit
+assignments.
+
+The private BDOS adapter pins a device after a successful public
+Open or Make. A pin prevents media changes and reconfiguration
+through any alias until the next COM starts. This conservative
+lifetime covers copied FCBs and survives Close. The current drive
+also blocks MOUNT through all aliases. The protection covers the
+single running transient. There is no suspended-session registry.
+
+Move away from a letter before changing its binding. Close files and
+eject mounted images first. The native boot slice must stay mapped.
+For a temporary demonstration, change to C and run `A:CONFIG /SWAP A B`.
+The system utilities are now on B. Use explicit B: prefixes until
+`B:CONFIG /SWAP A B` restores the original mapping. Search paths,
+startup commands and named directories still refer to the same letters.
+Avoid editing startup or launching the format workbench while A is
+relocated. Cold boot restores all original assignments.
+
+### Mixed floppy and hard disk images
+
+The USB profile compiles the 20 floppy IDs admitted by the floppy builder,
+IBM3740 and four hard disk profiles. The hard disk geometry comes from
+DISK.FDF. Editing DISK.FDB does not change the resident subset. A virtual
+hard disk can use any of the four profiles below. A native IDE0 slice still
+requires HD512. Format and size checks cannot distinguish every incompatible
+filesystem of equal length. Use copies.
+
+| CONFIG ID | Raw image bytes | Layout |
+| --- | ---: | --- |
+| Z80HD | 4,177,920 | z80pack 4 MB |
+| HD1K | 8,388,608 | RomWBW HD1K |
+| HD512 | 8,519,680 | RomWBW 8 MiB plus reserved tracks |
+| Z80HDB | 536,870,912 | z80pack 512 MiB |
+
+For an extracted z80pack .DSK on macOS, use the cpmtools logical driver.
+The installed libdsk raw driver misread the 4 MB layout. These commands
+operate on individual images, outside their FAT32 container.
+
+```sh
+cpmls -T logical -f z80pack-hd Z80HD.DSK
+cpmls -T logical -f z80pack-hdb Z80HDB.DSK
+```
+
+With the separate Large-USB.img collection, boot unit 2. To use menus for F,
+choose C, 05, H, Y and return to the main menu. Choose D, F, A, 05, then B,
+select Z80HD and apply with S. The following example uses the equivalent
+shortcuts on a fresh boot. Each /SET uses the matching device number.
+
+```text
+MOUNT D: USB0:/SIGM/SIGMV104.DSK
+CONFIG /SET E USB0 MMI008
+MOUNT E: USB0:/SIGM/MMI008.DSK
+CONFIG /SET F USBHD Z80HD
+MOUNT F: USB0:/SIGM/Z80HD.DSK
+CONFIG /SET G USBHD HD1K
+MOUNT G: USB0:/SIGM/HD1K.DSK
+CONFIG /SET H USBHD Z80HDB
+MOUNT H: USB0:/SIGM/Z80HDB.DSK
+CONFIG /SET I USBHD HD512
+MOUNT I: USB0:/SIGM/HD512.DSK
+CONFIG /SHOW
+TYPE H:README.TXT
+DIR H:
+BIG
+```
+
+Close files and use MOUNT with /U on each mounted drive before quitting.
+The USB contents persist. Repeat the assignments after a cold boot.
+
+Each virtual hard disk must occupy one contiguous FAT32 chain. MOUNT checks
+every link and the end marker before publishing its base sector. Floppies
+can still be fragmented. The 512 MiB image has 8,192 directory slots,
+32,768 allocation blocks and 4,194,304 CP/M records. Private loader RAM
+at 4000h–4FFFh holds the current large allocation vector. BDOS rebuilds
+it on drive changes, so switching to a large disk can take several seconds.
+For this format the USB BDOS returns HL=0 and a free-block count in DE
+on function 27. The supplied DIR uses that count. Legacy utilities that
+require a directly readable allocation vector need adaptation. Image
+capacity does not change the BDOS limit on individual files.
+
+The lab fixes the USB unit and MBR layout. The 601 MiB device contains
+a 600 MiB FAT32 partition at LBA 2048. The Z80 validates the expected
+BPB and walks fragmented FAT chains. The loader bank holds the service
+at 2000h, the compiled catalogue at 3000h, sixteen 512-byte cluster
+maps at 5000h and sixteen 128-byte device descriptors at 7000h.
+The logical links at 7800h hold a device number and a pointer to
+the format definition. The device pins begin at 7840h. These
+addresses are in the loader bank. Bank 0 uses 7B20h for the
+Open/Make hook. The 62 KiB TPA is unchanged. Only
+existing images are writable. CP/M changes files inside those images.
+The FAT32 layer does not allocate clusters or update file sizes or
+timestamps. The duplicate mount check compares first clusters on a
+trusted volume. This build does not validate arbitrary or cross-linked
+FAT media.
+
+Reproduce with the EmulatorKit checkout containing commit
+b145b9003d94af73f92cca7f73c0ab1c6be6951d, a fresh lab directory
+containing the stock RCZ80_std.rom and SIGM/SIGMV104.DSK (also SIGMV105.DSK for the mixed test), and the
+unpacked Banked 1.0.3 distribution. Use the macOS toolchain described
+above plus newfs_msdos and fsck_msdos.
+
+```sh
+tools/rc2014/build-usb.sh "$EMULATORKIT" "$LAB/rc2014-usb"
+python3 -B tools/check_banked_usb.py "$LAB" --build "$KIT"
+python3 -B tools/check_banked_usb.py "$LAB" --runtime
+python3 -B tools/check_banked_usb.py "$LAB" --exchange
+python3 -B tools/check_banked_large_usb.py "$LAB" --seed "$LAB/Large-USB.img"
+python3 -B tools/check_banked_large_usb.py "$LAB" --test "$LAB/Large-USB.img"
+python3 -B tools/check_banked_usb.py "$LAB" --log "$LAB/USB-qualification.log"
+```
+
+The mixed test works on a copy. It uses the last directory slot and block
+of Z80HDB, reads and overwrites the final 128 bytes, checks the whole final
+block directly on the host and runs the copied programs after a second boot.
+
+The runtime test exercises C and D, creates an SS/SD device, rejects
+a Kaypro DS/DD assignment, and binds D and I to device 8. A test
+COM on the disposable IDE opens a file on I and attempts to eject
+through D. The test then switches formats, checks the copied program,
+moves the boot binding, exercises all letters and runs BIG.
+
+The exchange test switches directly between two images on one device,
+writes a different COM file on each and checks each directory after
+remounting. The USB copy regression compares IDE0 after startup with IDE0 after the USB copy,
+then starts a new emulator, remounts the destination on D and copies the
+file to native P. A separate FAT reader and IBM record decoder compare
+12,288 bytes across all three copies. SHA-256 of CHECK.IDX was
+`bcdbbd2994efe50c97da8026b464a0b432eb8ae2da6f224f4785f47ba3e7ac51`.
+The entire USB device outside WORK.DSK was unchanged. BIG passed on
+both boots. Missing and duplicate mounts preserved the existing mapping.

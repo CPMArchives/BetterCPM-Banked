@@ -34,12 +34,16 @@ READROW:
         LD A,(REQ+1)
         CP 255
         JR Z,STORE
+; @aliases@
+        LD A,(REQ+67)              ; slot identity, independent of unit
+; @original@
         LD B,A
         LD A,(REQ+65)
         OR A
         LD A,B
         JR Z,STORE
         XOR A
+; @end-aliases@
 STORE:  LD HL,(DEST)
         LD (HL),A
         INC HL
@@ -123,6 +127,9 @@ UNITNO: SUB '1'
         ADD A,10
         LD C,A
         CALL ADV
+; @aliases@
+; Integrated floppies have no upper slice.
+; @original@
         CP 15
         JR NZ,FINISH
         LD A,B
@@ -135,6 +142,7 @@ UNITNO: SUB '1'
         JR NZ,FINISH
         LD C,0
         JR APPLY
+; @end-aliases@
 FINISH: INC HL
         DEC B
 APPLY:  LD A,C
@@ -235,7 +243,18 @@ FETCH:  LD DE,REQ
         JP NZ,FAILED
         RET
 ; Resolve names from the installed 63-byte geometry, including skew.
+; @aliases@
+DETECT: LD A,(REQ+68)
+        OR A
+        JR Z,FACTORY
+        LD A,'$'
+        LD (REQ+75),A
+        LD DE,REQ+69
+        RET
+FACTORY: LD HL,REQ+2
+; @original@
 DETECT: LD HL,REQ+2
+; @end-aliases@
         LD DE,BINDING
         LD B,63
         CALL SAME

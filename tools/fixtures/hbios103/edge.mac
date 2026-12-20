@@ -1,6 +1,11 @@
 ; Test-only EDGE.COM. LAST.DAT occupies block 2047 in directory slot 511.
         ASEG
         ORG 0100H
+AGAIN:  LD HL,FCB+12
+        LD B,24
+RESET:  LD (HL),0
+        INC HL
+        DJNZ RESET
         LD C,15
         CALL FILE
         INC A
@@ -11,12 +16,16 @@
         CALL FILE
         OR A
         JR NZ,FAIL
+        LD A,(FCB)
+        ADD A,059H
+        LD C,A
         LD HL,080H
         LD B,128
 CHECK:  LD A,(HL)
-        CP 05AH
+        CP C
         JR NZ,FAIL
-        LD (HL),0A5H
+        CPL
+        LD (HL),A
         INC HL
         DJNZ CHECK
         LD A,31
@@ -29,6 +38,11 @@ CHECK:  LD A,(HL)
         CALL FILE
         INC A
         JR Z,FAIL
+        LD HL,FCB
+        INC (HL)
+        LD A,(HL)
+        CP DRIVES+1
+        JR C,AGAIN
         LD DE,GOOD
         JR PRINT
 FAIL:   LD DE,BAD

@@ -13,6 +13,7 @@ from tempfile import TemporaryDirectory
 
 from build_banked_floppies import stage, change
 from check_banked_calls import assemble, check
+from fdf_format import FDFFormat, select_fdf
 from romwbw_media import DIRECTORY, DISKDEFS, SIZE, image
 from test_romwbw_system import Terminal
 
@@ -25,13 +26,80 @@ def digest(f):
     return sha256(f.read_bytes()).hexdigest()
 
 
-def link(work, kit):
+def link(work, kit, *, usb=False):
     # Keep the release generator, placement checks, boot CRCs and map IDs.
     tree = work/'tree'
     stage(tree)
+    if usb:
+        rom = tree/'src/banked/romwbw'
+        change(rom.parent/'config-show.mac', '        LD DE,TRACK',
+               '        LD A,(REQ+75)\n        CP 5\n        JR Z,NEWLINE\n        LD DE,TRACK')
+        shutil.copyfile(rom/'volume-caps.inc',rom/'capabilities.inc')
+        (tree/'usb-profile').touch()
+        # A 4096-byte allocation vector cannot be borrowed across banks.
+        # The USB BDOS returns HL=0 and DE=free blocks in this case.
+        change(tree/'src/utilities/dir-free.inc','        EX DE,HL', '''        LD A,H
+        OR L
+        JR NZ,DX_VECTOR
+        POP HL
+        LD (DF_VALUE),DE
+        LD HL,0
+        LD (DF_VALUE+2),HL
+        LD A,4
+        LD (DF_SHIFT),A
+        CALL DF_SCALE
+        JR DX_PRINT
+DX_VECTOR:
+        EX DE,HL''')
+        change(tree/'src/utilities/dir-free.inc','        LD HL,DF_VALUE','DX_PRINT: LD HL,DF_VALUE')
+        # CP/M FCBs can be copied or abandoned. Retain device pins through
+        # the lifetime of this transient, even if it explicitly closes an FCB.
+        change(rom.parent/'files.mac', '        CALL UB_ENTRY\n; UB_ENTRY returns',
+               '        CALL 07B20H\n; UB_ENTRY returns')
+        # Assemble the relocated helper with the actual kernel symbols.
+        # Only relative branches inside the helper, no private RAM in the TPA.
+        change(rom.parent/'bdos.mac','FILEEND:',"""FILEEND:
+PINWRAP:CALL UB_ENTRY
+        CP 4
+        JR NC,NOPIN
+        PUSH AF
+        LD A,(FUNC)
+        CP 15
+        JR Z,PINFCB
+        CP 22
+        JR NZ,PINEND
+PINFCB: LD A,(WINDOW)
+        DEC A
+        CP 255
+        JR NZ,PINUNIT
+        LD A,(UB_DRIVE)
+PINUNIT:LD C,A
+        LD B,13
+        PUSH HL
+        PUSH IX
+        PUSH IY
+        CALL 0FDCAH
+        POP IY
+        POP IX
+        POP HL
+PINEND: POP AF
+NOPIN:  RET
+PINLAST:""")
+        change(tree/'tools/build_banked.py', "        self.place('files',",
+               "        (ROOT/'pin.bin').write_bytes(code[ub['PINWRAP']-0x4600:ub['PINLAST']-0x4600])\n"
+               "        self.place('files',")
+        change(rom.parent/'launch.mac','COMTRANSFER:',"""COMTRANSFER:
+        LD BC,0E00H
+        PUSH IX
+        PUSH IY
+        CALL 0FDCAH
+        POP IY
+        POP IX""")
+
+
     change(tree/'src/banked/info-variables.mac',
            'Try HELP, STAT MEM /PAUSE or CONFIG. EXIT halts cpmsim.',
-           'Try BIG, STAT MEM /PAUSE or RSX LIST. A0 only.')
+           'Try BIG, STAT MEM /PAUSE or RSX LIST. A: boot.')
     tools = tree/'tools'
     shutil.copyfile(SRC/'bind.py', tools/'bind.py')
     base = tools/'build_banked.py'
@@ -56,14 +124,27 @@ def link(work, kit):
            "+ row(stack+32, free, 'Free after startup')\n"
            "             + row(0xfdf5, 11, 'HBIOS bank translation')\n"
            "             + row(0xfe00, 512, 'HBIOS proxy')")
+    if usb:
+        change(base, 'free = 0xfdf5 - stack - 32', 'free = 0xfdca - stack - 32')
+        change(base, "+ row(stack+32, free, 'Free after startup')",
+               "+ row(0xfdca, 43, 'Volume gateway and stack')")
     script = tools/'build_banked_floppies.py'
     # The floppy FDF stores cylinders in one byte. Zero marks LBA media.
     # Only the HBIOS mapper consumes this binding. Its track is 16 bits.
+    change(script, "saved_media='14=MMF055'", "saved_media='ccs'")
     change(base, 'fmt.dsm >= 1024', 'fmt.dsm >= 2048')
     change(script, '    formats = [geometry(row,v) for v in volumes]', '''
-    formats = [fdf_format.FDFFormat('ROOT',64,5,31,1,2047,511,240,0,0,16,
-                                    16,2,0,0,tuple(range(1,17)))]''')
-    change(script, '    stat = builder.recovery_stat(report)', '''    (ROOT/'report.json').write_text(json.dumps(report))
+    from dataclasses import replace
+    native = fdf_format.select_fdf(ROOT/'metadata/DISK.FDF','HD512')
+    # Preserve the legacy installer envelope. Zero cylinders selects the
+    # HBIOS block mapper and the DPB comes from the same entry as CONFIG.
+    envelope = replace(native, name='ROOT', lba_sectors=None,
+                       sector_ids=tuple(range(1, native.physical_sectors+1)))
+    formats = [envelope] * 16
+    ''')
+    change(script, '    stat = builder.recovery_stat(report)', '''    from bind import utilities
+    utilities(builder, ROOT, formats)
+    (ROOT/'report.json').write_text(json.dumps(report))
     (ROOT/'core').write_bytes(builder.disk[:61440])
     (ROOT/'info.com').write_bytes(builder.assemble('info',0x100,includes={})[0])
     (ROOT/'stat.com').write_bytes(builder.recovery_stat(report))
@@ -71,6 +152,8 @@ def link(work, kit):
     shutil.copyfile(kit/'disks/layout.json', work/'layout.json')
     subprocess.run([sys.executable, '-B', script, '800', kit, work/'800'], check=True, cwd=tree)
     report = json.loads((tree/'report.json').read_text())
+    if usb:
+        check(report['entry_guard']+32<=0xfdca,'volume gate overlap')
     check(report['common'] == 0xf900 and report['entry_guard']+32 <= 0xfdf0, 'TPA or proxy')
     parts = report['components']
     check(parts['common']['size'] <= 0x500 and parts['os']['size'] <= 0x130, 'staging overlap')
@@ -78,21 +161,113 @@ def link(work, kit):
     return report
 
 
-def build_disk(work, kit):
+def catalogue():
+    from build_banked_floppies import FORMATS, LINEAR_IMAGES
+    ids = tuple(1+(n*6)%26+n//13 for n in range(26))
+    profiles = [select_fdf(ROOT/'metadata/DISK.FDF','HD512'),
+                FDFFormat('IBM3740',26,3,7,0,242,63,192,0,16,2,26,0,77,0,ids)]
+    profiles.extend(select_fdf(ROOT/'metadata/DISK.FDF',name) for name in (*FORMATS,*LINEAR_IMAGES))
+    out = bytearray()
+    for f in profiles:
+        row = bytearray(128)
+        row[:8] = f.name.encode().ljust(8)
+        binding = bytearray(f.block_binding(0) if f.lba_sectors else f.binding(0))
+        if f.cylinders:
+            check(f.spt<=40 and f.raw_tracks<=255 and f.image_bytes<=1048576
+                  and not f.flags & 19 and f.dsm<2048 and not f.boot_psectors,
+                  'unsupported FDF layout '+f.name)
+            # Maximum sides, density and cylinder validation in CONFIG and BIOS.
+            row[13] = (f.sides-1) | (2 if f.flags & 0x80 else 0)
+            row[14] = f.cylinders
+            binding[16] = f.raw_tracks
+            binding[20:20+f.spt] = bytes(f.raw_record_map())
+            # Fixed images are changed through MOUNT and an explicit BDOS reset.
+            binding[12:14] = bytes(2)
+            struct.pack_into('<IB',row,8,f.image_bytes,(f.image_bytes+8191)//8192)
+        else:
+            # HD512 also has its own native path. A virtual hard drive
+            # always uses the image path even for the same DPB.
+            sectors = f.image_bytes//512
+            check(f.image_bytes%512==0 and f.cks==0 and f.spt in (64,128,16384)
+                  and sectors<=1048576 and sectors*4%f.spt==0,'linear geometry')
+            row[15] = 1
+            struct.pack_into('<I',row,8,f.image_bytes)
+            struct.pack_into('<HI',row,96,((sectors+15)//16)&65535,sectors)
+            struct.pack_into('<H',binding,18,sectors*4//f.spt)
+        row[16:80] = binding
+        row[80:96] = (str(f.image_bytes//1024)+' KiB' if f.cylinders else f'{round(f.image_bytes/1048576)} MiB').encode().ljust(16)
+        out += row
+    check(len(out)<8192,'volume catalogue full')
+    return out
+
+
+def usb_io(source):
+    from fixtures.hbios103.bind import splice
+    mapping, tail = (SRC/'usb-io.inc').read_text().split('; -- seek --')
+    seek, init = tail.split('; -- init --')
+    source = source.replace('        CALL DOIO\n        POP DE', '''        INC A
+        LD (RAWMODE),A
+        XOR A
+        CALL DOIO
+        PUSH AF
+        XOR A
+        LD (RAWMODE),A
+        POP AF
+        POP DE''')
+    source = splice(source, '        LD A,(SLOT)\n        CP 3', 'RESERVED:', '')
+    source = splice(source, '        LD A,C\n        CP 3', 'NATIVE:', mapping)
+    source = splice(source, 'SEEK:   SET 7,D', '        LD C,A', seek)
+    source = source.replace('        LD A,(UNIT)\n        LD C,A\n        LD A,(CMD)',
+                            '        LD A,(TARGET)\n        LD C,A\n        LD A,(CMD)')
+    source = source.replace('        LD HL,(BUFFER)\n        CALL FW\n        OR A\n        RET', '''        LD HL,(BUFFER)
+        CALL FW
+        OR A
+        RET NZ
+CFIN:   LD A,(CNEW)
+        LD (CVALID),A
+        XOR A
+        RET''')
+    return source[:source.index('        LD A,(FORMAT)',source.index('READY:'))]+init
+
+
+def build_disk(work, kit, *, usb=False):
     def asm(name, origin):
         path = ROOT/'src/banked/romwbw'/(name+'.mac')
-        data, labels = assemble(work, shutil.which('z80asm'), name, path.read_text(), origin)
+        source = path.read_text()
+        if name == 'boot' and usb:
+            source = source.replace('LD E,3\n','LD E,35\n').replace('        LD A,(UNIT)\n        LD (0900FH)', '''        LD HL,09600H
+        LD DE,02000H
+        LD BC,04000H
+        LDIR
+        LD A,(USERID)
+        CALL 02000H
+        LD A,(UNIT)
+        LD (0900FH)''')
+        if name == 'io' and usb:
+            source = usb_io(source)
+        data, labels = assemble(work, shutil.which('z80asm'), name, source, origin)
         if name == 'boot':
             check(labels['BANKSET']-labels['BANKGET'] == 6 and
                   labels['BANKEND']-labels['BANKGET'] == 11, 'common bank routine ABI')
         if name == 'io':
             check(labels['UNIT'] == 0x780f and labels['VECTOR'] == 0x7810 and
-                  labels['RESCUE'] == 0x7814 and labels['BASE'] == 0x7815, 'boot unit ABI')
+                  labels['RESCUE'] == 0x7814 and labels['BASE'] == 0x7815 and
+                  labels['COUNT'] == 0x781e and labels['SLOT'] == 0x7822 and
+                  labels['FORMAT'] == 0x7823, 'boot unit ABI')
+            if usb:
+                return data
+            mm = select_fdf(ROOT/'metadata/DISK.FDF', 'MMI008')
+            ids = tuple(1+(n*6)%26+n//13 for n in range(26))
+            ibm = FDFFormat('IBM3740',26,3,7,0,242,63,192,0,16,2,26,0,77,0,ids)
+            data = bytearray(data)
+            for label, fmt in [('MMBIND', mm), ('IBMBIND', ibm)]:
+                start = labels[label]-origin
+                data[start:start+64] = fmt.binding(3)
         return data
 
     boot = asm('boot', 4096)
     io = asm('io', 0x7800)
-    check(len(io) <= 1024, 'I/O overlaps sector buffer')
+    check(len(io) <= (768 if usb else 896), f'I/O overlaps image inventory ({len(io)})')
 
     core = (work/'tree/core').read_bytes()
     disk = bytearray((kit/'disks/800/drivea.dsk').read_bytes())
@@ -109,21 +284,64 @@ def build_disk(work, kit):
     (work/'over.com').write_bytes(big+bytes(128))
     # Compare two complete CP/M records, independent of host byte-count metadata.
     (work/'banked.txt').write_bytes(
-        b'BetterCP/M Banked 1.0.3 HBIOS study. BASIC console, A0 only.\r\n'
+        b'BetterCP/M Banked 1.0.3 HBIOS study. BASIC console, A: boot.\r\n'
         b'Try BIG, RSX LIST, STAT MEM and OVER (deliberately too large).\r\n'
         b'Use a disposable image. R opens recovery. Configuration saves are unavailable.\r\n'.ljust(256, b'\x1a'))
+    # Keep the existing MOUNT parser and read-only BDOS query.
+    mount = (ROOT/'src/banked/mount-list.mac').read_text()
+    mount = mount.replace('        LD A,(80H)', '        JP PARSE', 1)
+    mount = mount.replace('        OR A', 'LIST:   LD A,(80H)\n        OR A', 1)
+    mount = mount[:mount.index("        ADD A,'a'")] + """        LD A,(REQ+2)
+        LD DE,NATIVE
+        CP 64
+        JR Z,SHOW
+        LD DE,FLOPPY
+        CP 40
+        JR Z,SHOW
+        LD DE,ARCHIVE
+SHOW:   CALL PRINT
+        JR NEXT
+""" + mount[mount.index('HOLE:'):]
+    mount = mount[:mount.index('TITLE:')] + """TITLE:  DB 'RomWBW boot slice and following volumes',13,10,'$'
+SEP:    DB ':  $'
+NATIVE: DB 'hd512   8 MiB$'
+FLOPPY: DB 'MMI008  800 KiB$'
+ARCHIVE: DB 'IBM 3740 read only$'
+NL:     DB 13,10,'$'
+EMPTY:  DB 'offline$'
+HELPMSG: DB 'MOUNT /L or MOUNT D: 104 or MOUNT D: /U$'
+REQ:    DS 80,0
+        END
+"""
+    mount = mount[:mount.rindex('        END')] + (SRC/'mount.inc').read_text()
+    if usb:
+        mount = 'USB EQU 1\n'+(SRC/'fat-mount.mac').read_text()
+    (work/'mount.com').write_bytes(assemble(work, shutil.which('z80asm'), 'mount', mount, 256)[0])
     files = work/'files'
     files.mkdir()
     cpm('cpmcp', 'a', 'a.dsk', '0:*', files)
     # EXIT halts cpmsim. Keep the other distribution files.
     (files/'exit.com').unlink()
-    for name in ('tree/stat.com', 'tree/info.com', 'banked.txt', 'big.com', 'over.com'):
+    from build_fdf_catalog import catalogue_payload
+    (files/'disk.fdb').write_bytes(catalogue_payload())
+    for name in ('tree/config.com', 'tree/dup.com', 'tree/stat.com', 'tree/info.com', 'mount.com', 'banked.txt', 'big.com', 'over.com'):
         shutil.copy(work/name, files)
+    if usb:
+        shutil.copyfile(work/'tree/dir.com',files/'dir.com')
     payload = [(f.name, f.read_bytes()) for f in sorted(files.iterdir())]
     raw = bytearray(image(bytes(20480), boot, payload))
     check(len(core) <= DIRECTORY-32768, 'reserved track overflow')
     raw[4096:5120] = io.ljust(1024, b'\0')
     raw[5120:5248] = core[:128]
+    if usb:
+        helper = (work/'tree/pin.bin').read_bytes()
+        check(0<len(helper)<=224, 'pin helper exceeds private I/O buffer')
+        raw[4096+0x320:4096+0x320+len(helper)] = helper
+        service = asm('volumes',0x2000)
+        check(len(service)<=4096,'volume service overlaps catalogue')
+        raw[5632:5632+len(service)] = service
+        table = catalogue()
+        raw[9728:9728+len(table)] = table
     raw[32768:32768+len(core)] = core
     return bytes(raw)
 
@@ -201,23 +419,33 @@ def reject_media(work, rc, rom, ide):
 def test(work, host, raw, rc=None, rom=None, count=3):
     prefix = ('rc-' if count == 3 else f'rc{count}-') if rc else ''
     # Add the boundary probe only to the test copy.
-    probe, _ = assemble(work, shutil.which('z80asm'), 'edge', (SRC/'edge.mac').read_text(), 256)
-    (work/'edge.com').write_bytes(probe)
+    drives = 16 if rc and count == 3 else 1
     scratch = work/'test.dsk'
     scratch.write_bytes(raw)
-    subprocess.run(['cpmcp', '-T', 'raw', '-f', 'bettercpm-romwbw', scratch, 'edge.com',
-                    '0:edge.com'], cwd=work, check=True)
+    for probe_name in ('edge', 'caps'):
+        code = f'DRIVES EQU {drives}\n' + (SRC/(probe_name+'.mac')).read_text()
+        probe, _ = assemble(work, shutil.which('z80asm'), probe_name, code, 256)
+        filename = probe_name+'.com'
+        (work/filename).write_bytes(probe)
+        subprocess.run(['cpmcp', '-T', 'raw', '-f', 'bettercpm-romwbw', scratch, filename,
+                        '0:'+filename], cwd=work, check=True)
     data = bytearray(scratch.read_bytes())
     slot = DIRECTORY + 511*32
     check(data[slot] == 0xe5 and data[-4096:] == b'\xe5'*4096, 'edge probe overlap')
     data[slot:slot+32] = struct.pack('<B11s4BH14x', 0, b'LAST    DAT', 0, 0, 0, 32, 2047)
     data[-128:] = b'Z'*128
+    data[4096+30] = drives
     raw = bytes(data)
     # Slice 4 crosses the 16-bit LBA boundary. Guard both neighbors.
     index = 4 if rc and count == 7 else 0
-    header = ide_header(raw, index+2 if index else 1) if rc else b''
+    header = ide_header(raw, index+2 if index else drives) if rc else b''
     header += b'G'*(SIZE*index)
-    tail = b'T'*SIZE if index else b''
+    tail = bytearray(b'T'*SIZE if index else b'')
+    for drive in range(1, drives):
+        volume = bytearray(b'\xe5'*SIZE)
+        volume[slot:slot+32] = data[slot:slot+32]
+        volume[-128:] = bytes([90+drive])*128
+        tail.extend(volume)
     disk = work/(prefix+'study.img')
     disk.write_bytes(header+raw+tail)
     decoy = work/'decoy.img'
@@ -252,7 +480,10 @@ def test(work, host, raw, rc=None, rom=None, count=3):
         term = Terminal(Path(cmd[0]), work, command=cmd)
 
         def type_line(command):
-            if rc:
+            if rc and len(command) > 24:
+                # Drain the CCP's full-line redraws before the PTY fills.
+                term.type_command(command)
+            elif rc:
                 for byte in (command+'\r').encode():
                     os.write(term.master, bytes([byte]))
                     time.sleep(0.065)
@@ -319,7 +550,7 @@ def test(work, host, raw, rc=None, rom=None, count=3):
 
             def send(command, marker):
                 type_line(command)
-                term.expect(marker, 8)
+                term.expect(marker, 45 if command == 'edge' else 8)
                 term.expect(PROMPT, 8)
                 passed.append([cycle, command, marker])
 
@@ -337,6 +568,24 @@ def test(work, host, raw, rc=None, rom=None, count=3):
             term.expect(PROMPT, 12)
             passed.append([cycle, 'stat mem /pause', 'bank counts, paging and maximum COM'])
             if cycle == 1:
+                # RC2014 exercises D on the same CF as A. The host trial
+                # has just one slice and boots on a different unit.
+                before_checks = digest(disk)
+                target = 'D' if drives == 16 else 'A'
+                description = rf'{target}: +HD512 +8 MiB .fixed. +unit {unit} +slice {index+ord(target)-65}\b'
+                for command, marker in (
+                        ('config /show', description),
+                        (f'config /logical={target} /physical={unit} /format=mmf046', 'Incompatible format'),
+                        (f'config /logical={target} /physical={unit} /format=hd512', 'Native HD512 already assigned'),
+                        (f'config /logical={target} /physical=0 /format=hd512', 'Different HBIOS unit'),
+                        (f'dup /format {target}:', 'DUP needs a writable floppy image'),
+                        ('caps', 'Fixed slices passed'),
+                        ('config /show', description)):
+                    type_line(command)
+                    term.expect(marker, 12)
+                    term.expect(PROMPT, 10)
+                check(digest(disk) == before_checks, 'capability test modified media')
+                passed.append([cycle, 'device capabilities', 'CONFIG, DUP, BIOS and unchanged media'])
                 send('edge', 'Final record passed')
                 send('pip proof.txt=banked.txt[O]', '')
             send('type proof.txt', 'BetterCP/M Banked 1.0.3')
@@ -352,7 +601,9 @@ def test(work, host, raw, rc=None, rom=None, count=3):
           'minimal boot changed damaged system area')
     check(contents.startswith(header), 'IDE header or earlier slice overwritten')
     after = contents[len(header):len(header)+SIZE]
-    check(contents[len(header)+SIZE:] == tail, 'adjacent slice modified')
+    for drive in range(1, drives):
+        tail[drive*SIZE-128:drive*SIZE] = bytes([165-drive])*128
+    check(contents[len(header)+SIZE:] == tail, 'data slices or guard changed unexpectedly')
     check(after[-4096:-128] == raw[-4096:-128] and after[-128:] == b'\xa5'*128,
           'wrong final record or deblocking damage')
     check(disk.read_bytes() == damaged, 'minimal boot changed media')
@@ -407,11 +658,14 @@ if __name__ == '__main__':
             rc, rom = args.rc2014.resolve(), args.rc_rom.resolve()
             rc_checks = test(work, host, raw, rc, rom)
             check(rc_checks == checks, 'RC2014 qualification differs')
-            ide = ide_header(raw)+raw
-            reject_media(work, rc, rom, ide)
+            reject_media(work, rc, rom, ide_header(raw)+raw)
+            boot = bytearray(raw)
+            boot[4096+30] = 16
+            ide = ide_header(raw, 16)+boot+b'\xe5'*(15*SIZE)
+            shutil.copy2(SRC/'sigm_media.py', args.output)
             (args.output/'Banked-RC2014.ide').write_bytes(ide)
             shutil.copy2(SRC/'Run-Banked-RC2014.command', args.output)
-            record['rc2014'] = dict(boot_units=[2, 2, 2], rom=digest(rom), simulator=digest(rc),
+            record['rc2014'] = dict(native_drives=16, final_records_verified=16, boot_units=[2, 2, 2], rom=digest(rom), simulator=digest(rc),
                                     image=sha256(ide).hexdigest(), matched_checks=len(rc_checks))
             print('RC2014 PASS', len(rc_checks), 'checks')
             if args.romwbw_tree:

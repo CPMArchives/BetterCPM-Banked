@@ -140,7 +140,7 @@ CAPOK:
         LD (0900FH),A           ; private I/O vector block, offset 15
         LD HL,BASE
         LD DE,09015H
-        LD BC,4
+        LD BC,9                 ; base, device limit and boot slice
         LDIR
         ; Stock RCZ80_std supplies CALL <common proxy>,40h at RST 38h.
         ; Preserve it from the loader bank before entering private RAM.
@@ -179,9 +179,9 @@ BAD:    LD BC,0100H
         CALL 0FFF0H
         HALT
         JR BAD
-SLICE:  DB 0
 BASE:   DW 0,0
 LIMIT:  DW 0,0
+SLICE:  DB 0
 UNIT:   DB 0
 USERID: DB 0
 BIOSID: DB 0

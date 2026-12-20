@@ -1,0 +1,507 @@
+; MOUNT D: /SIGM/SIGMV104.DSK  -- isolated RC2014 FAT32 experiment
+; Only the transient uses shared TPA. USB maps reside in the loader bank.
+        ASEG
+        ORG 0100H
+        IF USB EQ 1
+VBASE   EQU 0800H
+VHIGH   EQU 0
+        ELSE
+VBASE   EQU 01000H
+VHIGH   EQU 4
+        ENDIF
+LBA     EQU 09000H
+        IF USB EQ 1
+MAP     EQU 09500H
+        ELSE
+MAP     EQU 09100H
+        ENDIF
+BUF     EQU 09200H
+        LD A,(80H)
+        CP 6
+        JP C,USAGE
+        LD E,A
+        LD D,0
+        LD HL,081H
+        ADD HL,DE
+        LD (HL),0
+        IF USB EQ 1
+        LD A,(082H)
+        SUB 'A'
+        CP 16
+        JP NC,USAGE
+        LD (DRIVE),A
+        LD HL,083H
+        LD B,2
+        ELSE
+        LD HL,081H
+        LD B,5
+        ENDIF
+        LD DE,PREFIX
+        CALL MATCH
+        JP NZ,USAGE
+        ; /U must be exactly two characters.
+        LD A,(80H)
+        CP 6
+        JR NZ,OPEN
+        LD A,(085H)
+        CP '/'
+        JP NZ,USAGE
+        LD A,(086H)
+        CP 'U'
+        JP NZ,USAGE
+        LD DE,0
+        JP SWITCH
+OPEN:
+        IF USB EQ 1
+        LD DE,3
+        CALL API
+        LD HL,085H
+        LD DE,09800H
+        LD BC,121
+        LDIR
+        LD HL,085H
+        LD DE,USBDISK
+        LD B,6
+        CALL MATCH
+        JP NZ,USAGE
+        LD HL,0
+        LD DE,0
+        CALL READ
+        LD HL,BUF+450
+        LD DE,PARTITION
+        LD B,12
+        CALL MATCH
+        JP NZ,FAIL
+        LD HL,(BUF+510)
+        LD DE,0AA55H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        ENDIF
+        LD HL,VBASE
+        LD DE,VHIGH
+        CALL READ
+        LD HL,BUF+11
+        LD DE,BPB
+        LD B,37
+        CALL MATCH
+        JP NZ,FAIL
+        LD HL,(BUF+510)
+        LD DE,0AA55H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD HL,2
+        LD DE,0
+        CALL SETCLUS
+        IF USB EQ 1
+        LD HL,08BH
+        ELSE
+        LD HL,086H
+        ENDIF
+PART:   LD DE,NAME
+        LD B,8
+CHAR:   LD A,(HL)
+        OR A
+        JP Z,USAGE
+        CP '/'
+        JP Z,FOLDER
+        CP '.'
+        JR Z,FILE
+        LD (DE),A
+        INC DE
+        INC HL
+        DJNZ CHAR
+        LD A,(HL)
+        CP '/'
+        JP Z,FOLDER
+        CP '.'
+        JP NZ,USAGE
+FILE:   LD DE,SUFFIX
+        LD B,5
+        CALL MATCH
+        JP NZ,USAGE
+        LD HL,EXT
+        LD DE,NAME+8
+        LD BC,3
+        LDIR
+        XOR A
+        CALL FIND
+        ; Check the exact raw image length against the selected format.
+        LD HL,SIZE
+        IF USB EQ 1
+        LD DE,09488H
+        ELSE
+        LD DE,LENGTH
+        ENDIF
+        LD B,4
+        CALL MATCH
+        IF USB EQ 0
+        JP NZ,FAIL
+        ELSE
+        LD DE,WRONG
+        JP NZ,SAY
+        LD HL,SIZE
+        LD DE,09004H
+        LD BC,4
+        LDIR
+        ; Virtual hard disks use a single verified contiguous run.
+        ; Check every FAT link, reading each FAT sector only once.
+        LD A,(0948FH)
+        OR A
+        JP Z,FLOPPY
+        CALL ADDRESS
+        LD (MAP),HL
+        LD (MAP+2),DE
+        LD HL,(094E0H)
+        LD (REMAIN),HL
+        JR FIRSTHD
+HDLOOP: LD A,(CLUS)
+        AND 127
+        JR Z,FIRSTHD
+        LD L,A
+        LD H,0
+        CALL GETLINK
+        JR HDTEST
+FIRSTHD:LD HL,(CLUS)
+        LD DE,(CLUS+2)
+        CALL SETCLUS
+        CALL NEXT
+HDTEST: LD HL,(REMAIN)
+        DEC HL
+        LD (REMAIN),HL
+        LD A,H
+        OR L
+        JP Z,LAST
+        LD HL,(CLUS)
+        LD DE,(CLUS+2)
+        INC HL
+        LD A,H
+        OR L
+        JR NZ,NOCARRY
+        INC DE
+NOCARRY:LD (CLUS),HL
+        LD (CLUS+2),DE
+        LD DE,(LINK)
+        OR A
+        SBC HL,DE
+        JP NZ,FRAGMENT
+        LD HL,(CLUS+2)
+        LD DE,(LINK+2)
+        SBC HL,DE
+        JP NZ,FRAGMENT
+        JR HDLOOP
+FRAGMENT:LD DE,NONCONT
+        JP SAY
+REMAIN: DW 0
+NONCONT:DB 'Hard disk image requires contiguous FAT32 clusters. Unchanged.',13,10,'$'
+FLOPPY:
+        LD A,(0948CH)
+        LD (LEFT),A
+        ENDIF
+        LD HL,MAP
+        LD (DEST),HL
+CHAIN:  CALL ADDRESS
+        LD BC,(DEST)
+        LD (LBA),HL
+        LD (LBA+2),DE
+        LD HL,LBA
+        LD D,B
+        LD E,C
+        LD BC,4
+        LDIR
+        LD (DEST),DE
+        CALL NEXT
+        IF USB EQ 1
+        LD HL,LEFT
+        DEC (HL)
+        ELSE
+        LD HL,(DEST)
+        LD A,L
+        CP 080H
+        ENDIF
+        JR Z,LAST
+        CALL SETNEXT
+        JR CHAIN
+LAST:   CALL ISEOF
+        JP C,FAIL
+        LD DE,2
+SWITCH: PUSH DE
+        IF USB EQ 1
+        ; Query again on eject too. Reject the current drive through any alias.
+        LD DE,3
+        CALL API
+        LD C,25
+        CALL 5
+        LD B,A
+        INC B
+        LD HL,(09900H)
+MTEST:  SRL H
+        RR L
+        DJNZ MTEST
+        JP C,BUSY
+        LD DE,(09900H)
+        ELSE
+        LD C,25
+        CALL 5
+        LD HL,DRIVE
+        CP (HL)
+        JP Z,BUSY
+        LD B,(HL)
+        LD DE,1
+        INC B
+        JR MASK
+SHIFTMS: SLA E
+        RL D
+MASK:   DJNZ SHIFTMS
+        ENDIF
+RESET:
+        LD C,37
+        CALL 5
+        OR A
+        JP NZ,BUSY
+        POP DE
+        PUSH DE
+        CALL API
+        POP DE
+        LD A,E
+        OR A
+        LD DE,OFF
+        JR Z,SAY
+        LD DE,READY
+        JR SAY
+FOLDER: INC HL
+        PUSH HL
+        LD A,16
+        CALL FIND
+        LD HL,NAME
+        LD B,11
+CLEAR:  LD (HL),' '
+        INC HL
+        DJNZ CLEAR
+        POP HL
+        JP PART
+BUSY:   POP DE
+        LD DE,LEAVE
+        JR SAY
+FAIL:   LD DE,ERR
+        JR SAY
+USAGE:  LD DE,HELP
+SAY:    LD C,9
+        CALL 5
+        JP 0
+; Scan at most 16 directory clusters per component. Ignore labels,
+; deleted slots and VFAT long names. Use the short alias.
+FIND:   LD (ATTR),A
+        LD A,16
+        LD (BUDGET),A
+DIR:    CALL ADDRESS
+        LD B,16
+SECTOR: PUSH BC
+        CALL READ
+        LD HL,BUF
+ENTRY:  LD A,(HL)
+        OR A
+        JP Z,FAIL
+        PUSH HL
+        LD DE,11
+        ADD HL,DE
+        LD A,(HL)
+        AND 018H
+        LD B,A
+        LD A,(ATTR)
+        CP B
+        POP HL
+        JR NZ,SKIP
+        PUSH HL
+        LD DE,NAME
+        LD B,11
+        CALL MATCH
+        POP HL
+        JR Z,FOUND
+SKIP:   LD DE,32
+        ADD HL,DE
+        LD A,H
+        CP 094H
+        JR NZ,ENTRY
+        LD HL,(LBA)
+        LD DE,(LBA+2)
+        INC HL
+        ; clusters aligned to 16 sectors, no carry within a cluster
+        POP BC
+        DJNZ SECTOR
+        LD HL,BUDGET
+        DEC (HL)
+        JP Z,FAIL
+        CALL NEXT
+        CALL SETNEXT
+        JR DIR
+FOUND:  POP BC
+        IF USB EQ 1
+        PUSH HL
+        LD DE,11
+        ADD HL,DE
+        BIT 0,(HL)
+        POP HL
+        JP NZ,FAIL
+        ENDIF
+        LD DE,20
+        ADD HL,DE
+        LD E,(HL)
+        INC HL
+        LD D,(HL)
+        LD BC,5
+        ADD HL,BC
+        LD C,(HL)
+        INC HL
+        LD B,(HL)
+        INC HL
+        PUSH DE
+        PUSH BC
+        LD DE,SIZE
+        LD BC,4
+        LDIR
+        POP HL
+        POP DE
+        JR SETCLUS
+; FAT32 entries are 28-bit little-endian values.
+NEXT:   LD HL,(CLUS)
+        LD DE,(CLUS+2)
+        LD A,L
+        AND 127
+        LD C,A
+        LD B,0
+        PUSH BC
+        ADD HL,HL
+        RL E
+        LD L,H
+        LD H,E
+        LD BC,VBASE+32
+        ADD HL,BC
+        LD DE,VHIGH
+        CALL READ
+        POP HL
+GETLINK:ADD HL,HL
+        ADD HL,HL
+        LD BC,BUF
+        ADD HL,BC
+        LD C,(HL)
+        INC HL
+        LD B,(HL)
+        INC HL
+        LD E,(HL)
+        INC HL
+        LD A,(HL)
+        AND 15
+        LD D,A
+        LD (LINK),BC
+        LD (LINK+2),DE
+        RET
+ISEOF:  LD HL,(LINK)
+        LD DE,0FFF8H
+        OR A
+        SBC HL,DE
+        LD HL,(LINK+2)
+        LD DE,00FFFH
+        SBC HL,DE
+        RET
+SETNEXT: LD HL,(LINK)
+        LD DE,(LINK+2)
+SETCLUS: LD (CLUS),HL
+        LD (CLUS+2),DE
+        LD BC,02BB5H
+        OR A
+        SBC HL,BC
+        EX DE,HL
+        LD BC,1
+        SBC HL,BC
+        JP NC,FAIL
+        RET
+ADDRESS: LD HL,(CLUS)
+        LD DE,(CLUS+2)
+        LD BC,2
+        OR A
+        SBC HL,BC
+        JR NC,SHIFT
+        DEC DE
+        BIT 7,D
+        JP NZ,FAIL
+SHIFT:  LD B,4
+MUL:    ADD HL,HL
+        RL E
+        RL D
+        DJNZ MUL
+        LD BC,VBASE+04D0H
+        ADD HL,BC
+        JR NC,ADDHI
+        INC DE
+ADDHI:  IF USB EQ 0
+        INC DE
+        INC DE
+        INC DE
+        INC DE
+        ENDIF
+        RET
+READ:   LD (LBA),HL
+        LD (LBA+2),DE
+        LD DE,1
+API:
+        IF USB EQ 1
+        LD A,(DRIVE)
+        LD D,A
+        ENDIF
+        LD BC,049B5H
+        CALL 5
+        OR A
+        JP NZ,FAIL
+        RET
+MATCH:  LD A,(DE)
+        CP (HL)
+        RET NZ
+        INC HL
+        INC DE
+        DJNZ MATCH
+        RET
+; Fixed lab BPB, offsets 11..47 inclusive. Reject other layouts.
+BPB:    DW 512
+        DB 16
+        DW 32
+        DB 2
+        DW 0,0
+        DB 0F8H
+        DW 0,16,4,VBASE,VHIGH,0C000H,012H,600,0,0,0,2,0
+LEFT:   DB 0
+DRIVE:  DB 3
+        IF USB EQ 1
+PREFIX: DB ': '
+USBDISK: DB 'USB0:/'
+PARTITION: DB 12,254,255,255
+        DW VBASE,0,0C000H,012H
+        ELSE
+PREFIX: DB ' D: /'
+        ENDIF
+SUFFIX: DB '.'
+EXT:    DB 'DSK',0
+NAME:   DS 11,32
+LENGTH: DW 0E900H,3
+SIZE:   DW 0,0
+ATTR:   DB 0
+BUDGET: DB 0
+CLUS:   DW 0,0
+LINK:   DW 0,0
+DEST:   DW 0
+        IF USB EQ 1
+WRONG:  DB 'Image size does not match CONFIG. Assignment unchanged.',13,10,'$'
+READY:  DB 'USB0 FAT32 image mounted read/write',13,10,'$'
+OFF:    DB 'Image offline',13,10,'$'
+LEAVE:  DB 'Leave all aliases before changing images.',13,10,'$'
+HELP:   DB 'MOUNT D: USB0:/SIGM/NAME.DSK or MOUNT E: /U',13,10,'$'
+        ELSE
+READY:  DB 'D: FAT32 IBM 3740 mounted read only',13,10,'$'
+OFF:    DB 'D: offline',13,10,'$'
+
+LEAVE:  DB 'Leave D: before changing images.',13,10,'$'
+HELP:   DB 'MOUNT D: /SIGM/SIGMV104.DSK or MOUNT D: /U',13,10,'$'
+        ENDIF
+ERR:    DB 'FAT32 image unavailable. Assignment unchanged.',13,10,'$'
+        END

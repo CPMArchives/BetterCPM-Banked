@@ -20,9 +20,21 @@ board combination separately.
 
 For the RC2014 port, qualify boot and ordinary file I/O on a native
 RomWBW slice through HBIOS, including CompactFlash on IDE. The engineering build
-boots a native classic hd512 slice as A: on the emulator. Physical media
+maps up to sixteen simultaneous classic hd512 slices in emulation. Physical media
 still need testing. Automatic mounting and larger native filesystems
 remain separate work.
+
+**Virtual media for the RomWBW release.** Include read-only browsing of
+existing FAT32 folders with `MOUNT /DIR USB0:/SIGM/`. Show the names and
+sizes of available disk images without changing any drive assignment.
+Let DUP create a formatted blank image in an existing folder using the
+selected FDF definition. Refuse to overwrite an existing file.
+
+Qualify the workflow from the CP/M prompt. Create an image, find it in
+the listing, mount it, copy a file, eject, remount and verify the file.
+Check that existing images remain intact and the 62 KiB TPA is preserved.
+Defer moving, renaming and deleting host files and creating directories
+to the broader 1.4 filesystem work.
 
 Keep cpmsim as the regression reference and IMSAI Z80 as the priority
 vintage target. Direct RC2014 paging is a secondary option. Keep its
@@ -237,6 +249,16 @@ independently of NDR. Let NDR resolve a directory marker to a volume
 and user area and request a floating drive through that same service.
 Keep fixed assignments stable. Preserve existing drive and user names
 when automatic mounting is disabled.
+
+**Disk-image library.** Provide a persistent storage partition containing
+ordinary floppy image files. From a running system, list the library,
+mount a file by name using its disk definition, eject it and select
+another without rebuilding the media. The partition supplies images
+independently of the sixteen drive letters. Evaluate a FAT partition for
+easy interchange with a modern computer. Build on the RC2014
+[mixed-image experiment](BANKED-HBIOS-62K.md#mixed-floppy-and-hard-disk-images),
+which mounts existing floppy and hard disk images read/write on emulated
+USB storage. Generalize the RomWBW release workflow across platforms.
 
 **Demonstration.** With I: through L: floating, enter `INFOCOM:` to
 select the marked user area. Reuse an existing mapping when possible.

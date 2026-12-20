@@ -1,0 +1,27 @@
+; Regression COM. Open I:TEST.COM and attempt to eject via its alias D:.
+        ASEG
+        ORG 0100H
+        LD DE,FCB
+        LD C,15
+        CALL 5
+        CP 4
+        JR NC,FAIL
+        LD DE,0300H
+        LD BC,049B5H
+        CALL 5
+        CP 5
+        JR NZ,FAIL
+        LD DE,FCB
+        LD C,16
+        CALL 5
+        LD DE,PASS
+        JR SAY
+FAIL:   LD DE,ERROR
+SAY:    LD C,9
+        CALL 5
+        JP 0
+PASS:   DB 'Open alias protected',13,10,'$'
+ERROR:  DB 'Alias test failed',13,10,'$'
+FCB:    DB 9,'TEST    COM'
+        DS 24,0
+        END

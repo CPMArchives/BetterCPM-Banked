@@ -21,7 +21,7 @@ physical cards and production code untouched. No push or release.
 STARTING POINT
 
 Use CPMArchives/BetterCPM-Banked. The native slice work is on
-port/romwbw-native-slice at the time of writing. Check main for updates.
+port/romwbw-multiple-slices at the time of writing. Check main for updates.
 Read these files relative to the repository root.
 
   docs/engineering/BANKED-1.x-ROADMAP.md
@@ -40,8 +40,9 @@ Read these files relative to the repository root.
 
 Compare HUMONGOUS RCP/M's MOUNT and NDSCAN in CPMArchives/rcpm-cpmsim.
 Verify marker rules against the source. Record any unavailable evidence.
-Trace Banked's existing read-only MOUNT and NDR ABI 2 before extending
-either. Flag assumptions specific to cpmsim, including reserved units.
+Trace the released listing utility, HBIOS MOUNT prototype and NDR ABI 2.
+The RC2014 experiment selects numbered IBM 3740 images in a host-built
+temporary store and separately supports a fixed MMI008 test volume. Flag assumptions specific to cpmsim, including reserved units.
 
 SEPARATE THE THREE QUESTIONS
 
@@ -69,6 +70,24 @@ SEPARATE THE THREE QUESTIONS
    selection on ambiguity. Preserve legacy names, PATH and prompt behavior.
    Explain whether qualified file operands work as well as INFOCOM:.
    Show what happens with automatic mounting disabled.
+
+PERSISTENT IMAGE LIBRARY
+
+Put hundreds of ordinary disk image files on a separate partition of
+the card. Let MOUNT browse and open them by name without preassigning
+each a slice, repacking the collection or restarting. Compare FAT16 and
+FAT32 with a dedicated store. Trace one fragmented image through the
+partition, filesystem, file offsets, disk definition and HBIOS. Avoid
+recursive BDOS calls. Keep the backing volume pinned. Distinguish a
+read-only image file from an ordinary native drive. Reject overlapping
+partitions, out-of-file access, ambiguous geometry and unsupported
+containers. Never infer a disk format from the DSK suffix alone.
+
+Use SIG/M 104 and 105 and an MMI008 disk as examples. Switch formats
+on the same drive, verify the prior directory has disappeared and compare
+source hashes. Test refresh after host edits and stale NDR entries.
+Clarify which steps require the emulator and which run entirely on
+physical hardware. A host-prepared slot table is only a comparison case.
 
 FLOATING DRIVE POLICY TO TEST
 

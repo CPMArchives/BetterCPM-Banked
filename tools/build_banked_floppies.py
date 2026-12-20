@@ -54,6 +54,15 @@ def stage(tree):
         JR Z,SIZE
         ADD A,A
 ''' + text[stop:].replace('B: protection','A/B protection'))
+    change(dup, '        LD HL,ONE+2', '''        LD A,(MODE)
+        CP 3
+        JR NZ,NOTCOPY
+        LD A,(ONE+1)
+        LD HL,TWO+1
+        CP (HL)
+        JP Z,BAD
+NOTCOPY:
+        LD HL,ONE+2''')
     change(b/'drive-query.mac','LD HL,SLICE_TRACKS','LD HL,0')
     change(b/'saved-map.mac','VALID:  LD A,(STAGE+17)','VALID:  LD A,(STAGE+16)\n        OR A\n        RET NZ\n        LD A,(STAGE+17)')
     change(b/'launch.mac','LD E,1\n        LD C,14','LD E,0\n        LD C,14')
@@ -103,6 +112,132 @@ def startup(row):
     return prefix, names
 
 
+# Qualified uniform sector layouts. IDs are stored in the checked BIOS
+# catalogue. /SAVE indexes it under the same installation tag as the core.
+FORMATS = """MMF001 MMF002 MMF004 MMF006 MMF012 MMF017 MMF026 MMF041
+             MMF045 MMF046 MMF055 MMF066 MMI001 MMI002 MMI003 MMI004 MMI005
+             MMI006 MMI007 MMI008""".split()
+
+
+def floppy_profiles():
+    from fdf_format import select_fdf
+    rows = []
+    for ident in FORMATS:
+        f = select_fdf(ROOT/'metadata/DISK.FDF', ident)
+        binding = f.binding(0)
+        if (len(ident) != 6 or len(binding) != 64 or any(binding[38:])
+                or f.cks > 32 or f.dsm >= 1024 or f.sector_bytes > 512
+                or f.raw_tracks > 256 or f.spt * 128 != f.raw_track_bytes
+                or f.reserved_records * 128 + (f.dsm+1)*f.block_bytes > f.image_bytes):
+            raise ValueError('unsupported floppy profile ' + ident)
+        rows.append(ident.encode('ascii') + binding[1:38])
+    return rows
+
+
+def alias_config(b):
+    # CONFIG uses the traditional selector for legacy /SAVE exchanges.
+    # The physical unit can now differ from that selector on every letter.
+    p = b/'config-save.inc'
+    change(b/'config-show.mac','INPUT:  CALL PUTS',
+           (b/'config-device-input.inc').read_text()+'INPUT:  CALL PUTS')
+    (b/'alias-ids.inc').write_text(''.join(
+        "        DB '" + ' '.join(FORMATS[i:i+9]) + "',13,10\n" for i in range(0,len(FORMATS),9)
+    ) + "        DB '$'\n")
+    change(p, 'JP NZ,CFOPTIONS', 'JP NZ,CFALIAS')
+    change(p,'Invalid map. Keep B=1 and use each volume once.', 'Invalid slot map. Keep A=0 B=1 and use unique slots.')
+    change(b/'config-show.mac','CFOPTIONS:', '        INCLUDE config-alias.inc\nCFOPTIONS:')
+    change(b/'config-show.mac',"DB '     /SAVE assignments",
+           "DB '     /LOGICAL=A /PHYSICAL=1 /FORMAT=MMF045   Bind now (A-P, 0-15).',13,10\n"
+           "        DB '     /FORMATS             List available floppy format IDs.',13,10\n"
+           "        DB '     /SAVE assignments")
+    change(b/'config-show.mac', 'Volumes 1..15, 15+80 or - (off). B=1 required.',
+           'CONFIG /LOGICAL=B /PHYSICAL=1 /FORMAT=MMF045 or CONFIG /FORMATS')
+    change(p, 'Installed volumes (format@unit and optional track offset)', 'Drive slots (format@unit)')
+    change(b/'config-show.mac', 'DONE:   CALL PRINT\n        JP 0', 'DONE:   CALL PRINT\n        JP CFRETURN')
+    change(b/'config-show.mac', 'LOGMENU:\n        CALL UI_CLEAR\n        JP MEDIA',
+           'LOGMENU:\n'+(ROOT/'src/utilities/disk/assign-table.inc').read_text())
+    change(b/'config-show.mac', 'Enter assignments such as C=14 O=2. Empty cancels.',
+           'Enter * for current map or slots C=14 O=2. Empty cancels.')
+    change(b/'config-show.mac', '        JP MAPSAVE', '''        LD A,(HL)
+        CP '*'
+        JR NZ,MAPLIST
+        INC HL
+        DEC B
+        JP NZ,USAGE
+MAPLIST: JP MAPSAVE''')
+
+LINEAR_IMAGES = ('Z80HD','HD1K','Z80HDB')
+
+
+def assignment_ui(b, usb=False):
+    """Use the same catalogue order as the resident binding validator."""
+    from fdf_v1 import parse
+    from fdf_format import select_fdf
+    source = ROOT/'metadata/DISK.FDF'
+    desc = {f.ident:f.description for f in parse(source.read_text())}
+    desc['IBM3740'] = 'IBM 3740 single density'
+    names = ['HD512','IBM3740',*FORMATS,*LINEAR_IMAGES] if usb else FORMATS
+    table = [f'LDPROFILES EQU {len(names)}', 'LDPTRS:']
+    for i in range(0,len(names),6):
+        table.append('        DW '+','.join(f'LDF{j}' for j in range(i,min(i+6,len(names)))))
+    for i,name in enumerate(names):
+        title = desc[name].replace("'", " ")[:50]
+        table.append(f"LDF{i}: DB '{name:8}{title}',0")
+    if usb:
+        table.append(f'LDLINEAR EQU {2+len(FORMATS)}')
+        table.append('LVCAPS: DB 0,77')
+        for name in FORMATS:
+            f = select_fdf(source,name)
+            table.append(f'        DB {(f.sides-1)|(2 if f.flags & 128 else 0)},{f.cylinders}')
+    target = b/'romwbw/assign.inc' if usb else b/'assign-floppy.inc'
+    return '\n'.join([(ROOT/'src/utilities/disk/assign.inc').read_text(),
+                      (b/'assign-catalog.inc').read_text(),target.read_text(),*table,''])
+
+
+
+def compact_config(data, work, assembler):
+    """Keep the full utility on small system disks without resident changes."""
+    from check_banked_calls import assemble
+    import struct
+    stub, _ = assemble(work, assembler, 'config-unpack',
+                       (ROOT/'src/banked/config-unpack.mac').read_text(), 0x6000)
+    payload = bytearray(stub)
+    literals = bytearray()
+
+    def flush():
+        if literals:
+            payload.append(len(literals))
+            payload.extend(literals)
+            literals.clear()
+
+    i = 0
+    while i < len(data):
+        n = 4
+        while n <= min(127, len(data)-i):
+            pos = data.rfind(data[i:i+n], 0, i)
+            if pos < 0:
+                break
+            address = 0x100 + pos
+            n += 1
+        if n == 4:
+            literals.append(data[i])
+            if len(literals) == 127:
+                flush()
+            i += 1
+        else:
+            flush()
+            payload.extend(struct.pack('<BH', 128+n-1, address))
+            i += n-1
+    flush()
+    payload.append(0)
+    # LD HL,010Eh / LD DE,6000h / LD BC,length / LDIR / JP 6000h
+    header = bytes.fromhex('21 0e 01 11 00 60 01') + struct.pack('<H', len(payload))
+    header += bytes.fromhex('ed b0 c3 00 60')
+    if max(len(data),len(header)+len(payload)) > 0x5f00:
+        raise ValueError('CONFIG would overlap unpacker')
+    return header + payload
+
+
 def generate(kit, dest, row, work):
     import build_banked_modules as modules
     import build_banked as base
@@ -132,7 +267,25 @@ def generate(kit, dest, row, work):
     change(menu,"NAMEI:  DB 'MMI008  800 KiB$'",f"NAMEI:  DB 'DATA   {size} KiB$'")
     change(menu,"NAMEF:  DB 'MMF055  320 KiB$'","NAMEF:  DB 'MMF017  360 KiB$'")
     change(menu,"UNKNOWN: DB 'unknown$'","UNKNOWN: DB 'MMF055  320 KiB$'")
+    # HBIOS hd512 uses the 7800h region for its own I/O adapter.
+    aliases = formats[0].cylinders != 0
+    if aliases:
+        alias_config(b)
+        cli = b/'config-alias.inc'
+        change(cli,'; @assignment-ui@',assignment_ui(b))
+        change(cli,'LD DE,APPLIEDMSG\n        JP DONE','LD DE,APPLIEDMSG\n        JP LDDONE')
+        # Transient record buffers are filled before use. Keep them off
+        # disk so even the smallest A0 retains its required free blocks.
+        change(menu, 'CMD:    DS 65,0','CMD EQU 09700H')
+        change(menu, 'RECORD: DS 128,0\nSECOND: DS 128,0',
+               'RECORD EQU 09800H\nSECOND EQU 09880H')
+        change(b/'config-prompt.inc','OLDREC: DS 128,0','OLDREC EQU 09900H')
+        listing = (ROOT/'src/utilities/disk/device-list.inc').read_text()
+        change(menu,'PHYSMENU:\n        CALL UI_CLEAR\n        JP SHOW',
+               'PHYSMENU:\n        CALL UI_CLEAR\n        CALL VDLIST\n        JP CFRETURN\n'
+               + listing + (b/'floppy-devices.inc').read_text())
     class Floppy(modules.Builder):
+        floppy_profiles = floppy_profiles() if aliases else None
         def private_drives(self, g):
             for i, fmt in enumerate(formats):
                 self.volumes[base.LETTERS[i]] = fmt
@@ -153,6 +306,8 @@ def generate(kit, dest, row, work):
         run(work,'cpmcp',fmt,src/f'drive{drive}.dsk','0:*',data)
     def put(file, content):
         (data/file).write_bytes(content)
+    from build_fdf_catalog import catalogue_payload
+    put('disk.fdb',catalogue_payload())
     put('system.ndr',names)
     put('startup.sub',(prefix+'A0:INFO\r\n').encode().ljust(128,b'\x1a'))
     import build_help, build_fdb, build_noah
@@ -175,8 +330,14 @@ def generate(kit, dest, row, work):
     topics = {
         'CONFIG': """# CONFIG - Active drives and saved maps
 Use A and B for startup and list routing. Save with S. Use F to save
-the prompt. C and D inspect formats. E opens FDB on the format disk.
-CONFIG /SHOW lists drives. Keep the system and utility slots fixed.
+the prompt. C lists devices. D lists letters. Pick a letter, then A for
+device, B for format, C to remove, S to apply. ^C goes back one level.
+From D press X for the FDB workbench.
+CONFIG /SHOW lists drives. CONFIG /FORMATS lists floppy IDs.
+CONFIG /LOGICAL=B /PHYSICAL=1 /FORMAT=MMF045 selects Kaypro 2.
+Letters may share a unit. Close files before changing media and reset
+disks before reuse. CONFIG /SAVE keeps the live bindings on cold boot.
+Keep CONFIG and DIR accessible when reassigning the system letter.
 At boot press R for recovery. V verifies and M skips startup.
 """,
         'INFO': '# INFO - Getting started\nType TYPE A0:BANKED.TXT for your disk layout.\n',
@@ -216,7 +377,8 @@ At boot press R for recovery. V verifies and M skips startup.
                 'profile-binding.inc':base.directives(formats[0].binding(0)[1:]),
                 'mmi-binding.inc':base.directives((formats[1] if len(formats)>1 else formats[0]).binding(1)[1:]),
                 'mmf-binding.inc':base.directives(builder.format.binding(1)[1:])}
-    put('config.com',builder.assemble('config-show',0x100,includes=includes)[0])
+    config = builder.assemble('config-show',0x100,includes=includes)[0]
+    put('config.com',compact_config(config,work,assembler))
     submit = (data/'submit.com').read_bytes()
     assert submit.count(b'\x02$$$     SUB')==1
     put('submit.com',submit.replace(b'\x02$$$     SUB',b'\x01$$$     SUB'))

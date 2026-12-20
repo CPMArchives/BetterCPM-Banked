@@ -164,7 +164,18 @@ AGAIN:  LD D,(IX+1)
         JP NZ,ERROR
         ENDIF
 ; @saved@
+; @aliases@
+        LD HL,02D60H
+        LD DE,07800H
+        LD BC,02A0H
+        LDIR
+        LD HL,03600H
+        LD BC,ALIASLEN
+        LDIR
+        LD HL,MAPIMAGE
+; @original@
         LD HL,MAPIMAGE             ; CCP later reuses the checked staging bytes
+; @end-aliases@
         LD DE,LOADMAP
         LD BC,MAPSIZE
         LDIR
