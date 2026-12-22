@@ -148,5 +148,5 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--source',type=Path,required=True,help='packaged source tar or local Git repository containing the pinned commit')
     p.add_argument('--output',type=Path,required=True)
-    p.add_argument('--profile',choices=('runtime','qualification'),required=True)
+    p.add_argument('--profile',choices=('runtime','qualification','linear','linear-test'),required=True)
     a=p.parse_args();build(a.source,a.output,a.profile)

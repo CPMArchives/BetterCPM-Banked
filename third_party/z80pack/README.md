@@ -195,3 +195,25 @@ Reconstruct the selected runtime before preparing cpmsim System images: using
 an older runtime tree also selects its older guest tools. Run
 `tools/test_cpmsim_mount_guest.py --source <patched-z80pack-tree>` and
 `tools/test_cpmsim_mount_system.py` against the newly prepared System disk.
+
+### Optional cpmsim linear image service
+
+The pinned source and ordered patch hashes are in upstream.json. The
+`linear` profile adds 0009 after the runtime series. Port 163 reads B1h.
+Writing 1 ejects, 2 opens, 19 reads and 20 writes. FE80h holds little-endian
+block (4), guest address (2), unit (1), status (1, zero for success), exact
+image size (4), and read-only (1, in/out). Reads and writes use 512-byte
+blocks with a bounded final partial block. FFh selects the bootstrap file.
+Slots 0–15 use local uppercase .DSK files under disks/images. Format,
+geometry, allocation, and directory operations belong to the guest.
+
+The `linear-test` profile adds 0010 on top of 0009. Output to port 164
+appends the tag and 128 bytes at 8000h to a newly created records.bin.
+Only use it in an isolated test directory. The interactive lab omits 0010.
+
+For upgrades, reapply runtime first, then 0009, then 0010. Recheck port
+assignments, DMA bank selection, large file offsets and host open semantics.
+Update the pinned hashes and repeat the linear and classic tests. To back
+out, regenerate the runtime profile and use its original boot disk. For an
+already patched source tree apply git apply -R to 0010 (if present), then
+0009. No upstream checkout edits are required by the builder.

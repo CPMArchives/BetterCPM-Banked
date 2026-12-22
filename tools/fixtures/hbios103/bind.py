@@ -89,11 +89,34 @@ def bind(name, src):
     from pathlib import Path
     if name == 'bdos' and (Path(__file__).resolve().parents[1]/'usb-profile').exists():
         src = wide_bdos(src)
+        if (Path(__file__).resolve().parents[1]/'linear-profile').exists():
+            # Leave Function 28 and selective resets on the soft vector.
+            src = splice(src,'UB_ROVEC:', 'UB_GETDPB:', """UB_ROVEC:
+        CALL XBASE+XFLAGS-PINWRAP
+        JP UB_RETHL""")
+            src = splice(src,'UB_CHECKRO:', '        CALL    UB_TESTBIT', """UB_CHECKRO:
+        CALL XBASE+XFLAGP-PINWRAP""")
+            src = src.replace('PINLAST:', """XFLAGP: CALL XBASE+XFLAGS-PINWRAP
+        LD (0FF92H),HL
+        LD HL,0FF92H
+        RET
+XFLAGS: PUSH DE
+        LD DE,(0FF90H)
+        LD HL,(UB_RDONLY)
+        LD A,H
+        OR D
+        LD H,A
+        LD A,L
+        OR E
+        LD L,A
+        POP DE
+        RET
+PINLAST:""")
     read = 'CALL 0FDF5H'
     if name in ("bdos","recovery-boot","system","recovery"):
         src=src.replace("        LD A,0AAH\n        OUT (160),A\n        LD A,080H\n        OUT (160),A","        DI")
     if name == 'console':
-        src = src.replace('cpmsim commands', 'HBIOS study').replace('A0:EXIT halts cpmsim.', 'A: boot. BASIC.')
+        src = src.replace('cpmsim commands', 'cpmsim linear' if (Path(__file__).resolve().parents[1]/'linear-profile').exists() else 'HBIOS study').replace('A0:EXIT halts cpmsim.', 'A: boot. BASIC.')
     if name == 'gates':
         src = src.replace('ALVIEW: DS 128', 'ALVIEW: DS 256')
         src = src.replace('IN A,(MMU)', read).replace('OUT (MMU),A', '''PUSH AF
@@ -351,6 +374,10 @@ def utilities(builder, root, formats):
         cli.write_text((b/'romwbw/volume-config.inc').read_text().replace(
             '; @device-list@', (root/'src/utilities/disk/device-list.inc').read_text()).replace(
             '; @assignment-ui@', assignment_ui(b,usb=True)))
+        if (root/'linear-profile').exists():
+            cli.write_text(cli.read_text().replace('LD HL,VI+10','LD HL,VI+5').replace('USBHD','HOSTHD').replace('USB0','HOST')
+                           .replace('IDE0','BOOT').replace('slices 0-15','system disk')
+                           .replace('[N] BOOT slice  ',''))
         formats_ui = ['IBM3740 250K'] + [
             f'{name} {select_fdf(root/"metadata/DISK.FDF",name).image_bytes//1024:3d}K'
             for name in FORMATS] + list(LINEAR_IMAGES)

@@ -1,0 +1,126 @@
+; Common cpmsim adapter. Only the private loader and I/O call sites use
+; this small register ABI. No firmware or ROM image required.
+        ASEG
+        ORG 0FE00H
+        LD SP,09000H
+        LD HL,ACCESS
+        LD DE,0FDF5H
+        LD BC,11
+        LDIR
+        LD A,3
+        CALL SWITCH
+        LD HL,PARAM
+        LD DE,0FE80H
+        LD BC,7
+        LDIR
+        LD B,35
+LOAD:   LD A,19
+        OUT (163),A
+        LD A,(0FE87H)
+        OR A
+        JP NZ,BAD
+        LD HL,0FE80H
+        INC (HL)
+        LD L,085H
+        INC (HL)
+        INC (HL)
+        DJNZ LOAD
+        LD HL,09600H
+        LD DE,02000H
+        LD BC,04000H
+        LDIR
+        LD HL,0
+        LD DE,0
+        LD C,2
+        LD A,3
+        CALL 02000H
+        XOR A
+        CALL SWITCH
+        LD HL,09000H
+        LD DE,07800H
+        LD BC,0400H
+        LDIR
+        LD HL,09400H
+        LD DE,0
+        LD BC,128
+        LDIR
+        LD A,2
+        LD (0780FH),A
+        LD HL,04100H
+        LD (07819H),HL
+        XOR A
+        LD (0781BH),A
+        LD A,16
+        LD (0781EH),A
+        JP 0
+        DS 0FE80H-$
+MAIL:   DS 16
+BAD:    LD A,63
+        OUT (1),A
+        HALT
+PARAM:  DW 8,0,09000H
+        DB 255
+ACCESS: IN A,(21)
+        RET
+        DS 3
+        JP SWITCH
+        DS 2
+SWITCH: LD (0FFE0H),A
+        OUT (21),A
+        RET
+CALLIO: LD A,B
+        OR A
+        JR Z,INPUT
+        DEC A
+        JR Z,OUTPUT
+        DEC A
+        JR Z,STATUS
+        LD A,B
+        CP 012H
+        JR Z,SEEK
+        CP 013H
+        JR Z,DATA
+        CP 014H
+        JR NZ,ERROR
+DATA:   LD (MAIL+4),HL
+        OUT (163),A
+        LD A,(MAIL+7)
+        OR A
+        RET
+SEEK:   RES 7,D
+        LD A,C
+        CP 5
+        LD A,255
+        JR NZ,STORE
+        LD A,E
+        AND 0FH
+        LD E,A
+        LD A,(MAIL+13)
+STORE:  LD (MAIL+6),A
+        LD (MAIL),HL
+        LD (MAIL+2),DE
+        XOR A
+        RET
+INPUT:  IN A,(1)
+        LD E,A
+        XOR A
+        RET
+OUTPUT: LD A,E
+        OUT (1),A
+        XOR A
+        RET
+STATUS: IN A,(0)
+        AND 1
+        RET
+ERROR:  LD A,1
+        OR A
+        RET
+        DS 0FF90H-$
+HARDRO: DW 0
+ROVIEW: DW 0
+        DS 0FFE0H-$
+BANK:   DB 0
+        DS 0FFF0H-$
+        JP CALLIO
+        JP SWITCH
+        END

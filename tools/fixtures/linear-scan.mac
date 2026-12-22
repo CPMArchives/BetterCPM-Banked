@@ -1,0 +1,123 @@
+; SCAN H:  -- emit directory entries, then full BDOS sequential records.
+; Only for the linear-test cpmsim profile. Each frame uses DMA at 8000h.
+        ASEG
+        ORG 0100H
+        LD A,(05CH)
+        LD (PAT),A
+        LD (FCB),A
+        LD DE,08000H
+        LD C,26
+        CALL 5
+USER:   LD A,(WHO)
+        LD E,A
+        LD C,32
+        CALL 5
+        LD C,17
+NEXT:   LD DE,PAT
+        CALL 5
+        CP 255
+        JR Z,MORE
+        OUT (164),A
+        RLCA
+        RLCA
+        RLCA
+        RLCA
+        RLCA
+        LD L,A
+        LD H,080H
+        PUSH HL
+        LD DE,14
+        ADD HL,DE
+        LD A,(HL)
+        AND 63
+        DEC HL
+        DEC HL
+        LD B,A
+        LD A,(HL)
+        LD C,A
+        LD A,(MASK)
+        AND C
+        OR B
+        POP HL
+        JR NZ,AGAIN
+        LD DE,(ENDPT)
+        LD A,D
+        CP 07FH
+        JP NC,FAIL
+        LD BC,12
+        LDIR
+        LD (ENDPT),DE
+AGAIN:  LD C,18
+        JR NEXT
+MORE:   LD HL,WHO
+        INC (HL)
+        LD A,(HL)
+        CP 16
+        JR C,USER
+        LD HL,01000H
+FILE:   LD DE,(ENDPT)
+        OR A
+        SBC HL,DE
+        JR Z,DONE
+        ADD HL,DE
+        PUSH HL
+        LD DE,08000H
+        LD BC,12
+        LDIR
+        LD A,16
+        OUT (164),A
+        POP HL
+        LD E,(HL)
+        INC HL
+        PUSH HL
+        LD C,32
+        CALL 5
+        POP HL
+        LD DE,FCB+1
+        LD BC,11
+        LDIR
+        PUSH HL
+        XOR A
+        LD B,24
+ZERO:   LD (DE),A
+        INC DE
+        DJNZ ZERO
+        LD C,15
+        CALL IO
+        CP 4
+        JR NC,FAIL
+READ:   LD C,20
+        CALL IO
+        CP 1
+        JR Z,EOF
+        OR A
+        JR NZ,FAIL
+        LD A,32
+        OUT (164),A
+        JR READ
+EOF:    POP HL
+        JR FILE
+IO:     LD DE,FCB
+        JP 5
+DONE:   LD A,255
+        OUT (164),A
+        LD DE,PASS
+        JR SAY
+FAIL:   LD DE,ERROR
+SAY:    PUSH DE
+        LD E,0
+        LD C,32
+        CALL 5
+        POP DE
+        LD C,9
+        CALL 5
+        JP 0
+PASS:   DB 'Scan complete',13,10,'$'
+ERROR:  DB 'Scan failed',13,10,'$'
+WHO:    DB 0
+MASK:   DB 018H
+ENDPT:  DW 01000H
+PAT:    DB 0,'????????????',0,0,0
+        DS 20
+FCB:    DS 36
+        END

@@ -1,0 +1,130 @@
+{
+  "TORONTO": {
+    "files": 685,
+    "entries": 1045,
+    "bytes": 62844928,
+    "free_kib": 455712,
+    "users": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "sha256": "fa90ee143dcbe065b98490dfa9e5a975f4fd9877974156fa9a16decb1c8ed98a",
+    "seconds": 7.19
+  },
+  "DOSGG": {
+    "files": 571,
+    "entries": 1133,
+    "bytes": 120885120,
+    "free_kib": 401504,
+    "users": [
+      0
+    ],
+    "sha256": "5f5fa59cdcfa7cb5bbb700f5c964db8ee7d5b4a48346298e401c61a441128bd8",
+    "seconds": 17.42
+  },
+  "OAK": {
+    "files": 547,
+    "entries": 1417,
+    "bytes": 154293120,
+    "free_kib": 368688,
+    "users": [
+      0,
+      1,
+      2
+    ],
+    "sha256": "69a41ededbe10c0b0a6d7716dc616537f9670366eb24abd7f02a86a43d85087b",
+    "seconds": 20.72
+  },
+  "WALNUT": {
+    "files": 632,
+    "entries": 4180,
+    "bytes": 505143296,
+    "free_kib": 25264,
+    "users": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "sha256": "db5b13dba4313e8a6574a3ba6e9931cb02cb0e44bb4126d8fcef382085811974",
+    "seconds": 110.0
+  },
+  "GUIDES": {
+    "files": 5,
+    "entries": 5,
+    "bytes": 21504,
+    "free_kib": 4020,
+    "users": [
+      0
+    ],
+    "sha256": "a48469f4485b26a6c227288c27b23bb7e4659adf4ea2e12fe6e2218f9b75bbbd",
+    "seconds": 0.2
+  },
+  "GAMES": {
+    "files": 18,
+    "entries": 29,
+    "bytes": 263808,
+    "free_kib": 3772,
+    "users": [
+      0,
+      1,
+      3,
+      8
+    ],
+    "sha256": "920f9f27ec87faec2d448aa6dd098f4373d77a5e09cd1d15cbe75f9d03f7af1e",
+    "seconds": 0.21
+  },
+  "INFOCOM": {
+    "files": 36,
+    "entries": 263,
+    "bytes": 4063872,
+    "free_kib": 52,
+    "users": [
+      0
+    ],
+    "sha256": "573395673ebf82a4fb27cda53b24601389a442cfe509ec42c4f2416c57ff542b",
+    "seconds": 0.51
+  },
+  "BOSKUG": {
+    "files": 14,
+    "entries": 225,
+    "bytes": 3553792,
+    "free_kib": 568,
+    "users": [
+      0
+    ],
+    "sha256": "be746ddbdaba3e37528e94f6673e9a88baca13c4d471f535baa5f4abb0fe2a7f",
+    "seconds": 0.47
+  },
+  "MODERNIF": {
+    "files": 15,
+    "entries": 142,
+    "bytes": 2200704,
+    "free_kib": 1886,
+    "users": [
+      0
+    ],
+    "sha256": "7b77540e136e92eebe0b0e6b9dfa7cd677d77200d10e486dcf8dbb02897c5e93",
+    "seconds": 0.36
+  }
+}

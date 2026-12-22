@@ -1,0 +1,32 @@
+; cpmsim reads the first 128 bytes of drivea.dsk.
+        ASEG
+        ORG 0
+        DI
+        IN A,(163)
+        CP 0B1H
+        JR NZ,BAD
+        LD A,128
+        OUT (22),A
+        LD A,4
+        OUT (20),A
+        LD HL,PARAM
+        LD DE,0FE80H
+        LD BC,12
+        LDIR
+        LD A,2
+        OUT (163),A
+        LD A,(0FE87H)
+        OR A
+        JR NZ,BAD
+        LD A,19
+        OUT (163),A
+        LD A,(0FE87H)
+        OR A
+        JP Z,0FE00H
+BAD:    LD A,'!'
+        OUT (1),A
+        HALT
+PARAM:  DW 1,0,0FE00H
+        DB 255,0
+        DW 0,082H
+        END

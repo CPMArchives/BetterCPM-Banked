@@ -1,0 +1,109 @@
+--- a/cpmsim/srcsim/simio.c
++++ b/cpmsim/srcsim/simio.c
+@@ -272,6 +272,7 @@
+ };*/
+ 
+ #include "mount.inc"
++#include "linear.inc"
+ 
+ /* REPLACEMENT TABLE FOR BETTERCP/M */
+ dskdef_t disks[16] = {
+@@ -414,6 +415,7 @@
+ 	[ 47] = cond4_in,
+ 	[ 50] = nets1_in,
+ 	[ 51] = netd1_in,
++	[163] = vd_version,
+ 	[160] = hwctl_in	/* virtual hardware control */
+ };
+ 
+@@ -464,6 +466,7 @@
+ 	[ 51] = netd1_out,
+ 	[160] = hwctl_out,	/* virtual hardware control */
+ 	[162] = mount_command,
++	[163] = vd_command,
+ 	[161] = host_bdos_out	/* host file I/O hook */
+ };
+ 
+--- /dev/null
++++ b/cpmsim/srcsim/linear.inc
+@@ -0,0 +1,80 @@
++/* Optional raw file block service v1. No filesystem or format interpretation.
++ * Mailbox FE80: 32-bit block, DMA word, unit, status, byte length, flags.
++ * Unit FF is the startup file. Image names are local to disks/images.
++ */
++#define VD 0xfe80
++static struct vd_slot { int fd, ro; off_t size; dev_t dev; ino_t ino; } vd[17];
++static BYTE vd_version(void) { return 0xb1; }
++static unsigned long vd_num(int at, int n)
++{
++    unsigned long v = 0;
++    while (n) v = v*256 + dma_read(at + --n);
++    return v;
++}
++static void vd_command(BYTE op)
++{
++    unsigned u = dma_read(VD+6), i, n, a = vd_num(VD+4,2);
++    struct vd_slot *s;
++    BYTE buf[512];
++    off_t pos;
++    dma_write(VD+7,1);
++    if (u == 255) u = 16;
++    if (u > 16) return;
++    s = vd+u;
++    if (op == 1 && u < 16) {
++        if (s->size) close(s->fd);
++        s->size = 0;
++    } else if (op == 2) {
++        char name[122];
++        int fd, ro = 0;
++        struct stat st;
++        if (u == 16) {
++            if (s->size) return;
++            fd = open("disks/drivea.dsk", O_RDWR|O_NOFOLLOW);
++        } else {
++            const char *allow = getenv("CPMSIM_WRITABLE");
++            int dir;
++            for (i=0; i<sizeof name; ++i) {
++                unsigned c = dma_read(a+i);
++                if (!c) break;
++                if (!(c>='A' && c<='Z') && !(c>='0' && c<='9') &&
++                    c!='_' && c!='-' && c!='.') return;
++                name[i] = c;
++            }
++            if (i == sizeof name || i < 5 || memcmp(name+i-4,".DSK",4)) return;
++            name[i] = 0;
++            ro = dma_read(VD+12) || !allow || strcmp(name,allow);
++            dir = open("disks/images",O_RDONLY|O_DIRECTORY|O_NOFOLLOW);
++            if (dir < 0) return;
++            fd = openat(dir,name,(ro ? O_RDONLY : O_RDWR)|O_NOFOLLOW|O_NONBLOCK);
++            close(dir);
++        }
++        if (fd < 0) return;
++        if (fstat(fd,&st) || !S_ISREG(st.st_mode) || st.st_size <= 0 ||
++            st.st_size != (off_t)vd_num(VD+8,4) || st.st_size > 536870912) {
++            close(fd);
++            return;
++        }
++        for (i=0;i<17;i++)
++            if (i!=u && vd[i].size && vd[i].dev==st.st_dev && vd[i].ino==st.st_ino) {
++                close(fd);
++                return;
++            }
++        if (s->size) close(s->fd);
++        *s = (struct vd_slot){fd,ro,st.st_size,st.st_dev,st.st_ino};
++        dma_write(VD+12,ro);
++    } else if (op == 19 || op == 20) {
++        pos = (off_t)vd_num(VD,4)*512;
++        if (pos >= s->size || a > 65536-512) return;
++        n = s->size-pos < 512 ? (unsigned)(s->size-pos) : 512;
++        if (op == 19) {
++            if (pread(s->fd,buf,n,pos) != n) return;
++            for (i=0;i<512;i++) dma_write(a+i,i<n ? buf[i] : 0);
++        } else {
++            if (s->ro) return;
++            for (i=0;i<n;i++) buf[i]=dma_read(a+i);
++            if (pwrite(s->fd,buf,n,pos) != n) return;
++        }
++    } else return;
++    dma_write(VD+7,0);
++}

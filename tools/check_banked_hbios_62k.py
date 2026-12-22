@@ -26,10 +26,12 @@ def digest(f):
     return sha256(f.read_bytes()).hexdigest()
 
 
-def link(work, kit, *, usb=False):
+def link(work, kit, *, usb=False, linear=False):
     # Keep the release generator, placement checks, boot CRCs and map IDs.
     tree = work/'tree'
     stage(tree)
+    if linear:
+        (tree/'linear-profile').touch()
     if usb:
         rom = tree/'src/banked/romwbw'
         change(rom.parent/'config-show.mac', '        LD DE,TRACK',
@@ -52,6 +54,38 @@ def link(work, kit, *, usb=False):
 DX_VECTOR:
         EX DE,HL''')
         change(tree/'src/utilities/dir-free.inc','        LD HL,DF_VALUE','DX_PRINT: LD HL,DF_VALUE')
+        # STAT also calls Function 27. Keep its existing bitmap path for
+        # smaller drives and use its 24-bit decimal printer for both.
+        stats = tree/'src/utilities/stat.mac'
+        st = stats.read_text().replace('        LD      HL,(FREEKB)\n        CALL    PWORD','        CALL    PRINTFREE')
+        st = st.replace('        LD      HL,(FREEKB)\n        LD      DE,MKREMAIN\n        CALL    PLINE',
+                        '        CALL    CRLF\n        CALL    PRINTFREE\n        LD      DE,MKREMAIN\n        CALL    PRINT')
+        st = st.replace('        LD      (ALV),HL','''        LD      A,H
+        OR      L
+        JR      NZ,SMALLVEC
+        EX      DE,HL
+        LD      A,(KSHIFT)
+        LD      C,A
+        LD      B,0
+        CALL    CAPSHIFT
+        LD      HL,(SIZEVAL)
+        LD      (FREEKB),HL
+        LD      A,(SIZEVAL+2)
+        LD      (FREEHI),A
+        RET
+PRINTFREE:
+        LD      HL,(FREEKB)
+        LD      (SIZEVAL),HL
+        LD      A,(FREEHI)
+        LD      (SIZEVAL+2),A
+        JP      P24
+FREEHI: DB      0
+SMALLVEC:
+        XOR     A
+        LD      (FREEHI),A
+        LD      (ALV),HL''')
+        check(st.count('CALL    PRINTFREE')==4,'STAT free space callers')
+        stats.write_text(st)
         # CP/M FCBs can be copied or abandoned. Retain device pins through
         # the lifetime of this transient, even if it explicitly closes an FCB.
         change(rom.parent/'files.mac', '        CALL UB_ENTRY\n; UB_ENTRY returns',
@@ -222,6 +256,11 @@ PINLAST:""")
         change(base, 'free = 0xfdf5 - stack - 32', 'free = 0xfdca - stack - 32')
         change(base, "+ row(stack+32, free, 'Free after startup')",
                "+ row(0xfdca, 43, 'Volume gateway and stack')")
+    if linear:
+        change(base, 'Memory map (HBIOS)', 'Memory map (cpmsim)')
+        change(base, 'HBIOS bank translation', 'cpmsim bank translation')
+        change(base, 'HBIOS proxy', 'cpmsim I/O and bank adapter')
+        stat.write_text(stat.read_text().split('; Called by STAT MEM only')[0]+'\nHBBANKS: RET\n')
     script = tools/'build_banked_floppies.py'
     # The floppy FDF stores cylinders in one byte. Zero marks LBA media.
     # Only the HBIOS mapper consumes this binding. Its track is 16 bits.
@@ -343,7 +382,7 @@ CFIN:   LD A,(CNEW)
     return source[:source.index('        LD A,(FORMAT)',source.index('READY:'))]+init
 
 
-def build_disk(work, kit, *, usb=False):
+def build_disk(work, kit, *, usb=False, linear=False, extra=None):
     def asm(name, origin):
         path = ROOT/'src/banked/romwbw'/(name+'.mac')
         source = path.read_text()
@@ -364,6 +403,9 @@ def build_disk(work, kit, *, usb=False):
             source = usb_io(source)
         if name == 'volumes':
             source = source.replace('; @drive-store@',path.with_name('drive-store.inc').read_text())
+        if linear:
+            from build_banked_linear import adapter
+            source = adapter(name, source)
         data, labels = assemble(work, shutil.which('z80asm'), name, source, origin)
         if name == 'boot':
             check(labels['BANKSET']-labels['BANKGET'] == 6 and
@@ -437,20 +479,27 @@ REQ:    DS 80,0
     mount = mount[:mount.rindex('        END')] + (SRC/'mount.inc').read_text()
     if usb:
         mount = 'USB EQU 1\n'+(SRC/'fat-mount.mac').read_text()
+    if linear:
+        cp = ROOT/'src/banked/cpmsim'
+        mount = (cp/'linear-mount.mac').read_text()
     (work/'mount.com').write_bytes(assemble(work, shutil.which('z80asm'), 'mount', mount, 256)[0])
     files = work/'files'
     files.mkdir()
     cpm('cpmcp', 'a', 'a.dsk', '0:*', files)
     # EXIT halts cpmsim. Keep the other distribution files.
-    (files/'exit.com').unlink()
+    if not linear:
+        (files/'exit.com').unlink()
     from build_fdf_catalog import catalogue_payload
     (files/'disk.fdb').write_bytes(catalogue_payload())
     for name in ('tree/config.com', 'tree/dup.com', 'tree/stat.com', 'tree/info.com', 'mount.com', 'banked.txt', 'big.com', 'over.com'):
         shutil.copy(work/name, files)
     if usb:
         shutil.copyfile(work/'tree/dir.com',files/'dir.com')
+    if linear:
+        (files/'dup.com').unlink()
+        (files/'banked.txt').write_bytes(b'Banked cpmsim linear image profile. See CONFIG /SHOW.\r\n')
     payload = [(f.name, f.read_bytes()) for f in sorted(files.iterdir())]
-    raw = bytearray(image(bytes(20480), boot, payload))
+    raw = bytearray(image(bytes(20480), boot, payload + (extra or [])))
     check(len(core) <= DIRECTORY-32768, 'reserved track overflow')
     raw[4096:5120] = io.ljust(1024, b'\0')
     raw[5120:5248] = core[:128]
@@ -464,6 +513,12 @@ REQ:    DS 80,0
         table = catalogue()
         raw[9728:9728+len(table)] = table
     raw[32768:32768+len(core)] = core
+    if linear:
+        for name,offset,limit in [('linear-boot',0,128),('linear-gate',512,512)]:
+            part = assemble(work, shutil.which('z80asm'), name,
+                            (cp/(name+'.mac')).read_text(),0 if not offset else 0xfe00)[0]
+            check(len(part)<=limit,'cpmsim boot overflow')
+            raw[offset:offset+len(part)] = part
     return bytes(raw)
 
 
