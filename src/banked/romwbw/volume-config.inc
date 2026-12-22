@@ -30,6 +30,12 @@ VONLINE:LD HL,VF
         LD A,(VI)
         CP 5
         JR NC,VUSB
+        CP 3
+        JR NZ,VSLINFO
+        LD HL,VRAMHOST
+        CALL PUTS
+        JR VDEVNO
+VSLINFO:
         LD HL,VFIX
         CALL PUTS
         LD A,(VI+1)
@@ -87,6 +93,10 @@ VDHOST:
         LD A,(VI)
         OR A
         LD HL,VDOFF
+        ADD HL,DE
+        JR Z,VDPRINT
+        CP 3
+        LD HL,VDRAM
         ADD HL,DE
         JR Z,VDPRINT
         CP 2
@@ -199,7 +209,18 @@ VREG:   LD DE,VSOPT
 VSET:   CALL VGET
         CALL VLETTER
         CALL VSPACE
-VPARSE: LD DE,VHDOPT
+VPARSE: LD DE,VRAMOPT
+        CALL WORD
+        JR NZ,VHDTRY
+        LD A,3
+        LD (VI),A
+        XOR A
+        LD (VI+1),A
+        PUSH HL
+        PUSH BC
+        LD HL,VRAMID
+        JP VFMTCP
+VHDTRY: LD DE,VHDOPT
         CALL WORD
         JR NZ,VFOPT2
         CALL VSPACE
@@ -274,7 +295,7 @@ VSLICE: LD A,C
         PUSH HL
         PUSH BC
         LD HL,VHDFMT
-        LD DE,VI+2
+VFMTCP: LD DE,VI+2
         LD BC,8
         LDIR
         POP BC
@@ -353,6 +374,10 @@ VDOPT:  DB '/DEVICES',0
 VBOPT:  DB '/BIND',0
 VDTITLE:DB 'Disk drive definitions',13,10,0
 VDCOLS: DB 'Host  Device description',13,10,0
+VRAMHOST:DB 'MD0   RAM disk',0
+VDRAM:  DB 'MD0   RAM disk 256 KiB',0
+VRAMID: DB 'RAM256  '
+VRAMOPT:DB 'RAM',0
 VDIDE:  DB 'IDE0  Fixed slice ',0
 VDHARD: DB 'USB0  Virtual hard disk',0
 VDUSB:  DB 'USB0  Virtual floppy ',0
@@ -368,7 +393,9 @@ VTRACKS:DB 13,10,'Tracks per side [35, 40, 77, 80]: ',0
 VUNITQ: DB 'Physical device [00-15], [X] FDB workbench, ENTER returns: ',0
 VNUMTAG:DB '  Device ',0
 VOTHER: DB 'Media active on ',0
-VDEVICE:DB '[N] IDE0 slice  [V] USB0 floppy  [H] USB0 hard disk  [U] Disable: ',0
+VDEVICE:DB '[N] IDE0 slice  [V] USB0 floppy [H] USB0 hard disk ',0
+VRAMKEY:DB '[R] RAM disk ',0
+VDISKEY:DB '[U] Disable: ',0
 VNUM:   DB 13,10,'IDE0 slice [0-15]: ',0
 VSWOPT: DB '/SWAP',0
 VTITLE: DB 'Disk drive definitions',13,10
@@ -392,8 +419,8 @@ VBUSY:  DB 'Eject the mounted image with MOUNT first.',13,10,'$'
 VPROT:  DB 'Boot or current drive protected.',13,10,'$'
 VDUP:   DB 'Slice or device already assigned. Check CONFIG /DEVICES.',13,10,'$'
 VFORM:  DB 'Disk format definitions',13,10,'IDE0  HD512   8 MiB slices 0-15',13,10
-        DB 'USB0  Virtual disks (select the format before MOUNT)',13,10
-        DB 0
+        DB 'USB0  Virtual images (select the format before MOUNT)',13,10
+        DB 'RAM   CONFIG /SET M RAM uses RAM256 when available',13,10,0
 
 VSAVETAIL:
         CALL SPACES
@@ -409,6 +436,6 @@ VSAVE:  LD DE,19
         JP Z,DONE
         LD DE,VSFAIL
         JP DONE
-VSAVED: DB 'Drive assignments saved. Virtual drives start empty at cold boot.',13,10,'$'
+VSAVED: DB 'Drive assignments saved. Image mounts and RAM files are temporary.',13,10,'$'
 VSBOOT: DB 'Restore A: to the boot slice before saving.',13,10,'$'
 VSFAIL: DB 'Drive map write or verification failed.',13,10,'$'

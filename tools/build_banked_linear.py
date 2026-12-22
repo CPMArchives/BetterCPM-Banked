@@ -15,8 +15,11 @@ def adapter(name, src):
         # A host read is already cached by the host. Avoid retaining an
         # address across replacement or across unrelated image descriptors.
         src = splice(src,'        ; Reuse a clean','CSEEK:', '')
-        src = splice(src,'        CP 1\n        JP Z,FATREAD','NOFATWRITE:', '')
-        src = src.replace('AND 0FBH', 'AND 0FFH')
+        # Host descriptors have no raw FAT read or write operations.
+        src = splice(src,'        CP 1\n        JP Z,FATREAD','        ; Odd extended', '''        CP 1
+        JP Z,REJECT
+        CP 21
+        JP Z,REJECT''')
         src = splice(src,'        LD HL,(LIMIT)\n        LD BC,(BASE)','READY:  LD (ONLINE),A', '''        LD B,16
         XOR A
 CPSELECT: LD (IX+0),A
@@ -24,6 +27,13 @@ CPSELECT: LD (IX+0),A
         INC A
         DJNZ CPSELECT''')
     if name == 'volumes':
+        src = splice(src,'RAMPROBE:', '; End RAM backend', '''RAMPROBE:
+        CALL 0FF94H
+        LD A,1
+        LD (RAMOK),A
+RAMINIT:XOR A
+        RET''')
+        src = splice(src,'MIMAGE:', 'ACTION:', 'MIMAGE: JP LINBASE')
         src = splice(src,'EJECT:','; Input sector', (SRC/'linear-volume.inc').read_text())
         src = splice(src,'        LD HL,(PARAM)\n        DEC H','; File-relative sector', '''        LD HL,(PARAM)
         DEC H
@@ -48,7 +58,7 @@ CPSELECT: LD (IX+0),A
         src = splice(src,'UNIQUE: LD A,(INFO+1)','BADSL:', '''UNIQUE: LD A,(INFO+1)
         OR C
         RET Z''')
-        src = src.replace('VDTYPE: CP 2','VDTYPE: CP 2\n        JP Z,FAIL')
+        src = src.replace('VDOTHER:CP 2','VDOTHER:CP 2\n        JP Z,FAIL')
     return src
 
 

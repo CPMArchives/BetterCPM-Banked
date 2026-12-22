@@ -7,8 +7,11 @@
         JR NZ,BAD
         LD A,128
         OUT (22),A
-        LD A,4
+        LD A,12                 ; system, TPA, services, loader, eight RAM banks
         OUT (20),A
+        IN A,(20)
+        CP 12
+        JR C,BAD
         LD HL,PARAM
         LD DE,0FE80H
         LD BC,12

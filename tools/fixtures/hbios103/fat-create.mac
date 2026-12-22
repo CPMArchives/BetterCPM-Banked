@@ -1,11 +1,8 @@
 ; DUP /CREATE E: USB0:/SIGM/NEW.DSK [/FULL]
-; DUP /FORMAT E: [/FULL]
 ; Standalone code section in the USB DUP.COM. All workspace is transient.
 ; @profile@
 CHECK   EQU 0A000H
 DIRCOPY EQU 0A200H
-        CP 255
-        JP NZ,EXISTING
         LD HL,081H
         LD A,(080H)
         LD E,A
@@ -313,10 +310,7 @@ NOINC:  POP BC
         JR BLANK
 ; The publication step is last. No filename ever refers to a partially
 ; formatted run. Do not poll the console during metadata updates.
-FINISH: LD A,(MOUNTED)
-        OR A
-        LD DE,FORMATTED
-        JP NZ,SAY
+FINISH:
 COMMIT: LD A,1
         LD (DIRTY),A
         CALL REWIND
@@ -597,227 +591,15 @@ SNAP:   LD HL,BUF
         RET
 WRITE:  LD DE,21
         JP API
-; Called from the common FORMAT menu and CLI. Never accept a native
-; slice, an unmounted alias, an open device or the current drive.
-EXISTING:
-        LD (RETURN),SP
-        LD (DRIVE),A
-        LD A,C
-        LD (FILLALL),A
-        XOR A
-        LD (DIRTY),A
-        LD A,1
-        LD (MOUNTED),A
-        LD A,(DRIVE)
-        LD D,A
-        LD E,23
-        LD BC,049B5H
-        CALL 5
-        OR A
-        LD DE,OFFLINE
-        JP NZ,SAY
-        LD C,25
-        CALL 5
-        LD HL,(09900H)
-        CALL ISTAG
-        JP C,BUSY
-        LD C,29
-        CALL 5
-        LD A,(DRIVE)
-        CALL ISTAG
-        JP C,BUSY
-        LD A,(DRIVE)
-        ADD A,'A'
-        LD (LETTER),A
-        LD DE,WARN
-        CALL PRINT
-        LD HL,09405H
-PATHOUT:LD A,(HL)
-        OR A
-        JR Z,ASK
-        PUSH HL
-        LD E,A
-        LD C,2
-        CALL 5
-        POP HL
-        INC HL
-        JR PATHOUT
-ASK:    LD A,(FILLALL)
-        OR A
-        LD DE,QUICKQ
-        JR Z,CONFIRM
-        LD DE,FULLQ
-CONFIRM:CALL PRINT
-        LD C,1
-        CALL 5
-        AND 05FH
-        CP 'Y'
-        LD DE,CANCEL
-        JP NZ,SAY
-        LD DE,(09900H)
-        LD C,37
-        CALL 5
-        OR A
-        JR NZ,BUSY
-        LD A,(FILLALL)
-        OR A
-        JR Z,QUICK
-        LD A,(0948FH)
-        OR A
-        JR Z,FULLFD
-        LD HL,(094E0H)
-        LD (REMAIN),HL
-        LD HL,(MAP)
-        LD DE,(MAP+2)
-        JP FILLRUN
-ISTAG:  LD B,A
-        INC B
-TAG:    SRL H
-        RR L
-        DJNZ TAG
-        RET
-BUSY:   LD DE,LOCKED
-        JP SAY
-; Floppies need the actual cluster map. In the last USB sector of
-; a short image, preserve the bytes beyond the image's exact length.
-FULLFD: LD HL,0
-        LD (OFFSET),HL
-        LD HL,(09489H)
-        SRL H
-        RR L
-        LD A,(09489H)
-        AND 1
-        JR Z,TAIL128
-        INC HL
-        JR FDCOUNT
-TAIL128:LD A,(09488H)
-        OR A
-        JR Z,FDCOUNT
-        INC HL
-FDCOUNT:LD (SECTORS),HL
-        JR EACH
-; FDF row bytes 102..105 give the first physical sector and span.
-; Each floppy sector has a four-bit mask of directory records.
-QUICK:  LD HL,(094E6H)
-        LD (OFFSET),HL
-        LD HL,(094E8H)
-        LD A,H
-        OR L
-        JP Z,FAIL
-        LD (SECTORS),HL
-        LD HL,094EAH
-        LD (MASKPTR),HL
-EACH:   LD A,(0948FH)
-        OR A
-        LD A,15
-        JR NZ,MASKED
-        LD A,(FILLALL)
-        OR A
-        JR NZ,ALLFD
-        LD HL,(MASKPTR)
-        LD A,(HL)
-        INC HL
-        LD (MASKPTR),HL
-        JR MASKED
-ALLFD:  LD HL,(SECTORS)
-        DEC HL
-        LD A,H
-        OR L
-        LD A,15
-        JR NZ,MASKED
-        LD A,(09489H)
-        AND 1
-        LD B,A
-        LD A,(09488H)
-        RLCA
-        AND 1
-        SLA B
-        OR B
-        LD B,A
-        LD A,15
-        JR Z,MASKED
-        LD A,1
-MAKEBITS:ADD A,A
-        DJNZ MAKEBITS
-        DEC A
-MASKED: OR A
-        JR Z,SKIP
-        PUSH AF
-        CALL LOCATION
-        CALL READ
-        POP AF
-        LD C,A
-        LD HL,BUF
-        LD B,4
-QUARTER:SRL C
-        JR NC,UNTOUCHED
-        PUSH BC
-        LD B,128
-ERASE:  LD (HL),0E5H
-        INC HL
-        DJNZ ERASE
-        POP BC
-        JR ADVANCE
-UNTOUCHED:LD DE,128
-        ADD HL,DE
-ADVANCE:DJNZ QUARTER
-        CALL VERIFIED
-SKIP:   LD HL,(OFFSET)
-        INC HL
-        LD (OFFSET),HL
-        LD HL,(SECTORS)
-        DEC HL
-        LD (SECTORS),HL
-        LD A,H
-        OR L
-        JP NZ,EACH
-        JP FINISH
+; @directory@
 LOCATION:
-        LD A,(MOUNTED)
-        OR A
-        JR NZ,ACTIVE
         CALL ADDRESS
-        JR ADDOFF
-ACTIVE: LD A,(0948FH)
-        OR A
-        JR Z,MAPPED
-        LD HL,(MAP)
-        LD DE,(MAP+2)
-ADDOFF: LD BC,(OFFSET)
+        LD BC,(OFFSET)
         ADD HL,BC
         RET NC
         INC DE
         RET
-MAPPED: LD HL,(OFFSET)
-        LD A,L
-        AND 15
-        LD B,0
-        LD C,A
-        SRL H
-        RR L
-        SRL H
-        RR L
-        LD A,L
-        AND 0FCH
-        LD L,A
-        LD DE,MAP
-        ADD HL,DE
-        LD E,(HL)
-        INC HL
-        LD D,(HL)
-        INC HL
-        PUSH DE
-        LD E,(HL)
-        INC HL
-        LD D,(HL)
-        POP HL
-        ADD HL,BC
-        RET
-FAIL:   LD A,(MOUNTED)
-        OR A
-        LD DE,FMTERR
-        JP NZ,SAY
-        LD A,(DIRTY)
+FAIL:   LD A,(DIRTY)
         OR A
         LD DE,INVALID
         JR Z,SAY
@@ -825,29 +607,14 @@ FAIL:   LD A,(MOUNTED)
         JR SAY
 USAGE:  LD DE,SYNTAX
 SAY:    CALL PRINT
-        LD A,(MOUNTED)
-        OR A
-        JP Z,0
-        LD SP,(RETURN)
-        RET
+        JP 0
 PRINT:  LD C,9
         JP 5
-MOUNTED:DB 0
 FILLALL:DB 0
-RETURN: DW 0
 OFFSET: DW 0
 SECTORS:DW 0
 MASKPTR:DW 0
 OPTION: DB ' /FULL',0
-WARN:   DB 'Format '
-LETTER: DB '?: ',36
-QUICKQ: DB 13,10,'Erase directory only? Old data remains. Type Y to confirm: $'
-FULLQ:  DB 13,10,'Erase entire image? Type Y to confirm: $'
-OFFLINE:DB 'DUP needs an active virtual image.',13,10,'$'
-LOCKED: DB 'Leave the drive and its aliases. Check write protection.',13,10,'$'
-CANCEL: DB 13,10,'Cancelled. Image unchanged.',13,10,'$'
-FORMATTED: DB 13,10,'Image formatted. Still mounted.',13,10,'$'
-FMTERR: DB 13,10,'Format failed. Check the image before use.',13,10,'$'
 QUICKMSG: DB 'Quick format. Unused space may contain old data.',13,10,'$'
 OPNAME: DB '/CREATE '
 TAIL:   DB ': USB0:/'

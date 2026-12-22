@@ -1,4 +1,4 @@
-; RCZ80_std loader bank. No RAM disk or extra APPBNKS allocation.
+; Loader bank. RAM disks do not consume an HBIOS application bank.
 ; Entry 2000h runs once from the loader. FDCAh calls 2003h from bank 0.
         ASEG
         ORG 02000H
@@ -28,6 +28,7 @@ START:  LD (USER+1),A
         LD DE,06000H
         LD BC,128
         LDIR
+        CALL RAMPROBE
         CALL RESTORE
         LD HL,06000H
         LD DE,INFO
@@ -148,6 +149,7 @@ PINTEST:CALL PINPTR
         LD C,5
         RET
 ; @drive-store@
+; @ram-disk@
 ; Private FAT write for DUP. Fixed unit and DMA, within the existing
 ; partition only. Protect MBR, boot sectors and other reserved sectors.
 FATWRITE:
@@ -192,31 +194,14 @@ FATOUT: SET 7,D
         OR A
         JP NZ,FAIL
         JP OK
-; DUP can only format the active owner. Supply the same checked map
-; used for ordinary file transfers, including fragmented floppy images.
-FMTMAP: LD A,C
-        CP 16
-        JP NC,FAIL
-        LD (INDEX),A
-        CALL FOLLOW
-        JP NC,FAIL
-        LD A,(IX+0)
-        CP 5
-        JP C,FAIL
-        CALL PINTEST
-        LD A,(INDEX)
-        INC A
-        CP (IX+2)
-        JP NZ,FAIL
-        CALL ALIASES
-        CALL TABLE
-        LD DE,LIST
-        LD BC,512
-        LDIR
-        JP REPORT
+; @volume-sector@
 ACTION: LD A,B
         CP 23
-        JP Z,FMTMAP
+        JP Z,MEDIA
+        CP 25
+        JP Z,MEDIA
+        CP 27
+        JP Z,MEDIA
         CP 21
         JP Z,FATWRITE
         CP 19
@@ -365,13 +350,28 @@ DEVICE: CALL SLOT
         POP HL
         LD BC,128
         LDIR
+        LD A,(RAMOK)
+        LD (INFO+126),A
         JP OK
 EDIT:   CALL PINTEST
         CALL GUARD
         LD A,(INFO)
         OR A
         JR Z,MAKE
-        CP 2
+        CP 3
+        JR NZ,NOTRAM
+        CALL RAMUNIQ
+        LD A,B
+        CP 11
+        JR NZ,OPENMD
+        LD HL,RAMCAT
+        LD DE,DPB
+        LD BC,80
+        LDIR
+        JP OK
+OPENMD: CALL RAMOPEN
+        JR MAKE
+NOTRAM: CP 2
         JR NZ,FLOPPY
         CALL UNIQUE
         JR MAKE
@@ -413,8 +413,11 @@ KEEP:   INC L
         LD (IX+5),0
         LD (IX+2),0
         LD A,(IX+0)
+        CP 3
+        JR Z,ONLINE
         CP 2
         JP NZ,OK
+ONLINE:
         LD (IX+2),1
         JP OK
 ; A native slice has one device and one writable logical view.
@@ -467,11 +470,17 @@ EXPLICIT:CP 16
         CP 255
         JR NZ,BOUND
         LD A,(INFO)
-        CP 2
+        CP 3
+        JR NZ,OTHERSET
+        CALL RAMUNIQ
+        JR SOLE
+OTHERSET:CP 2
         JR NZ,SOLE
         CALL UNIQUE
         JR SOLE
 BOUND:  LD A,(IX+0)
+        CP 3
+        JR Z,SOLE
         CP 6
         JR Z,NAT
         CP 5
@@ -498,6 +507,8 @@ SKIP:   INC L
         CP 255
         JR NZ,NAT
         LD A,(INFO)
+        CP 3
+        JR Z,NAT
         CP 6
         JR Z,NAT
         CP 5
@@ -509,7 +520,10 @@ NAT:    LD A,(INFO+10)
         LD A,(IX+0)
         JR NZ,NATTYPE
         LD A,(INFO)
-NATTYPE:CP 2
+NATTYPE:CP 3
+        LD HL,RAMCAT
+        JR Z,LOOK
+        CP 2
         LD HL,CAT
         JR Z,LOOK
 SEARCH: LD HL,DPB
@@ -534,7 +548,16 @@ NAME:   LD A,(DE)
         LD A,(IX+0)
         JR NZ,VDTYPE
         LD A,(INFO)
-VDTYPE: CP 2
+VDTYPE: CP 3
+        JR NZ,VDOTHER
+        CALL NATIVEFMT
+        JP NZ,FAIL
+        LD A,B
+        CP 5
+        JP Z,OK
+        CALL RAMOPEN
+        JR APPLY
+VDOTHER:CP 2
         JR NZ,VDCLASS
         LD A,H
         CP 030H
@@ -602,6 +625,8 @@ RETYPE: LD (IX+0),A
         LD (IX+5),0
         LD (IX+3),3
         LD (IX+4),80
+        CP 3
+        JP Z,ONLINE
         CP 2
         JP NZ,OK
         LD A,(INFO+1)
@@ -772,6 +797,8 @@ RESOLVE: LD A,(IX+2)
         LD A,(IX+0)
         CP 2
         JP Z,SLICE
+        CP 3
+        JP Z,RAMADDR
         LD A,(INDEX)
         INC A
         CP (IX+2)
@@ -784,7 +811,7 @@ RESOLVE: LD A,(IX+2)
         LD A,H
         CP 8
         JP NC,FAIL
-        LD A,L
+FDSECTOR:LD A,L
         AND 15
         LD C,A
         LD B,0
@@ -938,6 +965,7 @@ ACUSED: DJNZ ACBIT
         JP OK
 PARAM:  DW 0
 INDEX:  DB 0
+        DS 02F80H-$,0
         DS 03900H-$,0
 ; @volume-cache@
         END

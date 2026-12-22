@@ -361,7 +361,7 @@ def utilities(builder, root, formats):
         change(menu,'CONFIG /LOGICAL=B /PHYSICAL=1 /FORMAT=MMF045 or CONFIG /FORMATS',
                'CONFIG /DEVICES or CONFIG /FORMATS or CONFIG /SWAP A B')
         change(menu,'/LOGICAL=A /PHYSICAL=1 /FORMAT=MMF045   Bind now (A-P, 0-15).',
-               '/BIND E 3 MMF046   or /DEVICES or /SET E OFF')
+               '/BIND E 3 MMF046   or /SET M RAM or /SET E OFF')
         change(menu,'/SAVE assignments', '/SAVE            ')
         # Replace the cpmsim slot editor, retaining the startup DIRTY branch.
         menu.write_text(splice(menu.read_text(), '        LD HL,SMSG', 'MAPLIST: JP MAPSAVE',
@@ -378,7 +378,7 @@ def utilities(builder, root, formats):
             '; @assignment-ui@', assignment_ui(b,usb=True)))
         if (root/'linear-profile').exists():
             cli.write_text(cli.read_text().replace('LD HL,VI+10','LD HL,VI+5').replace('USBHD','HOSTHD').replace('USB0','HOST')
-                           .replace('IDE0','BOOT').replace('slices 0-15','system disk')
+                           .replace('MD0   ','MMU   ').replace('IDE0','BOOT').replace('slices 0-15','system disk')
                            .replace('[N] BOOT slice  ',''))
         change(menu, "        CP 'D'\n        JP Z,LOGMENU", "")
         change(menu, "[ C ] Physical media devices", "[ C ] Disk drive configuration")
@@ -441,15 +441,18 @@ STOREID:''')
     if usb:
         from banked_cli import SCREENS_BANKED
         title, usage, rows = SCREENS_BANKED['DUP']
-        option = ('/CREATE d: path','Create USB0:/FOLDER/NAME.DSK without mounting.')
-        SCREENS_BANKED['DUP'] = title, usage, [rows[0], option, rows[1], rows[2],
-            ('/FORMAT d:', 'Erase the mounted image directory. Y confirms.'),
-            ('/FULL', 'Append to /CREATE or /FORMAT to fill all data.')]
+        host = (root/'linear-profile').exists()
+        options = [rows[0], ('/VERIFY d:', 'Read every sector. /CHECK is equivalent.'),
+                   rows[2], ('/FORMAT d:', 'Erase only the directory. Y confirms.'),
+                   ('/FORMAT d: /FULL', 'Erase and read back every sector.')]
+        if not host:
+            options.insert(1, ('/CREATE d: path', 'Create USB0:/FOLDER/NAME.DSK. Optional /FULL.'))
+        SCREENS_BANKED['DUP'] = title, usage, options
     text = frontend(root, 'DUP', dup())
     if usb:
-        # Append an independently assembled transient section after DUP.
-        # The Standard parser still handles every other command.
-        text = text.replace('        CALL DCPARSE', """        LD A,(80H)
+        # Only the FAT profile appends the USB image creator.
+        if not host:
+            text = text.replace('        CALL DCPARSE', """        LD A,(80H)
         CP 4
         JR C,OLDPARSE
         LD HL,(082H)
@@ -460,9 +463,16 @@ STOREID:''')
         LD A,(084H)
         CP 'R'
         JR NZ,OLDPARSE
-        LD A,255
-        JP NEWIMAGE
+        JP NEWIMAGE+3
 OLDPARSE: CALL DCPARSE""")
+        text = text.replace('        LD DE,DCCHECK', """        LD DE,DCVERIFY
+        LD B,6
+        CALL DCMATCH
+        LD A,3
+        JR NC,DCOP
+        LD DE,DCCHECK""").replace("DCCHECK: DB", "DCVERIFY: DB 'VERIFY'\nDCCHECK: DB")
+        text = text.replace('/FORMAT A: | /COPY A: B: | /CHECK A:', '/FORMAT D: [/FULL] | /COPY D: E: | /VERIFY D:')
+        text = text.replace('Check a disk for errors', 'Verify all sectors')
         text = text.replace('DCEND:\n        CALL DCSKIP', """DCEND:  CALL DCSKIP
         JR C,DCFINISH
         LD A,(DCMODE)
@@ -484,23 +494,44 @@ DFMATCH:LD A,(DE)
         SCF
 DCFINISH:""")
         text = text.replace('BEGIN:  XOR A', """BEGIN:  LD A,(MODE)
-        CP 2
-        JR NZ,DOTHER
+        CP 3
+        JR Z,DOTHER
+        LD C,2
+        CP 1
+        JR Z,DRUN
         LD A,(DFULL)
         LD C,A
-        LD A,(DST)
+        LD A,(DCMODE)
+        OR A
+        JR NZ,DRUN
+        LD HL,DMETHOD
+        CALL PUTS
+        CALL CHOICE
+        LD C,0
+        CP 'Q'
+        JR Z,DRUN
+        CP 'F'
+        JP NZ,DMAIN
+        INC C
+DRUN:   LD A,(DST)
         CALL NEWIMAGE
         JP RESULT
+DMETHOD:DB 13,10,'[Q] Quick directory erase  [F] Full erase  ^C Return',13,10,0
 DFOPT:  DB '/FULL'
 DFULL:  DB 0
 DOTHER: XOR A""")
         text = text[:text.rindex('        END')] + 'NEWIMAGE: END\n'
     program = builder.assemble('hbdup', 256, source=text)[0]
     if usb:
-        origin = 256 + len(program)
-        source = (root/'tools/fat-create.mac').read_text()
-        program += builder.assemble('hbcreate',origin,
-            source=f'USB EQU 1\n        ASEG\n        ORG {origin}\n'+source)[0]
+        directory = (b/'dup-directory.inc').read_text()
+        parts = [('hbvolume', b/'dup-volume.mac')]
+        if not host:
+            parts.append(('hbcreate', root/'tools/fat-create.mac'))
+        for part, path in parts:
+            origin = 256 + len(program)
+            source = path.read_text().replace('; @directory@', directory)
+            program += builder.assemble(part,origin,
+                source=f'USB EQU 1\n        ASEG\n        ORG {origin}\n'+source)[0]
         if len(program) + 256 >= 0x3800:
             raise ValueError('DUP overlaps transient stack')
     (root/'dup.com').write_bytes(program)

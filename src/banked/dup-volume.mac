@@ -1,0 +1,278 @@
+; Shared mounted-media DUP section. A is a logical drive, C is
+; 0 quick, 1 full or 2 verify. CREATE is appended only on RomWBW.
+LBA     EQU 09000H
+BUF     EQU 09200H
+CHECK   EQU 0A000H
+        JP EXISTING
+        JP CREATE
+EXISTING:
+        LD (RETURN),SP
+        LD (DRIVE),A
+        LD D,A
+        ADD A,'A'
+        LD (LETTER),A
+        LD A,C
+        LD (MODE),A
+        LD E,23
+        LD BC,049B5H
+        CALL 5
+        OR A
+        LD DE,OFFLINE
+        JP NZ,SAY
+        LD HL,0
+        LD (LBA),HL
+        LD (LBA+2),HL
+        LD A,(MODE)
+        CP 2
+        JP Z,SCAN
+        LD C,25
+        CALL 5
+        LD HL,(09900H)
+        CALL ISTAG
+        JP C,BUSY
+        LD C,29
+        CALL 5
+        LD A,(DRIVE)
+        CALL ISTAG
+        JP C,BUSY
+        LD DE,WARN
+        CALL PRINT
+        LD A,(09400H)
+        CP 3
+        JR NZ,IMAGE
+        LD DE,RAMNAME
+        CALL PRINT
+        JR ASK
+IMAGE:  LD A,(0947FH)
+        OR A
+        JP NZ,BUSY
+        LD HL,09405H
+PATHOUT:LD A,(HL)
+        OR A
+        JR Z,ASK
+        PUSH HL
+        CALL CHAR
+        POP HL
+        INC HL
+        JR PATHOUT
+ASK:    LD A,(MODE)
+        OR A
+        LD DE,QUICKQ
+        JR Z,CONFIRM
+        LD DE,FULLQ
+CONFIRM:CALL PRINT
+        LD C,1
+        CALL 5
+        AND 05FH
+        CP 'Y'
+        LD DE,CANCEL
+        JP NZ,SAY
+        LD DE,(09900H)
+        LD C,37
+        CALL 5
+        OR A
+        JR NZ,BUSY
+        LD A,(MODE)
+        OR A
+        JP Z,QUICK
+        JR SCAN
+ISTAG:  LD B,A
+        INC B
+TAG:    SRL H
+        RR L
+        DJNZ TAG
+        RET
+BUSY:   LD DE,LOCKED
+        JP SAY
+; Exact 32-bit image length. Round up the sector count and retain
+; the number of valid quarters in a partial final sector.
+SCAN:   LD DE,PROGRESS
+        CALL PRINT
+        LD HL,(09488H)
+        LD DE,(0948AH)
+        LD B,7
+DIV128: SRL D
+        RR E
+        RR H
+        RR L
+        DJNZ DIV128
+        LD A,L
+        AND 3
+        LD (TAIL),A
+        LD B,2
+DIV4:   SRL D
+        RR E
+        RR H
+        RR L
+        DJNZ DIV4
+        OR A
+        JR Z,COUNT
+        INC HL
+        LD A,H
+        OR L
+        JR NZ,COUNT
+        INC DE
+COUNT:  LD (LEFT),HL
+        LD (LEFT+2),DE
+NEXTSEC:LD A,(MODE)
+        CP 2
+        JR NZ,FILL
+        CALL READ
+        JR STEP
+FILL:   LD A,(TAIL)
+        OR A
+        JR Z,WHOLE
+        LD B,A
+        LD HL,(LEFT)
+        DEC HL
+        LD DE,(LEFT+2)
+        LD A,H
+        OR L
+        OR D
+        OR E
+        JR NZ,WHOLE
+        PUSH BC
+        CALL READ
+        POP BC
+        LD A,1
+BITS:   ADD A,A
+        DJNZ BITS
+        DEC A
+        CALL ERASEMASK
+        JR STORE
+WHOLE:  LD HL,BUF
+        LD DE,BUF+1
+        LD BC,511
+        LD (HL),0E5H
+        LDIR
+STORE:  CALL VERIFIED
+STEP:   LD HL,(LBA)
+        INC HL
+        LD (LBA),HL
+        LD A,H
+        OR L
+        JR NZ,MARK
+        LD HL,(LBA+2)
+        INC HL
+        LD (LBA+2),HL
+MARK:   LD HL,(LBA)
+        LD A,H
+        AND 15
+        OR L
+        LD A,'.'
+        CALL Z,CHAR
+        LD HL,(LEFT)
+        LD DE,(LEFT+2)
+        LD A,H
+        OR L
+        JR NZ,DECR
+        DEC DE
+        LD (LEFT+2),DE
+DECR:   DEC HL
+        LD (LEFT),HL
+        LD A,H
+        OR L
+        OR D
+        OR E
+        JP NZ,NEXTSEC
+FINISH: LD A,(MODE)
+        CP 2
+        LD DE,CHECKED
+        JP Z,SAY
+        LD A,(09400H)
+        CP 3
+        LD DE,RAMDONE
+        JP Z,SAY
+        LD DE,FORMATTED
+        JP SAY
+; @directory@
+LOCATION:
+        LD HL,(OFFSET)
+        LD (LBA),HL
+        RET
+VERIFIED:
+        LD HL,BUF
+        LD DE,CHECK
+        LD BC,512
+        LDIR
+        LD E,27
+        CALL API
+        CALL READ
+        LD DE,CHECK
+        LD HL,BUF
+        LD BC,512
+EQUAL:  LD A,(DE)
+        CPI
+        JP NZ,FAIL
+        INC DE
+        JP PE,EQUAL
+        RET
+READ:   LD E,25
+API:    LD A,(DRIVE)
+        LD D,A
+        LD BC,049B5H
+        CALL 5
+        OR A
+        RET Z
+FAIL:   LD A,(MODE)
+        CP 2
+        LD DE,READERR
+        JR Z,WHERE
+        LD DE,FMTERR
+WHERE:  CALL PRINT
+        LD HL,LBA+2
+        LD B,3
+HEX:    PUSH BC
+        PUSH HL
+        LD A,(HL)
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL DIGIT
+        POP HL
+        PUSH HL
+        LD A,(HL)
+        CALL DIGIT
+        POP HL
+        DEC HL
+        POP BC
+        DJNZ HEX
+        LD DE,CRLF
+SAY:    CALL PRINT
+        LD SP,(RETURN)
+        RET
+DIGIT:  AND 15
+        ADD A,'0'
+        CP '9'+1
+        JR C,CHAR
+        ADD A,7
+CHAR:   LD E,A
+        LD C,2
+        JP 5
+PRINT:  LD C,9
+        JP 5
+RETURN: DW 0
+DRIVE:  DB 0
+MODE:   DB 0
+LEFT:   DW 0,0
+TAIL:   DB 0
+OFFSET: DW 0
+SECTORS:DW 0
+MASKPTR:DW 0
+WARN:   DB 'Format '
+LETTER: DB '?: ',36
+RAMNAME:DB 'RAM disk$'
+QUICKQ: DB 13,10,'Erase directory only? Old data remains. Type Y to confirm: $'
+FULLQ:  DB 13,10,'Erase entire image or RAM disk? Type Y to confirm: $'
+OFFLINE:DB 'DUP needs an active virtual image or RAM disk. Check open files.',13,10,'$'
+LOCKED: DB 13,10,'Leave the drive and its aliases. Check write protection.',13,10,'$'
+CANCEL: DB 13,10,'Cancelled. Media unchanged.',13,10,'$'
+FORMATTED: DB 13,10,'Image formatted. Still mounted.',13,10,'$'
+RAMDONE: DB 13,10,'RAM disk formatted.',13,10,'$'
+CHECKED:DB 13,10,'All sectors readable.',13,10,'$'
+PROGRESS:DB 13,10,'Scanning media (one dot per 2 MiB)',13,10,'$'
+READERR:DB 13,10,'Verify failed at sector 0x$'
+FMTERR: DB 13,10,'Format incomplete. Check media at sector 0x$'
+CRLF:   DB 13,10,'$'
+CREATE: END
