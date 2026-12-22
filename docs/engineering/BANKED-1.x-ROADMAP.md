@@ -4,25 +4,96 @@ Adopted 19 December 2026. These milestone assignments govern Banked development
 after [Banked 1.0](https://github.com/CPMArchives/BetterCPM/releases/tag/banked-v1.0).
 Banked development continues on `main` in [BetterCPM-Banked](https://github.com/CPMArchives/BetterCPM-Banked). The original BetterCPM repository hosts Standard.
 
-Discuss and document changes to milestone assignments. Implementation details,
-command syntax, acceptance tests and release dates remain open. The examples
-below describe how to demonstrate each milestone. They make no claims about
-features already shipped.
+**1.1 scope locked 23 December 2026.** The three goals and release checks
+below define completion. This decision brings core storage work forward
+from 1.4. The former 1.1 architecture studies remain available for future
+planning. No release date has been set.
+
+## 1.1 — Virtual storage, RomWBW integration and 63 KiB TPA
+
+### 1. Finish FAT storage
+
+- Support fragmented hard disk and floppy images, including floppies
+  beyond the current 128-cluster map. Verify reads and writes across
+  extent boundaries.
+- Discover and use a FAT32 partition on the boot device without exposing
+  native slices to FAT writes. Support the FAT16 partition used by the
+  standard RomWBW Combo layout. Qualify CompactFlash in emulation.
+- Measure performance and test full media, damaged metadata, interrupted
+  writes and recovery. Verify that failed operations preserve unrelated
+  files, slices and assignments.
+
+### 2. Complete RomWBW installation and integration
+
+- Support both standard HD1K and HD512 installation workflows and verify
+  the optional offline installer in a browser. Test upgrades on existing
+  Combo media with personal data and saved settings.
+- Close the native slice access issue under Platform priorities below.
+  Include storage reporting in STAT and recovery from invalid drive
+  settings. Keep the wider diagnostics and recovery redesign separate.
+
+### 3. Complete the 63 KiB transition
+
+- Make 63 KiB (64,512 bytes) the default on qualified cpmsim and
+  RomWBW targets. Keep the portable 62 KiB fallback and verify selection
+  on unsupported configurations.
+- Qualify applications, utilities, RSXs, BIOS calls and all supported
+  storage operations on both layouts. Verify the maximum COM size,
+  rejection of an oversized program, cold and warm boots and saved
+  CONFIG assignments across profile changes.
+
+### Release qualification
+
+Run regression, installation and recovery tests on cpmsim and emulated
+RC2014 as applicable. Record the exact profiles tested and disclose
+that physical RC2014 testing is outside this release. Review system disk
+contents, manuals, HELP, installation instructions and release notes.
+Build and test release candidates from a clean checkout. Update the
+website and interactive emulator with the approved release media.
+
+See [TPA and Combo qualification](BANKED-TPA63.md) for current evidence.
+Hot swapping, GPT and extended partitions remain deferred. The 1.2
+command environment milestone remains separate.
+
+## Optional RSX utilities
+
+Develop and publish [standalone RSX utilities](BANKED-EXTENSION-IDEAS.md)
+individually as they become ready, independently of numbered OS releases.
+Candidates include scrollback, keyboard macros, keyboard remapping and
+file timestamping. None gates 1.1. RAM disks are already implemented in
+Banked's storage subsystem.
 
 ## Platform priorities
 
 **RomWBW through HBIOS is the principal contemporary hardware target.**
-Start with the emu_avw reference firmware and then qualify a physical
-RomWBW Z80 system. Preserve the full 62 KiB TPA, the firmware proxy and
-the user's existing ROM. Require a disk-loaded 63,488-byte program to run
-and return to a working command prompt. Report each tested firmware and
-board combination separately.
+Preserve the firmware proxy and the user's existing ROM. Report each
+tested firmware and board configuration separately. The earlier HD512
+engineering build mapped up to sixteen native slices. The single-slice
+installer has a narrower native mapping, described below.
 
-For the RC2014 port, qualify boot and ordinary file I/O on a native
-RomWBW slice through HBIOS, including CompactFlash on IDE. The engineering build
-maps up to sixteen simultaneous classic hd512 slices in emulation. Physical media
-still need testing. Automatic mounting and larger native filesystems
-remain separate work.
+**RomWBW installation policy.** Distribute hd1k_banked.img and
+hd512_banked.img as the primary installation files. Support the usual
+RomWBW Combo assembly and individual slice installation workflows without
+requiring a Banked installer. Offer Install-Banked.html as an optional
+offline way to select a free slice and create a new image. Build both
+paths from the same slice bytes and verify identical output on each
+official Combo layout. See the [installation guide](../user/INSTALL-SLICES.md).
+
+**Open RomWBW compatibility issue — access to other native slices.**
+In the single-slice preview, Banked exposes only its boot slice as native
+storage. On both official RomWBW 3.6.0 Combo layouts (HD512 and HD1K),
+all six original systems could read Banked on slice 6 as I: in the
+one-disk emulator. Banked could not map their slices in return.
+
+- Keep the boot slice on A: and follow RomWBW's default assignments for
+  other available slices where practical.
+- Let CONFIG select the HBIOS unit and actual slice number, detect HD512
+  or HD1K, and save and restore assignments alongside virtual drives.
+  Display the real boot location instead of reporting local slot 0 as
+  the physical slice.
+- Verify on both Combo layouts that Banked can read files from other
+  slices after a cold boot. Reject duplicate writable mappings and
+  out-of-range slices. Confirm unrelated slices remain unchanged.
 
 **Virtual media for the RomWBW release.** Include read-only browsing of
 existing FAT32 folders with `MOUNT /DIR USB0:/SIGM/`. Show the names and
@@ -32,21 +103,21 @@ selected FDF definition. Refuse to overwrite an existing file.
 
 Qualify the workflow from the CP/M prompt. Create an image, find it in
 the listing, mount it, copy a file, eject, remount and verify the file.
-Check that existing images remain intact and the 62 KiB TPA is preserved.
+Check that existing images remain intact and the selected TPA is preserved.
 Defer moving, renaming and deleting host files and creating directories
 to the broader 1.4 filesystem work.
 
 Keep cpmsim as the regression reference and IMSAI Z80 as the priority
-vintage target. Direct RC2014 paging is a secondary option. Keep its
-board-specific assumptions separate from the HBIOS interface. This
-priority decision leaves numbered release assignments unchanged.
+vintage target. Keep RC2014-specific paging in the platform adapter,
+separate from the portable HBIOS interface.
 
 See the [62 KiB HBIOS experiment](BANKED-HBIOS-62K.md) for the emulator results and remaining hardware tests.
 
 ## Requirements for every release
 
-- Preserve CP/M 2.2 application compatibility and the 62 KiB (63,488-byte)
-  TPA on the three-bank reference system at both 8000h and C000h splits.
+- Preserve CP/M 2.2 application compatibility and verify the advertised TPA on
+  each supported profile, including the 62 KiB (63,488-byte) three-bank
+  reference system at both 8000h and C000h splits.
 - Document additional RAM requirements for optional features and handle
   insufficient memory without damaging the running session.
 - Maintain parity with Standard where practical. Record intentional differences.
@@ -55,13 +126,9 @@ See the [62 KiB HBIOS experiment](BANKED-HBIOS-62K.md) for the emulator results 
 - Check each utility's “For detailed help” instruction on the shipped disks.
   Verify the named topic opens from the startup prompt and a work area.
 
-## Investigation order
+## Earlier release milestones
 
-During 1.1, study STAT and CONFIG alongside shared system information,
-extended memory, TCAP, virtual consoles and the command environment.
-Measure their combined memory costs. Trace large-volume requirements early so
-interfaces can represent later capacities. Delivery follows the sequence
-below. The [1.0 architecture roadmap](2.0-ARCHITECTURE-ROADMAP.md) records the
+The [1.0 architecture roadmap](2.0-ARCHITECTURE-ROADMAP.md) records the
 earlier design stages and review policy.
 
 ## 1.0.1 — Complete the distribution
@@ -100,7 +167,11 @@ that quitting returns to the command prompt. Keep ordinary `STAT MEM` and
 batch output uninterrupted. Document the switch in both `STAT /HELP` and
 `HELP STAT`.
 
-## 1.1 — System services and Banked architecture
+## Deferred system services and architecture studies
+
+The following work has no assigned delivery milestone. Retain the
+experiments and demonstrations as research notes. Only storage-related
+STAT reporting and recovery are included in 1.1 from this section.
 
 **Recovery console design review.** Use the existing raw console to answer
 “What failed, which settings will this boot use, and what can I safely try?”
@@ -139,7 +210,7 @@ releases its resources on exit.
 
 ### Virtual consoles as a system service
 
-Define a CCP-independent service during 1.1 that can maintain several
+Define a CCP-independent service that can maintain several
 logical screens on one terminal. A debugger, screen capture tool or
 scrollback viewer should be able to use it before task switching exists.
 Leave the delivery milestone open pending the memory and terminal tests.
@@ -156,7 +227,7 @@ then restore the original screen, cursor and input focus. Repeat with
 limited terminal capabilities and with no spare banks. Verify that a
 failed request leaves the active console usable and leaks no memory.
 
-### Single-user task switching — 1.1 feasibility candidate
+### Single-user task switching — feasibility study
 
 Continue the [task switching study](BetterCPM-Banked-Task-Switching-Handoff.txt)
 alongside extended memory and virtual consoles. Keep delivery unassigned.
@@ -197,7 +268,7 @@ state into private RAM. Measure peak stack use with the real gateway.
    in Banked itself. The study's refusal check ran in ROOM.COM.
 
 Include [volume ownership](BetterCPM-Banked-Mount-Handoff.txt) in the
-1.1 feasibility study. A parked task retains its mappings and protection
+task switching study. A parked task retains its mappings and protection
 against conflicting access through any alias. Establish the ownership
 rules before allowing a second task to reuse a drive.
 
@@ -227,38 +298,28 @@ environment preservation and restoration.
 space from an unavailable drive, handles the copy result and restores temporary
 definitions.
 
-## 1.4 — Mass storage
+## 1.4 — Further mass storage work
 
-Support independent drive geometries, wider record addressing, larger directories
-and banked allocation maps. Qualify FDF, CONFIG, BDOS, BIOS, MOUNT, FDB and
-utilities together. Target a small boot drive alongside a native 512 MiB P:
-volume for HUMONGOUS RCP/M.
-
-[PR #812](https://github.com/CPMArchives/BetterCPM/pull/812) demonstrated sixteen
-simultaneous 8 MiB volumes. Accessing a 512 MiB backing image leaves native
-512 MiB filesystem support to be proven.
+Build on the 1.1 virtual disk system. Extend integration across platforms
+and qualify larger mixed-volume workloads, including the HUMONGOUS RCP/M
+archive collections. Preserve the existing single 512 MiB filesystem
+support and test allocation, directory and addressing limits together.
 
 **Demonstration.** Exercise small A: and large P: together through the last
 record, disk-full handling and cold restart. Verify directory and free-space reports.
 
 ### MOUNT and optional automatic mounting
 
-Extend the read-only MOUNT utility to list, assign, release and lock
-volumes through a shared system service. Support explicit mounting
+Extend explicit MOUNT operations with automatic selection and volume
+locking through a shared system service. Support explicit mounting
 independently of NDR. Let NDR resolve a directory marker to a volume
 and user area and request a floating drive through that same service.
 Keep fixed assignments stable. Preserve existing drive and user names
 when automatic mounting is disabled.
 
-**Disk-image library.** Provide a persistent storage partition containing
-ordinary floppy image files. From a running system, list the library,
-mount a file by name using its disk definition, eject it and select
-another without rebuilding the media. The partition supplies images
-independently of the sixteen drive letters. Evaluate a FAT partition for
-easy interchange with a modern computer. Build on the RC2014
-[mixed-image experiment](BANKED-HBIOS-62K.md#mixed-floppy-and-hard-disk-images),
-which mounts existing floppy and hard disk images read/write on emulated
-USB storage. Generalize the RomWBW release workflow across platforms.
+**Disk-image library.** Generalize the 1.1 RomWBW image library workflow
+across platforms. Keep automatic mounting optional and independent of
+the number of image files in a collection.
 
 **Demonstration.** With I: through L: floating, enter `INFOCOM:` to
 select the marked user area. Reuse an existing mapping when possible.

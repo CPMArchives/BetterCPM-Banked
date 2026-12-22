@@ -357,7 +357,66 @@ Use only disposable data. To seed another
 volume, pass `--usb NEW.img --folder DIRECTORY` with up to 239 supported
 raw images using simple short names. The folder is imported once.
 
-### Browse USB images from the CP/M prompt
+### Discover FAT32 image libraries
+
+Run `MOUNT /HOSTS` before choosing an image. On the two-device RC2014
+lab, HD04 is SD0 and HD05 is USB0. HDnn identifies an HBIOS unit in
+decimal. CONFIG device numbers and CP/M drive letters are independent
+of those unit numbers. Use the displayed names for this boot.
+
+```text
+MOUNT /HOSTS
+MOUNT /DIR USB0:/SIGM/
+MOUNT D: USB0:/SIGM/SIGMV104.DSK
+DUP /CREATE E: SD0:/NEW.DSK
+MOUNT E: SD0:/NEW.DSK
+CONFIG /SHOW
+PIP E:=D:ZCPR2.IDX[OV]
+DIR E:
+BIG
+MOUNT E: /U
+MOUNT D: /U
+```
+
+Use a fresh disposable card for the example. On a second run, skip
+creation if NEW.DSK already exists. The launcher accepts
+`--sd /absolute/path/card.img` alongside the USB library. Rebuild the
+lab emulator with the script below. Its SDSC model reports the backing
+file size in 256 KiB increments up to 1 GiB. The launcher locks both
+images during a session. Keep media attached until all images have
+been ejected and the emulator has exited.
+
+Private operation 29 checks units 00–15 against the HBIOS disk count,
+excludes the boot unit, and asks for disk attributes and capacity.
+Only hard-disk class devices with 512-byte sectors are eligible.
+Every accepted unit has an HDnn name. Recognized USB, SD and IDE
+devices with single-digit IDs also have short names. Probing reads
+the first FAT32 primary partition (type 0Bh or 0Ch) or a FAT32 boot
+sector at LBA zero. A rejected partition ends that unit's probe.
+The BPB hidden-sector count must agree with the start LBA.
+
+The mapper accepts power-of-two cluster sizes from 1 through 64 sectors
+(512 bytes through 32 KiB), two mirrored FATs, at least eight reserved
+sectors and at least 65,525 data clusters. The exclusive end must fit
+in 31 bits because HBIOS uses the top bit of the seek address as a flag.
+The FAT32 cluster count and the device driver can impose smaller limits.
+Floppy images of up to 128 clusters support arbitrary fragmentation.
+Larger floppy images and hard disks need one contiguous extent.
+Creation also requires FSInfo at sector 1, the backup boot sector at 6
+and backup FSInfo at 7. GPT, extended partitions and hot swapping remain
+outside this implementation. Test evidence covers emulated SD and USB.
+See [the dual TPA build](BANKED-TPA63.md) for the removable boot image.
+
+Operations 1 and 21 take volume-relative sectors. The loader keeps
+the validated geometry, checks the bounds and converts each image
+extent to an absolute sector before installing it. Each mounted image
+retains its own unit. Normal I/O, DUP and the sector cache use that unit
+even after a different volume is probed. Duplicate detection compares
+the unit and first sector, so identical sector numbers on separate
+devices can coexist. These operations are specific to RomWBW. The
+cpmsim profile continues to use host files.
+
+### Browse images from the CP/M prompt
 
 `MOUNT /DIR` lists the root of USB0. Follow a folder by typing its path.
 The last slash is optional. No drive letter, CONFIG assignment or prior
@@ -367,7 +426,7 @@ indicates the FAT read-only attribute. A listing does not check image
 contents, infer a format or guarantee that an image can be mounted.
 After 18 rows press Enter to continue or Q to quit.
 
-The browser uses the same fixed FAT32 layout, short names and directory
+The browser uses the same FAT32 geometry checks, short names and directory
 chain walker as MOUNT. It accepts folder components of one to eight
 characters without an extension. It skips deleted entries, dot entries,
 volume labels and long-name records. The existing limit is 16 clusters
@@ -421,16 +480,16 @@ one to eight letters, digits, underscores or hyphens per name, and a .DSK
 suffix. The folder must have a free directory slot. DUP refuses existing
 names and never creates folders. It does not save CONFIG changes.
 
-DUP compares both FATs and counts free 8 KiB clusters before writing.
+DUP compares both FATs and counts free clusters before writing.
 It distinguishes insufficient total capacity from fragmented space.
 This first allocator needs one contiguous run even for floppy images.
-A 512 MiB file needs 65,536 clusters. The mixed collection already
+With 8 KiB clusters a 512 MiB file needs 65,536 clusters. The mixed collection already
 contains a 512 MiB file and cannot hold another. Quick creation still
 allocates the complete file. For Z80HDB the directory is only 256 KiB.
 
 **Unused bytes can expose old USB data.** Use the following form when
 creating a disk for distribution or when every byte should start at E5h.
-During a full contiguous fill each dot marks another 2 MiB.
+During a full contiguous fill dots mark 256-cluster boundaries.
 
 ```text
 DUP /CREATE E: USB0:/SIGM/CLEAN.DSK /FULL
@@ -465,9 +524,9 @@ See [DUP qualification](BANKED-RUNTIME-FDB.md#formatting-and-checking-media).
 ### FAT32 update order
 
 The transient shares MOUNT's BPB checks and cluster calculations. Its
-private 181/49h operation 21 writes one USB0 sector from 9200h. The
-loader excludes the MBR, boot blocks and addresses outside the lab
-partition, permitting the two FSInfo sectors. DUP initializes the requested records before
+private 181/49h operation 21 writes one selected host sector from 9200h. The
+loader excludes the MBR, boot blocks and addresses outside the selected
+volume, permitting the two FSInfo sectors. DUP initializes the requested records before
 linking clusters. Both FAT copies and both FSInfo free counts are written
 and read back before publishing and verifying the short directory entry.
 Current drives, cached file mappings and image ownership are unchanged.
@@ -482,9 +541,11 @@ design in its engineering notes, pending host adapter support.
 ### Runtime CONFIG on the RC2014 USB build
 
 Device numbers 0–15 belong to BetterCP/M. Each device refers to an
-HBIOS storage unit. Multiple virtual drives can use the same USB unit
-while holding different images. With no saved map, devices 3 and 4 are
-empty virtual drives on USB0, bound to D and E as IBM3740. The rest
+HBIOS storage unit when online. Multiple virtual drives can share a
+host. HOST and HOSTHD select virtual floppy and hard disk devices
+in CONFIG /SET. The legacy USB0 and USBHD spellings still work.
+MOUNT selects the storage unit. With no saved map, devices 3 and 4 are
+empty virtual drives bound to D and E as IBM3740. The rest
 are native IDE0 slices, initially mapped one to one.
 
 * **C — Disk drive configuration** shows physical devices and their
@@ -655,9 +716,9 @@ on function 27. The supplied DIR uses that count. Legacy utilities that
 require a directly readable allocation vector need adaptation. Image
 capacity does not change the BDOS limit on individual files.
 
-The lab fixes the USB unit and MBR layout. The 601 MiB device contains
-a 600 MiB FAT32 partition at LBA 2048. The Z80 validates the expected
-BPB and walks fragmented FAT chains. The loader bank holds the service
+The USB fixture contains a 600 MiB FAT32 partition at LBA 2048 on
+a 601 MiB device. The Z80 reads its geometry from the BPB and walks
+fragmented floppy chains. The loader bank holds the service
 at 2000h, bootstrap rows at 3000h, per-letter definitions at 3100h,
 cache routines at 3900h, sixteen 512-byte cluster
 maps at 5000h and sixteen 128-byte device descriptors at 7000h.
@@ -688,6 +749,7 @@ python3 -B tools/check_banked_create.py "$LAB" --sizes
 python3 -B tools/check_banked_create.py "$LAB" --large
 python3 -B tools/check_banked_usb.py "$LAB" --runtime
 # After seeding Banked-USB.img with SIGMV104.DSK through the launcher
+python3 -B tools/check_banked_hosts.py "$LAB"
 python3 -B tools/check_banked_usb.py "$LAB" --persistence
 python3 -B tools/check_banked_usb.py "$LAB" --exchange
 python3 -B tools/check_banked_large_usb.py "$LAB" --seed "$LAB/Large-USB.img"
@@ -697,6 +759,14 @@ python3 -B tools/check_banked_large_usb.py "$LAB" --copies "$LAB/Large-USB.img"
 python3 -B tools/check_banked_large_usb.py "$LAB" --test "$LAB/Large-USB.img"
 python3 -B tools/check_banked_usb.py "$LAB" --log "$LAB/USB-qualification.log"
 ```
+
+The two-host test mounts SIG/M 104 at identical LBAs on separate
+devices, creates an SD image and compares the copied ZCPR2.IDX with
+the original 96 records. It checks both FATs and FSInfo copies, rejects
+a partition one sector beyond the SD capacity, checks the prior USB
+mount and repeats creation on an unpartitioned 550 MiB card. The final
+checks run fsck_msdos read-only and compare the USB digest with its
+initial value.
 
 ### Large disk performance
 

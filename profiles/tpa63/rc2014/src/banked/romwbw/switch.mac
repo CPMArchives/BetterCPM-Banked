@@ -1,0 +1,253 @@
+        ASEG
+        ORG 0F400H
+        JP RESUME
+        JP ZERO
+        JP INIT
+        JP MOVE
+        JP SET
+        JP ENTRY
+PAGE:   DB 0
+MODE:   DB 0
+FUNC:   DB 0
+BOOTSP: DW 0
+; The service bank uses the system top page as its second 16 KiB.
+; HBIOS tracks the logical bank, and ordinary bank changes restore 79h.
+SET:    CP 0                  ; installer patches the physical RSX bank ID
+        JP NZ,0FFF3H
+        CALL 0FFF3H
+        PUSH AF
+        LD A,63
+        OUT (079H),A
+        POP AF
+        RET
+; Only reachable from the application top page. The firmware still
+; owns logical bank zero during this temporary hardware mapping.
+ENTRY:  LD A,(PAGE)
+        SUB 5
+        OUT (078H),A
+        INC A
+        OUT (079H),A
+        LD A,B
+        EXX
+        OR A
+        JP Z,COLD
+        CP 1
+        JP Z,WARM
+        CP 254
+        JR Z,FIRM
+        LD (VECTOR),A
+        LD A,C
+        LD (FUNC),A
+        LD (TRIAL),SP
+        LD SP,XTOP
+        LD A,1
+        LD (STATE),A
+        EX AF,AF'
+        LD (SAVEA),A
+        PUSH AF
+        JP ENTER0
+FIRM:   EX AF,AF'
+        LD (BOOTSP),SP
+        LD SP,0F800H
+        PUSH AF
+        LD A,1
+        CALL 0FDFBH
+        POP AF
+        CALL 0FFF0H
+        DI
+        PUSH AF
+        XOR A
+        CALL 0FDFBH
+        POP AF
+        LD SP,(BOOTSP)
+        JP LEAVE
+INIT:   LD A,(PAGE)
+        OUT (07AH),A
+        LD HL,0100H
+        LD (0BFECH),HL
+        LD HL,0FD06H
+        LD (0BFEEH),HL
+        LD A,62
+        OUT (07AH),A
+        RET
+ZERO:   LD SP,(USERSP)
+        EX AF,AF'
+        LD A,(PAGE)
+        SUB 3
+        OUT (078H),A
+        INC A
+        OUT (079H),A
+        LD A,(PAGE)
+        JP 0FD94H
+RESUME: LD SP,(USERSP)
+        EX AF,AF'
+        LD A,(VECTOR)
+        CP 9
+        JR Z,NOTDP
+        CP 255
+        JP NZ,DONE
+        LD A,(FUNC)
+        CP 181
+        JR NZ,OTHER
+        LD A,H
+        CP BDCF/256
+        JP NZ,DONE
+        LD A,L
+        CP BDCF AND 255
+        JP NZ,DONE
+        LD HL,0FE21H
+        JP MIRROR
+OTHER:  CP 31
+        JR Z,NOTAL
+        CP 27
+        JP NZ,DONE
+        LD A,H
+        CP ALVIEW/256
+        JP NZ,DONE
+        LD A,L
+        CP ALVIEW AND 255
+        JP NZ,DONE
+        LD A,(PAGE)
+        OUT (07AH),A
+        EXX
+        LD HL,ALVIEW
+        LD DE,0BED0H
+        LD BC,256
+        LDIR
+        EXX
+        LD HL,0FED0H
+        JR MIRROR
+NOTAL:  LD A,H
+        CP DPVIEW/256
+        JP NZ,DONE
+        LD A,L
+        CP DPVIEW AND 255
+        JP NZ,DONE
+        LD A,(PAGE)
+        OUT (07AH),A
+        EXX
+        LD HL,DPVIEW
+        LD DE,0BEC1H
+        LD BC,15
+        LDIR
+        EXX
+        LD HL,0FEC1H
+        JR MIRROR
+NOTDP:  LD A,H
+        CP BV/256
+        JR NZ,DONE
+        LD A,L
+        CP BV AND 255
+        JR NZ,DONE
+        LD A,(PAGE)
+        OUT (07AH),A
+        EXX
+        LD HL,DPVIEW
+        LD DE,0BEC1H
+        LD BC,15
+        LDIR
+        LD HL,ALVIEW
+        LD DE,0BED0H
+        LD BC,256
+        LDIR
+        LD HL,DIRBUF
+        LD DE,0BE31H
+        LD BC,128
+        LDIR
+        LD HL,HEADER
+        LD BC,16
+        LDIR
+        EXX
+        LD HL,0FEB1H
+MIRROR: LD B,H
+        LD A,L
+        EX AF,AF'
+        LD A,62
+        OUT (07AH),A
+LEAVE:  EX AF,AF'
+DONE:   LD A,(PAGE)
+        SUB 3
+        OUT (078H),A
+        INC A
+        OUT (079H),A
+        LD A,(PAGE)
+        JP 0FD90H
+HEADER: DW 0,0,0,0,0FE31H,0FEC1H,0,0FED0H
+ ; Transfer from bank zero. No firmware calls or interrupts while
+; physical mappings differ. A=1 transient, A=2 service bank.
+MOVE:   DEC A
+        JR NZ,SERVICE
+        LD A,(MODE)
+        OR A
+        JR Z,GETHI
+PUTHI:  LD A,D
+        CP 0C0H
+        JR NC,PUTTOP
+        CP 0BFH
+        JR NZ,LOW
+        LDI
+        JP PE,PUTHI
+        XOR A
+        RET
+PUTTOP: RES 6,D
+        JR MAP
+GETHI:  LD A,H
+        CP 0C0H
+        JR NC,GETTOP
+        CP 0BFH
+        JR NZ,LOW
+        LDI
+        JP PE,GETHI
+        XOR A
+        RET
+GETTOP: RES 6,H
+MAP:    LD A,(PAGE)
+        OUT (07AH),A
+        CALL BYTES
+        LD A,62
+        OUT (07AH),A
+        XOR A
+        RET
+SERVICE:LD A,(PAGE)
+        DEC A
+        OUT (078H),A
+        LD A,63
+        JR SECOND
+LOW:    CP 080H
+        JR NC,PLAIN
+        LD A,(PAGE)
+        SUB 3
+        OUT (078H),A
+        INC A
+SECOND: OUT (079H),A
+        CALL BYTES
+        LD A,(PAGE)
+        SUB 5
+        OUT (078H),A
+        INC A
+        OUT (079H),A
+        XOR A
+        RET
+PLAIN:  CALL BYTES
+        XOR A
+        RET
+; BC may be shorter on crossing a page or copying an FCB.
+BYTES:  LD A,B
+        OR A
+        JR NZ,SHORT
+        LD A,C
+        CP 128
+        JP Z,BLOCK
+        CP 36
+        JP Z,BLOCK+184
+        CP 33
+        JP Z,BLOCK+190
+SHORT:  LDIR
+        RET
+        DS 0F640H-$
+RECORD: LD BC,128
+BLOCK:  REPT 128
+        LDI
+        ENDM
+        RET
+        END

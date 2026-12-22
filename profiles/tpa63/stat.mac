@@ -1,0 +1,19 @@
+        ASEG
+        ORG 0100H
+        LD HL,COPY
+        LD DE,07000H
+        LD BC,LAST-COPY
+        LDIR
+        LD A,(7)
+        CP 0FDH
+        LD HL,DATA
+        LD BC,LOW_BYTES
+        JP NZ,07000H
+        LD HL,DATA+LOW_BYTES
+        LD BC,HIGH_BYTES
+        JP 07000H
+COPY:   LD DE,0100H
+        LDIR
+        JP 0100H
+LAST:
+DATA:   END

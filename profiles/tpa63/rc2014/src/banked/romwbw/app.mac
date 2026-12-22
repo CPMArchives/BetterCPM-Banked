@@ -1,0 +1,167 @@
+        ASEG
+        ORG 0FD00H
+        JP V0
+        JP V1
+        JP V2
+        JP V3
+        JP V4
+        JP V5
+        JP V6
+        JP V7
+        JP V8
+        JP V9
+        JP V10
+        JP V11
+        JP V12
+        JP V13
+        JP V14
+        JP V15
+        JP V16
+        JP V17
+        JP V18
+        JP V19
+        JP V20
+        JP V21
+        JP V22
+        JP V23
+        JP V24
+        JP V25
+S0:     EXX
+        LD B,128
+        JR INPAGE
+        NOP
+        NOP
+S1:     EXX
+        LD B,129
+        JR INPAGE
+        NOP
+        NOP
+S2:     EXX
+        LD B,130
+        JR INPAGE
+        NOP
+        NOP
+S3:     EXX
+        LD B,131
+        JR INPAGE
+        NOP
+        NOP
+S4:     EXX
+        LD B,132
+        JR INPAGE
+        NOP
+        NOP
+S5:     EXX
+        LD B,133
+        JR INPAGE
+        NOP
+        NOP
+S6:     EXX
+        LD B,134
+        JP INPAGE
+        NOP
+S7:     EXX
+        LD B,135
+        JP INPAGE
+        NOP
+INPAGE: DI
+        EX AF,AF'
+        LD A,63
+        OUT (07BH),A
+        DS 0FD92H-$
+        EX AF,AF'
+        RET
+        DS 0FD96H-$
+        EX AF,AF'
+        JP 0
+        DS 0FD9AH-$
+V0: EXX
+        LD B,255
+        JR INPAGE
+V1: EXX
+        LD B,0
+        JR INPAGE
+V2: EXX
+        LD B,1
+        JR INPAGE
+V3: EXX
+        LD B,2
+        JR INPAGE
+V4: EXX
+        LD B,3
+        JR INPAGE
+V5: EXX
+        LD B,4
+        JR INPAGE
+V6: EXX
+        LD B,5
+        JR INPAGE
+V7: EXX
+        LD B,6
+        JR INPAGE
+V8: EXX
+        LD B,7
+        JR INPAGE
+V9: EXX
+        LD B,8
+        JR INPAGE
+V10: EXX
+        LD B,9
+        JR INPAGE
+V11: EXX
+        LD B,10
+        JR INPAGE
+V12: EXX
+        LD B,11
+        JR INPAGE
+V13: EXX
+        LD B,12
+        JR INPAGE
+V14: EXX
+        LD B,13
+        JR INPAGE
+V15: EXX
+        LD B,14
+        JR INPAGE
+V16: EXX
+        LD B,15
+        JR INPAGE
+V17: EXX
+        LD B,16
+        JR INPAGE
+V18: EXX
+        LD B,17
+        JR INPAGE
+V19: EXX
+        LD B,18
+        JR INPAGE
+V20: EXX
+        LD B,19
+        JR INPAGE
+V21: EXX
+        LD B,20
+        JP INPAGE
+V22: EXX
+        LD B,21
+        JP INPAGE
+V23: EXX
+        LD B,22
+        JP INPAGE
+V24: EXX
+        LD B,23
+        JP INPAGE
+V25: EXX
+        LD B,24
+        JP INPAGE
+        DS 0FE21H-$
+QUERY:  DB 'BDCF',7,16,16,64
+        DW 0,0,0,0
+PUBLICD:DS 128
+PUBLICB:DS 16
+PUBLICP:DS 15
+PUBLICA:DS 256
+        DS 0FFF0H-$
+        EXX
+        LD B,254
+        JP INPAGE
+        END

@@ -1,0 +1,129 @@
+; RomWBW loads sector 3 to 1000h. Relocate before reading the Banked
+; second stage into the same page. Only standard combo layouts here.
+        ASEG
+        ORG 08000H
+        DI
+        LD SP,09000H
+        LD HL,01000H
+        LD DE,08000H
+        LD BC,512
+        LDIR
+        JP START
+START:  LD BC,0F8E0H
+        CALL 0FFF0H
+        JP NZ,BAD
+        LD A,D
+        LD (UNIT),A
+        LD A,E
+        CP 64
+        JP NC,BAD
+        LD B,A
+        LD HL,PREFIX
+        LD DE,0
+        OR A
+        JR Z,READY
+        LD BC,STRIDE
+AGAIN:  ADD HL,BC
+        JR NC,SKIP
+        INC DE
+SKIP:   DEC A
+        JR NZ,AGAIN
+READY:  LD (BASE),HL
+        LD (BASE+2),DE
+        LD BC,0F8F2H
+        CALL 0FFF0H
+        JP NZ,BAD
+        LD A,E
+        LD (BANK),A
+        LD DE,0
+        LD HL,0
+        CALL READ
+        LD HL,(011FEH)
+        LD DE,0AA55H
+        OR A
+        SBC HL,DE
+        IF MODERN EQ 1
+        JP NZ,BAD
+        ; Standard HD1K partition 2Eh starts at 1 MiB, spans 512 MiB.
+        LD HL,011C2H
+        LD DE,PART
+        LD B,12
+MBR:    LD A,B
+        CP 11
+        JR Z,IGNORE
+        CP 10
+        JR Z,IGNORE
+        CP 9
+        JR Z,IGNORE
+        LD A,(DE)
+        CP (HL)
+        JP NZ,BAD
+IGNORE: INC HL
+        INC DE
+        DJNZ MBR
+        ; Refuse stale file mappings before loading or saving any state.
+        LD A,32
+        CALL REL
+        LD HL,01000H
+        LD DE,EXTENTS
+        LD B,128
+VERIFY: LD A,(DE)
+        CP (HL)
+        JP NZ,BAD
+        INC HL
+        INC DE
+        DJNZ VERIFY
+        ELSE
+        JR NZ,LOAD
+        LD HL,011C2H
+        LD DE,16
+        LD B,4
+CLASS:  LD A,(HL)
+        CP 02EH
+        JP Z,BAD
+        ADD HL,DE
+        DJNZ CLASS
+        ENDIF
+LOAD:   LD A,5
+        CALL REL
+        LD HL,(011FEH)
+        LD DE,MARK
+        OR A
+        SBC HL,DE
+        JP NZ,BAD
+        LD HL,(BASE)
+        LD DE,(BASE+2)
+        IF MODERN EQ 1
+        INC H                   ; 256 sectors into the aligned slice
+        ENDIF
+        LD (08200H),HL
+        LD (08202H),DE
+        JP 01000H
+REL:    LD HL,(BASE)
+        LD L,A
+        LD DE,(BASE+2)
+READ:   LD A,(UNIT)
+        LD C,A
+        LD B,012H
+        SET 7,D
+        CALL 0FFF0H
+        JP NZ,BAD
+        LD A,(UNIT)
+        LD C,A
+        LD B,013H
+        LD A,(BANK)
+        LD D,A
+        LD E,1
+        LD HL,01000H
+        CALL 0FFF0H
+        RET Z
+BAD:    LD BC,0100H
+        LD E,'!'
+        CALL 0FFF0H
+        HALT
+        JR BAD
+UNIT:   DB 0
+BANK:   DB 0
+BASE:   DW 0,0
+PART:   DB 02EH,0,0,0,0,8,0,0,0,0,16,0
+EXTENTS: END

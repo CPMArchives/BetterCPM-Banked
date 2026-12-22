@@ -1,0 +1,9 @@
+        ASEG
+        ORG 0FD00H
+        DS 0FD8CH-$
+        JP 0F40FH
+        DS 0FD90H-$
+        OUT (07BH),A
+        DS 0FD94H-$
+        OUT (07BH),A
+        END

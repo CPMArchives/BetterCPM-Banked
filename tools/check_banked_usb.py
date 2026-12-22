@@ -1,6 +1,6 @@
 """RC2014 CH375 + independent FAT32 USB device. Lab profile only."""
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
 from pathlib import Path
 import os
 import shutil
@@ -50,19 +50,27 @@ def library(work, source, dest):
             f.write(src.read(8192))
 
 
-def boot(work, lab, usb, actions, *, timeout=25):
+def boot(work, lab, usb, actions, *, timeout=25, sd=None, selector=None, boot_unit=2):
     rc = lab/'rc2014-usb'
     os.environ['RC2014_USB0'] = str(usb)
     cmd = [str(rc),'-b','-a','-f','-r',str(lab/'RCZ80_std.rom'),'-i','session.ide']
+    if sd:
+        cmd.extend(['-S', str(sd)])
     term = Terminal(rc,work,command=cmd)
     try:
-        term.expect('Disk 5 +CHUSB0: +USB Drive +601MB,LBA',10)
+        term.expect(r'Disk 5 +CHUSB0: +USB Drive +[0-9]+[MG]B,LBA',15)
         term.expect(r'Boot \[H=Help\]:')
         time.sleep(.4)
-        os.write(term.master,b'2')
-        time.sleep(.15)
+        for char in str(boot_unit).encode('ascii'):
+            os.write(term.master, bytes([char]))
+            time.sleep(.16)
         os.write(term.master,bytes([13]))
-        term.expect(PROMPT,40)
+        if selector:
+            key, banner = selector
+            term.expect('Enter = auto', 30)
+            os.write(term.master, key)
+            term.expect(banner, 30)
+        term.expect(PROMPT,max(60, timeout))
         after_startup = digest(work/'session.ide')
         for line,marker in actions:
             print(line,flush=True)
@@ -235,14 +243,14 @@ def runtime(w,lab,*,exchange=False):
         boot(w,lab,usb,[
             ('config',[(ready,'C'),('Physical device','04\r'),(ready,'-'),
                        ('Remove which','E'),(ready,'\x03'),
-                       ('04: +E +USB0 +Virtual floppy DSDD 80T +IBM',''),
+                       ('04: +E +HOST +Virtual floppy DSDD 80T +IBM',''),
                        ('Physical device','04\r'),(ready,'-'),('Remove which','E'),
-                       (ready,'S'),('04: +-- +USB0 +Virtual floppy DSDD 80T +--',''),
+                       (ready,'S'),('04: +-- +HOST +Virtual floppy DSDD 80T +--',''),
                        ('Physical device','X\r'),('Entries: 114','Q\r')]),
             ('config /bind d 3 mmf046','Drive changed'),
             ('config /bind e 3 mmi008','Drive changed'),
             ('config',[(ready,'C'),('00: +A +IDE0 +Fixed slice 0 +HD512',''),
-                       (r'03: +D +USB0 +Virtual floppy DSDD 80T +Kaypro 2X, 4, & 10\r+\n {5}E {38}MM 80T DS DATA',''),
+                       (r'03: +D +HOST +Virtual floppy DSDD 80T +Kaypro 2X, 4, & 10\r+\n {5}E {38}MM 80T DS DATA',''),
                        ('Physical device','\x03'),(ready,'\x03')]),
             ('mount d: usb0:/sigm/kay.dsk','mounted read/write'),
             ('pip d:kay.com=a:ver.com[O]',''),
@@ -268,10 +276,10 @@ def runtime(w,lab,*,exchange=False):
                    ('IDE0 slice','04\r'),(ready,'+'),('Add which','E'),('HD512','A'),(ready,'S'),
                    ('04: +E +IDE0 +Fixed slice 4 +HD512',''),('Physical device','03\r'),
                    (ready,'A'),('Disable','V'),(ready,'S'),
-                   ('03: +-- +USB0 +Virtual floppy DSDD 80T +--',''),
+                   ('03: +-- +HOST +Virtual floppy DSDD 80T +--',''),
                    ('Physical device','8\r'),(ready,'A'),('Disable','V'),
                    (ready,'+'),('Add which','I'),('Previous','.'),('Previous','.'),('MMF046','J'),
-                   (ready,'S'),('08: +I +USB0 +Virtual floppy DSDD 80T +Kaypro',''),
+                   (ready,'S'),('08: +I +HOST +Virtual floppy DSDD 80T +Kaypro',''),
                    ('Physical device','\x03'),(ready,'\x03')]),
         ('config',[(ready,'C'),('Physical device','7\r'),(ready,'A'),('Disable','V'),
                    (ready,'1'),('Sides \\[S','S'),(ready,'2'),('Density \\[S','S'),
@@ -282,7 +290,7 @@ def runtime(w,lab,*,exchange=False):
         ('config /set h usb0 mmf046','Incompatible'),
         ('config /bind h 7 ibm3740','Drive changed'),
         ('config /bind d 8 mmi008','Drive changed'),
-        ('config /devices','08:  DI      USB0  Virtual floppy DSDD 80T'),
+        ('config /devices','08:  DI      HOST  Virtual floppy DSDD 80T'),
         ('config /bind f 4 mmf046','already assigned'),
         ('config /bind f 8 hd512','Incompatible'),
         ('mount i: usb0:/sigm/kay.dsk','mounted read/write'),
@@ -443,8 +451,8 @@ def persistence(work, lab):
     check(b'SIGM' not in pair, 'mounted path persisted')
     with drive_session(work, lab, usb):
         boot(work,lab,usb,[
-            ('config /show',r'(?s)D: +IBM3740 +250 KiB +USB0 +Empty.*E: +MMI008.*F: +Z80HD.*G: +HD512.*H: +Z80HDB.*I: +MMF046.*P: +Unassigned'),
-            ('config /devices',r'(?s)03: +DI +USB0 +Virtual floppy DSDD 80T.*10: +K +USB0 +Virtual floppy SSSD 77T.*11: +M +IDE0 +Fixed slice 11.*12: +L +IDE0 +Fixed slice 12'),
+            ('config /show',r'(?s)D: +IBM3740 +250 KiB +HOST +Empty.*E: +MMI008.*F: +Z80HD.*G: +HD512.*H: +Z80HDB.*I: +MMF046.*P: +Unassigned'),
+            ('config /devices',r'(?s)03: +DI +HOST +Virtual floppy DSDD 80T.*10: +K +HOST +Virtual floppy SSSD 77T.*11: +M +IDE0 +Fixed slice 11.*12: +L +IDE0 +Fixed slice 12'),
             ('config /bind k 10 mmf046','Incompatible'),
             ('mount d: usb0:/sigm/sigmv104.dsk','mounted read/write'),
             ('dir d:','ZCPR2 +IDX'),
@@ -468,9 +476,13 @@ def persistence(work, lab):
     print('PASS drive persistence, fallback and 62 KiB TPA')
 
 
-def interactive(work,lab,library_file,folder):
+def interactive(work,lab,library_file,folder,sd=None):
     import signal
     import fcntl
+    if sd and (not sd.is_file() or sd.is_symlink() or sd.stat().st_size % 262144
+               or not 0 < sd.stat().st_size <= 1073741824
+               or (library_file.exists() and sd.samefile(library_file))):
+        raise SystemExit('Use a separate SD file, multiple of 256 KiB, up to 1 GiB.')
     if not library_file.exists():
         source = work/'source'
         source.mkdir()
@@ -483,8 +495,17 @@ def interactive(work,lab,library_file,folder):
     elif folder:
         raise SystemExit('Use a new --usb path to seed another collection. Existing USB left intact.')
     check(library_file.is_file() and not library_file.is_symlink()
-          and library_file.stat().st_size==(START+SECTORS)*512,'expected lab USB image')
-    with library_file.open('rb') as handle:
+          and 0 < library_file.stat().st_size < (1 << 40)
+          and library_file.stat().st_size % 512 == 0, 'expected a whole-sector USB image below 1 TiB')
+    with ExitStack() as stack:
+        if sd:
+            card = stack.enter_context(sd.open('rb'))
+            try:
+                fcntl.flock(card,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise SystemExit(f'SD image already in use: {sd}') from None
+            print('Persistent SD0', sd)
+        handle = stack.enter_context(library_file.open('rb'))
         try:
             fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
         except BlockingIOError:
@@ -497,6 +518,7 @@ def interactive(work,lab,library_file,folder):
             print('CONFIG /SAVE retains drive settings in',saved)
             print('Persistent USB0',library_file)
             print('Boot unit 2. Example commands for the supplied collection')
+            print('MOUNT /HOSTS')
             print('MOUNT /DIR USB0:/SIGM/')
             print('MOUNT D: USB0:/SIGM/SIGMV104.DSK')
             print('MOUNT E: USB0:/SIGM/WORK.DSK')
@@ -504,7 +526,7 @@ def interactive(work,lab,library_file,folder):
             print('Other IDE changes are discarded on exit.',flush=True)
             signal.signal(signal.SIGQUIT,lambda *_: None)
             result = subprocess.run([lab/'rc2014-usb','-b','-a','-f','-r',lab/'RCZ80_std.rom',
-                                     '-i','session.ide'],cwd=work,
+                                     '-i','session.ide'] + (['-S', str(sd)] if sd else []),cwd=work,
                                     env=dict(os.environ,RC2014_USB0=str(library_file)))
             if result.returncode not in (0,-signal.SIGQUIT):
                 result.check_returncode()
@@ -520,6 +542,7 @@ if __name__ == '__main__':
     mode.add_argument('--exchange',action='store_true',help='replace media through two aliases')
     mode.add_argument('--interactive',action='store_true')
     parser.add_argument('--folder',type=Path,help='seed a new lab USB with supported raw .DSK files')
+    parser.add_argument('--sd',type=Path,help='attach a separate existing SD image')
     parser.add_argument('--usb',type=Path,help='persistent lab USB image')
     parser.add_argument('--log',type=Path,help='save regression transcript')
     args = parser.parse_args()
@@ -529,7 +552,8 @@ if __name__ == '__main__':
         if args.build:
             build(work,args.build.resolve(),lab/'Banked-USB.ide')
         elif args.interactive:
-            interactive(work,lab,args.usb.absolute() if args.usb else lab/'Banked-USB.img',args.folder)
+            interactive(work,lab,args.usb.absolute() if args.usb else lab/'Banked-USB.img',args.folder,
+                        args.sd.absolute() if args.sd else None)
         else:
             if args.persistence:
                 persistence(work,lab)

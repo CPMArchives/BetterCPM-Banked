@@ -377,7 +377,12 @@ def utilities(builder, root, formats):
             '; @device-editor@', (b/'volume-editor.inc').read_text()).replace(
             '; @assignment-ui@', assignment_ui(b,usb=True)))
         if (root/'linear-profile').exists():
-            cli.write_text(cli.read_text().replace('LD HL,VI+10','LD HL,VI+5').replace('USBHD','HOSTHD').replace('USB0','HOST')
+            # Keep the legacy USB0 and USBHD spellings specific to RomWBW.
+            source = splice(cli.read_text(), '        JR Z,VHARD', 'VHARD:', '        JR NZ,VFOPT2')
+            source = splice(source, '        JR Z,VFLOP', 'VFLOP:', '        JR NZ,VIDE')
+            source = splice(source, 'VHDOPT: DB', 'VIDEOPT:', '')
+            cli.write_text(splice(source, '; @host-prefix@', '; @end-host-prefix@',
+                                  'PUSH HL\n        LD HL,VIMAGE\n        CALL PUTS\n        POP HL')
                            .replace('MD0   ','MMU   ').replace('IDE0','BOOT').replace('slices 0-15','system disk')
                            .replace('[N] BOOT slice  ',''))
         change(menu, "        CP 'D'\n        JP Z,LOGMENU", "")
@@ -446,7 +451,7 @@ STOREID:''')
                    rows[2], ('/FORMAT d:', 'Erase only the directory. Y confirms.'),
                    ('/FORMAT d: /FULL', 'Erase and read back every sector.')]
         if not host:
-            options.insert(1, ('/CREATE d: path', 'Create USB0:/FOLDER/NAME.DSK. Optional /FULL.'))
+            options.insert(1, ('/CREATE d: path', 'Use a MOUNT /HOSTS path. Optional /FULL.'))
         SCREENS_BANKED['DUP'] = title, usage, options
     text = frontend(root, 'DUP', dup())
     if usb:

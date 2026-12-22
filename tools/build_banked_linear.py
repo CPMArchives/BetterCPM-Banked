@@ -16,7 +16,9 @@ def adapter(name, src):
         # address across replacement or across unrelated image descriptors.
         src = splice(src,'        ; Reuse a clean','CSEEK:', '')
         # Host descriptors have no raw FAT read or write operations.
-        src = splice(src,'        CP 1\n        JP Z,FATREAD','        ; Odd extended', '''        CP 1
+        src = splice(src,'        CP 1\n        JR Z,FLUSH','        ; Odd extended', '''        CP 1
+        JP Z,REJECT
+        CP 29
         JP Z,REJECT
         CP 21
         JP Z,REJECT''')
@@ -33,7 +35,10 @@ CPSELECT: LD (IX+0),A
         LD (RAMOK),A
 RAMINIT:XOR A
         RET''')
-        src = splice(src,'MIMAGE:', 'ACTION:', 'MIMAGE: JP LINBASE')
+        src = splice(src,'MIMAGE:', 'ACTION:', '''MIMAGE: JP LINBASE
+HPROBE:
+FATREAD:
+FATWRITE: JP FAIL''')
         src = splice(src,'EJECT:','; Input sector', (SRC/'linear-volume.inc').read_text())
         src = splice(src,'        LD HL,(PARAM)\n        DEC H','; File-relative sector', '''        LD HL,(PARAM)
         DEC H
@@ -41,6 +46,7 @@ RAMINIT:XOR A
         JR LINBASE''')
         src = splice(src,'LINBASE:', 'VTRACK:', '''LINBASE:LD A,(IY+0)
         LD (0FE8DH),A
+        LD B,5
         LD C,5
         RET''')
         # One guarded bootstrap device. Other devices can change type.

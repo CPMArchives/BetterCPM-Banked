@@ -1,0 +1,152 @@
+        ASEG
+        ORG 0E000H
+        DI
+        LD BC,0F100H
+        CALL 0FFF0H
+        JP NZ,GENERIC
+        LD A,L
+        CP 7
+        JP NZ,GENERIC
+        LD HL,CHOICE
+        CALL SHOW
+        LD A,(09010H)
+        CP 0CDH
+        JR NZ,TIMED
+        EI
+TIMED:  LD HL,12000
+POLL:   PUSH HL
+        LD BC,0200H
+        CALL 0FFF0H
+        POP HL
+        OR A
+        JR NZ,KEY
+        DEC HL
+        LD A,H
+        OR L
+        JR NZ,POLL
+        JR AUTO
+KEY:    LD BC,0
+        CALL 0FFF0H
+        DI
+        LD A,E
+        CP '6'
+        JP Z,MANUAL
+        AND 0DFH
+        CP 'R'
+        JR NZ,AUTO
+        LD (09014H),A
+AUTO:   DI
+        LD BC,0F100H
+        CALL 0FFF0H
+        JP NZ,GENERIC
+        LD A,L
+        CP 7
+        JP NZ,GENERIC
+        LD HL,03600H
+        OR A
+        SBC HL,DE
+        JP NZ,GENERIC
+        LD BC,0F8F1H
+        CALL 0FFF0H
+        JP NZ,GENERIC
+        LD HL,01010H
+        OR A
+        SBC HL,DE
+        JP NZ,GENERIC
+        LD BC,0F8F2H
+        CALL 0FFF0H
+        JP NZ,GENERIC
+        LD HL,0808EH
+        OR A
+        SBC HL,DE
+        JP NZ,GENERIC
+        LD BC,0F8F5H
+        CALL 0FFF0H
+        JP NZ,GENERIC
+        LD DE,08903H
+        OR A
+        SBC HL,DE
+        JP NZ,GENERIC
+; Read the boot-ROM bank through the firmware's own switch routine.
+; SP, selector and CRC code all stay in common RAM throughout.
+        DI
+        XOR A
+        CALL 0FFF3H
+        LD DE,0
+        LD HL,0FFFFH
+        LD BC,08000H
+        CALL CRC16
+        PUSH HL
+        LD A,08EH
+        CALL 0FFF3H
+        POP HL
+        LD DE,ROMCRC
+        OR A
+        SBC HL,DE
+        JR NZ,UNKNOWN
+        LD HL,ENHANCED
+        CALL SHOW
+        DI
+        LD HL,0D600H
+        LD DE,0C400H
+        LD BC,00A00H
+        LDIR
+        JP 0CC00H
+UNKNOWN:LD HL,UNLISTED
+        JR FALL
+GENERIC:LD HL,STANDARD
+        JR FALL
+MANUAL: LD HL,FORCED
+FALL:   CALL SHOW
+        DI
+; Restore the portable HBIOS switch and private disk reader.
+        LD HL,0FFF3H
+        LD (0FDFEH),HL
+        LD HL,PORTABLE
+        LD DE,09320H
+        LD BC,352
+        LDIR
+        LD HL,REMAP
+        LD DE,093DCH
+        LD BC,MAPEND-REMAP
+        LDIR
+        LD A,0CDH
+        LD (09078H),A
+        LD HL,07BDCH
+        LD (09079H),HL
+        JP 08400H
+SHOW:   LD A,(HL)
+        OR A
+        RET Z
+        LD E,A
+        PUSH HL
+        LD BC,0100H
+        CALL 0FFF0H
+        POP HL
+        INC HL
+        JR SHOW
+; Raw sector index in HL. Only the boot reader reaches this path.
+REMAP:  LD A,L
+        LD DE,184
+        CP 55
+        RET C
+        LD E,64
+        CP 71
+        RET C
+        LD E,239-71
+        CP 78
+        RET C
+        LD E,64
+        CP 85
+        RET C
+        LD E,246-85
+        CP 94
+        RET C
+        LD E,64
+        RET
+MAPEND:
+CHOICE: DB 13,10,'6 = force 62K, Enter = auto',13,10,0
+ENHANCED: DB '63K / qualified RCZ80',13,10,0
+STANDARD: DB '62K / baseline',13,10,0
+UNLISTED: DB '62K / unlisted ROM',13,10,0
+FORCED: DB '62K / manual',13,10,0
