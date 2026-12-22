@@ -77,11 +77,41 @@ def editor(sim, w):
         send('Tracks per side', '40\r')
         send('E  ---SELECT FORMAT---')
         send('Apply changes', 'S')
-        send('Check drive formats', '\r')
+        send(r'E: Select a compatible format with \[\+\]', '\r')
         send('Apply changes', '3')
         send('Tracks per side', '80\r')
         send('E  IBM 3740 single density')
         send('Apply changes', '\x03')
+        send('Physical device', '\r')
+        send('Your choice', '\x03')
+        send(prompt)
+
+        # Change the device class with E still assigned. Verify the draft,
+        # the applied overview and the actual BIOS binding for every choice.
+        for key, ident, name in [('A','HD512','RomWBW HD512 slice'),
+                                 ('B','HD1K','RomWBW HD1K slice'),
+                                 ('C','Z80HD','z80pack HD 4 MB'),
+                                 ('D','Z80HDB','z80pack HDB 512 MiB')]:
+            term.type_command('config')
+            send('Your choice', 'C')
+            send('Physical device', '04\r')
+            send('Apply changes', 'A')
+            send('Disable', 'H')
+            send('E  ---SELECT FORMAT---')
+            send('Apply changes', '+')
+            send('Add which', 'E')
+            send('Previous', key)
+            send('E  '+name)
+            send('Apply changes', 'S')
+            send('04: +E +HOST +Virtual hard disk +'+name)
+            send('Physical device', '\r')
+            send('Your choice', '\x03')
+            send(prompt)
+            command('config /show', 'E: +'+ident+' +')
+            command('config /set e host ibm3740', 'Drive changed')
+
+        term.type_command('config')
+        send('Your choice', 'C')
         stage_aliases()
         send('Move drive E', 'N')
         send('Apply changes', '\x03')
