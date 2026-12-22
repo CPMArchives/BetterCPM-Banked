@@ -2,6 +2,7 @@
 ; Only the transient uses shared TPA. USB maps reside in the loader bank.
         ASEG
         ORG 0100H
+; @profile@
         IF USB EQ 1
 VBASE   EQU 0800H
 VHIGH   EQU 0
@@ -16,8 +17,13 @@ MAP     EQU 09500H
 MAP     EQU 09100H
         ENDIF
 BUF     EQU 09200H
+; @end-profile@
         LD A,(80H)
+        IF USB EQ 1
+        CP 5
+        ELSE
         CP 6
+        ENDIF
         JP C,USAGE
         LD E,A
         LD D,0
@@ -25,6 +31,12 @@ BUF     EQU 09200H
         ADD HL,DE
         LD (HL),0
         IF USB EQ 1
+        LD A,(082H)
+        CP '/'
+        JP Z,DIRARG
+        LD A,(80H)
+        CP 6
+        JP C,USAGE
         LD A,(082H)
         SUB 'A'
         CP 16
@@ -64,7 +76,10 @@ OPEN:
         LD B,6
         CALL MATCH
         JP NZ,USAGE
-        LD HL,0
+        ENDIF
+; @volume@
+        IF USB EQ 1
+VOLUME: LD HL,0
         LD DE,0
         CALL READ
         LD HL,BUF+450
@@ -94,7 +109,11 @@ OPEN:
         LD HL,2
         LD DE,0
         CALL SETCLUS
+; @end-volume@
         IF USB EQ 1
+        LD A,(BROWSE)
+        OR A
+        JP NZ,DOPEN
         LD HL,08BH
         ELSE
         LD HL,086H
@@ -274,17 +293,25 @@ FOLDER: INC HL
         PUSH HL
         LD A,16
         CALL FIND
-        LD HL,NAME
+        CALL DRESET
+        POP HL
+        JP PART
+DRESET: LD HL,NAME
         LD B,11
 CLEAR:  LD (HL),' '
         INC HL
         DJNZ CLEAR
-        POP HL
-        JP PART
+        RET
 BUSY:   POP DE
         LD DE,LEAVE
         JR SAY
 FAIL:   LD DE,ERR
+        IF USB EQ 1
+        LD A,(BROWSE)
+        OR A
+        JR Z,SAY
+        LD DE,DBAD
+        ENDIF
         JR SAY
 USAGE:  LD DE,HELP
 SAY:    LD C,9
@@ -300,9 +327,30 @@ DIR:    CALL ADDRESS
 SECTOR: PUSH BC
         CALL READ
         LD HL,BUF
-ENTRY:  LD A,(HL)
+ENTRY:  IF USB EQ 1
+        LD A,(ATTR)
+        CP 255
+        JR NZ,LOOKUP
+        LD A,(HL)
+        OR A
+        JP Z,DDONE
+        PUSH HL
+        CALL DENTRY
+        POP HL
+        JR SKIP
+LOOKUP: LD A,(HL)
+        OR A
+        JR NZ,DIRLIVE
+        LD A,(BROWSE)
+        OR A
+        JP NZ,DSTOP
+        JP FAIL
+DIRLIVE:
+        ELSE
+        LD A,(HL)
         OR A
         JP Z,FAIL
+        ENDIF
         PUSH HL
         LD DE,11
         ADD HL,DE
@@ -330,12 +378,20 @@ SKIP:   LD DE,32
         ; clusters aligned to 16 sectors, no carry within a cluster
         POP BC
         DJNZ SECTOR
+        CALL NEXT
+        IF USB EQ 1
+        LD A,(BROWSE)
+        OR A
+        JR Z,DIRNEXT
+        CALL ISEOF
+        JP NC,DSTOP
+DIRNEXT:
+        ENDIF
         LD HL,BUDGET
         DEC (HL)
         JP Z,FAIL
-        CALL NEXT
         CALL SETNEXT
-        JR DIR
+        JP DIR
 FOUND:  POP BC
         IF USB EQ 1
         PUSH HL
@@ -343,7 +399,11 @@ FOUND:  POP BC
         ADD HL,DE
         BIT 0,(HL)
         POP HL
-        JP NZ,FAIL
+        JR Z,DOK
+        LD A,(BROWSE)
+        OR A
+        JP Z,FAIL
+DOK:
         ENDIF
         LD DE,20
         ADD HL,DE
@@ -364,6 +424,7 @@ FOUND:  POP BC
         POP HL
         POP DE
         JR SETCLUS
+; @fat@
 ; FAT32 entries are 28-bit little-endian values.
 NEXT:   LD HL,(CLUS)
         LD DE,(CLUS+2)
@@ -490,12 +551,263 @@ BUDGET: DB 0
 CLUS:   DW 0,0
 LINK:   DW 0,0
 DEST:   DW 0
+; @end-fat@
         IF USB EQ 1
 WRONG:  DB 'Image size does not match CONFIG. Assignment unchanged.',13,10,'$'
 READY:  DB 'USB0 FAT32 image mounted read/write',13,10,'$'
 OFF:    DB 'Image offline',13,10,'$'
 LEAVE:  DB 'Leave all aliases before changing images.',13,10,'$'
-HELP:   DB 'MOUNT D: USB0:/SIGM/NAME.DSK or MOUNT E: /U',13,10,'$'
+HELP:   DB 'MOUNT /DIR [USB0:/SIGM/]',13,10
+        DB 'MOUNT D: USB0:/SIGM/NAME.DSK or MOUNT E: /U',13,10,'$'
+; Browse through the same partition, BPB, folder and FAT checks as OPEN.
+; No logical drive is required. READ uses only private operation 1.
+DIRARG: LD HL,082H
+        LD DE,DIROPT
+        LD B,4
+        CALL MATCH
+        JP NZ,USAGE
+        LD A,(HL)
+        OR A
+        JR Z,ROOTDIR
+        CP ' '
+        JP NZ,USAGE
+DSPACE: INC HL
+        LD A,(HL)
+        CP ' '
+        JR Z,DSPACE
+        OR A
+        JR Z,ROOTDIR
+        LD DE,USBDISK
+        LD B,6
+        CALL MATCH
+        JP NZ,USAGE
+        JR DSTART
+ROOTDIR:LD HL,DZERO
+DSTART: LD (DPATH),HL
+        LD A,1
+        LD (BROWSE),A
+        JP VOLUME
+; Accept a trailing slash or a final short folder name without one.
+DOPEN:  LD HL,(DPATH)
+DPART:  LD A,(HL)
+        OR A
+        JR Z,DLIST
+        LD DE,NAME
+        LD B,8
+DCHAR:  LD A,(HL)
+        OR A
+        JR Z,DEND
+        CP '/'
+        JR Z,DSLASH
+        CP '.'
+        JP Z,USAGE
+        CP 33
+        JP C,USAGE
+        LD (DE),A
+        INC DE
+        INC HL
+        DJNZ DCHAR
+        LD A,(HL)
+        OR A
+        JR Z,DEND
+        CP '/'
+        JP NZ,USAGE
+DSLASH: INC HL
+DEND:   LD A,B
+        CP 8
+        JP Z,USAGE
+        PUSH HL
+        LD A,16
+        CALL FIND
+        CALL DRESET
+        POP HL
+        JR DPART
+DLIST:  LD DE,DTITLE
+        CALL DPRINT
+        LD HL,(DPATH)
+DPATHLP:LD A,(HL)
+        OR A
+        JR Z,DHEAD
+        CALL DPUT
+        INC HL
+        JR DPATHLP
+DHEAD:  LD DE,DCOLS
+        CALL DPRINT
+        LD A,255
+        JP FIND
+; Skip deleted, dot, label and long-name slots. Show only ordinary
+; .DSK files and short folder names that the mount parser accepts.
+DENTRY: CP 0E5H
+        RET Z
+        CP '.'
+        RET Z
+        PUSH HL
+        POP IX
+        LD A,(IX+11)
+        AND 8
+        RET NZ
+        LD B,8
+DLEN:   LD A,(HL)
+        CP ' '
+        JR Z,DTRIM
+        CP 33
+        RET C
+        INC HL
+        DJNZ DLEN
+DTRIM:  LD A,8
+        SUB B
+        RET Z
+        LD (DNCH),A
+        BIT 4,(IX+11)
+        JR NZ,DSUB
+        PUSH IX
+        POP HL
+        LD DE,8
+        ADD HL,DE
+        LD DE,EXT
+        LD B,3
+        CALL MATCH
+        RET NZ
+        JR DROW
+DSUB:   LD A,(IX+8)
+        CP ' '
+        RET NZ
+DROW:   LD A,(DROWS)
+        CP 18
+        JR C,DNOPAUSE
+        LD DE,DMORE
+        CALL DPRINT
+        LD C,1
+        CALL 5
+        CP 3
+        JP Z,0
+        AND 0DFH
+        CP 'Q'
+        JP Z,0
+        LD DE,DCOLS
+        CALL DPRINT
+        XOR A
+DNOPAUSE: INC A
+        LD (DROWS),A
+        PUSH IX
+        POP HL
+        LD A,(DNCH)
+        LD B,A
+DNAME:  LD A,(HL)
+        CALL DPUT
+        INC HL
+        DJNZ DNAME
+        BIT 4,(IX+11)
+        JR NZ,DFOLDER
+        LD DE,DDOT
+        CALL DPRINT
+        CALL DPAD
+        PUSH IX
+        POP HL
+        LD DE,28
+        ADD HL,DE
+        LD DE,SIZE
+        LD BC,4
+        LDIR
+        CALL DECIMAL
+        JR DFLAGS
+DFOLDER:LD A,'/'
+        CALL DPUT
+        CALL DPAD
+        LD DE,DSUBTAG
+        CALL DPRINT
+DFLAGS: BIT 0,(IX+11)
+        JR Z,DNL
+        LD DE,DRO
+        CALL DPRINT
+DNL:    LD DE,DCR
+        JP DPRINT
+DPAD:   LD A,(DNCH)
+        LD B,A
+        LD A,10
+        SUB B
+        LD B,A
+DPADLP: LD A,' '
+        CALL DPUT
+        DJNZ DPADLP
+        RET
+; Divide the unsigned 32-bit byte count by ten, right to left.
+DECIMAL:LD HL,DDIGITS+9
+DDIV:   PUSH HL
+        LD B,32
+        XOR A
+DBIT:   LD HL,SIZE
+        SLA (HL)
+        INC HL
+        RL (HL)
+        INC HL
+        RL (HL)
+        INC HL
+        RL (HL)
+        RLA
+        CP 10
+        JR C,DLOW
+        SUB 10
+        LD HL,SIZE
+        INC (HL)
+DLOW:   DJNZ DBIT
+        POP HL
+        ADD A,'0'
+        LD (HL),A
+        DEC HL
+        LD DE,SIZE
+        LD B,4
+        XOR A
+DTEST:  EX DE,HL
+        OR (HL)
+        INC HL
+        EX DE,HL
+        DJNZ DTEST
+        JR NZ,DDIV
+        LD DE,DDIGITS
+        CALL DPRINT
+        LD HL,DDIGITS
+        LD B,10
+        JP CLEAR
+DPUT:   PUSH HL
+        PUSH BC
+        LD E,A
+        LD C,2
+        CALL 5
+        POP BC
+        POP HL
+        RET
+DPRINT: LD C,9
+        JP 5
+DDONE:  LD A,(DROWS)
+        OR A
+        JP NZ,0
+        LD DE,DNONE
+        JP SAY
+DSTOP:  LD A,(ATTR)
+        CP 255
+        JR Z,DDONE
+        LD DE,DNOTFOUND
+        JP SAY
+DIROPT: DB '/DIR'
+DZERO:  DB 0
+DPATH:  DW 0
+BROWSE: DB 0
+DNCH:   DB 0
+DROWS:  DB 0
+DTITLE: DB 'USB0:/$'
+DCOLS:  DB 13,10,'Name               Bytes',13,10,'------------  ----------',13,10,'$'
+DDOT:   DB '.DSK$'
+DSUBTAG:DB '        <DIR>$'
+DRO:    DB '  R/O$'
+DCR:    DB 13,10,'$'
+DDIGITS:DS 10,32
+        DB '$'
+DMORE:  DB 'More? ENTER continues, Q quits. $'
+DNONE:  DB 'No disk images or folders.',13,10,'$'
+DNOTFOUND: DB 'Folder not found.',13,10,'$'
+DBAD:   DB 'Cannot read FAT32 directory. Check media and path.',13,10,'$'
+
         ELSE
 READY:  DB 'D: FAT32 IBM 3740 mounted read only',13,10,'$'
 OFF:    DB 'D: offline',13,10,'$'

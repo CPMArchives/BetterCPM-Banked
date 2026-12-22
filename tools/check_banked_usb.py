@@ -1,5 +1,6 @@
 """RC2014 CH375 + independent FAT32 USB device. Lab profile only."""
 import argparse
+from contextlib import contextmanager
 from pathlib import Path
 import os
 import shutil
@@ -31,7 +32,7 @@ def build(work, kit, dest):
 
 def library(work, source, dest):
     from check_banked_hbios_62k import catalogue
-    table = catalogue()
+    table = bytes(catalogue())
     sizes = {struct.unpack_from('<I',table,i+8)[0] for i in range(0,len(table),128)}
     fat, used = volume(work,source,start=START,sizes=sizes)
     mbr = bytearray(512)
@@ -110,6 +111,29 @@ def read_image(f, filename):
     return b''.join(get(offset,bps*spc) for offset in offsets)[:FULL],offsets
 
 
+# Independently decode IBM 3740 record order, directory and allocation.
+def ibm_logical(raw):
+    return b''.join(raw[p:p+128] for track in range(77) for sector in range(26)
+                    for p in [128*(track*26+(sector*6)%26+sector//13)])
+
+
+def extract_ibm(raw, name, records=96):
+    """Decode ordinary user-0 files from the known IBM 3740 test images."""
+    area = ibm_logical(raw)[2*26*128:]
+    entries = [area[p:p+32] for p in range(0,2048,32)
+               if area[p]==0 and area[p+1:p+12]==name]
+    entries.sort(key=lambda row: row[12])
+    check(len(entries)==(records+127)//128, 'wrong IBM extent count')
+    blocks = []
+    for extent, row in enumerate(entries):
+        count = min(128, records - extent*128)
+        check(row[12]==extent and row[15]==count, 'wrong IBM extent')
+        blocks.extend(row[16:16+(count+7)//8])
+    check(len(set(blocks))==len(blocks) and min(blocks)>=2 and max(blocks)<=242,
+          'IBM allocation')
+    return b''.join(area[k*1024:(k+1)*1024] for k in blocks)[:records*128]
+
+
 def verify(work,lab,usb,disk):
     from romwbw_media import DISKDEFS
     with usb.open('rb') as f:
@@ -128,20 +152,8 @@ def verify(work,lab,usb,disk):
                     if left<right:
                         chunk[left-base:right-base] = bytes([229])*(right-left)
                 check(chunk == old.read(len(chunk)), 'bytes outside WORK.DSK changed')
-    # Independently decode IBM 3740 record order, directory and allocation.
-    def logical(raw):
-        return b''.join(raw[p:p+128] for track in range(77) for sector in range(26)
-                        for p in [128*(track*26+(sector*6)%26+sector//13)])
-    def extract(raw,name):
-        area = logical(raw)[2*26*128:]
-        entries = [area[p:p+32] for p in range(0,2048,32)
-                   if area[p]==0 and area[p+1:p+12]==name]
-        check(len(entries)==1 and entries[0][15]==96,'expected one 96-record extent')
-        blocks = list(entries[0][16:28])
-        check(len(set(blocks))==12 and min(blocks)>=2 and max(blocks)<=242,'allocation')
-        return b''.join(area[k*1024:(k+1)*1024] for k in blocks)
-    expected = extract(src,b'ZCPR2   IDX')
-    copied = extract(image,b'CHECK   IDX')
+    expected = extract_ibm(src,b'ZCPR2   IDX')
+    copied = extract_ibm(image,b'CHECK   IDX')
     (work/'diskdefs').write_text(DISKDEFS)
     with disk.open('rb') as f:
         f.seek(1024+15*SIZE)
@@ -175,7 +187,8 @@ def exercise(work,lab):
         ('big','62 KiB COM passed'),
         ('pip e:check.idx=d:zcpr2.idx[O]',''),
         ('dir e:', 'CHECK +IDX'),
-        ('dup /format e:', 'DUP needs a writable floppy image'),
+        ('dup /format e:', [(r'Format E: USB0:/SIGM/WORK\.DSK',''),
+                           ('Type Y to confirm','N'),('Cancelled','')]),
         ('mount e: /u','Image offline'),
         ('mount d: /u','Image offline'),
     ])
@@ -220,17 +233,17 @@ def runtime(w,lab,*,exchange=False):
     ready = r'Your choice: \[ \]\x08\x08'
     if exchange:
         boot(w,lab,usb,[
-            ('config',[(ready,'D'),(ready,'E'),(ready,'C'),('pending',''),
-                       (ready,'\x03'),(r'\[E\]  04  USB0',''),(ready,'E'),
-                       (ready,'C'),(ready,'S'),('Push ENTER','\r'),
-                       (r'\[E\]  --  Unassigned',''),(ready,'X'),('Entries: 108','Q\r')]),
-
+            ('config',[(ready,'C'),('Physical device','04\r'),(ready,'-'),
+                       ('Remove which','E'),(ready,'\x03'),
+                       ('04: +E +USB0 +Virtual floppy DSDD 80T +IBM',''),
+                       ('Physical device','04\r'),(ready,'-'),('Remove which','E'),
+                       (ready,'S'),('04: +-- +USB0 +Virtual floppy DSDD 80T +--',''),
+                       ('Physical device','X\r'),('Entries: 113','Q\r')]),
             ('config /bind d 3 mmf046','Drive changed'),
             ('config /bind e 3 mmi008','Drive changed'),
-            # Both format IDs occupy eight columns before the description.
-            ('config',[(ready,'D'),(r'\[A\]  00  IDE0  HD512   Native slice 0',''),
-                       (r'\[D\]  03  USB0  MMF046  Kaypro',''),
-                       (ready,'\x03'),(ready,'\x03')]),
+            ('config',[(ready,'C'),('00: +A +IDE0 +Fixed slice 0 +HD512',''),
+                       (r'03: +D +USB0 +Virtual floppy DSDD 80T +Kaypro 2X, 4, & 10\r+\n {5}E {38}MM 80T DS DATA',''),
+                       ('Physical device','\x03'),(ready,'\x03')]),
             ('mount d: usb0:/sigm/kay.dsk','mounted read/write'),
             ('pip d:kay.com=a:ver.com[O]',''),
             ('mount e: usb0:/sigm/mm.dsk','mounted read/write'),
@@ -248,27 +261,23 @@ def runtime(w,lab,*,exchange=False):
         ('config',[('Your choice','C'),('Physical device','\x03'),
                    ('Your choice','C'),('Physical device','1\x03'),
                    ('Your choice','C'),('Physical device','\r'),(ready,'\x03')]),
-        ('config',[('Your choice','C'),('Physical device','03\r'),('Unassign','N'),
-                   ('IDE0 slice','03\r'),('Clear bindings','Y'),('Push ENTER','\r'),
-                   ('03: +-- +IDE0 +Fixed slice 3',''),('Physical device','04\r'),('Unassign','N'),
-                   ('IDE0 slice','04\r'),('Clear bindings','Y'),('Push ENTER','\r'),
-                   ('04: +-- +IDE0 +Fixed slice 4',''),('Physical device','03\r'),('Unassign','V'),
-                   ('Sides','D'),('Density','D'),('Tracks per side','80\r'),
-                   ('Clear bindings','Y'),('Push ENTER','\r'),
-                   ('03: +-- +USB0 +Virtual floppy DSDD 80T',''),('Physical device','\r'),
-                   ('Your choice','D'),('Select drive','E'),('Apply changes','A'),
-                   ('Device number','04\r'),('Apply changes','S'),('Push ENTER','\r'),
-                   ('Select drive','\x03'),
-                   ('Your choice','C'),('Physical device','8\r'),('Unassign','V'),
-                   ('Sides','D'),('Density','D'),('Tracks per side','80\r'),
-                   ('Clear bindings','Y'),('Push ENTER','\r'),
-                   ('Physical device','\x03'),('Your choice','D'),('Select drive','I'),('Apply changes','A'),
-                   ('Device number','8\r'),('Apply changes','B'),('Previous','.'),
-                   ('MMI008',','),('MMF046','K'),('Apply changes','S'),
-                   ('Push ENTER','\r'),('Select drive','\x03'),(ready,'\x03')]),
-        ('config',[('Your choice','C'),('Physical device','7\r'),('Unassign','V'),
-                   ('Sides','S'),('Density','S'),('Tracks per side','77\r'),
-                   ('Clear bindings','Y'),('Push ENTER','\r'),('Physical device','\r'),(ready,'\x03')]),
+        ('config',[(ready,'C'),('Physical device','03\r'),(ready,'-'),
+                   ('Remove which','D'),(ready,'A'),('Disable','N'),
+                   ('IDE0 slice','03\r'),(ready,'S'),('03: +-- +IDE0 +Fixed slice 3 +--',''),
+                   ('Physical device','04\r'),(ready,'A'),('Disable','N'),
+                   ('IDE0 slice','04\r'),(ready,'+'),('Add which','E'),('HD512','A'),(ready,'S'),
+                   ('04: +E +IDE0 +Fixed slice 4 +HD512',''),('Physical device','03\r'),
+                   (ready,'A'),('Disable','V'),(ready,'S'),
+                   ('03: +-- +USB0 +Virtual floppy DSDD 80T +--',''),
+                   ('Physical device','8\r'),(ready,'A'),('Disable','V'),
+                   (ready,'+'),('Add which','I'),('Previous','.'),('Previous','.'),('MMF046','J'),
+                   (ready,'S'),('08: +I +USB0 +Virtual floppy DSDD 80T +Kaypro',''),
+                   ('Physical device','\x03'),(ready,'\x03')]),
+        ('config',[(ready,'C'),('Physical device','7\r'),(ready,'A'),('Disable','V'),
+                   (ready,'1'),('Sides \\[S','S'),(ready,'2'),('Density \\[S','S'),
+                   (ready,'3'),('Tracks per side','77\r'),(ready,'-'),
+                   ('Remove which','H'),(ready,'S'),
+                   ('Physical device','\r'),(ready,'\x03')]),
         ('config /bind h 7 mmf046','Incompatible'),
         ('config /set h usb0 mmf046','Incompatible'),
         ('config /bind h 7 ibm3740','Drive changed'),
@@ -309,6 +318,7 @@ def runtime(w,lab,*,exchange=False):
         ('stat mem','Volume gateway'),
         ('c:',''),
         ('a:config /swap a b','Drive changed'),
+        ('b:config /save','Restore A: to the boot slice'),
         ('b:config /set b off','protected'),
         ('b:config /bind a 3 mmi008','Drive changed'),
         ('b:mount a: usb0:/sigm/mm.dsk','mounted read/write'),
@@ -322,6 +332,140 @@ def runtime(w,lab,*,exchange=False):
         ('config /show', r'(?s)' + '.*'.join(letter+': +IBM3740' for letter in 'BCDEFGHIJKLMNOP')),
         ('big','62 KiB COM passed'),
     ])
+
+
+# Two emulator-only IDE headers precede slice 0. Keep only the drive
+# records between disposable IDE sessions, under the existing USB lock.
+MAP_OFFSET = (2 + 41) * 512
+MAP_SIZE = 2 * 512
+CACHE_OFFSET = (2 + 27) * 512
+CACHE_SIZE = 8 * 512
+
+
+def saved_maps(data):
+    """Upgrade a legacy sidecar in memory, retaining the old recovery order."""
+    if len(data) == MAP_SIZE + CACHE_SIZE:
+        return data
+    import binascii
+    from check_banked_hbios_62k import catalogue
+    table = bytes(catalogue())
+    rows = {table[i:i+8]:table[i:i+128] for i in range(0,len(table),128)}
+    out = bytearray(data + bytes(CACHE_SIZE))
+    for i in (0,512):
+        row = data[i:i+512]
+        if row[:4] != b'BDM1' or binascii.crc_hqx(row[:510],65535) != int.from_bytes(row[510:],'little'):
+            continue
+        start = MAP_SIZE + i*4
+        for j in range(16):
+            entry = row[5+j*13:18+j*13]
+            if entry[4] != 255:
+                out[start+j*128:start+j*128+128] = rows.get(entry[5:],bytes(128))
+        out[i+220] = 0xdb
+        struct.pack_into('<H',out,i+221,binascii.crc_hqx(out[start:start+2048],65535))
+        struct.pack_into('<H',out,i+510,binascii.crc_hqx(out[i:i+510],65535))
+    return bytes(out)
+
+
+def read_maps(disk):
+    disk.seek(MAP_OFFSET)
+    maps = disk.read(MAP_SIZE)
+    disk.seek(CACHE_OFFSET)
+    return maps + disk.read(CACHE_SIZE)
+
+
+@contextmanager
+def drive_session(work, lab, usb):
+    ide = work/'session.ide'
+    saved = usb.with_name(usb.name + '.drives')
+    shutil.copyfile(lab/'Banked-USB.ide', ide)
+    with ide.open('r+b') as disk:
+        initial = read_maps(disk)
+        check(len(initial) == MAP_SIZE + CACHE_SIZE, 'short IDE template')
+        if saved.exists() or saved.is_symlink():
+            check(saved.is_file() and not saved.is_symlink() and saved.stat().st_size in (MAP_SIZE, MAP_SIZE + CACHE_SIZE),
+                  f'Invalid drive map. Move it aside to boot defaults: {saved}')
+            initial = saved_maps(saved.read_bytes())
+            disk.seek(MAP_OFFSET)
+            disk.write(initial[:MAP_SIZE])
+            disk.seek(CACHE_OFFSET)
+            disk.write(initial[MAP_SIZE:])
+    try:
+        yield saved
+    finally:
+        with ide.open('rb') as disk:
+            records = read_maps(disk)
+        if records != initial:
+            check(len(records) == MAP_SIZE + CACHE_SIZE, 'short IDE drive map')
+            with TemporaryDirectory(dir=saved.parent) as tmp:
+                stage = Path(tmp)/'drives'
+                with stage.open('xb') as out:
+                    out.write(records)
+                    out.flush()
+                    os.fsync(out.fileno())
+                stage.replace(saved)
+
+
+def persistence(work, lab):
+    """Real cold boots, including a fresh session IDE and damaged saves."""
+    import binascii
+    usb = work/'copy.img'
+    shutil.copyfile(lab/'Banked-USB.img', usb)
+    original = digest(usb)
+    with drive_session(work, lab, usb) as saved:
+        boot(work, lab, usb, [
+            ('config /set h usbhd z80hdb','Drive changed'),
+            ('config /set e usb0 mmi008','Drive changed'),
+            ('config /bind i 3 mmf046','Drive changed'),
+            ('config /set p off','Drive changed'),
+            ('config',[('Your choice','C'),('Physical device','10\r'),('Apply changes','A'),
+                       ('Disable','V'),('Apply changes','1'),('Sides \\[S','S'),
+                       ('Apply changes','2'),('Density \\[S','S'),('Apply changes','3'),
+                       ('Tracks per side','77\r'),('Apply changes','-'),
+                       ('Remove which','K'),('Apply changes','S'),
+                       ('Physical device','\r'),('Your choice','\x03')]),
+            ('config /bind k 10 ibm3740','Drive changed'),
+            ('config /swap l m','Drive changed'),
+            ('mount d: usb0:/sigm/sigmv104.dsk','mounted read/write'),
+            ('config /save','Drive assignments saved'),
+            ('mount d: /u','offline'),
+            ('config /set f usbhd z80hd','Drive changed'),
+            ('config',[('Your choice','S'),('Save for cold boot','Y'),
+                       ('Drive assignments saved',''),('Push ENTER','\r'),('Your choice','\x03')]),
+            ('config /set g usbhd hd1k','Drive changed'),
+            ('config /save g=2','CONFIG /SHOW'),
+            ('big','62 KiB COM passed')])
+    pair = saved.read_bytes()
+    for i in (0,512):
+        row = pair[i:i+512]
+        check(row[:5] == b'BDM1'+bytes([1+i//512]) and
+              binascii.crc_hqx(row[:510],65535) == int.from_bytes(row[510:],'little'),
+              'invalid saved generation')
+    check(b'SIGM' not in pair, 'mounted path persisted')
+    with drive_session(work, lab, usb):
+        boot(work,lab,usb,[
+            ('config /show',r'(?s)D: +IBM3740 +250 KiB +USB0 +Empty.*E: +MMI008.*F: +Z80HD.*G: +HD512.*H: +Z80HDB.*I: +MMF046.*P: +Unassigned'),
+            ('config /devices',r'(?s)03: +DI +USB0 +Virtual floppy DSDD 80T.*10: +K +USB0 +Virtual floppy SSSD 77T.*11: +M +IDE0 +Fixed slice 11.*12: +L +IDE0 +Fixed slice 12'),
+            ('config /bind k 10 mmf046','Incompatible'),
+            ('mount d: usb0:/sigm/sigmv104.dsk','mounted read/write'),
+            ('dir d:','ZCPR2 +IDX'),
+            ('mount d: /u','offline'),
+            ('big','62 KiB COM passed')])
+    # Torn newest copy, then a valid CRC with an unknown format.
+    broken = bytearray(pair)
+    broken[512+5+13*5+5] ^= 1
+    for fix in (False, True):
+        if fix:
+            struct.pack_into('<H',broken,1022,binascii.crc_hqx(broken[512:1022],65535))
+        saved.write_bytes(broken)
+        with drive_session(work, lab, usb):
+            boot(work,lab,usb,[('config /show',r'(?s)F: +HD512.*H: +Z80HDB')])
+    broken[0] ^= 1
+    saved.write_bytes(broken)
+    with drive_session(work, lab, usb):
+        boot(work,lab,usb,[('config /show',r'(?s)E: +IBM3740.*H: +HD512.*P: +HD512'),
+                           ('big','62 KiB COM passed')])
+    check(original == digest(usb), 'save changed USB media')
+    print('PASS drive persistence, fallback and 62 KiB TPA')
 
 
 def interactive(work,lab,library_file,folder):
@@ -349,19 +493,21 @@ def interactive(work,lab,library_file,folder):
                 r'Close files, unmount images and press Ctrl-\ in the other emulator.' '\n'
                 'Or use --usb with a new image path for a separate session.'
             ) from None
-        shutil.copyfile(lab/'Banked-USB.ide',work/'session.ide')
-        print('Persistent USB0',library_file)
-        print('Boot unit 2. Example commands for the supplied collection')
-        print('MOUNT D: USB0:/SIGM/SIGMV104.DSK')
-        print('MOUNT E: USB0:/SIGM/WORK.DSK')
-        print(r'Close files and use MOUNT E: /U and MOUNT D: /U before Ctrl-\.')
-        print('IDE session changes are discarded on exit.',flush=True)
-        signal.signal(signal.SIGQUIT,lambda *_: None)
-        result = subprocess.run([lab/'rc2014-usb','-b','-a','-f','-r',lab/'RCZ80_std.rom',
-                                 '-i','session.ide'],cwd=work,
-                                env=dict(os.environ,RC2014_USB0=str(library_file)))
-        if result.returncode not in (0,-signal.SIGQUIT):
-            result.check_returncode()
+        with drive_session(work,lab,library_file) as saved:
+            print('CONFIG /SAVE retains drive settings in',saved)
+            print('Persistent USB0',library_file)
+            print('Boot unit 2. Example commands for the supplied collection')
+            print('MOUNT /DIR USB0:/SIGM/')
+            print('MOUNT D: USB0:/SIGM/SIGMV104.DSK')
+            print('MOUNT E: USB0:/SIGM/WORK.DSK')
+            print(r'Close files and use MOUNT E: /U and MOUNT D: /U before Ctrl-\.')
+            print('Other IDE changes are discarded on exit.',flush=True)
+            signal.signal(signal.SIGQUIT,lambda *_: None)
+            result = subprocess.run([lab/'rc2014-usb','-b','-a','-f','-r',lab/'RCZ80_std.rom',
+                                     '-i','session.ide'],cwd=work,
+                                    env=dict(os.environ,RC2014_USB0=str(library_file)))
+            if result.returncode not in (0,-signal.SIGQUIT):
+                result.check_returncode()
 
 
 if __name__ == '__main__':
@@ -369,6 +515,7 @@ if __name__ == '__main__':
     parser.add_argument('lab',type=Path)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--build',type=Path)
+    mode.add_argument('--persistence',action='store_true',help='check CONFIG cold boots and recovery')
     mode.add_argument('--runtime',action='store_true',help='exercise CONFIG, device guards and A-P')
     mode.add_argument('--exchange',action='store_true',help='replace media through two aliases')
     mode.add_argument('--interactive',action='store_true')
@@ -384,7 +531,9 @@ if __name__ == '__main__':
         elif args.interactive:
             interactive(work,lab,args.usb.absolute() if args.usb else lab/'Banked-USB.img',args.folder)
         else:
-            if args.runtime or args.exchange:
+            if args.persistence:
+                persistence(work,lab)
+            elif args.runtime or args.exchange:
                 runtime(work,lab,exchange=args.exchange)
             else:
                 exercise(work,lab)

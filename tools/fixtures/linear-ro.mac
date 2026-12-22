@@ -1,0 +1,27 @@
+; Test-only. Bypass BDOS on synthetic unit 7 to check host protection.
+        ASEG
+        ORG 100H
+        LD HL,0
+        LD (0FE80H),HL
+        LD (0FE82H),HL
+        LD HL,8000H
+        LD (0FE84H),HL
+        LD A,7
+        LD (0FE86H),A
+        LD A,19
+        OUT (163),A
+        LD A,(0FE87H)
+        OR A
+        JP NZ,0
+        INC (HL)
+        LD A,20
+        OUT (163),A
+        LD A,(0FE87H)
+        OR A
+        JP Z,0
+        LD DE,MSG
+        LD C,9
+        CALL 5
+        JP 0
+MSG:    DB 'Host refused write',13,10,'$'
+        END

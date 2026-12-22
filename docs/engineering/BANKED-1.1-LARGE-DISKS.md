@@ -1,5 +1,7 @@
 # Banked 1.1 large-disk feasibility
 
+> Historical baseline. For single 512 MiB filesystems see the [cpmsim linear profile](BANKED-CPMSIM-LINEAR.md) and [RomWBW engineering results](BANKED-HBIOS-62K.md).
+
 19 December 2026 · baseline e766e6f6 · experimental cpmsim mapper only
 
 **8 MiB on every letter simultaneously is feasible with the 1.0 BDOS and a 62 KiB TPA.** The largest released 1.0 preset is 800 KiB. The experiment bypasses the installed media bindings and does not add a selectable format. The ceiling applies to the allocation area, including the directory. Reserved tracks can increase the image length.

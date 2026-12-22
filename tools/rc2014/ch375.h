@@ -14,6 +14,8 @@ static struct {
     uint8_t sector[512], reply[65];
 } ch = { .fd = -1 };
 
+static int ch_trace = -1;
+
 static void ch_open(void)
 {
     const char *path = getenv("RC2014_USB0");
@@ -26,6 +28,12 @@ static void ch_open(void)
         exit(1);
     }
     ch.blocks = st.st_size / 512;
+    /* Optional one line per accepted sector request, outside the UART. */
+    const char *trace = getenv("RC2014_USB_TRACE");
+    if (trace && *trace) {
+        ch_trace = open(trace, O_WRONLY | O_CREAT | O_EXCL, 0600);
+        if (ch_trace < 0) { perror("USB trace"); exit(1); }
+    }
 }
 
 static void ch_error(void)
@@ -101,6 +109,8 @@ static void ch_data(uint8_t v)
                  (!ch.writing && pread(ch.fd,ch.sector,512,(off_t)ch.lba*512) != 512))
             ch_error();
         else {
+            if (ch_trace >= 0)
+                dprintf(ch_trace, "%c %u\n", ch.writing ? 'W' : 'R', ch.lba);
             ch.active = 1;
             ch.status = ch.writing ? 0x1e : 0x1d;
         }

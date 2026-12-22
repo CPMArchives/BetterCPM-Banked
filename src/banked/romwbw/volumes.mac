@@ -15,17 +15,39 @@ LINKS   EQU 07800H
 PINS    EQU 07840H
 MASK    EQU 09900H
 START:  LD (USER+1),A
+        LD (BOOTBASE),HL
+        LD (BOOTBASE+2),DE
+        LD A,C
+        LD (BOOTUNIT),A
         LD HL,BRIDGE
         LD DE,GATE
         LD BC,BRDONE-BRIDGE
         LDIR
-        LD HL,STATE
+        ; INFO still contains the installer at this point.
+        LD HL,INFO
+        LD DE,06000H
+        LD BC,128
+        LDIR
+        CALL RESTORE
+        LD HL,06000H
+        LD DE,INFO
+        LD BC,128
+        LDIR
+        RET
+DEFAULTS: CALL CLEARALL
+        LD C,0
+        JR COLD
+CLEARALL: LD HL,STATE
         LD DE,STATE+1
         LD BC,2047
         LD (HL),0
         LDIR
-        CALL UNPIN
-        LD C,0
+        LD HL,LINKS
+        LD B,64
+NOLTR:  LD (HL),255
+        INC L
+        DJNZ NOLTR
+        JP UNPIN
 COLD:   CALL LETTER
         LD (IY+0),C
         CALL SLOT
@@ -125,7 +147,80 @@ PINTEST:CALL PINPTR
         POP HL
         LD C,5
         RET
+; @drive-store@
+; Private FAT write for DUP. Fixed unit and DMA, within the existing
+; partition only. Protect MBR, boot sectors and other reserved sectors.
+FATWRITE:
+        LD HL,(09000H)
+        LD DE,(09002H)
+        LD A,D
+        OR A
+        JP NZ,FAIL
+        LD A,E
+        CP 013H
+        JP NC,FAIL
+        CP 012H
+        JR NZ,FATLOW
+        LD A,H
+        CP 0C8H
+        JP NC,FAIL
+        JR FATOUT
+FATLOW: OR A
+        JR NZ,FATOUT
+        LD A,H
+        CP 8
+        JP C,FAIL
+        JR NZ,FATOUT
+        LD A,L
+        CP 1
+        JR Z,FATOUT
+        CP 7
+        JR Z,FATOUT
+        CP 32
+        JP C,FAIL
+FATOUT: SET 7,D
+        LD BC,01205H
+        CALL 0FFF0H
+        OR A
+        JP NZ,FAIL
+        LD A,(USER+1)
+        LD D,A
+        LD E,1
+        LD HL,09200H
+        LD BC,01405H
+        CALL 0FFF0H
+        OR A
+        JP NZ,FAIL
+        JP OK
+; DUP can only format the active owner. Supply the same checked map
+; used for ordinary file transfers, including fragmented floppy images.
+FMTMAP: LD A,C
+        CP 16
+        JP NC,FAIL
+        LD (INDEX),A
+        CALL FOLLOW
+        JP NC,FAIL
+        LD A,(IX+0)
+        CP 5
+        JP C,FAIL
+        CALL PINTEST
+        LD A,(INDEX)
+        INC A
+        CP (IX+2)
+        JP NZ,FAIL
+        CALL ALIASES
+        CALL TABLE
+        LD DE,LIST
+        LD BC,512
+        LDIR
+        JP REPORT
 ACTION: LD A,B
+        CP 23
+        JP Z,FMTMAP
+        CP 21
+        JP Z,FATWRITE
+        CP 19
+        JP Z,WRMAP
         CP 15
         JP NC,BITMAP
         LD (VTRACK),IX
@@ -258,6 +353,7 @@ SWLOOP: LD A,(DE)
         INC DE
         INC HL
         DJNZ SWLOOP
+        CALL ROWX
         JP OK
 DEVICE: CALL SLOT
         CALL ALIASES
@@ -408,9 +504,15 @@ SKIP:   INC L
         JR Z,SEARCH
         CP 2
         JP NZ,FAIL
-NAT:    LD HL,CAT
-        JR LOOK
-SEARCH: LD HL,CAT+128
+NAT:    LD A,(INFO+10)
+        CP 255
+        LD A,(IX+0)
+        JR NZ,NATTYPE
+        LD A,(INFO)
+NATTYPE:CP 2
+        LD HL,CAT
+        JR Z,LOOK
+SEARCH: LD HL,DPB
 LOOK:   LD A,(HL)
         OR A
         JP Z,FAIL
@@ -439,6 +541,8 @@ VDTYPE: CP 2
         JP NZ,FAIL
         LD A,L
         OR A
+        JP NZ,FAIL
+        CALL NATIVEFMT
         JP NZ,FAIL
         JR APPLY
 VDCLASS:PUSH HL
@@ -470,9 +574,7 @@ BADFMT: POP HL
         JP FAIL
 MISS:   POP HL
         POP BC
-MORE:   LD DE,128
-        ADD HL,DE
-        JR LOOK
+        JP FAIL
 APPLY:  LD A,B
         CP 5
         JP Z,OK
@@ -481,7 +583,10 @@ APPLY:  LD A,B
         JR NZ,ASSIGN
         LD (IY+0),255
         JP OK
-ASSIGN: LD (IY+0),C
+ASSIGN: LD A,H
+        CP 094H
+        CALL Z,NEWROW
+        LD (IY+0),C
         LD (IY+1),L
         LD (IY+2),H
         LD A,(INFO+10)
@@ -758,8 +863,8 @@ FAIL:   LD C,1
         RET
 OK:     LD C,0
         RET
-; Only one BDOS drive context is live. Rebuild the 4096-byte
-; allocation vector in the loader bank on each large-drive login.
+; One 4096-byte loader vector. Bank 0 checks its owner and the login
+; bit before requesting ALINIT. Smaller drives use a separate vector.
 BITMAP: CP 15
         JR Z,ALINIT
         CP 16
@@ -833,4 +938,6 @@ ACUSED: DJNZ ACBIT
         JP OK
 PARAM:  DW 0
 INDEX:  DB 0
+        DS 03900H-$,0
+; @volume-cache@
         END

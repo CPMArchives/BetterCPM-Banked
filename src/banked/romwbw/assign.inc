@@ -17,7 +17,8 @@ LVNAME: PUSH AF
         JR Z,LVMATCH
         POP AF
         INC A
-        CP LDPROFILES
+        LD HL,DBCOUNT
+        CP (HL)
         JR C,LVNAME
         LD A,255
         PUSH AF
@@ -50,47 +51,7 @@ LFILTER:
         LD A,(VI)
         OR A
         RET Z
-        CP 2
-        JR NZ,LVFLOP
-        LD A,1
-        LD (LDTOTAL),A
-        RET
-LVFLOP: CP 6
-        JR NZ,LVREM
-        LD HL,LDVEC+1
-        LD A,LDLINEAR
-LVADD:  LD (HL),A
-        INC HL
-        INC A
-        CP LDPROFILES
-        JR C,LVADD
-        LD A,L
-        LD (LDTOTAL),A
-        RET
-LVREM:  CP 5
-        RET NZ
-        LD HL,LVCAPS
-        LD DE,LDVEC
-        LD B,1
-LVLOOP: LD A,(VI+3)
-        AND (HL)
-        CP (HL)
-        INC HL
-        JR NZ,LVSKIP
-        LD A,(VI+4)
-        CP (HL)
-        JR C,LVSKIP
-        LD A,B
-        LD (DE),A
-        INC DE
-LVSKIP: INC HL
-        INC B
-        LD A,B
-        CP LDLINEAR
-        JR C,LVLOOP
-        LD A,E
-        LD (LDTOTAL),A
-        RET
+        JP DBFILTER
 LSAVE:  LD A,(LDLETTER)
         LD (VDRV),A
         LD A,(LDREMOVE)
@@ -104,7 +65,8 @@ LVSET:  LD A,(LDUNIT)
         JP NC,LDBAD
         LD (VI+10),A
         LD A,(LDFMT)
-        CP LDPROFILES
+        LD HL,DBCOUNT
+        CP (HL)
         JP NC,LDBAD
         CALL LDPOINTER
         LD DE,VI+2

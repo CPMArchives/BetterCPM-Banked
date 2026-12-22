@@ -3,7 +3,7 @@ VI      EQU 09400H
 VF      EQU 09480H
 VSHOW:  LD A,(INTERACT)
         OR A
-        JP NZ,VDEVICES
+        JP NZ,OVERVIEW
 VLIST:  LD HL,VTITLE
         CALL PUTS
         XOR A
@@ -63,116 +63,46 @@ VLINE:  CALL CRLF
         CP 16
         JP NZ,VROW
         JP CFRETURN
-; C edits a device. No drive letter or format is selected here.
+; /DEVICES retains its compact command-line listing.
 VDEVICES:
         LD HL,VDTITLE
         CALL PUTS
         CALL VDLIST
-        LD A,(INTERACT)
-        OR A
-        JP Z,0
-        CALL VUNIT
-        LD (VDRV),A
-        LD HL,VDEVICE
-        CALL PUTS
-        CALL KEY
-        CP 'H'
-        JR NZ,VDOTHER
-        LD A,6
-        LD (VI),A
-        JR VDREADY
-VDOTHER:CP 'V'
-        JR Z,VDCAPS
-        CP 'U'
-        JR NZ,VDNATIVE
-        XOR A
-        LD (VI),A
-        JR VDREADY
-VDNATIVE:CP 'N'
-        JP NZ,CFBACK
-        LD HL,VNUM
-        CALL VREAD
-        LD (VI+1),A
-        LD A,2
-        LD (VI),A
-        JR VDREADY
-VDCAPS: LD A,5
-        LD (VI),A
-        LD HL,VSIDES
-        CALL VDOUBLE
-        LD (VI+3),A
-        LD HL,VDENS
-        CALL VDOUBLE
-        ADD A,A
-        LD HL,VI+3
-        OR (HL)
-        LD (HL),A
-        LD HL,VTRACKS
-        CALL VDINPUT
-        CALL VINPUT
-        LD A,B
-        CP 2
-        JP NZ,USAGE
-        CALL VDIGIT
-        ADD A,A
-        LD C,A
-        ADD A,A
-        ADD A,A
-        ADD A,C
-        LD C,A
-        CALL VDIGIT
-        ADD A,C
-        LD (VI+4),A
-VDREADY:LD E,11
-        CALL VCALL
-        LD C,25
-        CALL 5
-        LD B,A
-        INC B
-        LD HL,(09900H)
-VDTEST: SRL H
-        RR L
-        DJNZ VDTEST
-        JP C,VLOCK
-        LD HL,VDWARN
-        CALL PUTS
-        CALL KEY
-        CP 'Y'
-        JP NZ,CFBACK
-        CALL CRLF
-        LD DE,(09900H)
-        LD C,37
-        CALL 5
-        OR A
-        JP NZ,VLOCK
-        LD E,12
-        CALL VCALL
-        LD HL,VDOK
-        CALL PUTS
-        CALL KEY
-        JP PHYSMENU
+        JP 0
+; @device-editor@
 VDCOUNT EQU 16
 VDDEC:  JP DECIMAL
 VDMASK: LD E,9
         CALL VCALL
         LD DE,(09900H)
         RET
+; In the editor the host is implicit. Both lists include its six columns.
 VDDETAIL:
+        LD DE,0
+        LD A,(EDITING)
+        OR A
+        JR Z,VDHOST
+        LD E,6
+VDHOST:
         LD A,(VI)
         OR A
         LD HL,VDOFF
+        ADD HL,DE
         JR Z,VDPRINT
         CP 2
         JR NZ,VDVIRT
         LD HL,VDIDE
+        ADD HL,DE
         CALL PUTS
         LD A,(VI+1)
         CALL DECIMAL
         JR VDLINK
 VDVIRT: CP 6
         LD HL,VDHARD
+        ADD HL,DE
         JR Z,VDPRINT
         LD HL,VDUSB
+        ADD HL,DE
         CALL PUTS
         LD A,(VI+3)
         BIT 0,A
@@ -192,24 +122,6 @@ VDDENS: CALL PUTS
 VDPRINT:CALL PUTS
 VDLINK: RET
 ; @device-list@
-VDOUBLE:CALL PUTS
-        CALL KEY
-        CP 'D'
-        JR Z,VDBL
-        CP 'S'
-        JP NZ,CFBACK
-        XOR A
-        RET
-VDBL:   LD A,1
-        RET
-VUNIT:  LD HL,VUNITQ
-VREAD:  CALL VDINPUT
-        CALL VINPUT
-        CALL VNUMBER
-        CALL SPACES
-        JP NZ,USAGE
-        LD A,C
-        RET
 VFIELD: LD A,(HL)
         INC HL
         CALL PUTC
@@ -220,24 +132,6 @@ VLETTER:SUB 'A'
         JP NC,USAGE
         LD (VDRV),A
         RET
-VINPUT: OR A
-        JP Z,CFBACK
-        LD B,A
-        LD HL,INBUF+2
-        PUSH BC
-        PUSH HL
-VCASE:  LD A,(HL)
-        CP 'a'
-        JR C,VSKIP
-        CP 'z'+1
-        JR NC,VSKIP
-        AND 05FH
-        LD (HL),A
-VSKIP:  INC HL
-        DJNZ VCASE
-        POP HL
-        POP BC
-        JP SPACES
 ; @assignment-ui@
 CFALIAS:
         LD DE,VDOPT
@@ -266,9 +160,7 @@ VFTRY:
         JR NZ,VTRY
         CALL SPACES
         JP NZ,USAGE
-        LD HL,VFORM
-        CALL PUTS
-        JP 0
+        JP DBLIST
 VTRY:   LD DE,VSWOPT
         CALL WORD
         JR NZ,VREG
@@ -394,7 +286,8 @@ VEND:   CALL SPACES
         JR Z,VBREADY
 VREADY: LD A,255
         LD (VI+10),A
-VBREADY:LD C,25
+VBREADY:CALL DBSELECT
+        LD C,25
         CALL 5
         LD HL,VDRV
         CP (HL)
@@ -472,13 +365,10 @@ VTRK:   DB 'T',0
 VSIDES: DB 13,10,'Sides [S] Single  [D] Double: ',0
 VDENS:  DB 13,10,'Density [S] Single  [D] Double: ',0
 VTRACKS:DB 13,10,'Tracks per side [35, 40, 77, 80]: ',0
-VUNITQ: DB 'Physical device [00-15], ENTER returns: ',0
-VDWARN: DB 'Clear bindings on this device and apply until cold boot? [Y/N] ',0
-VDOK:   DB 'Device changed. Use D to assign a format and letter.',13,10
-        DB 'Push ENTER for the updated device list.',0
+VUNITQ: DB 'Physical device [00-15], [X] FDB workbench, ENTER returns: ',0
 VNUMTAG:DB '  Device ',0
 VOTHER: DB 'Media active on ',0
-VDEVICE:DB '[N] IDE0 slice  [V] USB0 floppy  [H] USB0 hard disk  [U] Unassign: ',0
+VDEVICE:DB '[N] IDE0 slice  [V] USB0 floppy  [H] USB0 hard disk  [U] Disable: ',0
 VNUM:   DB 13,10,'IDE0 slice [0-15]: ',0
 VSWOPT: DB '/SWAP',0
 VTITLE: DB 'Disk drive definitions',13,10
@@ -495,7 +385,7 @@ VUSBOPT:DB 'USB0',0
 VIDEOPT:DB 'IDE0',0
 VOFF:   DB 'OFF',0
 VHDFMT: DB 'HD512   '
-VOK:    DB 'Drive changed until cold boot.',13,10,'$'
+VOK:    DB 'Drive changed. CONFIG /SAVE retains assignments.',13,10,'$'
 VERR:   DB 'Incompatible device or format. Assignment unchanged.',13,10,'$'
 VPIN:   DB 'Device in use by this program.',13,10,'$'
 VBUSY:  DB 'Eject the mounted image with MOUNT first.',13,10,'$'
@@ -503,4 +393,22 @@ VPROT:  DB 'Boot or current drive protected.',13,10,'$'
 VDUP:   DB 'Slice or device already assigned. Check CONFIG /DEVICES.',13,10,'$'
 VFORM:  DB 'Disk format definitions',13,10,'IDE0  HD512   8 MiB slices 0-15',13,10
         DB 'USB0  Virtual disks (select the format before MOUNT)',13,10
-        INCLUDE alias-ids.inc
+        DB 0
+
+VSAVETAIL:
+        CALL SPACES
+        JP NZ,USAGE
+VSAVE:  LD DE,19
+        LD BC,049B5H
+        CALL 5
+        LD DE,VSAVED
+        OR A
+        JP Z,DONE
+        LD DE,VSBOOT
+        CP 4
+        JP Z,DONE
+        LD DE,VSFAIL
+        JP DONE
+VSAVED: DB 'Drive assignments saved. Virtual drives start empty at cold boot.',13,10,'$'
+VSBOOT: DB 'Restore A: to the boot slice before saving.',13,10,'$'
+VSFAIL: DB 'Drive map write or verification failed.',13,10,'$'

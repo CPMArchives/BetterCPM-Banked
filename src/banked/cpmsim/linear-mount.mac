@@ -1,0 +1,109 @@
+; cpmsim controlled image directory. Query and reset all aliases.
+        ASEG
+        ORG 100H
+        LD A,(80H)
+        CP 6
+        JP C,HELP
+        LD E,A
+        LD D,0
+        LD HL,81H
+        ADD HL,DE
+        LD (HL),0
+        LD A,(82H)
+        SUB 'A'
+        CP 16
+        JP NC,HELP
+        LD (DRV),A
+        LD HL,(83H)
+        LD DE,203AH
+        OR A
+        SBC HL,DE
+        JP NZ,HELP
+        LD E,3
+        CALL API
+        LD C,25
+        CALL 5
+        LD B,A
+        INC B
+        LD HL,(9900H)
+TEST:   SRL H
+        RR L
+        DJNZ TEST
+        JP C,FAIL
+        LD DE,(9900H)
+        LD C,37
+        CALL 5
+        OR A
+        JP NZ,FAIL
+        LD HL,85H
+        LD A,(HL)
+        CP '/'
+        JR NZ,OPEN
+        INC HL
+        LD A,(HL)
+        CP 'U'
+        JR NZ,HELP
+        INC HL
+        LD A,(HL)
+        OR A
+        JR NZ,HELP
+        LD E,0
+        CALL API
+        LD DE,OFF
+        JR MSG
+OPEN:   XOR A
+        LD (97FFH),A
+        LD DE,9800H
+        LD B,121
+COPY:   LD A,(HL)
+        OR A
+        JR Z,READY
+        CP ' '
+        JR Z,OPT
+        LD (DE),A
+        INC HL
+        INC DE
+        DJNZ COPY
+        JR HELP
+OPT:    PUSH DE
+        LD DE,RO
+        LD B,5
+MATCH:  LD A,(DE)
+        CP (HL)
+        JR NZ,HELP
+        INC HL
+        INC DE
+        DJNZ MATCH
+        POP DE
+        LD A,1
+        LD (97FFH),A
+READY:  XOR A
+        LD (DE),A
+        LD E,2
+        CALL API
+        LD A,(97FFH)
+        OR A
+        LD DE,RWMSG
+        JR Z,MSG
+        LD DE,ROMSG
+        JR MSG
+API:    LD A,(DRV)
+        LD D,A
+        LD BC,49B5H
+        CALL 5
+        OR A
+        RET Z
+FAIL:   LD DE,BAD
+        JR MSG
+HELP:   LD DE,USAGE
+MSG:    LD C,9
+        CALL 5
+        JP 0
+DRV:    DB 0
+RO:     DB ' /RO',0
+OFF:    DB 'Image offline',13,10,'$'
+ROMSG:  DB 'Image mounted read-only',13,10,'$'
+RWMSG:  DB 'Image mounted read/write',13,10,'$'
+BAD:    DB 'Mount refused. Check drive, image size and ownership.',13,10,'$'
+USAGE:  DB 'MOUNT H: NAME.DSK [/RO] or MOUNT H: /U',13,10,'$'
+        END

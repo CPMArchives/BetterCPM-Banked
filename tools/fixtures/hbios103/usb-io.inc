@@ -72,7 +72,8 @@ CMISS:  LD (CLOW),HL
 CSEEK:  LD A,(TARGET)
         SET 7,D
 ; -- init --
-REFRESH:LD B,16
+REFRESH:CALL 07B20H            ; invalidate allocation vectors on media changes
+        LD B,16
         LD D,0
 INITONE:PUSH BC
         PUSH DE
@@ -88,7 +89,7 @@ GATE    EQU 0FDCAH
 INFO    EQU 09400H
 BIND    EQU 09490H
 ; Private 181/49 ABI uses shared transient scratch only for an explicit
-; CONFIG/MOUNT request. Validate letter, protect boot and preserve IX.
+; CONFIG/MOUNT/DUP request. Validate letter, protect boot and preserve IX.
 CHANGE: PUSH IX
         PUSH IY
         CALL CONTROL
@@ -104,11 +105,21 @@ CONTROL: LD A,D
         LD A,E
         CP 1
         JP Z,FATREAD
+        CP 21
+        JR NZ,NOFATWRITE
+        XOR A
+        LD (CVALID),A
+        JR REQUEST
+NOFATWRITE:
+        AND 0FBH                ; operations 19 and 23 share this check
+        CP 19
+        JR Z,REQUEST
+        LD A,E
         CP 13
         JP NC,REJECT
         CP 10
         JP Z,REJECT
-        LD B,E
+REQUEST:LD B,E
         LD C,D
         PUSH BC
         PUSH IX
@@ -121,16 +132,10 @@ CONTROL: LD A,D
         LD A,B
         CP 4
         JR Z,PUBLISH
-        OR A
-        JP Z,REFRESH
-        CP 2
-        JP Z,REFRESH
-        CP 6
-        JP Z,REFRESH
-        CP 8
-        JP Z,REFRESH
-        CP 12
-        JP Z,REFRESH
+        ; 4 published above, 10 rejected. Remaining even operations
+        ; (0,2,6,8,12) change media or bindings and require a refresh.
+        RRCA
+        JP NC,REFRESH
         XOR A
         RET
 PUBLISH:

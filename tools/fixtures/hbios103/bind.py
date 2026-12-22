@@ -47,16 +47,24 @@ XPOS:   LD A,(UB_RREM)
     src = splice(src,'UB_DIRPOS:', 'UB_POSITION:', 'UB_DIRPOS: LD HL,(UBS_CREC)')
     src = src.replace('        PUSH    HL\n        LD      HL,(UB_DPBC+13)','XTRACK: PUSH    HL\n        LD      HL,(UB_DPBC+13)')
     src = src.replace('ADD     HL,DE\n        LD      A,(UB_DPBC+2)\n\nUB_RMSH','ADD     HL,DE\n        CALL XBIG\n        JP Z,XPOS\n        LD      A,(UB_DPBC+2)\n\nUB_RMSH')
+    # Context changes can reuse a complete vector. Erasing extents
+    # always requires a fresh ownership scan, even on the same drive.
+    login = '        CALL    UB_ALLOGIN'
+    for caller, helper in [('        PUSH    BC', 'XLOGIN'),
+                           ('        JP      NZ,UB_BAD', 'XFORCE')]:
+        site = caller + '\n' + login
+        if src.count(site) != 1:
+            raise ValueError('missing allocation rebuild call for ' + helper)
+        src = src.replace(site, caller + '\n        CALL XBASE+' + helper + '-PINWRAP')
     src = splice(src,'        LD      (UB_ALVP),DE','        LD      HL,UB_DPBC+9','''        LD (UB_ALVP),DE
         CALL XBIG
         JR NZ,XSMALL
         LD DE,(UB_DPBC+9)
-        LD B,15
-        CALL XAL
+        CALL XBASE+XREUSE-PINWRAP
+        RET Z
+        NOP                 ; preserve the fixed COM_ERR address
         JR XSCAN
-XSMALL: EX DE,HL
-        XOR A
-        LD B,A
+XSMALL: JP XBASE+XSHORT-PINWRAP
 UB_ALCLR: LD (HL),A
         INC HL
         DJNZ UB_ALCLR''')
@@ -81,11 +89,34 @@ def bind(name, src):
     from pathlib import Path
     if name == 'bdos' and (Path(__file__).resolve().parents[1]/'usb-profile').exists():
         src = wide_bdos(src)
+        if (Path(__file__).resolve().parents[1]/'linear-profile').exists():
+            # Leave Function 28 and selective resets on the soft vector.
+            src = splice(src,'UB_ROVEC:', 'UB_GETDPB:', """UB_ROVEC:
+        CALL XBASE+XFLAGS-PINWRAP
+        JP UB_RETHL""")
+            src = splice(src,'UB_CHECKRO:', '        CALL    UB_TESTBIT', """UB_CHECKRO:
+        CALL XBASE+XFLAGP-PINWRAP""")
+            src = src.replace('PINLAST:', """XFLAGP: CALL XBASE+XFLAGS-PINWRAP
+        LD (0FF92H),HL
+        LD HL,0FF92H
+        RET
+XFLAGS: PUSH DE
+        LD DE,(0FF90H)
+        LD HL,(UB_RDONLY)
+        LD A,H
+        OR D
+        LD H,A
+        LD A,L
+        OR E
+        LD L,A
+        POP DE
+        RET
+PINLAST:""")
     read = 'CALL 0FDF5H'
     if name in ("bdos","recovery-boot","system","recovery"):
         src=src.replace("        LD A,0AAH\n        OUT (160),A\n        LD A,080H\n        OUT (160),A","        DI")
     if name == 'console':
-        src = src.replace('cpmsim commands', 'HBIOS study').replace('A0:EXIT halts cpmsim.', 'A: boot. BASIC.')
+        src = src.replace('cpmsim commands', 'cpmsim linear' if (Path(__file__).resolve().parents[1]/'linear-profile').exists() else 'HBIOS study').replace('A0:EXIT halts cpmsim.', 'A: boot. BASIC.')
     if name == 'gates':
         src = src.replace('ALVIEW: DS 128', 'ALVIEW: DS 256')
         src = src.replace('IN A,(MMU)', read).replace('OUT (MMU),A', '''PUSH AF
@@ -314,33 +345,51 @@ def utilities(builder, root, formats):
     alias_config(b)
     menu = b/'config-show.mac'
     cli = b/'config-alias.inc'
-    if (root/'usb-profile').exists():
+    usb = (root/'usb-profile').exists()
+    if usb:
+        from build_banked_floppies import volume_workbench
+        size = volume_workbench(root, change)
+        change(menu,'FDSIZE EQU 21376',f'FDSIZE EQU {size}')
         import build_rcp_transients as rcp
         code, syms = builder.assemble('usb-dir', rcp.ORIGIN, rcp.dir_source(banked=True))
         (root/'dir.com').write_bytes(rcp.transient(code,syms['BC_DIR'],syms['UV_CHECK'],syms['UV_TDIR']))
-        from build_banked_floppies import FORMATS, LINEAR_IMAGES, assignment_ui
-        from fdf_format import select_fdf
-        # The Standard menu and workbench remain in place. C and D
-        # select live devices and the same IDs as the resident catalogue.
+        from build_banked_floppies import assignment_ui
+        # Both volume profiles share one physical-device editor.
         change(menu,'SHOW:   CALL IDENTIFY','SHOW:   JP VSHOW')
         change(menu,'CONFIG /SAVE C=3 D=2 P=-  or  C=MMI008@3 D=MMF055@2',
-               'CONFIG /BIND E 3 MMF046 or CONFIG /BIND B 1 HD512')
+               'CONFIG /BIND E 3 MMF046 or CONFIG /SAVE')
         change(menu,'CONFIG /LOGICAL=B /PHYSICAL=1 /FORMAT=MMF045 or CONFIG /FORMATS',
                'CONFIG /DEVICES or CONFIG /FORMATS or CONFIG /SWAP A B')
         change(menu,'/LOGICAL=A /PHYSICAL=1 /FORMAT=MMF045   Bind now (A-P, 0-15).',
                '/BIND E 3 MMF046   or /DEVICES or /SET E OFF')
-        change(menu,'Save a drive map for next cold boot.', 'Drive maps are runtime only.')
+        change(menu,'/SAVE assignments', '/SAVE            ')
+        # Replace the cpmsim slot editor, retaining the startup DIRTY branch.
+        menu.write_text(splice(menu.read_text(), '        LD HL,SMSG', 'MAPLIST: JP MAPSAVE',
+                               """        LD HL,SMSG
+        CALL PUTS
+        CALL CONFIRM
+        JP VSAVE""").replace('MAPLIST: JP MAPSAVE', ''))
+        change(menu, '        LD DE,STOK', '        XOR A\n        LD (DIRTY),A\n        LD DE,STOK')
         change(menu,'Enter * for current map or slots C=14 O=2. Empty cancels.',
-               'Drive changes are runtime only. Press ENTER to return.')
+               'Save devices and drive assignments. Images start empty.')
         cli.write_text((b/'romwbw/volume-config.inc').read_text().replace(
             '; @device-list@', (root/'src/utilities/disk/device-list.inc').read_text()).replace(
+            '; @device-editor@', (b/'volume-editor.inc').read_text()).replace(
             '; @assignment-ui@', assignment_ui(b,usb=True)))
-        formats_ui = ['IBM3740 250K'] + [
-            f'{name} {select_fdf(root/"metadata/DISK.FDF",name).image_bytes//1024:3d}K'
-            for name in FORMATS] + list(LINEAR_IMAGES)
-        (b/'alias-ids.inc').write_text(''.join(
-            "        DB '" + '   '.join(formats_ui[i:i+3]) + "',13,10\n"
-            for i in range(0,len(formats_ui),3))+'        DB 0\n')
+        if (root/'linear-profile').exists():
+            cli.write_text(cli.read_text().replace('LD HL,VI+10','LD HL,VI+5').replace('USBHD','HOSTHD').replace('USB0','HOST')
+                           .replace('IDE0','BOOT').replace('slices 0-15','system disk')
+                           .replace('[N] BOOT slice  ',''))
+        change(menu, "        CP 'D'\n        JP Z,LOGMENU", "")
+        change(menu, "[ C ] Physical media devices", "[ C ] Disk drive configuration")
+        change(menu, "        DB '[ D ] Disk formats',13,10", "")
+        change(menu, "A-D, F", "A-C, F")
+        menu.write_text(splice(menu.read_text(), 'LOGMENU:', 'EDITDRIVE:',
+                               'LOGMENU: JP PHYSMENU'))
+        change(menu, '        JP Z,CFBACK\n        CP 13\n        JR Z,VDEND',
+               '        JP Z,EDCANCEL\n        CP 13\n        JR Z,VDEND')
+        if (root/'linear-profile').exists():
+            change(cli, "        CP 'N'\n        JP NZ,LDEDIT", "        JP LDEDIT")
     else:
         (b/'alias-ids.inc').write_text("        DB 'Native RomWBW slices support HD512 only.',13,10,'$'\n")
         change(cli,'; @assignment-ui@',(b/'romwbw/assign-fixed.inc').read_text())
@@ -372,9 +421,10 @@ STOREID:''')
         change(menu, 'List available floppy format IDs.', 'List native formats.')
         change(menu, 'Save a drive map for next cold boot.', 'Unavailable under HBIOS.')
     change(b/'config-save.inc', '        JP MEDIA', '        JP SHOW')
-    # Saving is disabled in the HBIOS backend. Do not issue requests for
-    # cpmsim slot exchanges or let /SAVE be mistaken for a slice operation.
-    change(b/'config-save.inc', 'MAPSAVE: LD (TAILPTR),HL', 'MAPSAVE: JP UNSUPPORTED\n        LD (TAILPTR),HL')
+    # Never interpret a cpmsim selector list as a RomWBW drive map.
+    target = 'VSAVETAIL' if usb else 'UNSUPPORTED'
+    change(b/'config-save.inc', 'MAPSAVE: LD (TAILPTR),HL',
+           f'MAPSAVE: JP {target}\n        LD (TAILPTR),HL')
     inc = {key: directives(formats[0].binding(0)[1:]) for key in
            ('profile-binding.inc', 'mmi-binding.inc', 'mmf-binding.inc')}
     (root/'config.com').write_bytes(builder.assemble('config-show', 256, includes=inc)[0])
@@ -388,5 +438,69 @@ STOREID:''')
         JP NZ,BAD
         LD HL,ONE+2''')
     change(b/'dup.mac', 'Check drive, format, A/B protection and source.', 'DUP needs a writable floppy image.')
+    if usb:
+        from banked_cli import SCREENS_BANKED
+        title, usage, rows = SCREENS_BANKED['DUP']
+        option = ('/CREATE d: path','Create USB0:/FOLDER/NAME.DSK without mounting.')
+        SCREENS_BANKED['DUP'] = title, usage, [rows[0], option, rows[1], rows[2],
+            ('/FORMAT d:', 'Erase the mounted image directory. Y confirms.'),
+            ('/FULL', 'Append to /CREATE or /FORMAT to fill all data.')]
     text = frontend(root, 'DUP', dup())
-    (root/'dup.com').write_bytes(builder.assemble('hbdup', 256, source=text)[0])
+    if usb:
+        # Append an independently assembled transient section after DUP.
+        # The Standard parser still handles every other command.
+        text = text.replace('        CALL DCPARSE', """        LD A,(80H)
+        CP 4
+        JR C,OLDPARSE
+        LD HL,(082H)
+        LD DE,0432FH
+        OR A
+        SBC HL,DE
+        JR NZ,OLDPARSE
+        LD A,(084H)
+        CP 'R'
+        JR NZ,OLDPARSE
+        LD A,255
+        JP NEWIMAGE
+OLDPARSE: CALL DCPARSE""")
+        text = text.replace('DCEND:\n        CALL DCSKIP', """DCEND:  CALL DCSKIP
+        JR C,DCFINISH
+        LD A,(DCMODE)
+        CP 1
+        JP NZ,DCFAIL
+        LD A,C
+        CP 5
+        JP NZ,DCFAIL
+        LD DE,DFOPT
+        LD B,5
+DFMATCH:LD A,(DE)
+        CP (HL)
+        JP NZ,DCFAIL
+        INC DE
+        INC HL
+        DJNZ DFMATCH
+        LD A,1
+        LD (DFULL),A
+        SCF
+DCFINISH:""")
+        text = text.replace('BEGIN:  XOR A', """BEGIN:  LD A,(MODE)
+        CP 2
+        JR NZ,DOTHER
+        LD A,(DFULL)
+        LD C,A
+        LD A,(DST)
+        CALL NEWIMAGE
+        JP RESULT
+DFOPT:  DB '/FULL'
+DFULL:  DB 0
+DOTHER: XOR A""")
+        text = text[:text.rindex('        END')] + 'NEWIMAGE: END\n'
+    program = builder.assemble('hbdup', 256, source=text)[0]
+    if usb:
+        origin = 256 + len(program)
+        source = (root/'tools/fat-create.mac').read_text()
+        program += builder.assemble('hbcreate',origin,
+            source=f'USB EQU 1\n        ASEG\n        ORG {origin}\n'+source)[0]
+        if len(program) + 256 >= 0x3800:
+            raise ValueError('DUP overlaps transient stack')
+    (root/'dup.com').write_bytes(program)

@@ -1,0 +1,881 @@
+; DUP /CREATE E: USB0:/SIGM/NEW.DSK [/FULL]
+; DUP /FORMAT E: [/FULL]
+; Standalone code section in the USB DUP.COM. All workspace is transient.
+; @profile@
+CHECK   EQU 0A000H
+DIRCOPY EQU 0A200H
+        CP 255
+        JP NZ,EXISTING
+        LD HL,081H
+        LD A,(080H)
+        LD E,A
+        LD D,0
+        ADD HL,DE
+        LD (HL),0
+        LD HL,082H
+        LD DE,OPNAME
+        LD B,8
+        CALL MATCH
+        JP NZ,USAGE
+        LD A,(HL)
+        SUB 'A'
+        CP 16
+        JP NC,USAGE
+        LD (DRIVE),A
+        INC HL
+        LD DE,TAIL
+        LD B,8
+        CALL MATCH
+        JP NZ,USAGE
+        LD (PATH),HL
+        ; Operation 3 describes a virtual link even with no media.
+        LD A,(DRIVE)
+        LD D,A
+        LD E,3
+        LD BC,049B5H
+        CALL 5
+        OR A
+        LD DE,NOTVIRT
+        JP NZ,SAY
+        LD HL,(094E0H)
+        LD A,(0948FH)
+        OR A
+        JR NZ,HAVECOUNT
+        LD A,(0948CH)
+        LD L,A
+        LD H,0
+HAVECOUNT: LD (NEED),HL
+; @volume@
+        LD HL,(BUF+48)
+        DEC HL
+        LD A,H
+        OR L
+        JP NZ,FAIL
+        LD HL,(BUF+50)
+        LD DE,6
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+; Resolve short names. The final component must have the .DSK suffix.
+COMP:   LD HL,NAME
+        LD B,11
+PAD:    LD (HL),' '
+        INC HL
+        DJNZ PAD
+        LD HL,(PATH)
+        LD DE,NAME
+        LD B,8
+CHARS:  LD A,(HL)
+        CP '/'
+        JR Z,DOWN
+        CP '.'
+        JR Z,FINAL
+        LD A,B
+        OR A
+        JP Z,USAGE
+        LD A,(HL)
+        CP '_'
+        JR Z,LEGAL
+        CP '-'
+        JR Z,LEGAL
+        CP '0'
+        JP C,USAGE
+        CP '9'+1
+        JR C,LEGAL
+        CP 'A'
+        JP C,USAGE
+        CP 'Z'+1
+        JP NC,USAGE
+LEGAL:  LD (DE),A
+        INC DE
+        INC HL
+        DEC B
+        JR CHARS
+DOWN:   LD A,B
+        CP 8
+        JP Z,USAGE
+        INC HL
+        LD (PATH),HL
+        JR SCAN
+FINAL:  LD A,B
+        CP 8
+        JP Z,USAGE
+        LD DE,SUFFIX
+        LD B,4
+        CALL MATCH
+        JP NZ,USAGE
+        LD A,(HL)
+        OR A
+        JR Z,DEFAULT
+        LD DE,OPTION
+        LD B,7
+        CALL MATCH
+        JP NZ,USAGE
+        LD A,1
+        LD (FILLALL),A
+DEFAULT:
+        LD HL,EXT
+        LD DE,NAME+8
+        LD BC,3
+        LDIR
+        LD A,1
+        LD (LAST),A
+SCAN:   LD A,16
+        LD (BUDGET),A
+DIRCL:  CALL ADDRESS
+        PUSH HL
+        PUSH DE
+        ; A directory cluster must be allocated before searching it.
+        CALL NEXT
+        CALL ISEOF
+        JR NC,ALLOCATED
+        LD HL,(LINK+2)
+        LD A,H
+        OR L
+        JR NZ,ALLOCATED
+        LD HL,(LINK)
+        LD A,H
+        OR A
+        JR NZ,ALLOCATED
+        LD A,L
+        CP 2
+        JP C,FAIL
+ALLOCATED:
+        POP DE
+        POP HL
+        LD B,16
+SECTOR: PUSH BC
+        CALL READ
+        LD HL,BUF
+ROW:    LD A,(HL)
+        OR A
+        JR Z,ENDDIR
+        CP 0E5H
+        JR NZ,COMPARE
+        CALL REMEMBER
+        JR ADV
+COMPARE:PUSH HL
+        LD DE,NAME
+        LD B,11
+        CALL MATCH
+        POP HL
+        JR Z,FOUND
+ADV:    LD DE,32
+        ADD HL,DE
+        LD A,H
+        CP 094H
+        JR NZ,ROW
+        LD HL,(LBA)
+        LD DE,(LBA+2)
+        INC HL
+        POP BC
+        DJNZ SECTOR
+        CALL ISEOF
+        JP NC,DIRDONE
+        LD HL,BUDGET
+        DEC (HL)
+        JP Z,FAIL
+        CALL SETNEXT
+        JP DIRCL
+FOUND:  POP BC
+        LD A,(LAST)
+        OR A
+        LD DE,EXISTS
+        JP NZ,SAY
+        PUSH HL
+        POP IX
+        LD A,(IX+11)
+        AND 019H
+        CP 16
+        JP NZ,FAIL
+        LD L,(IX+26)
+        LD H,(IX+27)
+        LD E,(IX+20)
+        LD D,(IX+21)
+        CALL SETCLUS
+        JP COMP
+ENDDIR: POP BC
+        CALL REMEMBER
+        ; If consuming the end marker, keep stale entries beyond it
+        ; invisible. At a sector boundary require a clean next slot.
+        LD HL,(SLOT)
+        LD A,H
+        OR A
+        JR Z,DIRDONE
+        LD DE,BUF+480
+        OR A
+        SBC HL,DE
+        JR NZ,DIRDONE
+        LD A,(DIRCOPY+480)
+        OR A
+        JR NZ,DIRDONE
+        LD A,(LBA)
+        AND 15
+        CP 15
+        JR Z,ATEND
+        LD HL,(LBA)
+        LD DE,(LBA+2)
+        INC HL
+        JR CHECKEND
+ATEND:  CALL ISEOF
+        JR NC,DIRDONE
+        CALL SETNEXT
+        CALL ADDRESS
+CHECKEND: CALL READ
+        LD A,(BUF)
+        OR A
+        JP NZ,FAIL
+        JR DIRDONE
+REMEMBER:
+        LD A,(LAST)
+        OR A
+        RET Z
+        LD A,(SLOT+1)
+        OR A
+        RET NZ
+        LD (SLOT),HL
+        PUSH HL
+        LD HL,LBA
+        LD DE,DIRLBA
+        LD BC,4
+        LDIR
+        LD HL,BUF
+        LD DE,DIRCOPY
+        LD BC,512
+        LDIR
+        POP HL
+        RET
+DIRDONE:LD A,(LAST)
+        OR A
+        LD DE,MISSING
+        JP Z,SAY
+        LD A,(SLOT+1)
+        OR A
+        LD DE,FULL
+        JP Z,SAY
+        CALL INFOS
+        LD DE,SCANNING
+        CALL PRINT
+        CALL SPACE
+        CALL REWIND
+        LD A,(FILLALL)
+        OR A
+        JR NZ,ALLNEW
+        LD DE,QUICKMSG
+        CALL PRINT
+        JP QUICK
+ALLNEW: CALL ADDRESS
+FILLRUN:PUSH HL
+        PUSH DE
+        LD DE,FORMATTING
+        CALL PRINT
+        LD HL,BUF
+        LD DE,BUF+1
+        LD BC,511
+        LD (HL),0E5H
+        LDIR
+        POP DE
+        POP HL
+BLANK:  LD B,16
+BLANKS: PUSH BC
+        LD (LBA),HL
+        LD (LBA+2),DE
+        CALL WRITE
+        LD HL,(LBA)
+        LD DE,(LBA+2)
+        INC HL
+        LD A,H
+        OR L
+        JR NZ,NOINC
+        INC DE
+NOINC:  POP BC
+        DJNZ BLANKS
+        PUSH HL
+        PUSH DE
+        LD HL,(REMAIN)
+        DEC HL
+        LD (REMAIN),HL
+        LD A,H
+        OR L
+        POP DE
+        POP HL
+        JR Z,FINISH
+        LD A,(REMAIN)
+        OR A
+        JR NZ,BLANK
+        PUSH HL
+        PUSH DE
+        LD E,'.'
+        LD C,2
+        CALL 5
+        POP DE
+        POP HL
+        JR BLANK
+; The publication step is last. No filename ever refers to a partially
+; formatted run. Do not poll the console during metadata updates.
+FINISH: LD A,(MOUNTED)
+        OR A
+        LD DE,FORMATTED
+        JP NZ,SAY
+COMMIT: LD A,1
+        LD (DIRTY),A
+        CALL REWIND
+        CALL ALLOC
+        CALL INFOS
+        LD HL,(DIRLBA)
+        LD DE,(DIRLBA+2)
+        CALL READ
+        LD DE,DIRCOPY
+        CALL SAME
+        LD HL,(SLOT)
+        PUSH HL
+        POP IX
+        LD A,(HL)
+        OR A
+        JR NZ,ENTRY
+        LD DE,32
+        ADD HL,DE
+        LD A,H
+        CP 094H
+        JR Z,RESTORE
+        LD (HL),0
+RESTORE:PUSH IX
+        POP HL
+ENTRY:  EX DE,HL
+        LD HL,NAME
+        LD BC,11
+        LDIR
+        LD B,21
+ZEROS:  XOR A
+        LD (DE),A
+        INC DE
+        DJNZ ZEROS
+        LD (IX+11),32
+        LD (IX+16),33
+        LD (IX+18),33
+        LD (IX+24),33
+        LD HL,(FIRST)
+        LD (IX+26),L
+        LD (IX+27),H
+        LD HL,(FIRST+2)
+        LD (IX+20),L
+        LD (IX+21),H
+        PUSH IX
+        POP DE
+        LD HL,28
+        ADD HL,DE
+        EX DE,HL
+        LD HL,09488H
+        LD BC,4
+        LDIR
+        CALL VERIFIED
+        LD DE,CREATED
+        JP SAY
+REWIND: LD HL,(NEED)
+        LD (REMAIN),HL
+        LD HL,(FIRST)
+        LD DE,(FIRST+2)
+        JP SETCLUS
+; Scan matching FAT sectors for a single free extent. Zero in NEED
+; denotes 65536 clusters, so compare only after incrementing RUN.
+SPACE:  LD HL,2
+        LD DE,0
+        CALL SETCLUS
+        LD HL,VBASE+32
+        LD (FATSEC),HL
+        CALL PAIR
+        LD HL,BUF+8
+TEST:   LD A,(HL)
+        INC HL
+        OR (HL)
+        INC HL
+        OR (HL)
+        INC HL
+        OR (HL)
+        INC HL
+        PUSH HL
+        JR NZ,USED
+        LD HL,(FREE)
+        INC HL
+        LD (FREE),HL
+        LD A,H
+        OR L
+        JR NZ,COUNTED
+        LD HL,FREE+2
+        INC (HL)
+COUNTED:LD A,(FIT)
+        OR A
+        JR NZ,STEP
+        LD HL,(RUN)
+        LD A,H
+        OR L
+        JR NZ,CONT
+        LD HL,CLUS
+        LD DE,FIRST
+        LD BC,4
+        LDIR
+        LD HL,0
+CONT:   INC HL
+        LD (RUN),HL
+        LD DE,(NEED)
+        OR A
+        SBC HL,DE
+        JR NZ,STEP
+        LD A,1
+        LD (FIT),A
+        JR STEP
+USED:   LD HL,0
+        LD (RUN),HL
+STEP:   CALL INCCL
+        LD A,D
+        OR E
+        JR Z,MORE
+        LD BC,02BB5H
+        OR A
+        SBC HL,BC
+        JR NC,ENOUGH
+MORE:   POP HL
+        LD A,H
+        CP 094H
+        JP NZ,TEST
+        LD HL,(FATSEC)
+        INC HL
+        LD (FATSEC),HL
+        CALL PAIR
+        LD HL,BUF
+        JP TEST
+; Recount instead of trusting FSInfo. Both copies must agree even
+; outside the candidate run. Keep a 32-bit count across cluster 65535.
+ENOUGH: POP HL
+        LD HL,(NEED)
+        LD DE,0
+        LD A,H
+        OR L
+        JR NZ,SUBNEED
+        INC DE
+SUBNEED:PUSH DE
+        EX DE,HL
+        LD HL,(FREE)
+        OR A
+        SBC HL,DE
+        LD (FREE),HL
+        POP DE
+        LD HL,(FREE+2)
+        SBC HL,DE
+        LD (FREE+2),HL
+        LD DE,NOSPACE
+        JP C,SAY
+        LD A,(FIT)
+        OR A
+        LD DE,SCATTER
+        JP Z,SAY
+        RET
+INCCL:  LD HL,(CLUS)
+        LD DE,(CLUS+2)
+        INC HL
+        LD A,H
+        OR L
+        JR NZ,STORE
+        INC DE
+STORE:  LD (CLUS),HL
+        LD (CLUS+2),DE
+        RET
+PAIR:   LD HL,(FATSEC)
+        LD DE,0
+        CALL READ
+        CALL SNAP
+        LD HL,(FATSEC)
+        LD DE,600
+        ADD HL,DE
+        LD DE,0
+        CALL READ
+        LD DE,CHECK
+        JP SAME
+ALLOC:  CALL NEXT
+        LD HL,(LBA)
+        LD (FATSEC),HL
+        CALL PAIR
+        LD A,(CLUS)
+        AND 127
+        LD L,A
+        LD H,0
+        ADD HL,HL
+        ADD HL,HL
+        LD DE,BUF
+        ADD HL,DE
+SETLINK:PUSH HL
+        CALL INCCL
+        LD BC,(REMAIN)
+        DEC BC
+        LD (REMAIN),BC
+        LD A,B
+        OR C
+        JR NZ,NEXTID
+        LD HL,0FFFFH
+        LD DE,00FFFH
+NEXTID: POP IX
+        LD A,(IX+0)
+        OR (IX+1)
+        OR (IX+2)
+        OR (IX+3)
+        JP NZ,FAIL
+        LD (IX+0),L
+        LD (IX+1),H
+        LD (IX+2),E
+        LD (IX+3),D
+        LD A,B
+        OR C
+        JR Z,FLUSH
+        PUSH IX
+        POP HL
+        LD DE,4
+        ADD HL,DE
+        LD A,H
+        CP 094H
+        JR NZ,SETLINK
+FLUSH:  CALL VERIFIED
+        LD HL,(FATSEC)
+        LD (LBA),HL
+        CALL VERIFIED
+        LD HL,(REMAIN)
+        LD A,H
+        OR L
+        JP NZ,ALLOC
+        RET
+; Check both FSInfo records up front, then publish the free count.
+INFOS:  LD HL,VBASE+7
+        CALL INFO
+        LD HL,VBASE+1
+INFO:   LD DE,0
+        CALL READ
+        LD HL,BUF
+        LD DE,SIG1
+        LD B,4
+        CALL MATCH
+        JP NZ,FAIL
+        LD HL,BUF+484
+        LD DE,SIG2
+        LD B,4
+        CALL MATCH
+        JP NZ,FAIL
+        LD HL,(BUF+510)
+        LD DE,0AA55H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD A,(DIRTY)
+        OR A
+        RET Z
+        LD HL,FREE
+        LD DE,BUF+488
+        LD BC,4
+        LDIR
+        EX DE,HL
+        LD B,4
+HINT:   LD (HL),255
+        INC HL
+        DJNZ HINT
+VERIFIED:
+        CALL SNAP
+        CALL WRITE
+        LD HL,(LBA)
+        LD DE,(LBA+2)
+        CALL READ
+        LD DE,CHECK
+SAME:   LD HL,BUF
+        LD BC,512
+EQUAL:  LD A,(DE)
+        CPI
+        JP NZ,FAIL
+        INC DE
+        JP PE,EQUAL
+        RET
+SNAP:   LD HL,BUF
+        LD DE,CHECK
+        LD BC,512
+        LDIR
+        RET
+WRITE:  LD DE,21
+        JP API
+; Called from the common FORMAT menu and CLI. Never accept a native
+; slice, an unmounted alias, an open device or the current drive.
+EXISTING:
+        LD (RETURN),SP
+        LD (DRIVE),A
+        LD A,C
+        LD (FILLALL),A
+        XOR A
+        LD (DIRTY),A
+        LD A,1
+        LD (MOUNTED),A
+        LD A,(DRIVE)
+        LD D,A
+        LD E,23
+        LD BC,049B5H
+        CALL 5
+        OR A
+        LD DE,OFFLINE
+        JP NZ,SAY
+        LD C,25
+        CALL 5
+        LD HL,(09900H)
+        CALL ISTAG
+        JP C,BUSY
+        LD C,29
+        CALL 5
+        LD A,(DRIVE)
+        CALL ISTAG
+        JP C,BUSY
+        LD A,(DRIVE)
+        ADD A,'A'
+        LD (LETTER),A
+        LD DE,WARN
+        CALL PRINT
+        LD HL,09405H
+PATHOUT:LD A,(HL)
+        OR A
+        JR Z,ASK
+        PUSH HL
+        LD E,A
+        LD C,2
+        CALL 5
+        POP HL
+        INC HL
+        JR PATHOUT
+ASK:    LD A,(FILLALL)
+        OR A
+        LD DE,QUICKQ
+        JR Z,CONFIRM
+        LD DE,FULLQ
+CONFIRM:CALL PRINT
+        LD C,1
+        CALL 5
+        AND 05FH
+        CP 'Y'
+        LD DE,CANCEL
+        JP NZ,SAY
+        LD DE,(09900H)
+        LD C,37
+        CALL 5
+        OR A
+        JR NZ,BUSY
+        LD A,(FILLALL)
+        OR A
+        JR Z,QUICK
+        LD A,(0948FH)
+        OR A
+        JR Z,FULLFD
+        LD HL,(094E0H)
+        LD (REMAIN),HL
+        LD HL,(MAP)
+        LD DE,(MAP+2)
+        JP FILLRUN
+ISTAG:  LD B,A
+        INC B
+TAG:    SRL H
+        RR L
+        DJNZ TAG
+        RET
+BUSY:   LD DE,LOCKED
+        JP SAY
+; Floppies need the actual cluster map. In the last USB sector of
+; a short image, preserve the bytes beyond the image's exact length.
+FULLFD: LD HL,0
+        LD (OFFSET),HL
+        LD HL,(09489H)
+        SRL H
+        RR L
+        LD A,(09489H)
+        AND 1
+        JR Z,TAIL128
+        INC HL
+        JR FDCOUNT
+TAIL128:LD A,(09488H)
+        OR A
+        JR Z,FDCOUNT
+        INC HL
+FDCOUNT:LD (SECTORS),HL
+        JR EACH
+; FDF row bytes 102..105 give the first physical sector and span.
+; Each floppy sector has a four-bit mask of directory records.
+QUICK:  LD HL,(094E6H)
+        LD (OFFSET),HL
+        LD HL,(094E8H)
+        LD A,H
+        OR L
+        JP Z,FAIL
+        LD (SECTORS),HL
+        LD HL,094EAH
+        LD (MASKPTR),HL
+EACH:   LD A,(0948FH)
+        OR A
+        LD A,15
+        JR NZ,MASKED
+        LD A,(FILLALL)
+        OR A
+        JR NZ,ALLFD
+        LD HL,(MASKPTR)
+        LD A,(HL)
+        INC HL
+        LD (MASKPTR),HL
+        JR MASKED
+ALLFD:  LD HL,(SECTORS)
+        DEC HL
+        LD A,H
+        OR L
+        LD A,15
+        JR NZ,MASKED
+        LD A,(09489H)
+        AND 1
+        LD B,A
+        LD A,(09488H)
+        RLCA
+        AND 1
+        SLA B
+        OR B
+        LD B,A
+        LD A,15
+        JR Z,MASKED
+        LD A,1
+MAKEBITS:ADD A,A
+        DJNZ MAKEBITS
+        DEC A
+MASKED: OR A
+        JR Z,SKIP
+        PUSH AF
+        CALL LOCATION
+        CALL READ
+        POP AF
+        LD C,A
+        LD HL,BUF
+        LD B,4
+QUARTER:SRL C
+        JR NC,UNTOUCHED
+        PUSH BC
+        LD B,128
+ERASE:  LD (HL),0E5H
+        INC HL
+        DJNZ ERASE
+        POP BC
+        JR ADVANCE
+UNTOUCHED:LD DE,128
+        ADD HL,DE
+ADVANCE:DJNZ QUARTER
+        CALL VERIFIED
+SKIP:   LD HL,(OFFSET)
+        INC HL
+        LD (OFFSET),HL
+        LD HL,(SECTORS)
+        DEC HL
+        LD (SECTORS),HL
+        LD A,H
+        OR L
+        JP NZ,EACH
+        JP FINISH
+LOCATION:
+        LD A,(MOUNTED)
+        OR A
+        JR NZ,ACTIVE
+        CALL ADDRESS
+        JR ADDOFF
+ACTIVE: LD A,(0948FH)
+        OR A
+        JR Z,MAPPED
+        LD HL,(MAP)
+        LD DE,(MAP+2)
+ADDOFF: LD BC,(OFFSET)
+        ADD HL,BC
+        RET NC
+        INC DE
+        RET
+MAPPED: LD HL,(OFFSET)
+        LD A,L
+        AND 15
+        LD B,0
+        LD C,A
+        SRL H
+        RR L
+        SRL H
+        RR L
+        LD A,L
+        AND 0FCH
+        LD L,A
+        LD DE,MAP
+        ADD HL,DE
+        LD E,(HL)
+        INC HL
+        LD D,(HL)
+        INC HL
+        PUSH DE
+        LD E,(HL)
+        INC HL
+        LD D,(HL)
+        POP HL
+        ADD HL,BC
+        RET
+FAIL:   LD A,(MOUNTED)
+        OR A
+        LD DE,FMTERR
+        JP NZ,SAY
+        LD A,(DIRTY)
+        OR A
+        LD DE,INVALID
+        JR Z,SAY
+        LD DE,DAMAGED
+        JR SAY
+USAGE:  LD DE,SYNTAX
+SAY:    CALL PRINT
+        LD A,(MOUNTED)
+        OR A
+        JP Z,0
+        LD SP,(RETURN)
+        RET
+PRINT:  LD C,9
+        JP 5
+MOUNTED:DB 0
+FILLALL:DB 0
+RETURN: DW 0
+OFFSET: DW 0
+SECTORS:DW 0
+MASKPTR:DW 0
+OPTION: DB ' /FULL',0
+WARN:   DB 'Format '
+LETTER: DB '?: ',36
+QUICKQ: DB 13,10,'Erase directory only? Old data remains. Type Y to confirm: $'
+FULLQ:  DB 13,10,'Erase entire image? Type Y to confirm: $'
+OFFLINE:DB 'DUP needs an active virtual image.',13,10,'$'
+LOCKED: DB 'Leave the drive and its aliases. Check write protection.',13,10,'$'
+CANCEL: DB 13,10,'Cancelled. Image unchanged.',13,10,'$'
+FORMATTED: DB 13,10,'Image formatted. Still mounted.',13,10,'$'
+FMTERR: DB 13,10,'Format failed. Check the image before use.',13,10,'$'
+QUICKMSG: DB 'Quick format. Unused space may contain old data.',13,10,'$'
+OPNAME: DB '/CREATE '
+TAIL:   DB ': USB0:/'
+SIG1:   DB 'RRaA'
+SIG2:   DB 'rrAa'
+PATH:   DW 0
+LAST:   DB 0
+SLOT:   DW 0
+DIRLBA: DW 0,0
+FATSEC: DW 0
+NEED:   DW 0
+FIT:    DB 0
+FREE:   DW 0,0
+RUN:    DW 0
+FIRST:  DW 0,0
+REMAIN: DW 0
+DIRTY:  DB 0
+SYNTAX: DB 'DUP /CREATE E: USB0:/SIGM/NEW.DSK [/FULL]',13,10,'$'
+NOTVIRT:DB 'Select a configured virtual drive.',13,10,'$'
+EXISTS: DB 'Name already exists. Nothing changed.',13,10,'$'
+MISSING:DB 'Folder not found.',13,10,'$'
+FULL:   DB 'No free directory slot.',13,10,'$'
+SCANNING: DB 'Checking USB0 free space...',13,10,'$'
+NOSPACE:DB 'Not enough free space. Nothing changed.',13,10,'$'
+SCATTER:DB 'Free space is fragmented. No contiguous run. Nothing changed.',13,10,'$'
+FORMATTING: DB 'Formatting blank image (one dot per 2 MiB)',13,10,'$'
+CREATED:DB 13,10,'Image created. Mounts unchanged.',13,10,'$'
+INVALID:DB 13,10,'Cannot create image. Check FAT32 volume and USB I/O.',13,10,'$'
+DAMAGED:DB 13,10,'Metadata write or check failed. Check FAT32 before reuse.',13,10,'$'
+; @fat@
+        END

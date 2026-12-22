@@ -1,0 +1,29 @@
+--- a/cpmsim/srcsim/simio.c
++++ b/cpmsim/srcsim/simio.c
+@@ -273,6 +273,18 @@
+ 
+ #include "mount.inc"
+ #include "linear.inc"
++/* Test builds only. Observe guest output records after BDOS calls.
++ * No access to mounted image descriptors or CP/M metadata. */
++static void observe_out(BYTE tag)
++{
++    static FILE *sink;
++    BYTE frame[129];
++    if (!sink) sink = fopen("records.bin", "wbx");
++    if (!sink) abort();
++    frame[0] = tag;
++    for (int i=0; i<128; ++i) frame[i+1] = dma_read(0x8000+i);
++    if (fwrite(frame,sizeof frame,1,sink)!=1 || (tag==255 && fflush(sink))) abort();
++}
+ 
+ /* REPLACEMENT TABLE FOR BETTERCP/M */
+ dskdef_t disks[16] = {
+@@ -467,6 +479,7 @@
+ 	[160] = hwctl_out,	/* virtual hardware control */
+ 	[162] = mount_command,
+ 	[163] = vd_command,
++	[164] = observe_out,
+ 	[161] = host_bdos_out	/* host file I/O hook */
+ };
+ 

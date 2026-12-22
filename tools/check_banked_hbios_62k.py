@@ -14,6 +14,7 @@ from tempfile import TemporaryDirectory
 from build_banked_floppies import stage, change
 from check_banked_calls import assemble, check
 from fdf_format import FDFFormat, select_fdf
+from build_fdf_catalog import volume_fdb
 from romwbw_media import DIRECTORY, DISKDEFS, SIZE, image
 from test_romwbw_system import Terminal
 
@@ -26,10 +27,12 @@ def digest(f):
     return sha256(f.read_bytes()).hexdigest()
 
 
-def link(work, kit, *, usb=False):
+def link(work, kit, *, usb=False, linear=False):
     # Keep the release generator, placement checks, boot CRCs and map IDs.
     tree = work/'tree'
     stage(tree)
+    if linear:
+        (tree/'linear-profile').touch()
     if usb:
         rom = tree/'src/banked/romwbw'
         change(rom.parent/'config-show.mac', '        LD DE,TRACK',
@@ -52,14 +55,60 @@ def link(work, kit, *, usb=False):
 DX_VECTOR:
         EX DE,HL''')
         change(tree/'src/utilities/dir-free.inc','        LD HL,DF_VALUE','DX_PRINT: LD HL,DF_VALUE')
+        # STAT also calls Function 27. Keep its existing bitmap path for
+        # smaller drives and use its 24-bit decimal printer for both.
+        stats = tree/'src/utilities/stat.mac'
+        st = stats.read_text().replace('        LD      HL,(FREEKB)\n        CALL    PWORD','        CALL    PRINTFREE')
+        st = st.replace('        LD      HL,(FREEKB)\n        LD      DE,MKREMAIN\n        CALL    PLINE',
+                        '        CALL    CRLF\n        CALL    PRINTFREE\n        LD      DE,MKREMAIN\n        CALL    PRINT')
+        st = st.replace('        LD      (ALV),HL','''        LD      A,H
+        OR      L
+        JR      NZ,SMALLVEC
+        EX      DE,HL
+        LD      A,(KSHIFT)
+        LD      C,A
+        LD      B,0
+        CALL    CAPSHIFT
+        LD      HL,(SIZEVAL)
+        LD      (FREEKB),HL
+        LD      A,(SIZEVAL+2)
+        LD      (FREEHI),A
+        RET
+PRINTFREE:
+        LD      HL,(FREEKB)
+        LD      (SIZEVAL),HL
+        LD      A,(FREEHI)
+        LD      (SIZEVAL+2),A
+        JP      P24
+FREEHI: DB      0
+SMALLVEC:
+        XOR     A
+        LD      (FREEHI),A
+        LD      (ALV),HL''')
+        check(st.count('CALL    PRINTFREE')==4,'STAT free space callers')
+        stats.write_text(st)
         # CP/M FCBs can be copied or abandoned. Retain device pins through
         # the lifetime of this transient, even if it explicitly closes an FCB.
         change(rom.parent/'files.mac', '        CALL UB_ENTRY\n; UB_ENTRY returns',
-               '        CALL 07B20H\n; UB_ENTRY returns')
+               '        CALL 07B22H\n; UB_ENTRY returns')
         # Assemble the relocated helper with the actual kernel symbols.
         # Only relative branches inside the helper, no private RAM in the TPA.
         change(rom.parent/'bdos.mac','FILEEND:',"""FILEEND:
-PINWRAP:CALL UB_ENTRY
+; This private helper is copied to 7B20h. Keep absolute references
+; to its local routines relative to that destination.
+XBASE   EQU 07B20H
+XOWNER  EQU XBASE+4
+XCURRENT EQU XBASE+5
+XPREV   EQU XBASE+6
+PINWRAP:JR XCLEAR
+        JR XPIN
+        DB 0FFH,0FFH,0FFH
+XCLEAR: LD A,0FFH
+        LD (XOWNER),A
+        LD (XCURRENT),A
+        LD (XPREV),A
+        RET
+XPIN:   CALL UB_ENTRY
         CP 4
         JR NC,NOPIN
         PUSH AF
@@ -84,11 +133,80 @@ PINUNIT:LD C,A
         POP HL
 PINEND: POP AF
 NOPIN:  RET
+; Erase rebuilds ownership. Tag a vector only after a full scan.
+XFORCE: CALL XBASE
+XLOGIN: CALL UB_ALLOGIN
+        RET NZ
+        CALL XBIG
+        LD HL,XOWNER
+        JR Z,XTAG
+        INC HL
+XTAG:   LD A,(UB_CTXDRV)
+        LD (HL),A
+XDONE:  XOR A
+        RET
+; Z returns directly from UB_ALLOGIN after refreshing the DPH/DPB.
+; A disk reset (13/37) clears the relevant login bit.
+XREUSE: LD A,(UB_CTXDRV)
+        LD C,A
+        LD A,(XOWNER)
+        CP C
+        JR NZ,XMISS
+        LD HL,UBS_LOGIN
+        CALL UB_TESTBIT
+        JR NZ,XDONE
+XMISS:  LD A,0FFH
+        LD (XOWNER),A
+        LD B,15
+        CALL XAL
+        LD A,1
+        OR A
+        RET
+; CKS=0 on this profile. Bank 0 5500h-55FFh is the unused
+; checksum page immediately after the sixteen 80-byte DPHs.
+; Keep Function 27 pointing at ALVIEW and exchange bytes, never
+; pointers. A miss evicts the older drive. B=0 means 256 bytes.
+XSHORT: LD A,(UB_CTXDRV)
+        LD C,A
+        LD A,(XCURRENT)
+        CP C
+        JR Z,XTEST
+        LD HL,(XCURRENT)
+        LD A,H
+        LD H,L
+        LD L,A
+        LD (XCURRENT),HL
+        LD HL,(UB_ALVP)
+        LD DE,05500H
+        LD B,0
+XSWAP:  LD A,(DE)
+        LD C,(HL)
+        LD (HL),A
+        LD A,C
+        LD (DE),A
+        INC HL
+        INC DE
+        DJNZ XSWAP
+        LD A,(UB_CTXDRV)
+        LD C,A
+        LD A,(XCURRENT)
+        CP C
+        JR NZ,XNEW
+XTEST:  LD HL,UBS_LOGIN
+        CALL UB_TESTBIT
+        JR NZ,XDONE
+XNEW:   LD A,0FFH
+        LD (XCURRENT),A
+        LD HL,(UB_ALVP)
+        XOR A
+        LD B,A
+        JP UB_ALCLR
 PINLAST:""")
         change(tree/'tools/build_banked.py', "        self.place('files',",
                "        (ROOT/'pin.bin').write_bytes(code[ub['PINWRAP']-0x4600:ub['PINLAST']-0x4600])\n"
                "        self.place('files',")
         change(rom.parent/'launch.mac','COMTRANSFER:',"""COMTRANSFER:
+        CALL 07B20H
         LD BC,0E00H
         PUSH IX
         PUSH IY
@@ -102,6 +220,17 @@ PINLAST:""")
            'Try BIG, STAT MEM /PAUSE or RSX LIST. A: boot.')
     tools = tree/'tools'
     shutil.copyfile(SRC/'bind.py', tools/'bind.py')
+    if usb:
+        # DUP and MOUNT share the layout, volume checks and FAT primitives.
+        mount = (SRC/'fat-mount.mac').read_text()
+        create = (SRC/'fat-create.mac').read_text()
+        for part in ('profile', 'volume', 'fat'):
+            tag = f'; @{part}@'
+            check(create.count(tag) == mount.count(tag) == 1, 'missing shared FAT section')
+            start = mount.index(tag) + len(tag)
+            end = mount.index(f'; @end-{part}@', start)
+            create = create.replace(tag, mount[start:end])
+        (tools/'fat-create.mac').write_text(create)
     base = tools/'build_banked.py'
     change(base, 'SAVED_IMAGE = 0x2c00', 'SAVED_IMAGE = 0x2e00')
     change(base, '        path.write_text(expand_layout(source)',
@@ -128,6 +257,11 @@ PINLAST:""")
         change(base, 'free = 0xfdf5 - stack - 32', 'free = 0xfdca - stack - 32')
         change(base, "+ row(stack+32, free, 'Free after startup')",
                "+ row(0xfdca, 43, 'Volume gateway and stack')")
+    if linear:
+        change(base, 'Memory map (HBIOS)', 'Memory map (cpmsim)')
+        change(base, 'HBIOS bank translation', 'cpmsim bank translation')
+        change(base, 'HBIOS proxy', 'cpmsim I/O and bank adapter')
+        stat.write_text(stat.read_text().split('; Called by STAT MEM only')[0]+'\nHBBANKS: RET\n')
     script = tools/'build_banked_floppies.py'
     # The floppy FDF stores cylinders in one byte. Zero marks LBA media.
     # Only the HBIOS mapper consumes this binding. Its track is 16 bits.
@@ -161,12 +295,16 @@ PINLAST:""")
     return report
 
 
-def catalogue():
+def catalogue(*, bootstrap=False, reference=None):
+    """Only two bootstrap rows ship. Other rows are host test or legacy recovery data."""
     from build_banked_floppies import FORMATS, LINEAR_IMAGES
-    ids = tuple(1+(n*6)%26+n//13 for n in range(26))
     profiles = [select_fdf(ROOT/'metadata/DISK.FDF','HD512'),
-                FDFFormat('IBM3740',26,3,7,0,242,63,192,0,16,2,26,0,77,0,ids)]
-    profiles.extend(select_fdf(ROOT/'metadata/DISK.FDF',name) for name in (*FORMATS,*LINEAR_IMAGES))
+                select_fdf(ROOT/'metadata/volume-bootstrap.fdf','IBM3740')]
+    if reference is not None:
+        profiles = [profiles[1] if reference == 'IBM3740' else
+                    select_fdf(ROOT/'metadata/DISK.FDF',reference)]
+    elif not bootstrap:
+        profiles.extend(select_fdf(ROOT/'metadata/DISK.FDF',name) for name in (*FORMATS,*LINEAR_IMAGES))
     out = bytearray()
     for f in profiles:
         row = bytearray(128)
@@ -188,16 +326,35 @@ def catalogue():
             # HD512 also has its own native path. A virtual hard drive
             # always uses the image path even for the same DPB.
             sectors = f.image_bytes//512
-            check(f.image_bytes%512==0 and f.cks==0 and f.spt in (64,128,16384)
+            # The mounted /FULL writer streams whole 8 KiB clusters.
+            check(f.image_bytes%8192==0 and f.cks==0 and f.spt in (64,128,16384)
                   and sectors<=1048576 and sectors*4%f.spt==0,'linear geometry')
             row[15] = 1
             struct.pack_into('<I',row,8,f.image_bytes)
             struct.pack_into('<HI',row,96,((sectors+15)//16)&65535,sectors)
             struct.pack_into('<H',binding,18,sectors*4//f.spt)
+        # Quick format touches exactly DRM+1 directory entries. Each mask
+        # describes four 128-byte quarters in a raw USB sector. Linear
+        # formats have sector-aligned directories and need no mask table.
+        start = f.reserved_records
+        count, odd = divmod(f.drm+1,4)
+        check(not odd and count and (start+count)*128 <= f.image_bytes, 'bad directory extent')
+        if f.cylinders:
+            perm = f.raw_record_map()
+            records = [(r//f.spt)*f.spt+perm[r%f.spt] for r in range(start,start+count)]
+            first, last = min(records)//4, max(records)//4
+            check(last-first < 22 and len(set(records)) == count, 'directory mask capacity')
+            for r in records:
+                row[106 + r//4 - first] |= 1 << (r%4)
+            span = last-first+1
+        else:
+            check(not (start%4 or count%4), 'unaligned linear directory')
+            first, span = start//4, count//4
+        struct.pack_into('<HH',row,102,first,span)
         row[16:80] = binding
         row[80:96] = (str(f.image_bytes//1024)+' KiB' if f.cylinders else f'{round(f.image_bytes/1048576)} MiB').encode().ljust(16)
         out += row
-    check(len(out)<8192,'volume catalogue full')
+    check(len(out)<4096,'volume catalogue overlaps large allocation vector')
     return out
 
 
@@ -230,7 +387,7 @@ CFIN:   LD A,(CNEW)
     return source[:source.index('        LD A,(FORMAT)',source.index('READY:'))]+init
 
 
-def build_disk(work, kit, *, usb=False):
+def build_disk(work, kit, *, usb=False, linear=False, extra=None):
     def asm(name, origin):
         path = ROOT/'src/banked/romwbw'/(name+'.mac')
         source = path.read_text()
@@ -239,12 +396,22 @@ def build_disk(work, kit, *, usb=False):
         LD DE,02000H
         LD BC,04000H
         LDIR
+        LD HL,(BASE)
+        LD DE,(BASE+2)
+        LD A,(UNIT)
+        LD C,A
         LD A,(USERID)
         CALL 02000H
         LD A,(UNIT)
         LD (0900FH)''')
         if name == 'io' and usb:
             source = usb_io(source)
+        if name == 'volumes':
+            source = source.replace('; @drive-store@',path.with_name('drive-store.inc').read_text())
+            source = source.replace('; @volume-cache@',path.with_name('volume-cache.inc').read_text())
+        if linear:
+            from build_banked_linear import adapter
+            source = adapter(name, source)
         data, labels = assemble(work, shutil.which('z80asm'), name, source, origin)
         if name == 'boot':
             check(labels['BANKSET']-labels['BANKGET'] == 6 and
@@ -283,10 +450,12 @@ def build_disk(work, kit, *, usb=False):
     check(len(big) == 63488, 'maximum COM size')
     (work/'over.com').write_bytes(big+bytes(128))
     # Compare two complete CP/M records, independent of host byte-count metadata.
-    (work/'banked.txt').write_bytes(
+    save_note = (b'CONFIG /SAVE retains drive settings.' if usb else
+                 b'Configuration saves are unavailable.')
+    (work/'banked.txt').write_bytes((
         b'BetterCP/M Banked 1.0.3 HBIOS study. BASIC console, A: boot.\r\n'
         b'Try BIG, RSX LIST, STAT MEM and OVER (deliberately too large).\r\n'
-        b'Use a disposable image. R opens recovery. Configuration saves are unavailable.\r\n'.ljust(256, b'\x1a'))
+        b'Use a disposable image. R opens recovery. ' + save_note + b'\r\n').ljust(256, b'\x1a'))
     # Keep the existing MOUNT parser and read-only BDOS query.
     mount = (ROOT/'src/banked/mount-list.mac').read_text()
     mount = mount.replace('        LD A,(80H)', '        JP PARSE', 1)
@@ -316,20 +485,29 @@ REQ:    DS 80,0
     mount = mount[:mount.rindex('        END')] + (SRC/'mount.inc').read_text()
     if usb:
         mount = 'USB EQU 1\n'+(SRC/'fat-mount.mac').read_text()
+    if linear:
+        cp = ROOT/'src/banked/cpmsim'
+        mount = (cp/'linear-mount.mac').read_text()
     (work/'mount.com').write_bytes(assemble(work, shutil.which('z80asm'), 'mount', mount, 256)[0])
     files = work/'files'
     files.mkdir()
     cpm('cpmcp', 'a', 'a.dsk', '0:*', files)
     # EXIT halts cpmsim. Keep the other distribution files.
-    (files/'exit.com').unlink()
+    if not linear:
+        (files/'exit.com').unlink()
     from build_fdf_catalog import catalogue_payload
-    (files/'disk.fdb').write_bytes(catalogue_payload())
+    (files/'disk.fdb').write_bytes(volume_fdb() if usb else catalogue_payload())
     for name in ('tree/config.com', 'tree/dup.com', 'tree/stat.com', 'tree/info.com', 'mount.com', 'banked.txt', 'big.com', 'over.com'):
         shutil.copy(work/name, files)
     if usb:
         shutil.copyfile(work/'tree/dir.com',files/'dir.com')
+        for name in ('FDB.COM','FDBVIEW.OVL'):
+            shutil.copyfile(work/'tree/volume-tools'/name,files/name.lower())
+    if linear:
+        (files/'dup.com').unlink()
+        (files/'banked.txt').write_bytes(b'Banked cpmsim linear image profile. See CONFIG /SHOW.\r\n')
     payload = [(f.name, f.read_bytes()) for f in sorted(files.iterdir())]
-    raw = bytearray(image(bytes(20480), boot, payload))
+    raw = bytearray(image(bytes(20480), boot, payload + (extra or [])))
     check(len(core) <= DIRECTORY-32768, 'reserved track overflow')
     raw[4096:5120] = io.ljust(1024, b'\0')
     raw[5120:5248] = core[:128]
@@ -338,11 +516,18 @@ REQ:    DS 80,0
         check(0<len(helper)<=224, 'pin helper exceeds private I/O buffer')
         raw[4096+0x320:4096+0x320+len(helper)] = helper
         service = asm('volumes',0x2000)
-        check(len(service)<=4096,'volume service overlaps catalogue')
+        check(len(service)<=8192,'volume cache code overlaps bitmap')
+        check(not any(service[4096:6400]), 'volume service overlaps runtime cache')
         raw[5632:5632+len(service)] = service
-        table = catalogue()
+        table = catalogue(bootstrap=True)
         raw[9728:9728+len(table)] = table
     raw[32768:32768+len(core)] = core
+    if linear:
+        for name,offset,limit in [('linear-boot',0,128),('linear-gate',512,512)]:
+            part = assemble(work, shutil.which('z80asm'), name,
+                            (cp/(name+'.mac')).read_text(),0 if not offset else 0xfe00)[0]
+            check(len(part)<=limit,'cpmsim boot overflow')
+            raw[offset:offset+len(part)] = part
     return bytes(raw)
 
 
