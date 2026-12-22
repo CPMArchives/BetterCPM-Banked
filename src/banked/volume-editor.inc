@@ -365,13 +365,13 @@ EDACT:  LD HL,EDACTIONS
         CALL EDLOAD
         LD A,(VI)
         OR A
-        JP Z,EDBAD
+        JP Z,EDOFF
         XOR A
         LD (LDTOTAL),A
         CALL DBFILTER
         LD A,(LDTOTAL)
         OR A
-        JP Z,EDBAD
+        JP Z,EDNOFMT
         XOR A
         JP LDPAGE
 EDSELECT:
@@ -580,13 +580,13 @@ EDAPPLY:LD A,(EDUNIT)
         JR NZ,EDLIMIT
         LD A,(NSEEN)
         OR A
-        JP NZ,EDBAD
+        JP NZ,EDOFF
         JR EDALL
 EDLIMIT:CP 2
         JR NZ,EDALL
         LD A,(NSEEN)
         CP 2
-        JP NC,EDBAD
+        JP NC,EDONE
 EDALL:  XOR A
 EDPRE:  LD (VDRV),A
         CALL DRAFTP
@@ -692,8 +692,8 @@ EDVALID:LD A,(PROFILE)
         SUB 5
         CP (HL)
         RET NZ
-        OR A
-        RET NZ
+        CP 1                    ; matching hard disk, return Z immediately
+        RET Z                   ; only floppies need the geometry checks
         DEC HL
         LD A,(PROFILE+4)
         CP (HL)
@@ -706,12 +706,24 @@ EDVALID:LD A,(PROFILE)
 EDNAT:  LD DE,(BOOTROW)
         LD B,80
         JP SAME
-EDBAD:  LD HL,EDBADMSG
+EDOFF:  LD HL,EDOFFMSG
+        JR EDERROR
+EDONE:  LD HL,EDONEMSG
+        JR EDERROR
+EDNOFMT:LD HL,EDNOMSG
+        JR EDERROR
+EDBAD:  CALL LETTEROUT
+        LD HL,EDBADMSG
+EDERROR:CALL PUTS
+        LD HL,EDRETRY
         CALL PUTS
         CALL KEY
         JP LDEDIT
-EDBADMSG: DB 'Check drive formats. Native slices allow one drive, disabled devices none.'
-        DB 13,10,'Press ENTER to edit.',0
+EDBADMSG:DB ': Select a compatible format with [+] or remove this drive with [-].',0
+EDOFFMSG:DB 'Device disabled. Choose a device type with [A] or remove drives with [-].',0
+EDONEMSG:DB 'A native slice permits one drive. Remove extra drives with [-].',0
+EDNOMSG:DB 'No compatible formats in DISK.FDB. Check the device settings.',0
+EDRETRY:DB 13,10,'Press ENTER to edit.',0
 OVTITLE:DB 'Disk drive configuration',13,10
         DB 'Dev  Drives  Host  Device description       Disk formats',13,10,0
 MORE:   DB 'ENTER continues, ^C returns',0
