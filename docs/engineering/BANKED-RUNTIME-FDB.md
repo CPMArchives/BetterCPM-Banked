@@ -2,9 +2,32 @@
 
 22 December 2026 · cpmsim linear and RomWBW USB engineering profiles
 
-Open CONFIG C to define a device. Open D to choose the letter, device
-and compatible format. X opens the FDB workbench. The same catalogue
-supplies the picker, CONFIG /FORMATS, /BIND and /SET. CONFIG /SHOW
+Open **CONFIG → C → Disk drive configuration**. Each device stays
+visible even with no letters. Each drive letter has its own row, aligned
+with its disk format. Devices shared by multiple letters show their
+number, host and capabilities once per page. Native slices and saved
+layouts without an exact catalogue match display the format ID.
+ENTER continues a long list. Enter a device number, X for FDB.COM or a
+blank line to return. Ctrl-C returns one level.
+
+* **A** selects a device type. On virtual floppies, **1** selects sides,
+  **2** density and **3** tracks. These limits control the format picker.
+  On RomWBW native slices, **1** selects the slice number.
+* **+** prompts for a letter and immediately opens the compatible formats
+  from DISK.FDB. Choose an existing letter to change its format. Ctrl-C
+  in the picker leaves that letter untouched. Comma and period page
+  through long lists.
+* **−** removes only the chosen letter from the draft. Removing the last
+  letter leaves the hardware configured. CONFIG asks before transferring
+  a letter from another device at apply time.
+* **S** applies this device and its assignments to the session and returns
+  to the overview. Ctrl-C discards the draft. **X** asks before discarding
+  a draft to launch the workbench, which exits to CP/M.
+* A virtual device holds one image at a time. Its aliases allow different
+  formats for the same device. Mounting through E makes C offline if both
+  share a device. Native slices accept one HD512 assignment.
+
+The same catalogue supplies the picker, CONFIG /FORMATS, /BIND and /SET. CONFIG /SHOW
 reports the active definitions, including when the file is inaccessible.
 
 CONFIG reads DISK.FDB in user 0 on the boot device when first needed,
@@ -59,7 +82,9 @@ python3 -B tools/build_fdf_catalog.py --source /tmp/custom/DISK.FDF --output /tm
 ## Verification
 
 The runtime test takes fresh boot images and a mixed USB seed containing
-the Z80HD test image. It runs entirely on copies. The cpmsim comparison
+the Z80HD test image. It runs entirely on copies. The cpmsim menu check adds two aliases, declines a transfer, then confirms
+the replacement, checks column alignment and pages through 15 letters on
+one device. The cpmsim comparison
 checks each of the 87 guest-generated rows against the host FDF converter.
 On both systems it replaces only DISK.FDB, reorders the records, changes
 two IDs and the floppy sector permutation, checks class rejection, reads

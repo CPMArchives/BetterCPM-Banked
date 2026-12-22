@@ -1256,6 +1256,11 @@ CONFIG saves settings on the current system disk;
 
 ## Main menu and disk assignment
 
+The Banked cpmsim linear and RomWBW USB profiles combine the device
+and format menus under **C**. See the [device editor](BANKED-RUNTIME-FDB.md)
+for assignment, wrapping, validation and save behavior. The following
+two-menu description applies to the other profiles.
+
 A selects the startup command, B the cold-boot IOBYTE, F the command
 environment and S the platform's save menu. Ctrl-C exits at this level.
 

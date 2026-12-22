@@ -479,28 +479,20 @@ while holding different images. With no saved map, devices 3 and 4 are
 empty virtual drives on USB0, bound to D and E as IBM3740. The rest
 are native IDE0 slices, initially mapped one to one.
 
-* **C — Physical media devices** lists the devices and the letters
-  assigned to each. Enter a device number, then N for a native slice,
-  V for a virtual floppy, H for a virtual hard disk or U to disable it. For V, set the
-  maximum sides, density and tracks per side. A double-sided drive
-  accepts single-sided formats and DD accepts SD. Mechanical timing
-  settings have no effect on images and are omitted. Confirming a
-  device edit clears its old bindings. It leaves the media intact.
-  Press Enter after confirmation to refresh the device list and edit
-  another device. At the device-number prompt, press Enter on an empty
-  line or Ctrl-C to return to the main menu.
-* **D — Disk formats** lists all sixteen drive letters. Pick the letter
-  first. A selects a device by number. B shows compatible formats, with
-  comma and period for paging. Native slices accept HD512 only. Several
-  letters may share a virtual drive. C stages removal and S applies the
-  change to the running system. Ctrl-C discards the draft and returns to the
-  list. Use CONFIG /SHOW to see the active image and any offline aliases.
+* **C — Disk drive configuration** shows physical devices and their
+  assignments, one row per letter. Select a device number and use A to
+  choose the device type. Use + to assign a letter or change its format
+  and - to remove a letter. N selects a native IDE0 slice, V a virtual floppy, H a
+  virtual hard disk and U disables the device. Clear letters before
+  disabling. S applies the draft. Ctrl-C discards it. See the
+  [shared editor instructions](BANKED-RUNTIME-FDB.md) for details.
+  CONFIG /SHOW lists active images and offline aliases.
 * **S — Save configuration on disk** at the main menu saves the current
   devices and logical assignments together after confirmation. If startup
   settings are pending, save those first and select S again for drives.
   At the prompt, `CONFIG /SAVE` saves the live map without confirmation.
   This profile takes no assignment arguments on /SAVE.
-* **X** from the D list starts the FDB workbench. Quit to CP/M.
+* **X** from the device list or editor starts the FDB workbench. Quit to CP/M.
   The earlier fixed HBIOS profile offers inspection and X only.
 * **MOUNT** inserts an image into the device reached through the
   specified letter. Its size must match that letter's format.

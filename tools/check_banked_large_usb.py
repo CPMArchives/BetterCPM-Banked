@@ -264,12 +264,10 @@ def qualify(w, lab, source):
     writes += [('pin','Last record updated'), ('dir h:','523984K FREE')]
     ready = r'Your choice: \[ \]\x08\x08'
     menu = [('config', [
-        (ready,'C'), ('Physical device','05\r'), ('Unassign','H'),
-        ('Clear bindings','Y'), ('Push ENTER','\r'), ('05: +-- +USB0 +Virtual hard disk',''),
-        ('Physical device','\r'), (ready,'D'), ('Select drive','F'), ('Apply changes','A'),
-        ('Device number','05\r'), ('Apply changes','B'), ('Z80HDB','C'),
-        ('Apply changes','S'), ('Push ENTER','\r'), (r'\[F\]  05  USB0  Z80HD ',''),
-        (ready,'\x03'), (ready,'\x03')])]
+        (ready,'C'), ('Physical device','05\r'), (ready,'A'), ('Disable','H'),
+        (ready,'+'), ('Add which','F'), ('Z80HDB','C'), (ready,'S'),
+        ('05: +F +USB0 +Virtual hard disk +z80pack HD 4 MB',''),
+        ('Physical device','\x03'), (ready,'\x03')])]
     first = [step for step in setup if not step[0].startswith('config /set f ')]
     boot(w,lab,usb,menu+first+writes+end,timeout=300)
     # Inspect the host file independently of the guest transfer machinery.

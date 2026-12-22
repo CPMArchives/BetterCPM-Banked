@@ -354,7 +354,7 @@ def utilities(builder, root, formats):
         code, syms = builder.assemble('usb-dir', rcp.ORIGIN, rcp.dir_source(banked=True))
         (root/'dir.com').write_bytes(rcp.transient(code,syms['BC_DIR'],syms['UV_CHECK'],syms['UV_TDIR']))
         from build_banked_floppies import assignment_ui
-        # C and D select live devices and runtime FDB definitions.
+        # Both volume profiles share one physical-device editor.
         change(menu,'SHOW:   CALL IDENTIFY','SHOW:   JP VSHOW')
         change(menu,'CONFIG /SAVE C=3 D=2 P=-  or  C=MMI008@3 D=MMF055@2',
                'CONFIG /BIND E 3 MMF046 or CONFIG /SAVE')
@@ -374,12 +374,22 @@ def utilities(builder, root, formats):
                'Save devices and drive assignments. Images start empty.')
         cli.write_text((b/'romwbw/volume-config.inc').read_text().replace(
             '; @device-list@', (root/'src/utilities/disk/device-list.inc').read_text()).replace(
+            '; @device-editor@', (b/'volume-editor.inc').read_text()).replace(
             '; @assignment-ui@', assignment_ui(b,usb=True)))
         if (root/'linear-profile').exists():
             cli.write_text(cli.read_text().replace('LD HL,VI+10','LD HL,VI+5').replace('USBHD','HOSTHD').replace('USB0','HOST')
                            .replace('IDE0','BOOT').replace('slices 0-15','system disk')
                            .replace('[N] BOOT slice  ',''))
-        change(menu, 'LOGMENU:', 'LOGMENU: CALL DBLOAD')
+        change(menu, "        CP 'D'\n        JP Z,LOGMENU", "")
+        change(menu, "[ C ] Physical media devices", "[ C ] Disk drive configuration")
+        change(menu, "        DB '[ D ] Disk formats',13,10", "")
+        change(menu, "A-D, F", "A-C, F")
+        menu.write_text(splice(menu.read_text(), 'LOGMENU:', 'EDITDRIVE:',
+                               'LOGMENU: JP PHYSMENU'))
+        change(menu, '        JP Z,CFBACK\n        CP 13\n        JR Z,VDEND',
+               '        JP Z,EDCANCEL\n        CP 13\n        JR Z,VDEND')
+        if (root/'linear-profile').exists():
+            change(cli, "        CP 'N'\n        JP NZ,LDEDIT", "        JP LDEDIT")
     else:
         (b/'alias-ids.inc').write_text("        DB 'Native RomWBW slices support HD512 only.',13,10,'$'\n")
         change(cli,'; @assignment-ui@',(b/'romwbw/assign-fixed.inc').read_text())

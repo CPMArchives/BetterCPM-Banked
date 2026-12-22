@@ -30,6 +30,101 @@ def variant(original):
     return data
 
 
+def editor(sim, w):
+    """Exercise the unified editor on a fresh cpmsim linear boot disk."""
+    from test_romwbw_system import Terminal
+    term = Terminal(sim, w, command=[str(sim)])
+    prompt = r'ROOT\]> _ \rA0 \[ROOT\]> '
+
+    def send(pattern, keys=''):
+        term.expect(pattern, 10)
+        if keys:
+            os.write(term.master, keys.encode('ascii'))
+
+    def command(line, marker):
+        term.type_command(line)
+        send(marker)
+        send(prompt)
+
+    def stage_aliases():
+        send('Physical device', '02\r')
+        send(r'\[A\] Device type +Virtual floppy DSDD 80T')
+        send(r'\[1\] Sides +Double')
+        send('Apply changes', '+')
+        send('Add which', 'B')
+        send('Previous', '\x03')
+        send(r'Logical drives\r\n    C  IBM 3740 single density\r\n\r\n')
+        send('Apply changes', '+')
+        send('Add which', 'B')
+        for _ in range(2):
+            send('Previous', '.')
+        send('MMF046', 'J')
+        send('Apply changes', '+')
+        send('Add which', 'E')
+        for _ in range(6):
+            send('Previous', '.')
+        send('MMI008', 'F')
+        send('Apply changes', 'S')
+        send('Move drive B', 'Y')
+
+    try:
+        send(prompt)
+        term.type_command('config')
+        send('Your choice', 'C')
+        send('Physical device', '04\r')
+        send('E  IBM 3740 single density')
+        send('Apply changes', '3')
+        send('Tracks per side', '40\r')
+        send('E  ---SELECT FORMAT---')
+        send('Apply changes', 'S')
+        send('Check drive formats', '\r')
+        send('Apply changes', '3')
+        send('Tracks per side', '80\r')
+        send('E  IBM 3740 single density')
+        send('Apply changes', '\x03')
+        stage_aliases()
+        send('Move drive E', 'N')
+        send('Apply changes', '\x03')
+        send('01: +B +HOST +Virtual floppy DSDD 80T +IBM')
+        send('04: +E +HOST +Virtual floppy DSDD 80T +IBM')
+        stage_aliases()
+        send('Move drive E', 'Y')
+        send(r'02:  B       HOST  Virtual floppy DSDD 80T  Kaypro 2X, 4, & 10\r\n'
+             r' {5}C {38}IBM 3740 single density\r\n {5}E {38}MM 80T DS DATA')
+        send('Physical device', '02\r')
+        # Re-selecting an assigned letter changes its format in place.
+        send('Apply changes', '+')
+        send('Add which', 'C')
+        send('MMF001', 'A')
+        send(r'Logical drives\r\n    B  Kaypro 2X, 4, & 10\r\n    C  Access Matrix 40T SS\r\n    E  MM 80T DS DATA')
+        send('Apply changes', '-')
+        send('Remove which', 'C')
+        send(r'Logical drives\r\n    B  Kaypro 2X, 4, & 10\r\n    E  MM 80T DS DATA')
+        send('Apply changes', '\x03')
+        send('Physical device', '\r')
+        send('Your choice', '\x03')
+        send(prompt)
+        command('config /show', r'(?s)B: +MMF046.*C: +IBM3740.*E: +MMI008')
+        for drive in 'DFGHIJKLMNOP':
+            command('config /bind '+drive+' 2 ibm3740', 'Drive changed')
+        term.type_command('config')
+        send('Your choice', 'C')
+        send('ENTER continues', '\r')
+        send('15: +-- +HOST +Virtual hard disk +--')
+        send('Physical device', '02\r')
+        send('Logical drives')
+        send('Other assignments', '.')
+        send(r'P  IBM 3740')
+        send('Apply changes', '\x03')
+        send('ENTER continues', '\x03')
+        send('Your choice', '\x03')
+        send(prompt)
+        command('big', '62 KiB COM passed')
+        print('PASS aligned aliases, transfer cancellation, pagination and BIG')
+    finally:
+        term.close()
+
+
 def compare_rows(w, disk, run):
     """Compare every guest-admitted binding against independent FDF arithmetic."""
     run([('config /formats','IBM3740')])
@@ -106,6 +201,8 @@ if __name__=='__main__':
         shutil.copyfile(lab/'disks/drivea.dsk',disk)
         def run(actions):
             session(lab/'cpmsim',w,actions)
+        editor(lab/'cpmsim',w)
+        shutil.copyfile(lab/'disks/drivea.dsk',disk)
         compare_rows(w,disk,run)
         shutil.copyfile(lab/'disks/drivea.dsk',disk)
         exercise(disk,run,True)

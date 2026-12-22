@@ -224,10 +224,16 @@ def assignment_ui(b, usb=False):
         reader = reader[:reader.index('        LD A,1\n        LD (FDBFCB),A')] + '        JP FDBMISSING\n' + reader[reader.index('FDBOPEN:'):]
         reader = reader.replace('on current drive or A:.','on system disk.')
         pointer = (b/'assign-catalog.inc').read_text()
-        pointer = pointer[:pointer.index('LDPRINT:')] + pointer[pointer.index('LDETAIL:'):]
-        return '\n'.join([(disk/'assign.inc').read_text(), pointer,
-                          (b/'romwbw/assign.inc').read_text(), reader,
-                          (b/'volume-fdb.inc').read_text()])
+        picker = (disk/'assign.inc').read_text()
+        # Keep the shared catalogue navigation and render the selected row
+        # into the device draft instead of publishing an individual binding.
+        return '\n'.join([picker[picker.index('LDPAGE:'):picker.index('LDSELECT:')],
+                          'LDSELECT: JP EDSELECT',
+                          picker[picker.index('LDLEFT:'):picker.index('LSHOW:')],
+                          picker[picker.index('LDN:'):picker.index('LDTITLE:')],
+                          picker[picker.index('LDFTITLE:'):],
+                          pointer[pointer.index('LDPOINTER:'):pointer.index('LDPRINT:')],
+                          reader, (b/'volume-fdb.inc').read_text()])
     desc = {f.ident:f.description for f in parse(source.read_text())}
     names = FORMATS
     table = [f'LDPROFILES EQU {len(names)}', 'LDPTRS:']
