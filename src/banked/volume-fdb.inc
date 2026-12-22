@@ -193,9 +193,13 @@ DBTEST: PUSH AF
         CALL SAME
         JR Z,DBADD
         JR DBNO
-DBVIRT: LD DE,15
+DBVIRT: CP 3
+        JR NZ,DBIMG
+        LD A,2                  ; RAM256 is separate from disk images
+        JR DBCLASS
+DBIMG:  SUB 5                  ; floppy 0, hard disk 1
+DBCLASS:LD DE,15
         ADD HL,DE
-        SUB 5
         CP (HL)
         JR NZ,DBNO
         OR A
@@ -613,12 +617,23 @@ DBSECT: LD (VF+98),HL
         RR L
 DBTRACK:LD (VF+34),HL
         LD HL,(VF+96)
-        LD DE,64
+        LD A,H
+        OR A
+        JR NZ,DBMEGS
+        LD A,L
+        CP 128
+        JR NC,DBMEGS
+        ADD HL,HL
+        ADD HL,HL
+        ADD HL,HL
+        LD DE,DBKIB
+        JR DBCAPSET
+DBMEGS: LD DE,64
         ADD HL,DE
         LD B,7
         CALL DBSHR
 DBLSET: LD DE,DBMIB
-        CALL DBCAP
+DBCAPSET:CALL DBCAP
         LD A,(IX+58)
         CP 080H
         JP NZ,DBBAD
@@ -679,7 +694,13 @@ DBEXT:  ADD HL,HL
         CALL DBSHR
         LD (VF+104),HL
         LD (IY+15),1
-        OR A
+        LD HL,VF
+        LD DE,VRAMID
+        LD B,8
+        CALL SAME
+        JR NZ,DBREGULAR
+        LD (IY+15),2
+DBREGULAR:OR A
         RET
 DBSHR:  SRL H
         RR L

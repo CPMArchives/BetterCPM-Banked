@@ -41,10 +41,10 @@ def catalogue_payload(*, all_media=False) -> bytes:
 
 
 def volume_fdb():
-    """Keep published ordinals, add the historical IBM bootstrap floppy."""
+    """Append the IBM bootstrap floppy and RAM disk without changing published ordinals."""
     db = read_fdb(catalogue_payload(all_media=True))
-    ibm = parse((ROOT/'metadata/volume-bootstrap.fdf').read_text())
-    return serialize(tuple(d.format for d in db.descriptors) + ibm)
+    extra = parse((ROOT/'metadata/volume-bootstrap.fdf').read_text())
+    return serialize(tuple(d.format for d in db.descriptors) + extra)
 
 
 def build(output: Path = DEFAULT_OUTPUT, *, all_media=False, volumes=False, source=None) -> Path:

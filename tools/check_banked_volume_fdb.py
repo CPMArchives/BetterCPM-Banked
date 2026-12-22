@@ -161,11 +161,14 @@ def compare_rows(w, disk, run):
     output = (w/'console.log').read_bytes().rsplit(b'Disk format definitions',1)[1]
     entries = [d.format for d in read_fdb(volume_fdb()).descriptors
                if b'\n'+d.ident.encode()+b' ' in output]
-    check(len(entries)==87,'shipped format coverage changed')
+    check(len(entries)==88,'shipped format coverage changed')
     for i in range(0,len(entries),15):
         group=entries[i:i+15]
         actions=[]
         for j,f in enumerate(group):
+            if f.ident == 'RAM256':
+                actions.append((f'config /set {chr(98+j)} ram','Drive changed'))
+                continue
             kind='hosthd' if f.lba_sectors else 'host'
             actions.append((f'config /set {chr(98+j)} {kind} {f.ident}','Drive changed'))
         run(actions+[('config /save','Drive assignments saved')])

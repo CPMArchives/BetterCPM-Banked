@@ -82,13 +82,19 @@ CALLIO: LD A,B
         JR Z,DATA
         CP 014H
         JR NZ,ERROR
-DATA:   LD (MAIL+4),HL
+DATA:   LD A,C
+        OR A
+        JR Z,RAMDATA
+        LD A,B
+        LD (MAIL+4),HL
         OUT (163),A
         LD A,(MAIL+7)
         OR A
         RET
 SEEK:   RES 7,D
         LD A,C
+        OR A
+        JR Z,RAMSEEK
         CP 5
         LD A,255
         JR NZ,STORE
@@ -115,9 +121,98 @@ STATUS: IN A,(0)
 ERROR:  LD A,1
         OR A
         RET
+; Unit zero is the same 512-byte sector interface as RomWBW MD0.
+; Execute in common memory. Never touch the stack with a RAM bank mapped.
+RAMSEEK:LD A,D
+        OR E
+        JR NZ,ERROR
+        LD A,H
+        CP 2
+        JR NC,ERROR
+        ADD HL,HL
+        ADD HL,HL
+        LD A,H
+        ADD A,4
+        LD (RAMBANK),A
+        SRL L
+        LD A,L
+        LD (RAMPAGE),A
+        XOR A
+        RET
+RAMBANK:DB 0
+RAMPAGE:DB 0
+RAMDATA:LD A,(RAMBANK)
+        CP 4
+        JR C,ERROR
+        LD D,A
+        LD A,(RAMPAGE)
+        LD E,A
+        LD A,B
+        CP 013H
+        LD B,D
+        LD D,E
+        LD E,0
+        LD A,(0FFE0H)
+        LD C,A
+        JR NZ,RAMWRITE
+        EX DE,HL
+        LD A,B
+        LD B,C
+        LD C,A
+RAMWRITE:
+        ; HL source in bank C, DE destination in bank B. Preserve the
+        ; alternate registers while counting down one 512-byte sector.
+        EXX
+        PUSH BC
+        LD BC,512
+        EXX
+        EX AF,AF'
+        PUSH AF
+        EX AF,AF'
+RAMCOPY:LD A,C
+        OUT (21),A
+        LD A,(HL)
+        EX AF,AF'
+        LD A,B
+        OUT (21),A
+        EX AF,AF'
+        LD (DE),A
+        INC HL
+        INC DE
+        EXX
+        DEC BC
+        LD A,B
+        OR C
+        EXX
+        JR NZ,RAMCOPY
+        LD A,(0FFE0H)
+        OUT (21),A
+        EX AF,AF'
+        POP AF
+        EX AF,AF'
+        EXX
+        POP BC
+        EXX
+        XOR A
+        RET
         DS 0FF90H-$
 HARDRO: DW 0
 ROVIEW: DW 0
+        DS 0FF94H-$
+; Called by the loader on cold boot only. Never expose malloc contents.
+        LD A,4
+RAMZERO:OUT (21),A
+        LD HL,0
+        LD DE,1
+        LD BC,07FFFH
+        LD (HL),0E5H
+        LDIR
+        INC A
+        CP 12
+        JR NZ,RAMZERO
+        LD A,(0FFE0H)
+        OUT (21),A
+        RET
         DS 0FFE0H-$
 BANK:   DB 0
         DS 0FFF0H-$

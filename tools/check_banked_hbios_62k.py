@@ -301,7 +301,7 @@ def catalogue(*, bootstrap=False, reference=None):
     profiles = [select_fdf(ROOT/'metadata/DISK.FDF','HD512'),
                 select_fdf(ROOT/'metadata/volume-bootstrap.fdf','IBM3740')]
     if reference is not None:
-        profiles = [profiles[1] if reference == 'IBM3740' else
+        profiles = [select_fdf(ROOT/'metadata/volume-bootstrap.fdf',reference) if reference in ('IBM3740','RAM256') else
                     select_fdf(ROOT/'metadata/DISK.FDF',reference)]
     elif not bootstrap:
         profiles.extend(select_fdf(ROOT/'metadata/DISK.FDF',name) for name in (*FORMATS,*LINEAR_IMAGES))
@@ -329,7 +329,7 @@ def catalogue(*, bootstrap=False, reference=None):
             # The mounted /FULL writer streams whole 8 KiB clusters.
             check(f.image_bytes%8192==0 and f.cks==0 and f.spt in (64,128,16384)
                   and sectors<=1048576 and sectors*4%f.spt==0,'linear geometry')
-            row[15] = 1
+            row[15] = 2 if f.name == 'RAM256' else 1
             struct.pack_into('<I',row,8,f.image_bytes)
             struct.pack_into('<HI',row,96,((sectors+15)//16)&65535,sectors)
             struct.pack_into('<H',binding,18,sectors*4//f.spt)
@@ -352,7 +352,7 @@ def catalogue(*, bootstrap=False, reference=None):
             first, span = start//4, count//4
         struct.pack_into('<HH',row,102,first,span)
         row[16:80] = binding
-        row[80:96] = (str(f.image_bytes//1024)+' KiB' if f.cylinders else f'{round(f.image_bytes/1048576)} MiB').encode().ljust(16)
+        row[80:96] = (str(f.image_bytes//1024)+' KiB' if f.cylinders or f.image_bytes < 1048576 else f'{round(f.image_bytes/1048576)} MiB').encode().ljust(16)
         out += row
     check(len(out)<4096,'volume catalogue overlaps large allocation vector')
     return out
@@ -372,6 +372,8 @@ def usb_io(source):
         POP AF
         POP DE''')
     source = splice(source, '        LD A,(SLOT)\n        CP 3', 'RESERVED:', '')
+    # ONLINE is at most 16 and already rejects every out-of-range slot.
+    source = source.replace('        CP 16\n        JR NC,INVALID\n        LD C,A','        LD C,A')
     source = splice(source, '        LD A,C\n        CP 3', 'NATIVE:', mapping)
     source = splice(source, 'SEEK:   SET 7,D', '        LD C,A', seek)
     source = source.replace('        LD A,(UNIT)\n        LD C,A\n        LD A,(CMD)',
@@ -407,6 +409,8 @@ def build_disk(work, kit, *, usb=False, linear=False, extra=None):
         if name == 'io' and usb:
             source = usb_io(source)
         if name == 'volumes':
+            source = source.replace('; @volume-sector@',path.with_name('volume-sector.inc').read_text())
+            source = source.replace('; @ram-disk@',path.with_name('ram-disk.inc').read_text())
             source = source.replace('; @drive-store@',path.with_name('drive-store.inc').read_text())
             source = source.replace('; @volume-cache@',path.with_name('volume-cache.inc').read_text())
         if linear:
@@ -504,7 +508,6 @@ REQ:    DS 80,0
         for name in ('FDB.COM','FDBVIEW.OVL'):
             shutil.copyfile(work/'tree/volume-tools'/name,files/name.lower())
     if linear:
-        (files/'dup.com').unlink()
         (files/'banked.txt').write_bytes(b'Banked cpmsim linear image profile. See CONFIG /SHOW.\r\n')
     payload = [(f.name, f.read_bytes()) for f in sorted(files.iterdir())]
     raw = bytearray(image(bytes(20480), boot, payload + (extra or [])))
@@ -518,7 +521,9 @@ REQ:    DS 80,0
         service = asm('volumes',0x2000)
         check(len(service)<=8192,'volume cache code overlaps bitmap')
         check(not any(service[4096:6400]), 'volume service overlaps runtime cache')
+        check(not any(service[0xf80:0x1000]), 'volume code overlaps RAM geometry')
         raw[5632:5632+len(service)] = service
+        raw[9600:9728] = catalogue(reference='RAM256')
         table = catalogue(bootstrap=True)
         raw[9728:9728+len(table)] = table
     raw[32768:32768+len(core)] = core

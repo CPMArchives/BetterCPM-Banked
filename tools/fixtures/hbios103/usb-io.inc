@@ -13,10 +13,12 @@
         POP IY
         POP IX
         LD A,C
+        OR A                    ; unit zero, RAM disk
+        JR Z,DIRECT
         CP 5
         JR NZ,DRIVE
-        POP BC
-        JR USBSEEK
+DIRECT: POP BC
+        JR SELECT
 DRIVE:  LD C,L
         POP HL
         CP 2
@@ -105,26 +107,25 @@ CONTROL: LD A,D
         LD A,E
         CP 1
         JP Z,FATREAD
-        CP 21
-        JR NZ,NOFATWRITE
+        ; Odd extended requests 19..27. Invalidate the USB read
+        ; cache before any direct transfer, including read-back.
+        CP 19
+        JR C,LOWOP
+        CP 28
+        JP NC,REJECT
+        RRCA
+        JP NC,REJECT
         XOR A
         LD (CVALID),A
         JR REQUEST
-NOFATWRITE:
-        AND 0FBH                ; operations 19 and 23 share this check
-        CP 19
-        JR Z,REQUEST
-        LD A,E
-        CP 13
+LOWOP:  CP 13
         JP NC,REJECT
         CP 10
         JP Z,REJECT
 REQUEST:LD B,E
         LD C,D
         PUSH BC
-        PUSH IX
-        CALL GATE
-        POP IX
+        CALL GATE              ; CHANGE already saves IX and IY
         LD A,C
         POP BC
         OR A

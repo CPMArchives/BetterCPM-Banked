@@ -12,8 +12,9 @@ installation. The assembly binding still uses the shared HBIOS build
 templates. This is a separate boot image and emulator profile.
 
 A is the guarded HD512 system disk. B through P can change between
-virtual floppy (HOST) and hard disk (HOSTHD). CONFIG /SAVE persists
-assignments on the boot disk. Media start empty after a cold boot.
+virtual floppy (HOST), hard disk (HOSTHD) and [RAM disk](BANKED-RUNTIME-FDB.md#ram-disk)
+(RAM). CONFIG /SAVE persists assignments on the boot disk. Cold boot
+starts image devices empty and any configured RAM disk ready for use.
 
 ```text
 CONFIG /SET H HOSTHD Z80HDB
@@ -32,7 +33,9 @@ all formats. Choose the matching FDF entry. All mounted files default to
 read-only. For disposable work only, CPMSIM_WRITABLE may name one writable
 file. An explicit /RO still wins. Keep images private to the emulator.
 The controlled-image BDOS omits removable-media checksums. Do not change
-files externally while mounted. This profile has no host browser, DUP
+files externally while mounted. [DUP](BANKED-RUNTIME-FDB.md#formatting-and-checking-media)
+checks mounted media and supports quick and full formatting on writable
+images and RAM disks. This profile has no host browser, DUP
 image creation, direct directory provider or native RomWBW devices.
 
 ## Qualification

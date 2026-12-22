@@ -238,7 +238,7 @@ def runtime(w,lab,*,exchange=False):
                        ('04: +E +USB0 +Virtual floppy DSDD 80T +IBM',''),
                        ('Physical device','04\r'),(ready,'-'),('Remove which','E'),
                        (ready,'S'),('04: +-- +USB0 +Virtual floppy DSDD 80T +--',''),
-                       ('Physical device','X\r'),('Entries: 113','Q\r')]),
+                       ('Physical device','X\r'),('Entries: 114','Q\r')]),
             ('config /bind d 3 mmf046','Drive changed'),
             ('config /bind e 3 mmi008','Drive changed'),
             ('config',[(ready,'C'),('00: +A +IDE0 +Fixed slice 0 +HD512',''),

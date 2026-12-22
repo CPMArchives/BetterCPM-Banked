@@ -97,7 +97,7 @@ def compare(path, dump, small):
                 free_kib=free,users=sorted({k[0] for k in found}))
 
 
-def session(sim,w,steps):
+def session(sim,w,steps, *, timeout=50):
     t=Terminal(sim,w,command=[str(sim)])
     prompt=r'ROOT\]> _ \rA0 \[ROOT\]> '
     try:
@@ -105,7 +105,13 @@ def session(sim,w,steps):
         for cmd,marker in steps:
             print(cmd,flush=True)
             t.type_command(cmd)
-            t.expect(marker,1800 if cmd.startswith('scan') else 50)
+            if isinstance(marker, list):
+                for pattern, keys in marker:
+                    t.expect(pattern, timeout)
+                    if keys:
+                        os.write(t.master, keys.encode('ascii'))
+            else:
+                t.expect(marker,1800 if cmd.startswith('scan') else timeout)
             t.expect(prompt,50)
     finally:
         t.close()

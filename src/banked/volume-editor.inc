@@ -106,6 +106,9 @@ OVGAP:  CALL BLANKS
         LD B,15
         OR A
         JR Z,OVPAD
+        LD B,9
+        CP 3
+        JR Z,OVPAD
         LD B,8
         CP 6
         JR Z,OVPAD
@@ -235,6 +238,8 @@ TRIMOK: POP HL
 EDOPEN: LD (EDUNIT),A
         LD (VDRV),A
         CALL VDMASK
+        LD A,(VI+126)
+        LD (HASRAM),A
         LD HL,VI
         LD DE,PROFILE
         LD BC,5
@@ -455,7 +460,22 @@ EDCANCEL:
         JP CFBACK
 EDKIND: LD HL,VDEVICE
         CALL PUTS
+        LD A,(HASRAM)
+        OR A
+        JR Z,EDNORAM
+        LD HL,VRAMKEY
+        CALL PUTS
+EDNORAM:LD HL,VDISKEY
+        CALL PUTS
         CALL KEY
+        CP 'R'
+        JR NZ,EDNOTR
+        LD A,(HASRAM)
+        OR A
+        JP Z,LDEDIT
+        LD A,3
+        JR EDKSET
+EDNOTR:
         CP 'V'
         JR NZ,EDHARD
         LD A,(PROFILE)
@@ -582,8 +602,8 @@ EDAPPLY:LD A,(EDUNIT)
         OR A
         JP NZ,EDOFF
         JR EDALL
-EDLIMIT:CP 2
-        JR NZ,EDALL
+EDLIMIT:CP 4
+        JR NC,EDALL
         LD A,(NSEEN)
         CP 2
         JP NC,EDONE
@@ -595,8 +615,19 @@ EDPRE:  LD (VDRV),A
         JR Z,EDADV
         CALL ROWPTR
         JP C,EDBAD
+        PUSH HL
         CALL EDVALID
+        POP HL
         JP NZ,EDBAD
+        LD A,(PROFILE)
+        CP 3
+        JR NZ,EDOWNER
+        ; Operation 11 returned the physical RAM geometry in VF.
+        LD DE,VF
+        LD B,80
+        CALL SAME
+        JP NZ,EDBAD
+EDOWNER:
         LD HL,OWNERS
         CALL BYDRV
         LD A,(EDUNIT)
@@ -641,7 +672,7 @@ EDBITQ: DJNZ EDSHIFT
 EDADV:  LD A,(VDRV)
         INC A
         CP 16
-        JR C,EDPRE
+        JP C,EDPRE
         LD C,25
         CALL 5
         LD B,A
@@ -687,14 +718,20 @@ EDWNEXT:LD A,(VDRV)
 EDVALID:LD A,(PROFILE)
         CP 2
         JR Z,EDNAT
-        LD DE,15
+        CP 3
+        JR NZ,EDIMG
+        LD A,2                  ; RAM256 is separate from disk images
+        JR EDCLASS
+EDIMG:  SUB 5                  ; floppy 0, hard disk 1
+EDCLASS:LD DE,15
         ADD HL,DE
-        SUB 5
         CP (HL)
         RET NZ
-        CP 1                    ; matching hard disk, return Z immediately
-        RET Z                   ; only floppies need the geometry checks
-        DEC HL
+        OR A
+        JR Z,EDGEO
+        XOR A
+        RET
+EDGEO:  DEC HL
         LD A,(PROFILE+4)
         CP (HL)
         RET C
@@ -721,7 +758,7 @@ EDERROR:CALL PUTS
         JP LDEDIT
 EDBADMSG:DB ': Select a compatible format with [+] or remove this drive with [-].',0
 EDOFFMSG:DB 'Device disabled. Choose a device type with [A] or remove drives with [-].',0
-EDONEMSG:DB 'A native slice permits one drive. Remove extra drives with [-].',0
+EDONEMSG:DB 'RAM disks and native slices allow one drive. Remove extra drives with [-].',0
 EDNOMSG:DB 'No compatible formats in DISK.FDB. Check the device settings.',0
 EDRETRY:DB 13,10,'Press ENTER to edit.',0
 OVTITLE:DB 'Disk drive configuration',13,10
@@ -749,6 +786,7 @@ REMOVEQ:DB 'Remove which logical drive? [A-P] ',0
 MOVEQ:  DB 'Move drive ',0
 MOVEFROM:DB ' from device ',0
 MOVEEND:DB '? [Y/N] ',0
+HASRAM: DB 0
 PROFILE:DS 5,0
 EDUNIT: DB 0
 NKEYS:  DB 0

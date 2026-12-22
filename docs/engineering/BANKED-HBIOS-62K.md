@@ -259,6 +259,10 @@ These are firmware assignments. They do not establish continuous occupancy
 or permission to reuse an OS bank. The three private banks and common bank
 account for the 128 KiB mapped by Banked. The ROM disk is separate.
 
+The USB engineering profile can assign the stock 256 KiB MD0 through
+[CONFIG](BANKED-RUNTIME-FDB.md#ram-disk). It uses HBIOS disk I/O for
+those eight reserved banks and preserves the 62 KiB TPA.
+
 ## Varying the HBIOS application pool
 
 One unchanged Banked image was tested with three RC2014 configurations.
@@ -449,10 +453,14 @@ for interleaved floppy formats. DUP reads, modifies and verifies each
 affected sector. Full format overwrites the entire image including boot
 tracks. Neither option changes its size or assigned format.
 
-Private operation 23 returns the active owner's sector map and drive
-aliases. DUP rejects native slices, empty drives, inactive aliases and
-pinned devices, checks the current drive and write protection, then
-resets the affected drive letters before formatting.
+DUP /VERIFY E: reads every sector without changing the image. /CHECK is
+an alias. DUP supports the same operations on a configured RAM disk.
+Private operation 23 returns the active format and drive aliases.
+Operations 25 and 27 resolve individual reads and writes in the loader.
+DUP rejects native slices, empty drives, inactive aliases and pinned
+devices, checks the current drive and write protection, then resets
+affected letters before formatting. Every changed sector is read back.
+See [DUP qualification](BANKED-RUNTIME-FDB.md#formatting-and-checking-media).
 
 ### FAT32 update order
 
