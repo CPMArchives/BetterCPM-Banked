@@ -1,0 +1,69 @@
+; Disposable HD512 slices B and C. Mark the last byte in the public
+; allocation view only. Never write a disk record with a marker present.
+        ASEG
+        ORG 0100H
+        CALL BVIEW
+        OR A
+        JR NZ,FAIL
+        LD (HL),055H
+        CALL CVIEW
+        OR A
+        JR NZ,FAIL
+        LD (HL),0AAH
+        CALL BVIEW
+        CP 055H
+        JR NZ,FAIL
+        CALL CVIEW
+        CP 0AAH
+        JR NZ,FAIL
+; Invalidate the hidden B vector, retaining C.
+        LD DE,2
+        LD C,37
+        CALL 5
+        CALL BVIEW
+        OR A
+        JR NZ,FAIL
+        CALL CVIEW
+        CP 0AAH
+        JR NZ,FAIL
+; Full reset must discard both.
+        LD C,13
+        CALL 5
+        CALL CVIEW
+        OR A
+        JR NZ,FAIL
+; With C then B then A, the next C selection must reload from disk.
+        LD (HL),055H
+        CALL BVIEW
+        LD E,0
+        CALL VIEW
+        CALL CVIEW
+        OR A
+        JR NZ,FAIL
+        LD DE,PASS
+        JR SAY
+FAIL:   LD DE,ERROR
+SAY:    PUSH DE
+        LD C,13
+        CALL 5
+        POP DE
+        LD C,9
+        CALL 5
+        JP 0
+BVIEW:  LD E,1
+        JR VIEW
+CVIEW:  LD E,2
+VIEW:   LD C,14
+        CALL 5
+        LD C,27
+        CALL 5
+        LD A,H
+        OR L
+        JP Z,0
+        LD DE,255
+        ADD HL,DE
+        LD A,(HL)
+        RET
+PASS:   DB 'Short vectors passed',13,10,'$'
+ERROR:  DB 'Short vector failure',13,10,'$'
+        END

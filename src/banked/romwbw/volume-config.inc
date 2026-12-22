@@ -495,7 +495,7 @@ VUSBOPT:DB 'USB0',0
 VIDEOPT:DB 'IDE0',0
 VOFF:   DB 'OFF',0
 VHDFMT: DB 'HD512   '
-VOK:    DB 'Drive changed until cold boot.',13,10,'$'
+VOK:    DB 'Drive changed. CONFIG /SAVE retains assignments.',13,10,'$'
 VERR:   DB 'Incompatible device or format. Assignment unchanged.',13,10,'$'
 VPIN:   DB 'Device in use by this program.',13,10,'$'
 VBUSY:  DB 'Eject the mounted image with MOUNT first.',13,10,'$'
@@ -504,3 +504,21 @@ VDUP:   DB 'Slice or device already assigned. Check CONFIG /DEVICES.',13,10,'$'
 VFORM:  DB 'Disk format definitions',13,10,'IDE0  HD512   8 MiB slices 0-15',13,10
         DB 'USB0  Virtual disks (select the format before MOUNT)',13,10
         INCLUDE alias-ids.inc
+
+VSAVETAIL:
+        CALL SPACES
+        JP NZ,USAGE
+VSAVE:  LD DE,19
+        LD BC,049B5H
+        CALL 5
+        LD DE,VSAVED
+        OR A
+        JP Z,DONE
+        LD DE,VSBOOT
+        CP 4
+        JP Z,DONE
+        LD DE,VSFAIL
+        JP DONE
+VSAVED: DB 'Drive assignments saved. Virtual drives start empty at cold boot.',13,10,'$'
+VSBOOT: DB 'Restore A: to the boot slice before saving.',13,10,'$'
+VSFAIL: DB 'Drive map write or verification failed.',13,10,'$'

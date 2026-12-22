@@ -348,9 +348,33 @@ tested. The normal emulator, boot image and source DSKs stay unchanged.
 On first launch the script seeds PlatformLab/RC2014/Banked-USB.img
 with copies of the two SIG/M disks and an empty WORK.DSK. Subsequent
 sessions reuse this writable USB image. The IDE boot disk is a fresh
-session copy each time. Use only disposable data. To seed another
+session copy each time. Only the two CONFIG map sectors carry over.
+Use only disposable data. To seed another
 volume, pass `--usb NEW.img --folder DIRECTORY` with up to 239 supported
 raw images using simple short names. The folder is imported once.
+
+### Browse USB images from the CP/M prompt
+
+`MOUNT /DIR` lists the root of USB0. Follow a folder by typing its path.
+The last slash is optional. No drive letter, CONFIG assignment or prior
+mount is needed. The command lists subfolders with a slash and <DIR>,
+and .DSK files with exact byte counts in FAT directory order. R/O
+indicates the FAT read-only attribute. A listing does not check image
+contents, infer a format or guarantee that an image can be mounted.
+After 18 rows press Enter to continue or Q to quit.
+
+The browser uses the same fixed FAT32 layout, short names and directory
+chain walker as MOUNT. It accepts folder components of one to eight
+characters without an extension. It skips deleted entries, dot entries,
+volume labels and long-name records. The existing limit is 16 clusters
+per directory. No host files or active mappings change during a listing.
+
+```text
+MOUNT /DIR
+MOUNT /DIR USB0:/SIGM/
+```
+
+The following example uses the default D and E assignments.
 
 ```
 MOUNT D: USB0:/SIGM/SIGMV104.DSK
@@ -366,11 +390,92 @@ Exit with Ctrl-\\. Relaunch, boot 2, then mount WORK.DSK on D and
 run DIR D:. Do not switch with files open. No hot removal or
 suspended-task protection is provided.
 
+### Create a blank image without changing mounts
+
+Choose a virtual drive in CONFIG and apply the desired format. An empty
+drive works. If E already has an image inserted, that image stays inserted.
+
+```text
+CONFIG /SHOW
+DUP /CREATE E: USB0:/SIGM/NEW.DSK
+MOUNT /DIR USB0:/SIGM/
+CONFIG /SHOW
+```
+
+After closing any open files, mount the result explicitly when ready.
+
+```text
+MOUNT E: USB0:/SIGM/NEW.DSK
+DIR E:
+```
+
+The letter selects the configured FDF definition. The file size includes
+reserved tracks, even when CONFIG rounds two formats to the same capacity.
+Quick creation writes E5h only to the CP/M directory records. It creates an
+empty filesystem without installing boot code. Use an existing folder or the root,
+one to eight letters, digits, underscores or hyphens per name, and a .DSK
+suffix. The folder must have a free directory slot. DUP refuses existing
+names and never creates folders. It does not save CONFIG changes.
+
+DUP compares both FATs and counts free 8 KiB clusters before writing.
+It distinguishes insufficient total capacity from fragmented space.
+This first allocator needs one contiguous run even for floppy images.
+A 512 MiB file needs 65,536 clusters. The mixed collection already
+contains a 512 MiB file and cannot hold another. Quick creation still
+allocates the complete file. For Z80HDB the directory is only 256 KiB.
+
+**Unused bytes can expose old USB data.** Use the following form when
+creating a disk for distribution or when every byte should start at E5h.
+During a full contiguous fill each dot marks another 2 MiB.
+
+```text
+DUP /CREATE E: USB0:/SIGM/CLEAN.DSK /FULL
+```
+
+### Format an existing virtual disk
+
+Close files, switch away from the target and check the mounted path.
+Choose one command. Both destroy the existing file directory. DUP shows
+the path and requires Y before writing. The image stays mounted.
+
+```text
+DUP /FORMAT E:
+DUP /FORMAT E: /FULL
+```
+
+Quick format preserves boot tracks and file data outside the directory.
+The FDF catalogue supplies the directory span and 128-byte record masks
+for interleaved floppy formats. DUP reads, modifies and verifies each
+affected sector. Full format overwrites the entire image including boot
+tracks. Neither option changes its size or assigned format.
+
+Private operation 23 returns the active owner's sector map and drive
+aliases. DUP rejects native slices, empty drives, inactive aliases and
+pinned devices, checks the current drive and write protection, then
+resets the affected drive letters before formatting.
+
+### FAT32 update order
+
+The transient shares MOUNT's BPB checks and cluster calculations. Its
+private 181/49h operation 21 writes one USB0 sector from 9200h. The
+loader excludes the MBR, boot blocks and addresses outside the lab
+partition, permitting the two FSInfo sectors. DUP initializes the requested records before
+linking clusters. Both FAT copies and both FSInfo free counts are written
+and read back before publishing and verifying the short directory entry.
+Current drives, cached file mappings and image ownership are unchanged.
+The FAT updates are not power-fail atomic. On interruption during metadata
+writes or a verification failure, check the FAT32 volume before reuse.
+Only use disposable copies of the supported, clean FAT32 lab layout.
+
+The shared capability is creation of a new host image. Physical-only
+backends have no such operation. Standard under cpmsim has a separate
+design in its engineering notes, pending host adapter support.
+
 ### Runtime CONFIG on the RC2014 USB build
 
 Device numbers 0–15 belong to BetterCP/M. Each device refers to an
 HBIOS storage unit. Multiple virtual drives can use the same USB unit
-while holding different images. On cold boot, devices 3 and 4 are
+while holding different images. With no saved map, devices 3 and 4 are
 empty virtual drives on USB0, bound to D and E as IBM3740. The rest
 are native IDE0 slices, initially mapped one to one.
 
@@ -388,8 +493,13 @@ are native IDE0 slices, initially mapped one to one.
   first. A selects a device by number. B shows compatible formats, with
   comma and period for paging. Native slices accept HD512 only. Several
   letters may share a virtual drive. C stages removal and S applies the
-  change until cold boot. Ctrl-C discards the draft and returns to the
+  change to the running system. Ctrl-C discards the draft and returns to the
   list. Use CONFIG /SHOW to see the active image and any offline aliases.
+* **S — Save configuration on disk** at the main menu saves the current
+  devices and logical assignments together after confirmation. If startup
+  settings are pending, save those first and select S again for drives.
+  At the prompt, `CONFIG /SAVE` saves the live map without confirmation.
+  This profile takes no assignment arguments on /SAVE.
 * **X** from the D list starts the FDB workbench. Quit to CP/M.
   The earlier fixed HBIOS profile offers inspection and X only.
 * **MOUNT** inserts an image into the device reached through the
@@ -439,7 +549,38 @@ The system utilities are now on B. Use explicit B: prefixes until
 `B:CONFIG /SWAP A B` restores the original mapping. Search paths,
 startup commands and named directories still refer to the same letters.
 Avoid editing startup or launching the format workbench while A is
-relocated. Cold boot restores all original assignments.
+relocated. Saving is refused while A is away from the boot slice.
+Cold boot restores the most recent usable save, or the factory map.
+
+### Drive persistence on RC2014 USB
+
+Save after applying changes in C and D. The snapshot covers all sixteen
+device types, native slice numbers, virtual floppy capabilities, drive
+links (including aliases and unassigned letters) and FDF identifiers.
+Mounted filenames, image ownership, FAT addresses, file handles and
+allocation caches are excluded. A save does not eject a mounted disk.
+After cold boot, use `CONFIG /SHOW` to confirm the map and MOUNT to
+insert media. Changes made after the last save are temporary.
+
+The guest writes alternating sectors 41 and 42 relative to the boot
+slice on the boot unit, using private function 181/49h operation 19.
+Each 512-byte record contains BDM1, an eight-bit generation, sixteen
+13-byte rows (type, slice, capability flags, tracks, device index or FFh,
+eight-byte FDF ID), zero padding and a little-endian CRC-16/CCITT
+(polynomial 1021h, initial FFFFh). Each write is read back and compared.
+The loader already fetches both sectors. Before reusing that RAM it
+checks the newest record, recreates devices, then resolves IDs against
+the current catalogue using the live binding checks. Any invalid row
+rejects the entire generation. The older copy is tried before defaults.
+The loader uses 7900h–7CFFh for save and verification buffers in its own
+bank. No extra application bank or common memory is required.
+
+The interactive launcher carries just these 1,024 bytes between IDE
+sessions in a file next to each USB image, e.g. `Large-USB.img.drives`.
+Exit normally with Ctrl-\ so the launcher can copy the changed sectors
+back before releasing the USB lock. Killing the launcher may lose the
+current session's save. To start with defaults, move the .drives file
+aside while the emulator is closed. Other IDE writes remain disposable.
 
 ### Mixed floppy and hard disk images
 
@@ -490,14 +631,22 @@ BIG
 ```
 
 Close files and use MOUNT with /U on each mounted drive before quitting.
-The USB contents persist. Repeat the assignments after a cold boot.
+Use CONFIG /SAVE to retain those assignments. After cold boot repeat
+only the MOUNT commands. The USB contents persist independently.
 
 Each virtual hard disk must occupy one contiguous FAT32 chain. MOUNT checks
 every link and the end marker before publishing its base sector. Floppies
 can still be fragmented. The 512 MiB image has 8,192 directory slots,
 32,768 allocation blocks and 4,194,304 CP/M records. Private loader RAM
-at 4000h–4FFFh holds the current large allocation vector. BDOS rebuilds
-it on drive changes, so switching to a large disk can take several seconds.
+at 4000h–4FFFh holds one large allocation vector. A successful login
+tags the vector with the logical drive. A visit to a smaller drive leaves
+it intact. Reselecting the large drive still reloads its DPH and DPB and
+drops the directory record cache. Reuse requires both the matching tag
+and a set BDOS login bit. Functions 13 and 37 clear login bits. Selecting
+a different large drive invalidates the tag before clearing the vector.
+A failed reconstruction never publishes a new tag. Erase forces a rebuild
+to release blocks. Binding refresh and COM launch discard the tag.
+Direct media writers must still reset the drive before using BDOS again.
 For this format the USB BDOS returns HL=0 and a free-block count in DE
 on function 27. The supplied DIR uses that count. Legacy utilities that
 require a directly readable allocation vector need adaptation. Image
@@ -510,12 +659,14 @@ at 2000h, the compiled catalogue at 3000h, sixteen 512-byte cluster
 maps at 5000h and sixteen 128-byte device descriptors at 7000h.
 The logical links at 7800h hold a device number and a pointer to
 the format definition. The device pins begin at 7840h. These
-addresses are in the loader bank. Bank 0 uses 7B20h for the
-Open/Make hook. The 62 KiB TPA is unchanged. Only
-existing images are writable. CP/M changes files inside those images.
-The FAT32 layer does not allocate clusters or update file sizes or
-timestamps. The duplicate mount check compares first clusters on a
-trusted volume. This build does not validate arbitrary or cross-linked
+addresses are in the loader bank. Bank 0 uses 7B20h for allocation
+cache invalidation and 7B22h for the Open/Make hook. Three owner bytes
+at 7B24h–7B26h identify the large, current short and previous short
+vectors (FFh when invalid). The 62 KiB TPA is unchanged. Ordinary
+CP/M writes change files inside existing images. Only DUP /CREATE
+allocates FAT32 clusters and publishes a new entry. It does not resize
+or replace existing images. The duplicate mount check compares first
+clusters on a trusted volume. This build does not validate arbitrary or cross-linked
 FAT media.
 
 Reproduce with the EmulatorKit checkout containing commit
@@ -527,12 +678,86 @@ above plus newfs_msdos and fsck_msdos.
 ```sh
 tools/rc2014/build-usb.sh "$EMULATORKIT" "$LAB/rc2014-usb"
 python3 -B tools/check_banked_usb.py "$LAB" --build "$KIT"
+python3 -B tools/check_banked_create.py "$LAB"
+python3 -B tools/check_banked_create.py "$LAB" --folders
+python3 -B tools/check_banked_create.py "$LAB" --sizes
+python3 -B tools/check_banked_create.py "$LAB" --large
 python3 -B tools/check_banked_usb.py "$LAB" --runtime
+# After seeding Banked-USB.img with SIGMV104.DSK through the launcher
+python3 -B tools/check_banked_usb.py "$LAB" --persistence
 python3 -B tools/check_banked_usb.py "$LAB" --exchange
 python3 -B tools/check_banked_large_usb.py "$LAB" --seed "$LAB/Large-USB.img"
+python3 -B tools/check_banked_large_usb.py "$LAB" --browse "$LAB/Large-USB.img"
+python3 -B tools/check_banked_large_usb.py "$LAB" --performance "$LAB/Large-USB.img"
+python3 -B tools/check_banked_large_usb.py "$LAB" --copies "$LAB/Large-USB.img"
 python3 -B tools/check_banked_large_usb.py "$LAB" --test "$LAB/Large-USB.img"
 python3 -B tools/check_banked_usb.py "$LAB" --log "$LAB/USB-qualification.log"
 ```
+
+### Large disk performance
+
+Rebuild the emulator as shown above. The optional RC2014_USB_TRACE
+environment variable names a new file for accepted USB requests (R/W and
+512-byte LBA). The performance test sets it only for its disposable run.
+Use a fresh mixed seed. The test independently decodes SIG/M 104, checks
+the 96 records copied to H:, then exercises reselection, resets, erase,
+free space and BIG.COM. A read of the last directory sector measures
+a traversal reaching the end, including ordinary filename searches.
+Use the request counts for regression checks. Prompt-to-prompt elapsed
+time includes emulated typing and varies with host load.
+
+On an RC2014 emulator with RomWBW 3.6, overwriting an existing copy
+of ZCPR2.IDX with `PIP H:=D:ZCPR2.IDX[OV]` produced these results on
+two copies of the same lab image. The resulting whole USB images
+compared byte for byte equal. A fresh destination has different counts.
+
+| Measurement | Before | With vector reuse |
+| --- | ---: | ---: |
+| Elapsed seconds | 96.36 | 10.46 |
+| USB requests | 55,215 | 5,551 |
+| USB write requests | 101 | 101 |
+| Reads of the final H: directory sector | 104 | 7 |
+
+A separate run on a fresh mixed seed took 7.28 seconds, with 5,037 USB
+requests and six directory tail reads for the same PIP command.
+A cold DIR H: still reads all 512 directory sectors twice, once for
+allocation and once for listing. No directory index or write-back
+cache is involved.
+
+### Copies between HD512 slices
+
+This profile sets CKS to zero on every drive. The unused checksum page
+at 5500h–55FFh in Bank 0 holds one additional 256-byte allocation vector.
+On drive changes the BDOS exchanges it with the public ALVIEW buffer.
+Function 27 therefore keeps its original pointer. A third short drive
+evicts the least recently selected short vector. Selecting Z80HDB uses
+the separate loader vector. All three tags are discarded on binding
+refresh, COM launch or an erase rebuild. Reuse also requires a live
+login bit for the requested drive, so a selective reset can invalidate
+a hidden vector. No extra common RAM or delayed disk writes are needed.
+
+The --copies test uses a private IDE and a copy of the fresh mixed seed.
+A transient marks the final byte of each short vector in memory to verify
+alternating selections, selective reset, full reset and eviction. It
+resets the disk system before returning. PIP then copies Z2CON.WS from
+SIG/M 104 to H: with verification, repeats without verification, and
+copies H: to B: to C: with verification. The host extracts both native
+copies with cpmcp and compares all 960 records against the independently
+decoded IBM 3740 source. The test also runs BIG.COM.
+
+A temporary IDE read counter in EmulatorKit measured 250,948 sector
+reads before short-vector reuse and 4,932 afterwards for a verified
+120 KiB B: to C: copy (identical generated data, fresh HD512 slices).
+Both destination files matched all 122,880 input bytes. These counts
+include loading PIP. The emulator ran alongside other tests during
+profiling, so their elapsed times are unsuitable for comparison.
+
+With a single emulator running the --copies test, Z2CON.WS took
+11.70 s from D: to H: with verification, 10.87 s overwriting H: without
+verification, 7.89 s from H: to B: and 7.56 s from B: to C: (both
+verified). Creation and replacement involve different directory work.
+
+### Mixed media qualification
 
 The mixed test works on a copy. It uses the last directory slot and block
 of Z80HDB, reads and overwrites the final 128 bytes, checks the whole final

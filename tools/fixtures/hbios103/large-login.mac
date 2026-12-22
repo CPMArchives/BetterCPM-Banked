@@ -1,0 +1,42 @@
+; Disposable H: only. Three logins must reach the final sector before
+; erase (initial, reset H, full reset). A round trip through D: is a hit.
+        ASEG
+        ORG 0100H
+        CALL LARGE
+        LD E,3
+        CALL SELECT
+        CALL LARGE
+        LD DE,0080H
+        LD C,37
+        CALL 5
+        CALL LARGE
+        LD C,13
+        CALL 5
+        CALL LARGE
+        LD C,19
+        LD DE,FCB
+        CALL 5
+        OR A
+        JR NZ,FAIL
+        LD C,27
+        CALL 5
+        LD HL,32768-16-2
+        OR A
+        SBC HL,DE
+        JR NZ,FAIL
+        LD E,0
+        CALL SELECT
+        LD DE,PASS
+        JR SAY
+LARGE:  LD E,7
+SELECT: LD C,14
+        JP 5
+FAIL:   LD DE,ERROR
+SAY:    LD C,9
+        CALL 5
+        JP 0
+PASS:   DB 'Large vector rebuilt',13,10,'$'
+ERROR:  DB 'Large vector failed',13,10,'$'
+FCB:    DB 8,'ZCPR2   IDX'
+        DS 24,0
+        END
