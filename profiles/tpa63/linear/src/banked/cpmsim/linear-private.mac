@@ -1,0 +1,350 @@
+; Identical private code in system, loader and RAM banks.
+; No stack access with a foreign RAM bank active.
+        ASEG
+        ORG 08000H
+MAIL    EQU 0FE80H
+        JP CALLIO
+VOLUME: LD (081F0H),SP
+        LD A,3
+        OUT (21),A
+        LD SP,07FF0H
+        CALL 02003H
+        XOR A
+        OUT (21),A
+        LD SP,(081F0H)
+        RET
+CALLIO: LD A,B
+        OR A
+        JR Z,INPUT
+        DEC A
+        JR Z,OUTPUT
+        DEC A
+        JR Z,STATUS
+        LD A,B
+        CP 012H
+        JR Z,SEEK
+        CP 013H
+        JR Z,DATA
+        CP 014H
+        JR NZ,ERROR
+DATA:   LD A,C
+        OR A
+        JR Z,RAMDATA
+        LD A,B
+        LD (MAIL+4),HL
+        OUT (163),A
+        LD A,(MAIL+7)
+        OR A
+        RET
+SEEK:   RES 7,D
+        LD A,C
+        OR A
+        JR Z,RAMSEEK
+        CP 5
+        LD A,255
+        JR NZ,STORE
+        LD A,E
+        AND 0FH
+        LD E,A
+        LD A,(MAIL+13)
+STORE:  LD (MAIL+6),A
+        LD (MAIL),HL
+        LD (MAIL+2),DE
+        XOR A
+        RET
+INPUT:  IN A,(1)
+        LD E,A
+        XOR A
+        RET
+OUTPUT: LD A,E
+        OUT (1),A
+        XOR A
+        RET
+STATUS: IN A,(0)
+        AND 1
+        RET
+ERROR:  LD A,1
+        OR A
+        RET
+; Unit zero is the same 512-byte sector interface as RomWBW MD0.
+; Execute in mirrored code. Never touch the stack with a RAM bank mapped.
+RAMSEEK:LD A,D
+        OR E
+        JR NZ,ERROR
+        LD A,H
+        CP 2
+        JR NC,ERROR
+        ADD HL,HL
+        ADD HL,HL
+        LD A,H
+        ADD A,4
+        LD (RAMBANK),A
+        SRL L
+        LD A,L
+        LD (RAMPAGE),A
+        XOR A
+        RET
+RAMBANK:DB 0
+RAMPAGE:DB 0
+RAMDATA:LD A,(RAMBANK)
+        CP 4
+        JR C,ERROR
+        LD D,A
+        LD A,(RAMPAGE)
+        LD E,A
+        LD A,B
+        CP 013H
+        LD B,D
+        LD D,E
+        LD E,0
+        IN A,(21)
+        LD (0FE7FH),A
+        LD C,A
+        JR NZ,RAMWRITE
+        EX DE,HL
+        LD A,B
+        LD B,C
+        LD C,A
+RAMWRITE:
+        ; HL source in bank C, DE destination in bank B. Preserve the
+        ; alternate registers while counting down one 512-byte sector.
+        EXX
+        PUSH BC
+        LD BC,64
+        EXX
+        EX AF,AF'
+        PUSH AF
+        EX AF,AF'
+RAMCOPY:
+        REPT 8
+        LD A,C
+        OUT (21),A
+        LD A,(HL)
+        EX AF,AF'
+        LD A,B
+        OUT (21),A
+        EX AF,AF'
+        LD (DE),A
+        INC HL
+        INC DE
+        ENDM
+        EXX
+        DEC BC
+        LD A,B
+        OR C
+        EXX
+        JR NZ,RAMCOPY
+        LD A,(0FE7FH)
+        OUT (21),A
+        EX AF,AF'
+        POP AF
+        EX AF,AF'
+        EXX
+        POP BC
+        EXX
+        XOR A
+        RET
+        DS 08190H-$
+; Called by the loader on cold boot only. Never expose malloc contents.
+        LD A,4
+RAMZERO:OUT (21),A
+        LD HL,0
+        LD DE,1
+        LD BC,07FFFH
+        LD (HL),0E5H
+        LDIR
+        INC A
+        CP 12
+        JR NZ,RAMZERO
+        LD A,3
+        OUT (21),A
+        RET
+        DS 081F0H-$
+        DW 0
+        DS 08200H-$
+; Bank 0 only. Exact 128-byte, non-overlapping record copies.
+REC128: REPT 128
+        LDI
+        ENDM
+        RET
+; BC = record / SPT, HL = record % SPT. Handle all other SPTs
+; with the original division, including floppy and wide directories.
+DIVPOS: LD A,D
+        OR A
+        JR NZ,GENERAL
+        LD A,E
+        CP 64
+        JR Z,BY64
+        CP 128
+        JR NZ,GENERAL
+        LD A,L
+        AND 127
+        LD BC,0
+        ADD HL,HL
+        RL C
+        JR QUOT
+BY64:   LD A,L
+        AND 63
+        LD BC,0
+        ADD HL,HL
+        RL C
+        ADD HL,HL
+        RL C
+QUOT:   LD B,C
+        LD C,H
+        LD L,A
+        LD H,0
+        RET
+GENERAL:LD BC,0FFFFH
+        OR A
+SUBDIV: INC BC
+        SBC HL,DE
+        JR NC,SUBDIV
+        ADD HL,DE
+        RET
+; One bank-0 sector, only for the BIOS deblocking buffer at 0E00.
+; No delayed writes. Drop before any device request, including every
+; mapping change, raw media operation or verification. Never cache failure.
+        DS 08340H-$
+FLUSH:  PUSH AF
+        XOR A
+        LD (VALID),A
+        POP AF
+        RET
+        DS 08348H-$
+CACHED: PUSH BC
+        PUSH HL
+        LD B,A
+        LD A,H
+        CP 0EH
+        JR NZ,BYPASS
+        LD A,L
+        OR A
+        JR NZ,BYPASS
+        LD A,B
+        OR A
+        JR NZ,MISS
+        LD A,(VALID)
+        OR A
+        JR Z,MISS
+        LD A,(07822H)
+        LD C,A
+        LD A,(DRIVE)
+        CP C
+        JR NZ,MISS
+        LD HL,(OFFS)
+        OR A
+        SBC HL,DE
+        JR NZ,MISS
+        LD HL,(09D4H)
+        LD BC,(TRACK)
+        OR A
+        SBC HL,BC
+        JR Z,HIT
+        LD B,0
+MISS:   LD A,(07822H)
+        LD (DRIVE),A
+        LD HL,(09D4H)
+        LD (TRACK),HL
+        LD (OFFS),DE
+        CALL FLUSH
+        LD A,B
+        POP HL
+        POP BC
+        CALL 0780CH
+        OR A
+        RET NZ
+        LD A,1
+        LD (VALID),A
+        XOR A
+        RET
+BYPASS: CALL FLUSH
+        LD A,B
+        POP HL
+        POP BC
+        JP 0780CH
+HIT:    POP HL
+        POP BC
+        XOR A
+        RET
+VALID:  DB 0
+DRIVE:  DB 0
+TRACK:  DW 0
+OFFS:   DW 0
+; Bank 0 only. Reuse the loader's checked HOSTHD translation on
+; the same letter and track. All media operations still go through
+; SEEK and the host read/write service. Discard both tags on CHANGE.
+        DS 08400H-$
+MAPHD:  LD A,(07822H)
+        LD L,A
+        LD H,07BH
+        LD A,(HL)
+        CP 6
+        JP NZ,VOLUME
+        LD A,(OWNER)
+        CP C
+        JR NZ,RESOLVE
+        LD HL,(09D4H)
+        PUSH DE
+        LD DE,(ROW)
+        OR A
+        SBC HL,DE
+        POP DE
+        JR NZ,RESOLVE
+        LD HL,(LBA)
+        ADD HL,DE
+        LD DE,(LBA+2)
+        JR NC,DIRECT
+        INC DE
+DIRECT: LD A,(UNIT)
+        LD (MAIL+13),A
+        LD BC,0505H
+        RET
+RESOLVE:LD A,255
+        LD (OWNER),A
+        PUSH DE
+        CALL VOLUME
+        LD A,C
+        CP 5
+        JR NZ,SKIP
+        LD A,B
+        CP 5
+        JR NZ,SKIP
+        EX (SP),HL
+        POP BC
+        PUSH BC
+        PUSH DE
+        EX DE,HL
+        LD H,B
+        LD L,C
+        OR A
+        SBC HL,DE
+        LD (LBA),HL
+        POP DE
+        PUSH DE
+        JR NC,STOREHI
+        DEC DE
+STOREHI:LD (LBA+2),DE
+        LD HL,(09D4H)
+        LD (ROW),HL
+        LD A,(MAIL+13)
+        LD (UNIT),A
+        LD A,(07822H)
+        LD (OWNER),A
+        POP DE
+        POP HL
+        LD BC,0505H
+        RET
+SKIP:   POP IX
+        RET
+OWNER:  DB 255
+UNIT:   DB 0
+ROW:    DW 0
+LBA:    DW 0,0
+        DS 08500H-$
+RESET:  PUSH AF
+        LD A,255
+        LD (OWNER),A
+        POP AF
+        JP FLUSH
+        END

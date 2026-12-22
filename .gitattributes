@@ -16,3 +16,6 @@ src/distribution/README.TXT -text whitespace=cr-at-eol
 src/distribution/SUPPDISK.TXT -text whitespace=cr-at-eol
 src/distribution/**/STARTUP.SUB -text whitespace=cr-at-eol
 src/distribution/cromemco/README.TXT -text whitespace=cr-at-eol
+
+# Unified diffs use a single space for blank context lines.
+profiles/tpa63/*/layout.patch text eol=lf whitespace=-blank-at-eol

@@ -150,52 +150,12 @@ PINTEST:CALL PINPTR
         RET
 ; @drive-store@
 ; @ram-disk@
-; Private FAT write for DUP. Fixed unit and DMA, within the existing
-; partition only. Protect MBR, boot sectors and other reserved sectors.
-FATWRITE:
-        LD HL,(09000H)
-        LD DE,(09002H)
-        LD A,D
-        OR A
-        JP NZ,FAIL
-        LD A,E
-        CP 013H
-        JP NC,FAIL
-        CP 012H
-        JR NZ,FATLOW
-        LD A,H
-        CP 0C8H
-        JP NC,FAIL
-        JR FATOUT
-FATLOW: OR A
-        JR NZ,FATOUT
-        LD A,H
-        CP 8
-        JP C,FAIL
-        JR NZ,FATOUT
-        LD A,L
-        CP 1
-        JR Z,FATOUT
-        CP 7
-        JR Z,FATOUT
-        CP 32
-        JP C,FAIL
-FATOUT: SET 7,D
-        LD BC,01205H
-        CALL 0FFF0H
-        OR A
-        JP NZ,FAIL
-        LD A,(USER+1)
-        LD D,A
-        LD E,1
-        LD HL,09200H
-        LD BC,01405H
-        CALL 0FFF0H
-        OR A
-        JP NZ,FAIL
-        JP OK
 ; @volume-sector@
 ACTION: LD A,B
+        CP 29
+        JP Z,HPROBE
+        CP 1
+        JP Z,FATREAD
         CP 23
         JP Z,MEDIA
         CP 25
@@ -679,67 +639,62 @@ LEN:    LD A,(DE)
         LD A,(IX+0)
         CP 6
         JR NZ,SMALL
-        ; Contiguous file. Require start + sector count <= exclusive
-        ; volume end. The usual RANGE loop validates the base as well.
         CALL RECORD
         LD DE,98
         ADD HL,DE
-        LD DE,(LIST)
-        LD A,(HL)
-        ADD A,E
-        LD C,A
-        INC HL
-        LD A,(HL)
-        ADC A,D
-        LD E,A
-        INC HL
-        LD A,(LIST+2)
-        ADC A,(HL)
-        JP C,FAIL
-        CP 012H
-        JR C,BASEOK
-        JP NZ,FAIL
-        LD A,E
-        CP 0C8H
-        JR C,BASEOK
-        JP NZ,FAIL
-        LD A,C
+        LD DE,HSIZE
+        LD BC,3
+        LDIR
+        LD B,1
+        XOR A
+        LD (HSPAN),A
+        JR HMAP
+; Round byte size up to a sector, then to a cluster. Floppies with
+; more than 128 clusters use a single verified run like hard disks.
+SMALL:  LD HL,(09005H)
+        LD A,(09004H)
         OR A
-        JP NZ,FAIL
-BASEOK: LD B,1
-SMALL:  LD HL,LIST
-RANGE:  LD A,(HL)
-        AND 15
-        JP NZ,FAIL
-        LD E,(HL)
+        JR Z,HSECS
         INC HL
-        LD D,(HL)
-        INC HL
-        LD A,(HL)
-        INC HL
-        LD C,(HL)
-        INC HL
-        DEC C
-        INC C
-        JP NZ,FAIL
-        CP 013H
+HSECS:  INC HL
+        SRL H
+        RR L
+        LD (HSIZE),HL
+        XOR A
+        LD (HSIZE+2),A
+        LD (HSPAN),A
+        LD A,(HSPC)
+        DEC HL
+HCEIL:  SRL A
+        JR C,HENT
+        SRL H
+        RR L
+        JR HCEIL
+HENT:   LD B,1
+        LD A,H
+        OR A
+        JR NZ,HMAP
+        BIT 7,L
+        JR NZ,HMAP
+        INC L
+        LD B,L
+        LD A,(HSPC)
+        LD (HSPAN),A
+        LD (HSIZE),A
+        XOR A
+        LD (HSIZE+1),A
+HMAP:   LD A,(HUNIT)
+        CP 255
+        JP Z,FAIL
+        LD IX,LIST
+RANGE:  PUSH BC
+        CALL HEXTENT
+        POP BC
+        ; HEXTENT exits with carry clear on error.
         JP NC,FAIL
-        CP 012H
-        JR NZ,LOW
-        LD A,D
-        CP 0C8H
-        JP NC,FAIL
-        JR VALID
-LOW:    OR A
-        JR NZ,VALID
-        LD A,D
-        CP 00CH
-        JP C,FAIL
-        JR NZ,VALID
-        LD A,E
-        CP 0D0H
-        JP C,FAIL
-VALID:  DJNZ RANGE
+        LD DE,4
+        ADD IX,DE
+        DJNZ RANGE
         LD C,0
 SCAN:   LD A,(IY+0)
         CP C
@@ -748,6 +703,9 @@ SCAN:   LD A,(IY+0)
         LD A,(IX+0)
         CP 5
         JR C,ADV
+        LD A,(HUNIT)
+        CP (IX+1)
+        JR NZ,ADV
         LD A,(IX+2)
         OR A
         JR Z,ADV
@@ -783,13 +741,18 @@ ADV:    INC C
         ADD HL,DE
         EX DE,HL
         LD HL,09800H
-        LD BC,122
+        LD BC,121
         LDIR
+        LD A,(HUNIT)
+        LD (IX+1),A
+        LD A,(HSPAN)
+        LD (IX+126),A
         LD (IX+127),0
         LD A,(INDEX)
         INC A
         LD (IX+2),A
         JP OK
+HSPAN:  DB 0
 ; Input sector includes the existing mapper's 256-sector guard bias.
 RESOLVE: LD A,(IX+2)
         OR A
@@ -811,17 +774,21 @@ RESOLVE: LD A,(IX+2)
         LD A,H
         CP 8
         JP NC,FAIL
-FDSECTOR:LD A,L
-        AND 15
+FDSECTOR:LD A,(IX+126)
+        OR A
+        LD DE,0
+        JP Z,LINBASE
+        LD B,A
+        DEC A
+        AND L
         LD C,A
-        LD B,0
+FDINDEX:SRL B
+        JR C,FDPTR
         SRL H
         RR L
-        SRL H
-        RR L
-        LD A,L
-        AND 0FCH
-        LD L,A
+        JR FDINDEX
+FDPTR:  ADD HL,HL
+        ADD HL,HL
         LD A,(IY+0)
         ADD A,A
         ADD A,H
@@ -837,6 +804,9 @@ FDSECTOR:LD A,L
         LD D,(HL)
         POP HL
         ADD HL,BC
+        JR NC,IMGUNIT
+        INC DE
+IMGUNIT:LD B,(IX+1)
         LD C,5
         RET
 ; File-relative sector = track * (SPT / 4) + record / 4.
@@ -872,12 +842,15 @@ LINBASE:PUSH HL
         LD B,(HL)
         INC HL
         LD A,(HL)
+        INC HL
+        LD D,(HL)
         POP HL
         ADD HL,BC
         ADC A,E
         LD E,A
-        LD C,5
-        RET
+        JR NC,IMGUNIT
+        INC D
+        JR IMGUNIT
 VTRACK: DW 0
 SLICE:  LD C,2
         LD L,(IX+1)
@@ -968,4 +941,5 @@ INDEX:  DB 0
         DS 02F80H-$,0
         DS 03900H-$,0
 ; @volume-cache@
+; @fat-host@
         END

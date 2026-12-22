@@ -412,6 +412,8 @@ def build_disk(work, kit, *, usb=False, linear=False, extra=None):
             source = source.replace('; @volume-sector@',path.with_name('volume-sector.inc').read_text())
             source = source.replace('; @ram-disk@',path.with_name('ram-disk.inc').read_text())
             source = source.replace('; @drive-store@',path.with_name('drive-store.inc').read_text())
+            if not linear:
+                source = source.replace('; @fat-host@', path.with_name('fat-host.inc').read_text())
             source = source.replace('; @volume-cache@',path.with_name('volume-cache.inc').read_text())
         if linear:
             from build_banked_linear import adapter

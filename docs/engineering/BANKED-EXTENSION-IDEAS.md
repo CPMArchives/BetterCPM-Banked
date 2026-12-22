@@ -1,6 +1,21 @@
 # BetterCP/M Banked extension ideas
 
-Discussion notes, 19 December 2026. These candidates have no assigned release.
+Updated 23 December 2026. These candidates have no assigned OS milestone.
+
+## Independently released RSX utilities
+
+Develop these alongside Banked and publish each when ready. Include the
+supported Banked versions, memory requirements, installation and removal
+instructions and a small test with each utility.
+
+- Scrollback buffer — review text that has scrolled off the terminal.
+- Keyboard macros — replay a sequence of keystrokes with a shortcut.
+- Keyboard remapping — translate individual keys for a preferred layout.
+- File timestamping — record file dates and times on compatible media.
+
+RAM disk support is already built into Banked for cpmsim and RomWBW.
+Consider each utility's requirements for input, output or filesystem
+hooks before choosing its implementation.
 
 ## Sample RSXs
 

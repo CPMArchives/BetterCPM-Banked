@@ -21,7 +21,7 @@ DIRCOPY EQU 0A200H
         LD (DRIVE),A
         INC HL
         LD DE,TAIL
-        LD B,8
+        LD B,2
         CALL MATCH
         JP NZ,USAGE
         LD (PATH),HL
@@ -34,14 +34,12 @@ DIRCOPY EQU 0A200H
         OR A
         LD DE,NOTVIRT
         JP NZ,SAY
-        LD HL,(094E0H)
-        LD A,(0948FH)
-        OR A
-        JR NZ,HAVECOUNT
-        LD A,(0948CH)
-        LD L,A
-        LD H,0
-HAVECOUNT: LD (NEED),HL
+        LD HL,(PATH)
+        CALL PICK
+        LD (PATH),HL
+        CALL NCLUST
+        LD (NEED),HL
+        LD (NEED+2),DE
 ; @volume@
         LD HL,(BUF+48)
         DEC HL
@@ -140,7 +138,8 @@ DIRCL:  CALL ADDRESS
 ALLOCATED:
         POP DE
         POP HL
-        LD B,16
+        LD A,(HSPC)
+        LD B,A
 SECTOR: PUSH BC
         CALL READ
         LD HL,BUF
@@ -164,7 +163,7 @@ ADV:    LD DE,32
         JR NZ,ROW
         LD HL,(LBA)
         LD DE,(LBA+2)
-        INC HL
+        CALL ADVSEC
         POP BC
         DJNZ SECTOR
         CALL ISEOF
@@ -206,13 +205,18 @@ ENDDIR: POP BC
         LD A,(DIRCOPY+480)
         OR A
         JR NZ,DIRDONE
+        LD HL,(HDATA)
+        LD A,(HSPC)
+        DEC A
+        LD B,A
         LD A,(LBA)
-        AND 15
-        CP 15
+        SUB L
+        AND B
+        CP B
         JR Z,ATEND
         LD HL,(LBA)
         LD DE,(LBA+2)
-        INC HL
+        CALL ADVSEC
         JR CHECKEND
 ATEND:  CALL ISEOF
         JR NC,DIRDONE
@@ -273,7 +277,8 @@ FILLRUN:PUSH HL
         LDIR
         POP DE
         POP HL
-BLANK:  LD B,16
+BLANK:  LD A,(HSPC)
+        LD B,A
 BLANKS: PUSH BC
         LD (LBA),HL
         LD (LBA+2),DE
@@ -287,15 +292,7 @@ BLANKS: PUSH BC
         INC DE
 NOINC:  POP BC
         DJNZ BLANKS
-        PUSH HL
-        PUSH DE
-        LD HL,(REMAIN)
-        DEC HL
-        LD (REMAIN),HL
-        LD A,H
-        OR L
-        POP DE
-        POP HL
+        CALL DECLEFT
         JR Z,FINISH
         LD A,(REMAIN)
         OR A
@@ -365,17 +362,18 @@ ZEROS:  XOR A
         CALL VERIFIED
         LD DE,CREATED
         JP SAY
-REWIND: LD HL,(NEED)
-        LD (REMAIN),HL
+REWIND: LD HL,NEED
+        LD DE,REMAIN
+        LD BC,4
+        LDIR
         LD HL,(FIRST)
         LD DE,(FIRST+2)
         JP SETCLUS
-; Scan matching FAT sectors for a single free extent. Zero in NEED
-; denotes 65536 clusters, so compare only after incrementing RUN.
+; Scan matching FAT sectors for a single free extent.
 SPACE:  LD HL,2
         LD DE,0
         CALL SETCLUS
-        LD HL,VBASE+32
+        LD HL,(HRES)
         LD (FATSEC),HL
         CALL PAIR
         LD HL,BUF+8
@@ -389,30 +387,31 @@ TEST:   LD A,(HL)
         INC HL
         PUSH HL
         JR NZ,USED
-        LD HL,(FREE)
-        INC HL
-        LD (FREE),HL
-        LD A,H
-        OR L
-        JR NZ,COUNTED
-        LD HL,FREE+2
-        INC (HL)
+        LD HL,FREE
+        CALL INC32
 COUNTED:LD A,(FIT)
         OR A
         JR NZ,STEP
         LD HL,(RUN)
+        LD DE,(RUN+2)
         LD A,H
         OR L
+        OR D
+        OR E
         JR NZ,CONT
         LD HL,CLUS
         LD DE,FIRST
         LD BC,4
         LDIR
-        LD HL,0
-CONT:   INC HL
-        LD (RUN),HL
+CONT:   LD HL,RUN
+        CALL INC32
+        LD HL,(RUN)
         LD DE,(NEED)
         OR A
+        SBC HL,DE
+        JR NZ,STEP
+        LD HL,(RUN+2)
+        LD DE,(NEED+2)
         SBC HL,DE
         JR NZ,STEP
         LD A,1
@@ -420,40 +419,28 @@ CONT:   INC HL
         JR STEP
 USED:   LD HL,0
         LD (RUN),HL
+        LD (RUN+2),HL
 STEP:   CALL INCCL
-        LD A,D
-        OR E
-        JR Z,MORE
-        LD BC,02BB5H
-        OR A
-        SBC HL,BC
+        CALL INLIMIT
         JR NC,ENOUGH
 MORE:   POP HL
         LD A,H
         CP 094H
         JP NZ,TEST
-        LD HL,(FATSEC)
-        INC HL
-        LD (FATSEC),HL
+        LD HL,FATSEC
+        CALL INC32
         CALL PAIR
         LD HL,BUF
         JP TEST
 ; Recount instead of trusting FSInfo. Both copies must agree even
 ; outside the candidate run. Keep a 32-bit count across cluster 65535.
 ENOUGH: POP HL
-        LD HL,(NEED)
-        LD DE,0
-        LD A,H
-        OR L
-        JR NZ,SUBNEED
-        INC DE
-SUBNEED:PUSH DE
-        EX DE,HL
+        LD DE,(NEED)
         LD HL,(FREE)
         OR A
         SBC HL,DE
         LD (FREE),HL
-        POP DE
+        LD DE,(NEED+2)
         LD HL,(FREE+2)
         SBC HL,DE
         LD (FREE+2),HL
@@ -463,6 +450,17 @@ SUBNEED:PUSH DE
         OR A
         LD DE,SCATTER
         JP Z,SAY
+        RET
+INC32:  INC (HL)
+        RET NZ
+        INC HL
+        INC (HL)
+        RET NZ
+        INC HL
+        INC (HL)
+        RET NZ
+        INC HL
+        INC (HL)
         RET
 INCCL:  LD HL,(CLUS)
         LD DE,(CLUS+2)
@@ -475,19 +473,25 @@ STORE:  LD (CLUS),HL
         LD (CLUS+2),DE
         RET
 PAIR:   LD HL,(FATSEC)
-        LD DE,0
+        LD DE,(FATSEC+2)
         CALL READ
         CALL SNAP
         LD HL,(FATSEC)
-        LD DE,600
-        ADD HL,DE
-        LD DE,0
+        LD BC,(HFAT)
+        ADD HL,BC
+        EX DE,HL
+        LD HL,(FATSEC+2)
+        LD BC,(HFAT+2)
+        ADC HL,BC
+        EX DE,HL
         CALL READ
         LD DE,CHECK
         JP SAME
 ALLOC:  CALL NEXT
         LD HL,(LBA)
         LD (FATSEC),HL
+        LD DE,(LBA+2)
+        LD (FATSEC+2),DE
         CALL PAIR
         LD A,(CLUS)
         AND 127
@@ -499,11 +503,8 @@ ALLOC:  CALL NEXT
         ADD HL,DE
 SETLINK:PUSH HL
         CALL INCCL
-        LD BC,(REMAIN)
-        DEC BC
-        LD (REMAIN),BC
-        LD A,B
-        OR C
+        CALL DECLEFT
+        LD B,A
         JR NZ,NEXTID
         LD HL,0FFFFH
         LD DE,00FFFH
@@ -518,7 +519,7 @@ NEXTID: POP IX
         LD (IX+2),E
         LD (IX+3),D
         LD A,B
-        OR C
+        OR A
         JR Z,FLUSH
         PUSH IX
         POP HL
@@ -530,16 +531,22 @@ NEXTID: POP IX
 FLUSH:  CALL VERIFIED
         LD HL,(FATSEC)
         LD (LBA),HL
+        LD HL,(FATSEC+2)
+        LD (LBA+2),HL
         CALL VERIFIED
+        LD HL,(REMAIN+2)
+        LD A,H
+        OR L
+        JP NZ,ALLOC
         LD HL,(REMAIN)
         LD A,H
         OR L
         JP NZ,ALLOC
         RET
 ; Check both FSInfo records up front, then publish the free count.
-INFOS:  LD HL,VBASE+7
+INFOS:  LD HL,7
         CALL INFO
-        LD HL,VBASE+1
+        LD HL,1
 INFO:   LD DE,0
         CALL READ
         LD HL,BUF
@@ -592,6 +599,12 @@ SNAP:   LD HL,BUF
 WRITE:  LD DE,21
         JP API
 ; @directory@
+ADVSEC:INC HL
+        LD A,H
+        OR L
+        RET NZ
+        INC DE
+        RET
 LOCATION:
         CALL ADDRESS
         LD BC,(OFFSET)
@@ -617,32 +630,31 @@ MASKPTR:DW 0
 OPTION: DB ' /FULL',0
 QUICKMSG: DB 'Quick format. Unused space may contain old data.',13,10,'$'
 OPNAME: DB '/CREATE '
-TAIL:   DB ': USB0:/'
+TAIL:   DB ': '
 SIG1:   DB 'RRaA'
 SIG2:   DB 'rrAa'
 PATH:   DW 0
 LAST:   DB 0
 SLOT:   DW 0
 DIRLBA: DW 0,0
-FATSEC: DW 0
-NEED:   DW 0
+FATSEC: DW 0,0
+NEED:   DW 0,0
 FIT:    DB 0
 FREE:   DW 0,0
-RUN:    DW 0
+RUN:    DW 0,0
 FIRST:  DW 0,0
-REMAIN: DW 0
 DIRTY:  DB 0
 SYNTAX: DB 'DUP /CREATE E: USB0:/SIGM/NEW.DSK [/FULL]',13,10,'$'
 NOTVIRT:DB 'Select a configured virtual drive.',13,10,'$'
 EXISTS: DB 'Name already exists. Nothing changed.',13,10,'$'
 MISSING:DB 'Folder not found.',13,10,'$'
 FULL:   DB 'No free directory slot.',13,10,'$'
-SCANNING: DB 'Checking USB0 free space...',13,10,'$'
+SCANNING: DB 'Checking FAT32 free space...',13,10,'$'
 NOSPACE:DB 'Not enough free space. Nothing changed.',13,10,'$'
 SCATTER:DB 'Free space is fragmented. No contiguous run. Nothing changed.',13,10,'$'
-FORMATTING: DB 'Formatting blank image (one dot per 2 MiB)',13,10,'$'
+FORMATTING: DB 'Formatting blank image (one dot per 256 clusters)',13,10,'$'
 CREATED:DB 13,10,'Image created. Mounts unchanged.',13,10,'$'
-INVALID:DB 13,10,'Cannot create image. Check FAT32 volume and USB I/O.',13,10,'$'
+INVALID:DB 13,10,'Cannot create image. Check FAT32 volume and host I/O.',13,10,'$'
 DAMAGED:DB 13,10,'Metadata write or check failed. Check FAT32 before reuse.',13,10,'$'
 ; @fat@
         END

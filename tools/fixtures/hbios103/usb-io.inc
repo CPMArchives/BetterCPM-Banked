@@ -17,6 +17,7 @@
         JR Z,DIRECT
         CP 5
         JR NZ,DRIVE
+        LD A,B
 DIRECT: POP BC
         JR SELECT
 DRIVE:  LD C,L
@@ -27,11 +28,9 @@ DRIVE:  LD C,L
 RAWSEL: LD C,0
 ; -- seek --
 SEEK:   LD A,(UNIT)
-        JR SELECT
-USBSEEK: LD A,5
 SELECT: LD (TARGET),A
         LD C,A
-        ; Reuse a clean 512-byte USB read for the other CP/M quarters.
+        ; Reuse a clean 512-byte host read for the other CP/M quarters.
         ; Any other transfer (including FAT access or a write) invalidates it.
         LD A,(CVALID)
         LD B,A
@@ -39,8 +38,11 @@ SELECT: LD (TARGET),A
         LD (CVALID),A
         LD (CNEW),A
         LD A,C
-        CP 5
-        JR NZ,CSEEK
+        OR A
+        JR Z,CSEEK
+        LD A,(UNIT)
+        CP C
+        JR Z,CSEEK
         LD A,(CMD)
         CP 013H
         JR NZ,CSEEK
@@ -51,11 +53,10 @@ SELECT: LD (TARGET),A
         OR L
         POP HL
         JR NZ,CSEEK
-        INC A
+        LD A,C
         LD (CNEW),A
-        LD A,B
-        OR A
-        JR Z,CMISS
+        CP B
+        JR NZ,CMISS
         LD BC,(CLOW)
         LD A,B
         CP H
@@ -63,14 +64,17 @@ SELECT: LD (TARGET),A
         LD A,C
         CP L
         JR NZ,CMISS
-        LD A,(CHIGH)
+        LD BC,(CHIGH)
+        LD A,B
+        CP D
+        JR NZ,CMISS
+        LD A,C
         CP E
         JR NZ,CMISS
         XOR A
         JR CFIN
 CMISS:  LD (CLOW),HL
-        LD A,E
-        LD (CHIGH),A
+        LD (CHIGH),DE
 CSEEK:  LD A,(TARGET)
         SET 7,D
 ; -- init --
@@ -106,16 +110,16 @@ CONTROL: LD A,D
         JP NC,REJECT
         LD A,E
         CP 1
-        JP Z,FATREAD
-        ; Odd extended requests 19..27. Invalidate the USB read
+        JR Z,FLUSH
+        ; Odd extended requests 19..29. Invalidate the host read
         ; cache before any direct transfer, including read-back.
         CP 19
         JR C,LOWOP
-        CP 28
+        CP 30
         JP NC,REJECT
         RRCA
         JP NC,REJECT
-        XOR A
+FLUSH:  XOR A
         LD (CVALID),A
         JR REQUEST
 LOWOP:  CP 13
@@ -184,21 +188,13 @@ PUBLISH:
 EMPTY:  LD (HL),A
 SUCCESS:XOR A
         RET
-FATREAD:
-        LD HL,09200H
-        LD (BUFFER),HL
-        LD A,013H
-        LD (CMD),A
-        LD HL,(09000H)
-        LD DE,(09002H)
-        JP USBSEEK
 REJECT: LD A,1
         RET
 TARGET: DB 0
 RAWMODE: DB 0
 
 CLOW:   DW 0
-CHIGH:  DB 0
+CHIGH:  DW 0
 CNEW:   DB 0
 CVALID: DB 0
         END

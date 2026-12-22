@@ -1,0 +1,382 @@
+--- a/src/banked/files.mac
++++ b/src/banked/files.mac
+@@ -146,8 +146,7 @@
+         JP NZ,INVALID
+         LD HL,WINDOW
+         LD DE,DMAREC
+-        LD BC,128
+-        LDIR
++        CALL 0F640H
+ INVOKE: LD A,(FUNC)
+         LD C,A
+         LD DE,(ACTIVE)
+@@ -179,8 +178,7 @@
+ PUTDMA:
+         LD HL,DMAREC
+         LD DE,WINDOW
+-        LD BC,128
+-        LDIR
++        CALL 0F640H
+         LD HL,(USERDMA)
+         LD C,128
+         CALL PUT
+--- a/src/banked/gates.mac
++++ b/src/banked/gates.mac
+@@ -116,7 +116,7 @@
+ GET:    XOR A
+         JR COPY
+ PUT:    LD A,1
+-COPY:   LD (WRITING),A
++COPY:   LD (0F413H),A
+         IN A,(MMU)
+         OR A
+         JR NZ,BADCOPY
+@@ -131,11 +131,11 @@
+         LD A,H
+         POP HL
+         JR C,BADCOPY
+-        CP 0F9H
++        CP 0FDH
+         JR NC,BADCOPY
+         INC BC
+         LD DE,WINDOW
+-        LD A,(WRITING)
++        LD A,(0F413H)
+         OR A
+         JR Z,OWNER
+         EX DE,HL
+@@ -197,7 +197,7 @@
+ CBCTX:  DS 6
+ PROVEND:
+ 
+-        DS 0F900H-$
++        DS 0F800H-$
+ ; Common. Check provenance before jumping to any private address.
+ FROMBANK MACRO SRC
+         LD (TRIAL),SP
+@@ -216,8 +216,10 @@
+         JP TARGET
+         ENDM
+ 
+-GATE:   JP BDOSIN
+-BIOS:   JP COLD
++GATE EQU 0FD00H
++        JP BDOSIN
++BIOS EQU 0FD03H
++        JP COLD
+         JP WARM
+         JP V2
+         JP V3
+@@ -282,14 +284,22 @@
+ V22:    SELECT 22
+ V23:    SELECT 23
+ V24:    SELECT 24
+-S0:     SELECT 128
+-S1:     SELECT 129
+-S2:     SELECT 130
+-S3:     SELECT 131
+-S4:     SELECT 132
+-S5:     SELECT 133
+-S6:     SELECT 134
+-S7:     SELECT 135
++S0 EQU 0FD4EH+0
++        SELECT 128
++S1 EQU 0FD4EH+7
++        SELECT 129
++S2 EQU 0FD4EH+14
++        SELECT 130
++S3 EQU 0FD4EH+21
++        SELECT 131
++S4 EQU 0FD4EH+28
++        SELECT 132
++S5 EQU 0FD4EH+35
++        SELECT 133
++S6 EQU 0FD4EH+42
++        SELECT 134
++S7 EQU 0FD4EH+49
++        SELECT 135
+ OUTER:  FROMBANK 1
+         LD A,(STATE)
+         OR A
+@@ -298,13 +308,12 @@
+         LD (STATE),A
+         XOR A
+         SWITCH ENTER0
+-TOUSER: OUT (MMU),A
++TOUSER: NOP
+         IF TIMER EQ 1
+         HALT
+         ENDIF
+         POP AF
+-        LD SP,(USERSP)
+-        RET
++        JP 0F400H
+ 
+ ECHO:   FROMBANK 0
+         JP PREECHO
+@@ -327,13 +336,7 @@
+         RET
+ 
+ MOVEBYTES:
+-        OUT (MMU),A
+-        IF TIMER EQ 1
+-        HALT
+-        ENDIF
+-        LDIR
+-        XOR A
+-        OUT (MMU),A
++        CALL 0F409H
+         JP COPYDONE
+ COLD:   LD SP,XTOP
+         XOR A
+@@ -343,9 +346,8 @@
+         XOR A
+         OUT (MMU),A
+         JP WBOOT0
+-TOZERO: OUT (MMU),A
+-        LD SP,(USERSP)
+-        JP 0
++TOZERO: NOP
++        JP 0F403H
+ 
+ DATA0:
+ STATE:  DB 0
+@@ -357,7 +359,7 @@
+ KIND:   DB 0
+ PENDING: DB 0
+ FACTS:  DS 8
+-XSTACK: DS 8
++XSTACK: DS 24
+ XTOP:
+ WINDOW: DS 128
+ ; Optional size experiment. No NDR service is installed by this probe.
+--- a/src/banked/launch.mac
++++ b/src/banked/launch.mac
+@@ -197,10 +197,7 @@
+         LD BC,128
+         CALL SEND
+         ; Two words outside page zero. TOUSER consumes the first.
+-        LD HL,0100H
+-        LD (INITSP-4),HL
+-        LD HL,(VECTORS+1)
+-        LD (INITSP-2),HL
++        CALL 0F406H
+         LD HL,INITSP-4
+         LD (USERSP),HL
+         LD SP,XTOP
+--- a/src/banked/romwbw/boot.mac
++++ b/src/banked/romwbw/boot.mac
+@@ -161,7 +161,7 @@
+         LD DE,08400H
+         LD BC,LAST-STUB
+         LDIR
+-        JP 08400H
++        JP 0CC00H
+ SHORT:  LD HL,NEED
+ SAY:    LD A,(HL)
+         OR A
+@@ -190,7 +190,7 @@
+         SUB 0
+         RET
+ BANKSET: ADD A,0
+-        JP 0FFF3H
++        JP 0F40CH
+ BANKEND:
+ STUB:   XOR A
+         CALL 0FDFBH
+--- a/src/banked/system.mac
++++ b/src/banked/system.mac
+@@ -22,7 +22,7 @@
+         LD BC,0E00H
+         LDIR
+         LD HL,02800H
+-        LD DE,GATE
++        LD DE,0F800H
+         LD BC,GATELEN
+         LDIR
+         LD SP,0100H                ; keep the fill routine off both measured stacks
+--- a/src/platform/z80pack/recordio.inc
++++ b/src/platform/z80pack/recordio.inc
+@@ -28,8 +28,7 @@
+         RET     NZ
+         CALL    ZR_SLOT
+         LD      DE,(BIO_DMA)
+-        LD      BC,128
+-        LDIR
++        CALL 0F640H
+         XOR     A
+         RET
+ 
+@@ -49,8 +48,7 @@
+         CALL    ZR_SLOT
+         EX      DE,HL
+         LD      HL,(BIO_DMA)
+-        LD      BC,128
+-        LDIR
++        CALL 0F640H
+         CALL    ZR_SIZE
+         CALL    ZR_STAGE
+         JP      LY_DISK+12
+--- a/tools/build_banked.py
++++ b/tools/build_banked.py
+@@ -22,7 +22,7 @@
+ BANK = SRC / 'banked'
+ PLATFORM = SRC / 'platform/z80pack'
+ FORMAT = install_banked.FORMAT
+-COMMON = 0xf900
++COMMON = 0xfd00
+ WARM_KIT = 0x1003  # Immediately after the bank 0 dispatch jump.
+ LOADER_COPY = 0x1080
+ NDR_FAIL = 0x5880  # After the cold installation check and before the PDS worker.
+@@ -257,13 +257,13 @@
+               '\r\nAddress    Bytes  Application view\r\n'
+               + row(0, 256, 'Bank 1 page zero')
+               + row(256, split-256, 'TPA in bank 1')
+-              + row(split, gate-split, 'TPA in shared RAM'))
+-    body = row(gate, bound-gate, 'Common gateway and data')
++              + row(split, 0x4000, 'TPA in shared RAM') + row(0xc000,0x3d00,'TPA in paged RAM'))
++    body = row(gate, 768, 'RC2014 application gateway and data') + '\r\nSystem mapping only\r\n' + row(0xf400, 1024, 'Page switch and transfer code') + row(0xf800,bound-0xf800,'Private gateway and data')
+     if stack > bound:
+         body += row(bound, stack-bound, 'Packed NDR names')
+-    body += (row(stack, 32, 'Application entry stack')
++    body += (row(stack, 32, 'System guard and stack')
+              + row(stack+32, free, 'Unassigned common RAM')
+-             + f"NDR ABI {report['abi']}, {free} bytes free in common RAM\r\n"
++             + f"NDR ABI {report['abi']}, {free} bytes before volume gate incl. stubs\r\n"
+              + '\r\nAddress    Bytes  Selected private allocations\r\n')
+     for key, base, title in [('ccp', report['symbols']['ccp']['CCP_ENTRY'], 'Bank 0 CCP'),
+                              ('os', gates['OSBASE'], 'Bank 0 gateway continuation'),
+@@ -471,13 +471,14 @@
+         links = {'SLOTS': self.tables} if self.native else {}
+         data, g = self.assemble('gates', 0x4000, TIMER=0, NDRSPACE=0, **links)
+         self.place('os', 0x4000, 0x4300, data[:g['OSEND']-0x4000])
++        (ROOT/'port.json').write_text(json.dumps(g))
+         self.place('provider', 0x3400, 0x3500, data[g['PROVBASE']-0x4000:g['PROVEND']-0x4000])
+-        common = bytearray(data[COMMON-0x4000:])
++        common = bytearray(data[0xf800-0x4000:])
+         if self.native:
+             self.private_drives(g)
+         else:
+             self.reference_drives(g, data_unit, common)
+-        if COMMON + len(common) != g['BOUND']:
++        if 0xf800 + len(common) != g['BOUND']:
+             raise ValueError('common boundary')
+         self.place('common', 0x2800, 0x3000, common)
+         bridge, _ = self.assemble('bridge', 0xc000, COLD=g['COLD'])
+@@ -794,7 +795,7 @@
+         links = dict(STAGE=0x1c00, MANAGE=0x4300, PRIMARY=self.primary, SECOND=self.second,
+                      GOODDISK=position(NDR_RECORD), RECORDS=0x1100, COMCRC=0x1102, BADDISK=0x1104,
+                      DAMAGE=0x1106, PROFILE=0x1107, PROVCOUNT=4, STAT=0x300c, RR_ENTRY=0x1400,
+-                     HEAD=0x1884, GATELEN=g['BOUND']-COMMON, DIRLEN=self.map['directory1']['size'],
++                     HEAD=0x1884, GATELEN=g['BOUND']-0xf800, DIRLEN=self.map['directory1']['size'],
+                      MAXREC=(COMMON-0x100)//128, STACKLEN=64, SPLIT=split, ABI=abi,
+                      INSTALLCCP=0x1900, RESUMECCP=0x1903, ENTERCOM=0x1906, CMDERROR=0x190c,
+                      SUBACTIVE=0x4a, CMDFLAGS=0x1895, PATHBRIDGE=0x1b00,
+@@ -917,7 +918,7 @@
+             self.place('skip-command', SKIP_CMD, 0x1180, bytes(1))
+         links.update(SYS=0x1800, LY_SYS=0x1800, LY_LERR=ub['COM_ERR'], LY_FCB=0x4900+109,
+                      LY_BUF=0x4b00, COREBDOS=0x6000, CCPDISK=position(CCP_RECORD), CCPRECS=CCP_COUNT,
+-                     CCPCRC=checksum, ENTRYGUARD=guard, INITSP=guard+32, CHECKVIEW=dispatch['CHECKVIEW'],
++                     CCPCRC=checksum, ENTRYGUARD=guard, INITSP=0xfff0, CHECKVIEW=dispatch['CHECKVIEW'],
+                      CCP_ENTRY=ccp['CCP_ENTRY'], **select(k, 'FAIL FINISH OVERSIZE SWEEPCOM RUNCRC OPENED RESTART'))
+         launch = self.component('launch', 0x1900, 0x1b00, includes=ccp_checks, **links)
+         banner = '        LD DE,BANNER'
+@@ -1024,7 +1025,7 @@
+         header, body = memory_text(report)
+         tag = bytes.fromhex(report['map_id'])
+         tables = ''
+-        for name, block in [('BMJUMPS', self.disk[start:start+78]), ('BMIDS', tag*2),
++        for name, block in [('BMJUMPS', self.assemble('app',0xfd00,(BANK/'romwbw/app.mac').read_text())[0][:78]), ('BMIDS', tag*2),
+                             ('BMLOW', header+b'$'), ('BMBODY', body+b'$')]:
+             tables += name + ':\n' + directives(block) + '\n'
+         source = (SRC / 'utilities/stat.mac').read_text()
+--- a/tools/build_banked_modules.py
++++ b/tools/build_banked_modules.py
+@@ -15,7 +15,7 @@
+ # The command worker still writes its two-byte RX_BASE at 6E32h.
+ SWITCH_BASE = base.LAYOUT['LY_EXT'] + 0xa3 + 2
+ SWITCH_SIZE = 0x6f00 - SWITCH_BASE
+-VAR_ORIGIN = 0xc000
++VAR_ORIGIN = 0xa000
+ VAR_SECTORS = 24
+ 
+ 
+--- a/tools/check_banked_hbios_62k.py
++++ b/tools/check_banked_hbios_62k.py
+@@ -288,7 +288,24 @@
+     report = json.loads((tree/'report.json').read_text())
+     if usb:
+         check(report['entry_guard']+32<=0xfdca,'volume gate overlap')
+-    check(report['common'] == 0xf900 and report['entry_guard']+32 <= 0xfdf0, 'TPA or proxy')
++    # The generic builder describes the cpmsim split. Record the actual
++    # RC2014 mapping instead. Limits are exclusive and aliases count once.
++    if usb:
++        report['memory'] = dict(
++            profile='RCZ80_std Z2, 512 KiB physical, MD0 256 KiB',
++            ram_bytes=131072, private_bytes=114688, shared_bytes=16384,
++            tpa_private=32512+15616, tpa_shared=16384, spare_banks=[],
++            pages_16k=['OS low','OS high','application low','application middle',
++                       'services','application top','shared','system top'],
++            mappings=dict(system=[0,1,6,7], application=[2,3,6,5], services=[4,7,6,7]),
++            firmware_exclusions=[dict(view='system',start=0xfe00,end=0x10000)],
++            application=dict(tpa=[0x100,0xfd00], reserved=[0xfd00,0x10000],
++                             entry_stack=[0xffd0,0xfff0]),
++            system=dict(helpers=[0xf400,0xf800], common=[0xf800,report['entry_guard']],
++                        landing=[0xfd8c,0xfd96], volumes=[0xfdca,0xfdf5],
++                        bank_translation=[0xfdf5,0xfe00]))
++        (tree/'report.json').write_text(json.dumps(report))
++    check(report['common'] == 0xfd00 and report['entry_guard']+32 <= 0xfdf0, 'TPA or proxy')
+     parts = report['components']
+     check(parts['common']['size'] <= 0x500 and parts['os']['size'] <= 0x130, 'staging overlap')
+     check('ansi' not in parts and parts['recovery']['size'] <= 0x980, 'private I/O overlap')
+@@ -454,7 +471,15 @@
+     cpm('cpmcp', 'banked', kit/'source/demo/abi2/8000/driveb.dsk', '0:big.com', 'big.com')
+     big = (work/'big.com').read_bytes()
+     check(len(big) == 63488, 'maximum COM size')
++    probe = assemble(work, shutil.which('z80asm'), 'edge', (ROOT/'tools/fixtures/edge63.mac').read_text(), 256)[0]
++    big = probe.ljust(256,bytes(1))+bytes((i>>8)^(i&255)^165 for i in range(512,0xfd00))
++    check(len(big)==64512, 'maximum 63 KiB')
++    fill = (ROOT/'tools/fixtures/edge63.mac').read_text().replace('CP 0FDH','CP 0F9H').replace('PASS 64512 through FCFFh','PASS 63488 through F8FFh')
++    first = assemble(work,shutil.which('z80asm'),'fill',fill,256)[0]
++    (work/'fill.com').write_bytes(first.ljust(256,bytes(1))+big[256:63488])
++    (work/'big.com').write_bytes(big)
+     (work/'over.com').write_bytes(big+bytes(128))
++
+     # Compare two complete CP/M records, independent of host byte-count metadata.
+     save_note = (b'CONFIG /SAVE retains drive settings.' if usb else
+                  b'Configuration saves are unavailable.')
+@@ -503,9 +528,10 @@
+         (files/'exit.com').unlink()
+     from build_fdf_catalog import catalogue_payload
+     (files/'disk.fdb').write_bytes(volume_fdb() if usb else catalogue_payload())
+-    for name in ('tree/config.com', 'tree/dup.com', 'tree/stat.com', 'tree/info.com', 'mount.com', 'banked.txt', 'big.com', 'over.com'):
++    for name in ('tree/config.com', 'tree/dup.com', 'tree/stat.com', 'tree/info.com', 'mount.com', 'banked.txt', 'big.com', 'over.com', 'fill.com'):
+         shutil.copy(work/name, files)
+     if usb:
++        (files/'cold.com').write_bytes(bytes.fromhex('2a01002b2b2be9'))
+         shutil.copyfile(work/'tree/dir.com',files/'dir.com')
+         for name in ('FDB.COM','FDBVIEW.OVL'):
+             shutil.copyfile(work/'tree/volume-tools'/name,files/name.lower())
+@@ -529,6 +555,22 @@
+         table = catalogue(bootstrap=True)
+         raw[9728:9728+len(table)] = table
+     raw[32768:32768+len(core)] = core
++    if usb:
++        for part,addr,start,limit in [('switch',0xf400,0x4400,1024),('landing',0xfd00,0x4800,202),('app',0xfd00,0x4900,768),('install',0xcc00,0x4c00,512)]:
++            source=(ROOT/'src/banked/romwbw'/(part+'.mac')).read_text()
++            if part=='switch':
++                syms=json.loads((work/'tree/port.json').read_text())
++                source=''.join(f'{k} EQU {syms[k]}\n' for k in 'USERSP VECTOR BDCF SAVEA STATE TRIAL XTOP ENTER0 COLD WARM ALVIEW DIRBUF BV DPVIEW WINDOW'.split())+source
++            blob,sy=assemble(work,shutil.which('z80asm'),part,source,addr)
++            if part=='switch':
++                check(sy['SET']==0xf417 and sy['RECORD']==0xf640 and sy['PAGE']==0xf412 and sy['MODE']==0xf413,'page helper offsets')
++            if part=='app':
++                check(all(sy['S'+str(i)]==syms['S'+str(i)] for i in range(8)),'service addresses')
++                check([sy[k] for k in ('QUERY','PUBLICD','PUBLICB','PUBLICP','PUBLICA')]==[0xfe21,0xfe31,0xfeb1,0xfec1,0xfed0],'public offsets')
++                check(sy['PUBLICA']+256+32==0xfff0,'application stack')
++
++            check(len(blob)<=limit,part+' overflow')
++            raw[start:start+len(blob)]=blob
+     if linear:
+         for name,offset,limit in [('linear-boot',0,128),('linear-gate',512,512)]:
+             part = assemble(work, shutil.which('z80asm'), name,

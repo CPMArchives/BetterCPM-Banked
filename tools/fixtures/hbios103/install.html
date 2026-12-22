@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BetterCP/M Banked • RomWBW installer</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f1ea;color:#182d32;font:17px/1.5 system-ui,sans-serif;margin:6vh auto;padding:0 20px;max-width:740px}
+main{background:white;padding:clamp(20px,5vw,44px);border:1px solid #cfd6ce;border-top:6px solid #17604b}
+small,code{font: bold 15px monospace;color:#17604b}h1{font-size:clamp(27px,5vw,38px);letter-spacing:-1px;line-height:1.14}
+label{display:block;font-weight:bold;margin:22px 0 8px}input,select,button{font:inherit;max-width:100%}
+button,select{padding:10px 15px;border-radius:5px;border:1px solid #bbb}button{background:#17604b;color:white;border:none;cursor:pointer}
+button:disabled{background:#e1e6e3;color:#4f6263;cursor:default}#status{padding:14px;background:#edf5ef;overflow-wrap:anywhere}
+footer{color:#45565c;font-size:15px}hr{margin:28px 0;border:0;border-top:1px solid #ddd}
+</style>
+<main>
+<small>BETTERCP/M BANKED &nbsp; / &nbsp; ROMWBW PREVIEW</small>
+<h1>Add Banked to a disk image</h1>
+<p>Choose an uncompressed RomWBW Combo image or a full raw backup of your card. Everything runs locally. Your original file stays unchanged.</p>
+<label for="file">1 &nbsp; Choose an image</label>
+<input type="file" id="file">
+<label for="slot">2 &nbsp; Choose an empty slice</label>
+<select id="slot" disabled><option>Waiting for an image</option></select>
+<p id="status" role="status">Standard HD1K and HD512 layouts are supported. Slices 0–5 are reserved for the original Combo systems.</p>
+<button id="save" disabled>Download new disk image</button>
+<hr>
+<footer><b>3 &nbsp; Write and boot</b>
+<p>Write the downloaded image to a spare card with a raw image writer. <strong>Flashing erases the destination.</strong> Keep your original card and backup. Decline any prompt to format the written card.</p>
+<p id="boot">At the RomWBW boot prompt, enter the device number followed by a dot and the selected slice.</p>
+</footer></main>
+<script>
+'use strict';
+const payload = {HD1K:'@@HD1K@@',HD512:'@@HD512@@'};
+function layout(header,size) {
+  const v=new DataView(header.buffer, header.byteOffset, header.byteLength);
+  const word=i=>v.getUint16(i,true), num=i=>v.getUint32(i,true);
+  const fail=()=>{throw Error('Expected a standard RomWBW Combo layout. Custom partitions and emulator headers are unsupported.')};
+  if(size%512 || header.length<512 || word(510)!==0xaa55) fail();
+  const modern=header[450]===46, start=modern?1048576:0, stride=modern?8388608:8519680;
+  if(modern && (num(454)!==2048 || num(458)!==1048576)) fail();
+  const end=start+stride*64;
+  let fats=0;
+  for(let i=modern?1:0;i<4;i++){
+    const off=446+16*i, type=header[off+4];
+    if(!type) continue;
+    if(![1,4,6,11,12,14].includes(type) || ++fats>1 || num(off+8)*512<end || !num(off+12)) fail();
+  }
+  if(!modern && !fats) fail();
+  if(size<start+6*stride || (size<end && (size-start)%stride)) fail();
+  return {name:modern?'HD1K':'HD512',start,stride};
+}
+function blank(view){
+  const b=view[0];
+  if(b!==0 && b!==229 && b!==255) return false;
+  for(let i=1;i<view.length;i++) if(view[i]!==b) return false;
+  return true;
+}
+const el=id=>document.getElementById(id),slot=el('slot'),save=el('save'),msg=el('status');
+let active=null;
+const bytes=async blob=>new Uint8Array(await blob.arrayBuffer());
+function show(){
+  const n=Number(slot.value);
+  el('boot').textContent='At the RomWBW boot prompt, use your disk unit followed by .'+n+'. For example, enter 2.'+n+' for disk unit 2. Press Return for automatic TPA selection.';
+}
+slot.onchange=show;
+el('file').onchange=async function(){
+  active=null;slot.disabled=save.disabled=true;slot.replaceChildren();
+  const f=this.files[0]; if(!f)return;
+  this.disabled=true;
+  try{
+    const g=layout(await bytes(f.slice(0,512)),f.size);
+    for(const i of [0,1]){
+      const off=g.start+g.stride*i+1408, tag=await bytes(f.slice(off,off+2));
+      if(tag[0]!==90 || tag[1]!==165)throw Error('Missing RomWBW boot signatures on slices 0 and 1.');
+    }
+    for(let i=6;i<64;i++){
+      const off=g.start+i*g.stride;
+      msg.textContent='Checking '+g.name+' slice '+i+'…';
+      if(off===f.size){slot.add(new Option('Slice '+i+' · append',i));break}
+      if(blank(await bytes(f.slice(off,off+g.stride))))slot.add(new Option('Slice '+i,i));
+    }
+    if(!slot.length)throw Error('No completely blank slice found. Existing files and partially used slices are protected.');
+    active={f,g};slot.disabled=save.disabled=false;show();
+    msg.textContent=g.name+' detected. Only the selected slice will change in the new image. Allow enough space for a full copy.';
+  }catch(e){msg.textContent=e.message}finally{this.disabled=false}
+};
+save.onclick=async()=>{
+  const {f,g}=active,n=Number(slot.value),off=g.start+g.stride*n;
+  el('file').disabled=save.disabled=slot.disabled=true;
+  try{
+    const packed=Uint8Array.from(atob(payload[g.name]),c=>c.charCodeAt(0));
+    const data=await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).blob();
+    if(data.size!==g.stride || n<6 || n>=64 || off>f.size ||
+       (off<f.size && !blank(await bytes(f.slice(off,off+g.stride))))) throw Error('Slice check failed. Please reopen the original file.');
+    const result=new Blob([f.slice(0,off),data,f.slice(off+g.stride)],{type:'application/octet-stream'});
+    const a=document.createElement('a');a.download='RomWBW-'+g.name+'-Banked-'+n+'.img';
+    a.href=URL.createObjectURL(result);a.click();
+    msg.textContent='Download requested for '+a.download+'. Wait for it to finish before closing this page.';
+  }catch(e){msg.textContent='No image created. '+e.message}finally{el('file').disabled=slot.disabled=save.disabled=false}
+};
+</script></html>

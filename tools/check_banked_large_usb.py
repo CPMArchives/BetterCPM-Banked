@@ -266,7 +266,7 @@ def qualify(w, lab, source):
     menu = [('config', [
         (ready,'C'), ('Physical device','05\r'), (ready,'A'), ('Disable','H'),
         (ready,'+'), ('Add which','F'), ('Z80HDB','C'), (ready,'S'),
-        ('05: +F +USB0 +Virtual hard disk +z80pack HD 4 MB',''),
+        ('05: +F +HOST +Virtual hard disk +z80pack HD 4 MB',''),
         ('Physical device','\x03'), (ready,'\x03')])]
     first = [step for step in setup if not step[0].startswith('config /set f ')]
     boot(w,lab,usb,menu+first+writes+end,timeout=300)

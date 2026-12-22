@@ -1,0 +1,54 @@
+; Bank 0. Only a successful direct BIOS SELDSK exposes the borrowed
+; buffer. Redirect this transient's dispatcher until the next launch.
+        ASEG
+        ORG 04200H
+WRAP:   LD A,(VECTOR)
+        CP 255
+        JR NZ,BIOS
+        LD A,C
+        CP 12
+        JP Z,01000H
+        CP 26
+        JP Z,01000H
+        JR SYNC
+BIOS:   CP 2
+        JR NZ,SYNC
+        ; CONST mirrors only the IOBYTE at WINDOW[0].
+        LD A,(WINDOW)
+        LD (FIRST),A
+        CALL 01000H
+        PUSH AF
+        LD A,(FIRST)
+        LD (WINDOW),A
+        POP AF
+        RET
+FIRST:  DB 0
+SYNC:   PUSH HL
+        PUSH DE
+        PUSH BC
+        LD HL,WINDOW
+        LD DE,DIRBUF
+        LD BC,128
+        CALL 08200H
+        POP BC
+        POP DE
+        POP HL
+        CALL 01000H
+        PUSH AF
+        JR EXPORT
+EXPOSE: PUSH AF
+        LD A,042H
+        LD (OSCALL+2),A
+EXPORT: PUSH HL
+        PUSH DE
+        PUSH BC
+        LD HL,DIRBUF
+        LD DE,WINDOW
+        LD BC,128
+        CALL 08200H
+        POP BC
+        POP DE
+        POP HL
+        POP AF
+        RET
+        END

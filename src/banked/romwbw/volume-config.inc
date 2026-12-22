@@ -41,22 +41,35 @@ VSLINFO:
         LD A,(VI+1)
         CALL DECIMAL
         JR VDEVNO
-VUSB:   LD HL,VIMAGE
+VUSB:   LD A,(VI+2)
+        OR A
+        JR NZ,VPATH
+        LD HL,VIMAGE
         CALL PUTS
         LD A,(VI+4)
         OR A
         LD HL,VEMPTY
         JR Z,VSTATUS
-        LD A,(VI+2)
-        OR A
-        JR NZ,VPATH
         LD HL,VOTHER
         CALL PUTS
         LD A,(VI+4)
         ADD A,'A'-1
         CALL PUTC
         JR VDEVNO
-VPATH:  LD HL,VI+10
+VPATH:  LD HL,VI+5
+        ; @host-prefix@
+        LD B,6
+VHOSTLP:LD A,(HL)
+        INC HL
+        CP ':'
+        JR Z,VHPAD
+        CALL PUTC
+        DJNZ VHOSTLP
+        JR VSTATUS
+VHPAD:  LD A,' '
+        CALL PUTC
+        DJNZ VHPAD
+        ; @end-host-prefix@
 VSTATUS:CALL PUTS
 VDEVNO: LD HL,VNUMTAG
         CALL PUTS
@@ -220,16 +233,22 @@ VPARSE: LD DE,VRAMOPT
         PUSH BC
         LD HL,VRAMID
         JP VFMTCP
-VHDTRY: LD DE,VHDOPT
+VHDTRY: LD DE,VHOSTHD
+        CALL WORD
+        JR Z,VHARD
+        LD DE,VHDOPT
         CALL WORD
         JR NZ,VFOPT2
-        CALL VSPACE
+VHARD:  CALL VSPACE
         LD A,6
         JR VSETUSB
-VFOPT2: LD DE,VUSBOPT
+VFOPT2: LD DE,VHOSTFD
+        CALL WORD
+        JR Z,VFLOP
+        LD DE,VUSBOPT
         CALL WORD
         JR NZ,VIDE
-        CALL VSPACE
+VFLOP:  CALL VSPACE
         LD A,5
 VSETUSB:LD (VI),A
         XOR A
@@ -379,8 +398,8 @@ VDRAM:  DB 'MD0   RAM disk 256 KiB',0
 VRAMID: DB 'RAM256  '
 VRAMOPT:DB 'RAM',0
 VDIDE:  DB 'IDE0  Fixed slice ',0
-VDHARD: DB 'USB0  Virtual hard disk',0
-VDUSB:  DB 'USB0  Virtual floppy ',0
+VDHARD: DB 'HOST  Virtual hard disk',0
+VDUSB:  DB 'HOST  Virtual floppy ',0
 VDOFF:  DB '-     Unassigned',0
 VSS:    DB 'SS',0
 VDS:    DB 'DS',0
@@ -393,7 +412,7 @@ VTRACKS:DB 13,10,'Tracks per side [35, 40, 77, 80]: ',0
 VUNITQ: DB 'Physical device [00-15], [X] FDB workbench, ENTER returns: ',0
 VNUMTAG:DB '  Device ',0
 VOTHER: DB 'Media active on ',0
-VDEVICE:DB '[N] IDE0 slice  [V] USB0 floppy [H] USB0 hard disk ',0
+VDEVICE:DB '[N] IDE0 slice  [V] HOST floppy [H] HOST hard disk ',0
 VRAMKEY:DB '[R] RAM disk ',0
 VDISKEY:DB '[U] Disable: ',0
 VNUM:   DB 13,10,'IDE0 slice [0-15]: ',0
@@ -403,10 +422,12 @@ VTITLE: DB 'Disk drive definitions',13,10
 VCOL:   DB ':  ',0
 VNONE:  DB 'Unassigned',0
 VFIX:   DB 'IDE0  Slice ',0
-VIMAGE: DB 'USB0  ',0
+VIMAGE: DB 'HOST  ',0
 VEMPTY: DB 'Empty',0
 VFOPT:  DB '/FORMATS',0
 VSOPT:  DB '/SET',0
+VHOSTHD:DB 'HOSTHD',0
+VHOSTFD:DB 'HOST',0
 VHDOPT: DB 'USBHD',0
 VUSBOPT:DB 'USB0',0
 VIDEOPT:DB 'IDE0',0
@@ -419,7 +440,7 @@ VBUSY:  DB 'Eject the mounted image with MOUNT first.',13,10,'$'
 VPROT:  DB 'Boot or current drive protected.',13,10,'$'
 VDUP:   DB 'Slice or device already assigned. Check CONFIG /DEVICES.',13,10,'$'
 VFORM:  DB 'Disk format definitions',13,10,'IDE0  HD512   8 MiB slices 0-15',13,10
-        DB 'USB0  Virtual images (select the format before MOUNT)',13,10
+        DB 'HOST  Virtual images (select the format before MOUNT)',13,10
         DB 'RAM   CONFIG /SET M RAM uses RAM256 when available',13,10,0
 
 VSAVETAIL:

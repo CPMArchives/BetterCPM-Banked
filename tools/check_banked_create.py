@@ -184,7 +184,7 @@ def directory_edges(w,lab):
     refused(w,lab,usb,[
         ('dup /create d: usb0:/sigm/no.dsk','No free directory slot'),
         ('dup /create d: usb0:/../no.dsk','DUP /CREATE E:'),
-        ('dup /create d: usb1:/try.dsk','DUP /CREATE E:')])
+        ('dup /create d: usb1:/try.dsk','Cannot create image')])
     boot(w,lab,usb,[
         ('dup /help','/CREATE'),
         ('dup /create d: usb0:/good.dsk','Image created'),
@@ -212,7 +212,7 @@ def sizes(w,lab,large):
             yield f'dup /create e: {path}','Image created'
             length = select_fdf(ROOT/'metadata/DISK.FDF',name).image_bytes
             inspect(usb,2,name.ljust(8).encode()+b'DSK',length,quick=name)
-            yield 'config /show',rf'E: +{name} .*USB0 +Empty'
+            yield 'config /show',rf'E: +{name} .*HOST +Empty'
             yield f'mount e: {path}','mounted read/write'
             yield 'dir e:','NO FILE'
             yield 'dup /format e:', [('Type Y to confirm','Y'),('Image formatted','')]

@@ -1,0 +1,9 @@
+; Page zero points at WBOOT, the second BIOS jump.
+        ASEG
+        ORG 0100H
+        LD HL,(1)
+        DEC HL
+        DEC HL
+        DEC HL
+        JP (HL)
+        END

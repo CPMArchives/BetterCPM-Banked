@@ -1,0 +1,31 @@
+        ASEG
+        ORG 0CC00H
+        ; Install page switch routines and system landing points.
+        LD HL,0C400H
+        LD DE,0F400H
+        LD BC,0400H
+        LDIR
+        LD HL,0C800H
+        LD DE,0FD00H
+        LD BC,0CAH
+        LDIR
+        LD A,(0FDF9H)
+        ADD A,2
+        LD (0F418H),A
+        SUB 2
+        AND 15
+        ADD A,A
+        ADD A,37
+        LD (0F412H),A
+        OUT (079H),A
+        LD HL,0C900H
+        LD DE,07D00H
+        LD BC,0300H
+        LDIR
+        LD A,(0FFE0H)
+        AND 15
+        ADD A,A
+        ADD A,33
+        OUT (079H),A
+        JP 08400H
+        END

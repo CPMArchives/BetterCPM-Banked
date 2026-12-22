@@ -1,0 +1,43 @@
+        ASEG
+        ORG 0100H
+        LD HL,(6)
+        LD DE,0FD00H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        CALL VERIFY
+        LD C,12
+        CALL 5
+        LD HL,(1)
+        INC HL
+        INC HL
+        INC HL
+        CALL VECTOR
+        LD DE,MSG
+        LD C,9
+        CALL 5
+        CALL VERIFY
+        LD DE,OK
+        LD C,9
+        CALL 5
+        RET
+VECTOR: JP (HL)
+VERIFY: LD HL,0200H
+LOOP:   LD A,H
+        XOR L
+        XOR 0A5H
+        CP (HL)
+        JP NZ,FAIL
+        INC HL
+        LD A,H
+        CP 0FDH
+        JR NZ,LOOP
+        RET
+FAIL:   LD DE,ERR
+        LD C,9
+        CALL 5
+        JP 0
+MSG:    DB 'FD00h verified. BDOS and BIOS returned.',13,10,'$'
+OK:     DB 'PASS 64512 through FCFFh',13,10,'$'
+ERR:    DB 'FAIL boundary or memory',13,10,'$'
+        END

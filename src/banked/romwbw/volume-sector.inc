@@ -74,6 +74,7 @@ MDIR:   LD (MCMD),A
         LD C,0
         JR Z,MIO
         CALL MIMAGE
+        LD C,B
 MIO:    LD A,C
         LD (MUNIT),A
         SET 7,D

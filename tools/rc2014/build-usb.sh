@@ -15,6 +15,25 @@ import sys
 root = Path(sys.argv[1])
 f = root/'ps2event_noui.c'
 f.write_text(f.read_text().replace('#include <SDL2/SDL.h>', ''))
+# Stock EmulatorKit always identifies SDSC as a 59 MiB card. Encode
+# the actual backing length for integral 256 KiB units up to 1 GiB.
+f = root/'sdcard.c'
+s = '#include <sys/stat.h>\n' + f.read_text()
+s = s.replace('memcpy(c->sd_out,sd_csd, 17);', '''{
+            struct stat st;
+            memcpy(c->sd_out, sd_csd, 17);
+            if (fstat(c->sd_fd, &st) == 0 && st.st_size > 0 &&
+                st.st_size <= 1073741824 && st.st_size % 262144 == 0) {
+                unsigned size = st.st_size / 262144 - 1;
+                uint8_t *csd = c->sd_out + 1;
+                csd[6] = (csd[6] & 0xfc) | (size >> 10);
+                csd[7] = size >> 2;
+                csd[8] = (csd[8] & 0x3f) | ((size & 3) << 6);
+                csd[9] |= 3;
+                csd[10] |= 0x80;
+            }
+        }''')
+f.write_text(s)
 f = root/'rc2014.c'
 s = f.read_text()
 start = s.index('void io_write(int unused,')
