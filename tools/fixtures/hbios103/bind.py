@@ -347,13 +347,14 @@ def utilities(builder, root, formats):
     cli = b/'config-alias.inc'
     usb = (root/'usb-profile').exists()
     if usb:
+        from build_banked_floppies import volume_workbench
+        size = volume_workbench(root, change)
+        change(menu,'FDSIZE EQU 21376',f'FDSIZE EQU {size}')
         import build_rcp_transients as rcp
         code, syms = builder.assemble('usb-dir', rcp.ORIGIN, rcp.dir_source(banked=True))
         (root/'dir.com').write_bytes(rcp.transient(code,syms['BC_DIR'],syms['UV_CHECK'],syms['UV_TDIR']))
-        from build_banked_floppies import FORMATS, LINEAR_IMAGES, assignment_ui
-        from fdf_format import select_fdf
-        # The Standard menu and workbench remain in place. C and D
-        # select live devices and the same IDs as the resident catalogue.
+        from build_banked_floppies import assignment_ui
+        # C and D select live devices and runtime FDB definitions.
         change(menu,'SHOW:   CALL IDENTIFY','SHOW:   JP VSHOW')
         change(menu,'CONFIG /SAVE C=3 D=2 P=-  or  C=MMI008@3 D=MMF055@2',
                'CONFIG /BIND E 3 MMF046 or CONFIG /SAVE')
@@ -378,12 +379,7 @@ def utilities(builder, root, formats):
             cli.write_text(cli.read_text().replace('LD HL,VI+10','LD HL,VI+5').replace('USBHD','HOSTHD').replace('USB0','HOST')
                            .replace('IDE0','BOOT').replace('slices 0-15','system disk')
                            .replace('[N] BOOT slice  ',''))
-        formats_ui = ['IBM3740 250K'] + [
-            f'{name} {select_fdf(root/"metadata/DISK.FDF",name).image_bytes//1024:3d}K'
-            for name in FORMATS] + list(LINEAR_IMAGES)
-        (b/'alias-ids.inc').write_text(''.join(
-            "        DB '" + '   '.join(formats_ui[i:i+3]) + "',13,10\n"
-            for i in range(0,len(formats_ui),3))+'        DB 0\n')
+        change(menu, 'LOGMENU:', 'LOGMENU: CALL DBLOAD')
     else:
         (b/'alias-ids.inc').write_text("        DB 'Native RomWBW slices support HD512 only.',13,10,'$'\n")
         change(cli,'; @assignment-ui@',(b/'romwbw/assign-fixed.inc').read_text())

@@ -353,6 +353,7 @@ SWLOOP: LD A,(DE)
         INC DE
         INC HL
         DJNZ SWLOOP
+        CALL ROWX
         JP OK
 DEVICE: CALL SLOT
         CALL ALIASES
@@ -503,9 +504,15 @@ SKIP:   INC L
         JR Z,SEARCH
         CP 2
         JP NZ,FAIL
-NAT:    LD HL,CAT
-        JR LOOK
-SEARCH: LD HL,CAT+128
+NAT:    LD A,(INFO+10)
+        CP 255
+        LD A,(IX+0)
+        JR NZ,NATTYPE
+        LD A,(INFO)
+NATTYPE:CP 2
+        LD HL,CAT
+        JR Z,LOOK
+SEARCH: LD HL,DPB
 LOOK:   LD A,(HL)
         OR A
         JP Z,FAIL
@@ -534,6 +541,8 @@ VDTYPE: CP 2
         JP NZ,FAIL
         LD A,L
         OR A
+        JP NZ,FAIL
+        CALL NATIVEFMT
         JP NZ,FAIL
         JR APPLY
 VDCLASS:PUSH HL
@@ -565,9 +574,7 @@ BADFMT: POP HL
         JP FAIL
 MISS:   POP HL
         POP BC
-MORE:   LD DE,128
-        ADD HL,DE
-        JR LOOK
+        JP FAIL
 APPLY:  LD A,B
         CP 5
         JP Z,OK
@@ -576,7 +583,10 @@ APPLY:  LD A,B
         JR NZ,ASSIGN
         LD (IY+0),255
         JP OK
-ASSIGN: LD (IY+0),C
+ASSIGN: LD A,H
+        CP 094H
+        CALL Z,NEWROW
+        LD (IY+0),C
         LD (IY+1),L
         LD (IY+2),H
         LD A,(INFO+10)
@@ -928,4 +938,6 @@ ACUSED: DJNZ ACBIT
         JP OK
 PARAM:  DW 0
 INDEX:  DB 0
+        DS 03900H-$,0
+; @volume-cache@
         END

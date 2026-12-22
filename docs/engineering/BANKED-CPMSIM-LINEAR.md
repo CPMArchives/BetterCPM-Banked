@@ -5,7 +5,7 @@
 The optional linear profile uses cpmsim's bank switching and a raw block
 service. The existing RomWBW build supplies the Banked BDOS wide record
 and directory logic, loader-bank allocation service, device and letter
-tables, format catalogue compiled from DISK.FDF, and CONFIG interface.
+tables, [runtime DISK.FDB reader](BANKED-RUNTIME-FDB.md), and CONFIG interface.
 The cpmsim adapter replaces HBIOS calls and FAT traversal. No guest logic
 depends on a collection name, a particular archive letter, or an RCP/M
 installation. The assembly binding still uses the shared HBIOS build

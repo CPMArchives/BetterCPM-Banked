@@ -169,27 +169,74 @@ MAPLIST: JP MAPSAVE''')
 LINEAR_IMAGES = ('Z80HD','HD1K','Z80HDB')
 
 
+def volume_workbench(root, change):
+    """Keep required linear TLVs intact through binary workbench sessions."""
+    import build_fdb
+    u = root/'src/utilities'
+    src = u/'fdb.mac'
+    change(u/'disk/fdbsession.inc', 'DISKNAME:DB 2,','DISKNAME:DB 1,')
+    change(u/'disk/fdbviewload.inc','VIEWFCB:DB 2,','VIEWFCB:DB 1,')
+    # Only accept a standalone four-byte 84h object. CONFIG validates
+    # its geometry. The legacy editor and text writer are floppy-only.
+    change(src, '        CP 081H\n        JR NZ,CANONCYL', '''        CP 084H
+        JR NZ,NOTLBA
+        INC HL
+        LD A,(HL)
+        CP 4
+        JP NZ,LOSSY
+        LD DE,5
+        ADD HL,DE
+        JR CANONTERM
+NOTLBA: CP 081H
+        JR NZ,CANONCYL''')
+    change(src,'SEMFORMAT:', '''ISBLOCK:PUSH HL
+        LD L,(IX+62)
+        LD H,(IX+63)
+        LD DE,FDFRAM
+        ADD HL,DE
+        LD A,(HL)
+        CP 084H
+        POP HL
+        RET
+SEMFORMAT:
+        CALL ISBLOCK
+        RET Z''')
+    change(src,'        CALL EMITFORMAT','        CALL ISBLOCK\n        JP Z,LOSSY\n        CALL EMITFORMAT')
+    change(u/'disk/fdbdrive.inc','        POP IX\n        LD DE,EDIDENT',
+           '        POP IX\n        CALL ISBLOCK\n        JP Z,EDERROR\n        LD DE,EDIDENT')
+    change(src, 'FDB: insufficient TPA or workspace.', 'FDB: memory full.')
+    change(src, 'FDB: cleanup failed; incomplete destination may remain.', 'FDB: check partial output.')
+    change(src, 'FDB: file operation failed.', 'FDB: I/O error.')
+    image = build_fdb.build(Path(shutil.which('z80asm')),root/'volume-tools')
+    return (len(image)+127)//128*128
+
+
 def assignment_ui(b, usb=False):
-    """Use the same catalogue order as the resident binding validator."""
+    """Share the editor, selecting the runtime reader for volume profiles."""
     from fdf_v1 import parse
-    from fdf_format import select_fdf
     source = ROOT/'metadata/DISK.FDF'
+    if usb:
+        disk = ROOT/'src/utilities/disk'
+        reader = (disk/'fdbread.inc').read_text()
+        # The common v1 validator owns framing, offsets, pool and CRC.
+        # Banked supplies the geometry and media-class checks below.
+        reader = reader[:reader.index('; Print the FDB name matching')] + reader[reader.index('FDBFLAGS:'):reader.index('; Convert a catalogue/bootstrap')]
+        reader = reader[:reader.index('        LD A,1\n        LD (FDBFCB),A')] + '        JP FDBMISSING\n' + reader[reader.index('FDBOPEN:'):]
+        reader = reader.replace('on current drive or A:.','on system disk.')
+        pointer = (b/'assign-catalog.inc').read_text()
+        pointer = pointer[:pointer.index('LDPRINT:')] + pointer[pointer.index('LDETAIL:'):]
+        return '\n'.join([(disk/'assign.inc').read_text(), pointer,
+                          (b/'romwbw/assign.inc').read_text(), reader,
+                          (b/'volume-fdb.inc').read_text()])
     desc = {f.ident:f.description for f in parse(source.read_text())}
-    desc['IBM3740'] = 'IBM 3740 single density'
-    names = ['HD512','IBM3740',*FORMATS,*LINEAR_IMAGES] if usb else FORMATS
+    names = FORMATS
     table = [f'LDPROFILES EQU {len(names)}', 'LDPTRS:']
     for i in range(0,len(names),6):
         table.append('        DW '+','.join(f'LDF{j}' for j in range(i,min(i+6,len(names)))))
     for i,name in enumerate(names):
         title = desc[name].replace("'", " ")[:50]
         table.append(f"LDF{i}: DB '{name:8}{title}',0")
-    if usb:
-        table.append(f'LDLINEAR EQU {2+len(FORMATS)}')
-        table.append('LVCAPS: DB 0,77')
-        for name in FORMATS:
-            f = select_fdf(source,name)
-            table.append(f'        DB {(f.sides-1)|(2 if f.flags & 128 else 0)},{f.cylinders}')
-    target = b/'romwbw/assign.inc' if usb else b/'assign-floppy.inc'
+    target = b/'assign-floppy.inc'
     return '\n'.join([(ROOT/'src/utilities/disk/assign.inc').read_text(),
                       (b/'assign-catalog.inc').read_text(),target.read_text(),*table,''])
 

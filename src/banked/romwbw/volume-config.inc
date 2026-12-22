@@ -266,9 +266,7 @@ VFTRY:
         JR NZ,VTRY
         CALL SPACES
         JP NZ,USAGE
-        LD HL,VFORM
-        CALL PUTS
-        JP 0
+        JP DBLIST
 VTRY:   LD DE,VSWOPT
         CALL WORD
         JR NZ,VREG
@@ -394,7 +392,8 @@ VEND:   CALL SPACES
         JR Z,VBREADY
 VREADY: LD A,255
         LD (VI+10),A
-VBREADY:LD C,25
+VBREADY:CALL DBSELECT
+        LD C,25
         CALL 5
         LD HL,VDRV
         CP (HL)
@@ -503,7 +502,7 @@ VPROT:  DB 'Boot or current drive protected.',13,10,'$'
 VDUP:   DB 'Slice or device already assigned. Check CONFIG /DEVICES.',13,10,'$'
 VFORM:  DB 'Disk format definitions',13,10,'IDE0  HD512   8 MiB slices 0-15',13,10
         DB 'USB0  Virtual disks (select the format before MOUNT)',13,10
-        INCLUDE alias-ids.inc
+        DB 0
 
 VSAVETAIL:
         CALL SPACES

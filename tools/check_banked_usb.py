@@ -32,7 +32,7 @@ def build(work, kit, dest):
 
 def library(work, source, dest):
     from check_banked_hbios_62k import catalogue
-    table = catalogue()
+    table = bytes(catalogue())
     sizes = {struct.unpack_from('<I',table,i+8)[0] for i in range(0,len(table),128)}
     fat, used = volume(work,source,start=START,sizes=sizes)
     mbr = bytearray(512)
@@ -236,7 +236,7 @@ def runtime(w,lab,*,exchange=False):
             ('config',[(ready,'D'),(ready,'E'),(ready,'C'),('pending',''),
                        (ready,'\x03'),(r'\[E\]  04  USB0',''),(ready,'E'),
                        (ready,'C'),(ready,'S'),('Push ENTER','\r'),
-                       (r'\[E\]  --  Unassigned',''),(ready,'X'),('Entries: 108','Q\r')]),
+                       (r'\[E\]  --  Unassigned',''),(ready,'X'),('Entries: 113','Q\r')]),
 
             ('config /bind d 3 mmf046','Drive changed'),
             ('config /bind e 3 mmi008','Drive changed'),
@@ -277,7 +277,7 @@ def runtime(w,lab,*,exchange=False):
                    ('Clear bindings','Y'),('Push ENTER','\r'),
                    ('Physical device','\x03'),('Your choice','D'),('Select drive','I'),('Apply changes','A'),
                    ('Device number','8\r'),('Apply changes','B'),('Previous','.'),
-                   ('MMI008',','),('MMF046','K'),('Apply changes','S'),
+                   ('Previous','.'),('MMF046','J'),('Apply changes','S'),
                    ('Push ENTER','\r'),('Select drive','\x03'),(ready,'\x03')]),
         ('config',[('Your choice','C'),('Physical device','7\r'),('Unassign','V'),
                    ('Sides','S'),('Density','S'),('Tracks per side','77\r'),
@@ -342,6 +342,39 @@ def runtime(w,lab,*,exchange=False):
 # records between disposable IDE sessions, under the existing USB lock.
 MAP_OFFSET = (2 + 41) * 512
 MAP_SIZE = 2 * 512
+CACHE_OFFSET = (2 + 27) * 512
+CACHE_SIZE = 8 * 512
+
+
+def saved_maps(data):
+    """Upgrade a legacy sidecar in memory, retaining the old recovery order."""
+    if len(data) == MAP_SIZE + CACHE_SIZE:
+        return data
+    import binascii
+    from check_banked_hbios_62k import catalogue
+    table = bytes(catalogue())
+    rows = {table[i:i+8]:table[i:i+128] for i in range(0,len(table),128)}
+    out = bytearray(data + bytes(CACHE_SIZE))
+    for i in (0,512):
+        row = data[i:i+512]
+        if row[:4] != b'BDM1' or binascii.crc_hqx(row[:510],65535) != int.from_bytes(row[510:],'little'):
+            continue
+        start = MAP_SIZE + i*4
+        for j in range(16):
+            entry = row[5+j*13:18+j*13]
+            if entry[4] != 255:
+                out[start+j*128:start+j*128+128] = rows.get(entry[5:],bytes(128))
+        out[i+220] = 0xdb
+        struct.pack_into('<H',out,i+221,binascii.crc_hqx(out[start:start+2048],65535))
+        struct.pack_into('<H',out,i+510,binascii.crc_hqx(out[i:i+510],65535))
+    return bytes(out)
+
+
+def read_maps(disk):
+    disk.seek(MAP_OFFSET)
+    maps = disk.read(MAP_SIZE)
+    disk.seek(CACHE_OFFSET)
+    return maps + disk.read(CACHE_SIZE)
 
 
 @contextmanager
@@ -350,23 +383,23 @@ def drive_session(work, lab, usb):
     saved = usb.with_name(usb.name + '.drives')
     shutil.copyfile(lab/'Banked-USB.ide', ide)
     with ide.open('r+b') as disk:
-        disk.seek(MAP_OFFSET)
-        initial = disk.read(MAP_SIZE)
-        check(len(initial) == MAP_SIZE, 'short IDE template')
+        initial = read_maps(disk)
+        check(len(initial) == MAP_SIZE + CACHE_SIZE, 'short IDE template')
         if saved.exists() or saved.is_symlink():
-            check(saved.is_file() and not saved.is_symlink() and saved.stat().st_size == MAP_SIZE,
+            check(saved.is_file() and not saved.is_symlink() and saved.stat().st_size in (MAP_SIZE, MAP_SIZE + CACHE_SIZE),
                   f'Invalid drive map. Move it aside to boot defaults: {saved}')
-            initial = saved.read_bytes()
+            initial = saved_maps(saved.read_bytes())
             disk.seek(MAP_OFFSET)
-            disk.write(initial)
+            disk.write(initial[:MAP_SIZE])
+            disk.seek(CACHE_OFFSET)
+            disk.write(initial[MAP_SIZE:])
     try:
         yield saved
     finally:
         with ide.open('rb') as disk:
-            disk.seek(MAP_OFFSET)
-            records = disk.read(MAP_SIZE)
+            records = read_maps(disk)
         if records != initial:
-            check(len(records) == MAP_SIZE, 'short IDE drive map')
+            check(len(records) == MAP_SIZE + CACHE_SIZE, 'short IDE drive map')
             with TemporaryDirectory(dir=saved.parent) as tmp:
                 stage = Path(tmp)/'drives'
                 with stage.open('xb') as out:

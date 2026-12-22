@@ -566,17 +566,20 @@ The guest writes alternating sectors 41 and 42 relative to the boot
 slice on the boot unit, using private function 181/49h operation 19.
 Each 512-byte record contains BDM1, an eight-bit generation, sixteen
 13-byte rows (type, slice, capability flags, tracks, device index or FFh,
-eight-byte FDF ID), zero padding and a little-endian CRC-16/CCITT
+eight-byte FDF ID), a snapshot marker and checksum at bytes 220–222,
+reserved padding and a little-endian CRC-16/CCITT
 (polynomial 1021h, initial FFFFh). Each write is read back and compared.
-The loader already fetches both sectors. Before reusing that RAM it
-checks the newest record, recreates devices, then resolves IDs against
-the current catalogue using the live binding checks. Any invalid row
-rejects the entire generation. The older copy is tried before defaults.
+Each generation also has four sectors of normalized format definitions,
+27–30 for the first and 31–34 for the second. These are written and
+verified before committing the map. The loader verifies both checksums,
+recreates devices and restores the saved geometry. If the newest generation
+fails, the loader tries the older copy before falling back to defaults.
 The loader uses 7900h–7CFFh for save and verification buffers in its own
 bank. No extra application bank or common memory is required.
 
-The interactive launcher carries just these 1,024 bytes between IDE
-sessions in a file next to each USB image, e.g. `Large-USB.img.drives`.
+The interactive launcher carries 5,120 bytes between IDE sessions next
+to each USB image, e.g. `Large-USB.img.drives`. It accepts legacy 1,024-byte
+sidecars and reconstructs their definitions from the original profile.
 Exit normally with Ctrl-\ so the launcher can copy the changed sectors
 back before releasing the USB lock. Killing the launcher may lose the
 current session's save. To start with defaults, move the .drives file
@@ -584,9 +587,9 @@ aside while the emulator is closed. Other IDE writes remain disposable.
 
 ### Mixed floppy and hard disk images
 
-The USB profile compiles the 20 floppy IDs admitted by the floppy builder,
-IBM3740 and four hard disk profiles. The hard disk geometry comes from
-DISK.FDF. Editing DISK.FDB does not change the resident subset. A virtual
+CONFIG reads [DISK.FDB at runtime](BANKED-RUNTIME-FDB.md). The current
+drivers admit 83 floppy and four hard disk formats from the supplied
+113-entry catalogue. A virtual
 hard disk can use any of the four profiles below. A native IDE0 slice still
 requires HD512. Format and size checks cannot distinguish every incompatible
 filesystem of equal length. Use copies.
@@ -655,7 +658,8 @@ capacity does not change the BDOS limit on individual files.
 The lab fixes the USB unit and MBR layout. The 601 MiB device contains
 a 600 MiB FAT32 partition at LBA 2048. The Z80 validates the expected
 BPB and walks fragmented FAT chains. The loader bank holds the service
-at 2000h, the compiled catalogue at 3000h, sixteen 512-byte cluster
+at 2000h, bootstrap rows at 3000h, per-letter definitions at 3100h,
+cache routines at 3900h, sixteen 512-byte cluster
 maps at 5000h and sixteen 128-byte device descriptors at 7000h.
 The logical links at 7800h hold a device number and a pointer to
 the format definition. The device pins begin at 7840h. These

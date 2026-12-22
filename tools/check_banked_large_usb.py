@@ -267,7 +267,7 @@ def qualify(w, lab, source):
         (ready,'C'), ('Physical device','05\r'), ('Unassign','H'),
         ('Clear bindings','Y'), ('Push ENTER','\r'), ('05: +-- +USB0 +Virtual hard disk',''),
         ('Physical device','\r'), (ready,'D'), ('Select drive','F'), ('Apply changes','A'),
-        ('Device number','05\r'), ('Apply changes','B'), ('Z80HDB','B'),
+        ('Device number','05\r'), ('Apply changes','B'), ('Z80HDB','C'),
         ('Apply changes','S'), ('Push ENTER','\r'), (r'\[F\]  05  USB0  Z80HD ',''),
         (ready,'\x03'), (ready,'\x03')])]
     first = [step for step in setup if not step[0].startswith('config /set f ')]

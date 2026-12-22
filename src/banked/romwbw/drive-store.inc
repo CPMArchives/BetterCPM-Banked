@@ -83,7 +83,9 @@ CRCNEXT:DJNZ CRCBIT
         RET
 ; Start from empty devices, so reordered native slices never collide
 ; with defaults. Run the same device and format checks as live edits.
-REPLAY: PUSH HL
+REPLAY: CALL ROWLOAD
+        RET NZ
+        PUSH HL
         CALL CLEARALL
         POP HL
         PUSH HL
@@ -172,7 +174,10 @@ BOOTID: LD A,(DE)
         LD HL,CAT
         LD (LINKS+1),HL
         RET
-NONBOOT: LD A,1
+NONBOOT: PUSH HL
+        CALL GETROW
+        POP HL
+        LD A,1
         LD (INFO),A
         PUSH BC
         LD DE,INFO+2
@@ -245,6 +250,8 @@ NEXTROW:POP BC
         LD A,C
         CP 16
         JR NZ,WRROW
+        CALL ROWSAVE
+        JP NZ,FAIL
         LD HL,BUF1
         CALL MAPCRC
         LD (HL),E

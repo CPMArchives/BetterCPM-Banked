@@ -14,6 +14,7 @@ from tempfile import TemporaryDirectory
 from build_banked_floppies import stage, change
 from check_banked_calls import assemble, check
 from fdf_format import FDFFormat, select_fdf
+from build_fdf_catalog import volume_fdb
 from romwbw_media import DIRECTORY, DISKDEFS, SIZE, image
 from test_romwbw_system import Terminal
 
@@ -294,12 +295,16 @@ PINLAST:""")
     return report
 
 
-def catalogue():
+def catalogue(*, bootstrap=False, reference=None):
+    """Only two bootstrap rows ship. Other rows are host test or legacy recovery data."""
     from build_banked_floppies import FORMATS, LINEAR_IMAGES
-    ids = tuple(1+(n*6)%26+n//13 for n in range(26))
     profiles = [select_fdf(ROOT/'metadata/DISK.FDF','HD512'),
-                FDFFormat('IBM3740',26,3,7,0,242,63,192,0,16,2,26,0,77,0,ids)]
-    profiles.extend(select_fdf(ROOT/'metadata/DISK.FDF',name) for name in (*FORMATS,*LINEAR_IMAGES))
+                select_fdf(ROOT/'metadata/volume-bootstrap.fdf','IBM3740')]
+    if reference is not None:
+        profiles = [profiles[1] if reference == 'IBM3740' else
+                    select_fdf(ROOT/'metadata/DISK.FDF',reference)]
+    elif not bootstrap:
+        profiles.extend(select_fdf(ROOT/'metadata/DISK.FDF',name) for name in (*FORMATS,*LINEAR_IMAGES))
     out = bytearray()
     for f in profiles:
         row = bytearray(128)
@@ -403,6 +408,7 @@ def build_disk(work, kit, *, usb=False, linear=False, extra=None):
             source = usb_io(source)
         if name == 'volumes':
             source = source.replace('; @drive-store@',path.with_name('drive-store.inc').read_text())
+            source = source.replace('; @volume-cache@',path.with_name('volume-cache.inc').read_text())
         if linear:
             from build_banked_linear import adapter
             source = adapter(name, source)
@@ -490,11 +496,13 @@ REQ:    DS 80,0
     if not linear:
         (files/'exit.com').unlink()
     from build_fdf_catalog import catalogue_payload
-    (files/'disk.fdb').write_bytes(catalogue_payload())
+    (files/'disk.fdb').write_bytes(volume_fdb() if usb else catalogue_payload())
     for name in ('tree/config.com', 'tree/dup.com', 'tree/stat.com', 'tree/info.com', 'mount.com', 'banked.txt', 'big.com', 'over.com'):
         shutil.copy(work/name, files)
     if usb:
         shutil.copyfile(work/'tree/dir.com',files/'dir.com')
+        for name in ('FDB.COM','FDBVIEW.OVL'):
+            shutil.copyfile(work/'tree/volume-tools'/name,files/name.lower())
     if linear:
         (files/'dup.com').unlink()
         (files/'banked.txt').write_bytes(b'Banked cpmsim linear image profile. See CONFIG /SHOW.\r\n')
@@ -508,9 +516,10 @@ REQ:    DS 80,0
         check(0<len(helper)<=224, 'pin helper exceeds private I/O buffer')
         raw[4096+0x320:4096+0x320+len(helper)] = helper
         service = asm('volumes',0x2000)
-        check(len(service)<=4096,'volume service overlaps catalogue')
+        check(len(service)<=8192,'volume cache code overlaps bitmap')
+        check(not any(service[4096:6400]), 'volume service overlaps runtime cache')
         raw[5632:5632+len(service)] = service
-        table = catalogue()
+        table = catalogue(bootstrap=True)
         raw[9728:9728+len(table)] = table
     raw[32768:32768+len(core)] = core
     if linear:

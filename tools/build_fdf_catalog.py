@@ -7,7 +7,7 @@ import hashlib
 from pathlib import Path
 import tempfile
 
-from fdf_v1 import parse, serialize, read_fdb
+from fdf_v1 import parse, serialize, read_fdb, compile_file
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,8 +40,20 @@ def catalogue_payload(*, all_media=False) -> bytes:
     return serialize(tuple(f for f in formats if f.lba_sectors is None))
 
 
-def build(output: Path = DEFAULT_OUTPUT, *, all_media=False) -> Path:
-    payload = catalogue_payload(all_media=all_media)
+def volume_fdb():
+    """Keep published ordinals, add the historical IBM bootstrap floppy."""
+    db = read_fdb(catalogue_payload(all_media=True))
+    ibm = parse((ROOT/'metadata/volume-bootstrap.fdf').read_text())
+    return serialize(tuple(d.format for d in db.descriptors) + ibm)
+
+
+def build(output: Path = DEFAULT_OUTPUT, *, all_media=False, volumes=False, source=None) -> Path:
+    if source is not None:
+        payload = compile_file(source)
+    elif volumes:
+        payload = volume_fdb()
+    else:
+        payload = catalogue_payload(all_media=all_media)
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=output.parent, delete=False) as stream:
         temporary = Path(stream.name)
@@ -59,11 +71,17 @@ def build(output: Path = DEFAULT_OUTPUT, *, all_media=False) -> Path:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--all-media", action="store_true",
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--volumes",action="store_true",help="Banked RomWBW and cpmsim volume catalogue")
+    mode.add_argument("--source",type=Path,help="compile the supplied complete FDF v1 file instead")
+    mode.add_argument("--all-media", action="store_true",
                         help="include block formats for drivers that understand extension 84h")
     args = parser.parse_args()
     default = DEFAULT_OUTPUT.parent / "all-media" / "DISK.FDB" if args.all_media else DEFAULT_OUTPUT
-    path = build(args.output or default, all_media=args.all_media)
+    if args.volumes or args.source:
+        default = DEFAULT_OUTPUT.parent / "volumes" / "DISK.FDB"
+    path = build(args.output or default, all_media=args.all_media,
+                 volumes=args.volumes,source=args.source)
     payload = path.read_bytes()
     print(f"{len(payload)} bytes, {len(read_fdb(payload).descriptors)} descriptors")
     print(f"{hashlib.sha256(payload).hexdigest()}  {path}")
