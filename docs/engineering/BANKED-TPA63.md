@@ -34,6 +34,7 @@ python3 -B tools/check_banked_tpa.py "$OUT"
 python3 -B tools/check_banked_boot_media.py "$OUT"
 python3 -B tools/check_banked_hosts.py "$OUT" --tpa 63
 python3 -B tools/check_banked_geometry.py "$OUT"
+python3 -B tools/check_banked_fragments.py "$OUT"
 ```
 
 The boot package contains only native sectors, instructions and a checksum.
@@ -53,8 +54,10 @@ These checks passed again after widening sector arithmetic. Simultaneous
 SD and USB mounts at identical sector numbers passed, including copy,
 eject, remount, out-of-bounds partition rejection and filesystem checks.
 The sparse USB test formatted an image above 32 GiB and checked both the
-affected sectors and an untouched low-address alias. These are emulator
-results. No physical CF, SD or USB device was exercised.
+affected sectors and an untouched low-address alias. Both TPA layouts
+passed the [fragmented image tests](BANKED-HBIOS-62K.md) with 501
+clusters on SD and 65,536 clusters on USB. These are emulator results.
+No physical CF, SD or USB device was exercised.
 
 Both removable boot tests passed with blank IDE data sectors. SD0 and
 CHUSB0 each ran BIG and saved CONFIG on their own native disk. The USB
@@ -139,6 +142,83 @@ done
 The optional Python action `install` uses Playwright Chromium in place
 of the Node harness when browser automation is available.
 
+### Memory budget
+
+Each dual RomWBW build writes `memory-budget.json` beside its images.
+Compare component sizes within the same layout between builds. The
+62 and 63 sections describe alternative views of RAM. Some components
+share addresses at different times. Never add their free counts.
+The slices section measures the two independently bounded code regions
+in the loader bank. The build warns below 64 bytes and rejects overflow.
+
+The loader service reserves 2000h–7FFFh in the firmware's 8Eh bank.
+The two code slots include constants and ROM geometry. The gaps between
+them hold disk definitions. The rest includes a 4 KiB allocation vector,
+8 KiB of mapping checkpoints, device state, sector buffers and stack.
+The first 8 KiB also contain boot and firmware state. No part of this
+bank is offered as extended memory. A spare bank requires explicit
+firmware and platform approval. Both stock layouts report zero spares.
+
+The workspace map checks fixed buffers against their neighbours using
+the assembly listing. A gap is local padding. The stack reservation
+does not measure peak stack use.
+
+Run the task-memory model against the dual build.
+
+```sh
+python3 -B tools/check_banked_task_memory.py "$OUT/memory-budget.json"
+```
+
+With the stock inventory, allocation must fail without changing ownership.
+Synthetic extra pages exercise a noncontiguous save and restore, a competing
+debugger, exhaustion, stale handles, bounds, zeroing and release. The
+model assumes whole pages, packs both consoles with the snapshot and
+uses an unbounded host counter. A guest implementation still needs a
+handle rollover policy, verified physical transfer routines, stack
+measurements and a safe point for switching. The model never changes
+a RAM disk or executes a guest task.
+
+### FAT16 and FAT32 on a native boot disk
+
+Use the dual-TPA output directory above and a directory containing
+the original six-slice `hd1k_combo.img` and `hd512_combo.img` downloads.
+The test uses macOS newfs_msdos and fsck_msdos.
+
+```sh
+python3 -B tools/check_banked_boot_fat.py "$OUT" "$COMBO"
+python3 -B tools/check_banked_boot_fat.py "$OUT" "$COMBO" --bits 16 --unit 2
+python3 -B tools/check_banked_fat16.py "$OUT"
+```
+
+The FAT16 run creates a filesystem in the reserved Combo partition on
+a disposable image. The fragmentation test uses separate USB and SD
+volumes with fixed roots, nested lookup and a cyclic chain. The mixed
+test creates a 501-cluster image, checks both FAT16 copies and compares
+a file copied from a mounted FAT32 image against the source.
+
+The boot test installs Banked in slice 6 on disposable copies. For FAT32 the HD1K
+case retains the FAT16 partition entry and puts FAT32 in the third
+entry after that reserved space. The HD512 case uses the second entry
+for FAT32 starting at sector 1,064,960. Neither source download contains
+a populated FAT16 volume. These fixtures exercise a separate 64 MiB
+FAT32 volume. They do not convert existing data.
+
+For each layout, boot the 63 KiB system, discover the host, create an
+IBM 3740 image, browse, mount by unit number and copy VER.COM. Reboot
+at 62 KiB, mount by name and write a second copy. Check the FAT volume
+independently and compare hashes of every byte outside it, including the
+native slices, before and after the commands. Take the baseline after
+STARTUP.SUB finishes because it writes a temporary submit file to A:.
+For rejected layouts compare the entire disk. Invalid cases include a
+one-sector intrusion into the native area on each layout, a conflicting
+fourth partition and a partition one sector shorter than the BPB requires.
+
+Both TPA layouts passed on emulated IDE0 with HD1K and HD512, SD0
+with HD1K, and USB0 with HD512. All four invalid layouts were refused
+without changing the disk. The independent FAT checks passed. The
+separate-host regression also passed with concurrent SD and USB mounts
+and an unpartitioned FAT32 volume. No physical media were tested.
+
 ### Native assignments and restart
 
 The loader owns the physical map. Slot 0 follows the boot unit and slice
@@ -217,9 +297,8 @@ python3 -B tools/check_banked_tpa.py "$KIT"
 
 The external utility runs in the TPA and performs its own filesystem
 operations through HBIOS. Its FAT support does not extend the private
-host probe or image mapper. MOUNT and DUP currently accept FAT32.
-Keep native FAT16 support in the 1.1 Combo work. FAT12 can follow if
-there is demand for small FAT media.
+host probe or image mapper. MOUNT and DUP accept FAT16 and FAT32.
+Use FAT.COM for FAT12 file transfers.
 
 | Native operation | Existing code to reuse | Additional work |
 | --- | --- | --- |
@@ -231,21 +310,31 @@ there is demand for small FAT media.
 | Delete files | Chain validation and metadata writes | Protect mounted images and recover partial chain releases safely. |
 | Format a host | Firmware sector access | Build partition-aware filesystem geometry and metadata. Keep separate from CP/M image formatting. |
 
-For FAT16, add fixed-root handling, 16-bit cluster entries and appropriate
-partition, capacity and free-space checks. FAT12 also packs two cluster
-entries into three bytes, sometimes across sectors. Both formats require
-different allocation updates from FAT32, which uses FSInfo. For any new
+FAT16 uses a fixed root and two-byte links. Only FAT32 updates FSInfo.
+FAT12 packs two links into three bytes, sometimes across sectors. For any new
 native write operation, check ownership across all drive letters before
 changing metadata. The external FAT.COM bypasses those checks.
 
 ### Emulator results, 23 December 2026
 
+- FAT16 on IDE0 passed creation, mounting, copying and host checks on
+  both Combo layouts in slice 6, using both TPAs. HD1K still selected
+  FAT32 when the earlier FAT16 partition was unformatted.
+- Fragmented FAT16 SD floppy and USB 512 MiB images passed on both
+  layouts, including a cyclic replacement refusal, full floppy format
+  and host comparison of the final 16 KiB block. At 63 KiB the mixed
+  FAT32 to FAT16 copy matched all 12,288 bytes. Both FAT copies matched
+  and fsck_msdos accepted the created volume.
+- The FAT16-enabled builds passed ROM FAT.COM transfers on FAT12 and
+  FAT16 at both TPA sizes. Native browsing accepted only the FAT16
+  fixture of that pair.
+
 - Stock RCZ80_std 3.6.0, HD1K and HD512 Combo, boot 2.6. Both layouts
   passed MD1 listing, duplicate rejection, write rejection, saved mapping
   replay and reboot. The HD512 run selected ROM384 interactively.
 - ROM FAT.COM 1.1 copied VER.COM both ways on an 8 MiB FAT12 USB volume
-  and a 64 MiB FAT16 SD volume under both TPA layouts. MOUNT rejected
-  both hosts. On the FAT32 SIGM fixture the HD1K run made a directory,
+  and a 64 MiB FAT16 SD volume under both TPA layouts. The original FAT32-only
+  MOUNT rejected both hosts. On the FAT32 SIGM fixture the HD1K run made a directory,
   exported and renamed VER.COM at 63 KiB, imported it at 62 KiB and
   deleted the FAT file. The returned CP/M records matched byte for byte.
   Separate FAT.COM 1.2 directory probes passed at both TPA sizes.

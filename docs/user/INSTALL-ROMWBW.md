@@ -36,10 +36,11 @@ The test system is an emulated RC2014 running RCZ80_std 3.6.0.
    With 62 KiB run MAX62 instead. Use CONFIG /SHOW to inspect drives.
    Use ASSIGN /L to list native units and ASSIGN to see the active map.
    REBOOT /C returns to the RomWBW boot prompt.
-4. Keep the boot device connected. Use a separate FAT32 device for image
-   collections. MOUNT /HOSTS excludes the entire boot unit. Check the
-   displayed host names and use, for example, MOUNT /DIR SD0:/SIGM/
-   if that directory exists on a second card.
+4. Keep the boot device connected. This 16-slice raw image has no
+   FAT16 or FAT32 partition. Use MOUNT /HOSTS to find a separate FAT16 or FAT32 device
+   and MOUNT /DIR SD0:/SIGM/ if that directory exists on a second card.
+   Standard 64-slice RomWBW installations can also use a separate
+   FAT16 or FAT32 partition on the boot disk.
 
 The image contains sixteen native HD512 slices, each with 8 MiB of data
 and 128 KiB reserved. Any extra capacity is outside this layout.

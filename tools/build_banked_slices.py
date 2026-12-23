@@ -2,6 +2,7 @@
 import base64
 import gzip
 import hashlib
+import json
 from zipfile import ZipFile, ZIP_DEFLATED
 import shutil
 import struct
@@ -13,6 +14,30 @@ from fixtures.hbios103.bind import splice
 from romwbw_media import SIZE, DIRECTORY
 
 SRC = ROOT/'src/banked/romwbw'
+
+
+def loader_workspace(symbols):
+    """Bound fixed work areas by their neighbours in the assembled bank."""
+    areas = [
+        ('RAMCAT', 128), ('CAT', 256), ('CACHE', 16*128),
+        ('upper code slot', 0x700), ('allocation / replay', 4096),
+        ('MAPS', 16*512), ('STATE', 16*128), ('LINKS', 16*4),
+        ('PINS', 16), ('FTEMP', symbols['FWANT']+2-symbols['FTEMP']),
+        ('BUF1', 512), ('BUF2', 512), ('UNITS', 72),
+        ('HTRY', symbols['HNATIVE']+1-symbols['HTRY']),
+        ('FAT contexts', 16*16), ('stack reserve', 384)]
+    fixed = {'upper code slot': 0x3900, 'allocation / replay': 0x4000,
+             'FAT contexts': 0x7d80, 'stack reserve': 0x7e80}
+    start = {**symbols, **fixed}
+    check(start['RAMCAT'] == 0x2f80, 'loader catalogue boundary changed')
+    result = {}
+    for i, (name, length) in enumerate(areas):
+        base = start[name]
+        limit = start[areas[i+1][0]] if i+1 < len(areas) else 0x8000
+        check(0 < length <= limit-base, f'loader workspace collision at {name}')
+        result[name] = dict(start=base, end_exclusive=base+length,
+                            gap_after=limit-base-length)
+    return result
 
 
 def service(w, modern, *, engineering=False):
@@ -28,6 +53,19 @@ def service(w, modern, *, engineering=False):
     check(0 <= offset <= 3968-128 and not any(code[offset:offset+128]),'ROM geometry overlaps code')
     code = code[:offset]+catalogue(reference='ROM384')+code[offset+128:]
     check(len(code)<=8192 and not any(code[3968:6400]),'volume service overflow')
+    # Use the actual end label. Counting trailing zeros would silently
+    # reclaim initialized variables or zero-valued instruction operands.
+    usage = {}
+    profile = ('hd1k' if modern else 'hd512') + ('-lab' if engineering else '')
+    for name, base, end, limit in [('lower', 0x2000, symbols['VLOWEND'], 0x2f80),
+                                   ('upper', 0x3900, 0x2000+len(code), 0x4000)]:
+        check(base <= end <= limit, f'{profile} {name} loader overflow')
+        usage[name] = dict(start=base, end_exclusive=end, capacity=limit-base,
+                           used=end-base, free=limit-end)
+        print(f'{profile} loader {name}: {end-base}/{limit-base} bytes, '
+              f'{limit-end} free' + (' (low space)' if limit-end < 64 else ''))
+    usage['workspace'] = loader_workspace(symbols)
+    (w/'loader-budget.json').write_text(json.dumps(usage))
     return code
 
 
@@ -150,14 +188,17 @@ def export(folder):
         old = f.read(SIZE)
     template=(ROOT/'tools/fixtures/hbios103/install.html').read_text()
     files={}
+    budgets={}
     with TemporaryDirectory() as d:
         for modern,name in enumerate(('hd512','hd1k')):
             data = pack(Path(d),old,modern)
+            budgets[name]=json.loads((Path(d)/"loader-budget.json").read_text())
             with (folder/(name+'_banked.img')).open('xb') as f:
                 f.write(data)
             files[name+'_banked.img']=data
             encoded=base64.b64encode(gzip.compress(data,mtime=0)).decode('ascii')
             template=template.replace('@@'+name.upper()+'@@',encoded)
+    (folder/'loader-budget.json').write_text(json.dumps(budgets, indent=2)+'\n')
     files['Install-Banked.html']=template.encode()
     files['README.txt']=(ROOT/'docs/user/INSTALL-SLICES.md').read_bytes()
     files['SHA256SUMS']=''.join(hashlib.sha256(data).hexdigest()+'  '+name+'\n'

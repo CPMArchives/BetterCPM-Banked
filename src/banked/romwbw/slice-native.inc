@@ -343,23 +343,3 @@ NINC:   DEC A
 NRESULT:LD B,(IX+3)
         LD C,5
         RET
-
-NREAD:
-        LD A,(NID)
-        LD C,A
-        LD B,012H
-        SET 7,D
-        CALL 0FFF0H
-        OR A
-        RET NZ
-        LD A,(NID)
-        LD C,A
-        LD B,013H
-        LD A,(USER+1)
-        LD D,A
-        LD E,1
-        LD HL,BUF1
-        CALL 0FFF0H
-        OR A
-        RET NZ
-        RET

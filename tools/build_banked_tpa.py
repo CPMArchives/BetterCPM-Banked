@@ -2,6 +2,7 @@
 import argparse
 import binascii
 import hashlib
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -152,15 +153,22 @@ def main():
             tools = stage(w, 'rc2014')
             portable = w/'portable.ide'
             (w/'baseline').mkdir()
-            build(w/'baseline', kit, portable)
+            build(w/'baseline', kit, portable, w/'62.json')
             (w/'high').mkdir()
             subprocess.run([sys.executable, '-B', tools/'check_banked_usb.py',
-                            w/'high', '--build', kit], check=True)
+                            w/'high', '--build', kit, '--budget', w/'63.json'], check=True)
             combine(w, portable, w/'high/Banked-USB.ide', args.rom.read_bytes(),
                     output/'Banked-USB.ide')
             boot_media(output)
             from build_banked_slices import export
             export(output)
+            budget = {key: json.loads((w/(key+'.json')).read_text()) for key in ('62', '63')}
+            for key, values in budget.items():
+                check(values['tpa'] == int(key)*1024, 'TPA budget mismatch')
+            slices = output/'loader-budget.json'
+            budget['slices'] = json.loads(slices.read_text())
+            (output/'memory-budget.json').write_text(json.dumps(budget, indent=2)+'\n')
+            slices.unlink()
 
 
 if __name__ == '__main__':

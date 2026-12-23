@@ -357,7 +357,7 @@ Use only disposable data. To seed another
 volume, pass `--usb NEW.img --folder DIRECTORY` with up to 239 supported
 raw images using simple short names. The folder is imported once.
 
-### Discover FAT32 image libraries
+### Discover FAT16 and FAT32 image libraries
 
 Run `MOUNT /HOSTS` before choosing an image. On the two-device RC2014
 lab, HD04 is SD0 and HD05 is USB0. HDnn identifies an HBIOS unit in
@@ -387,32 +387,49 @@ images during a session. Keep media attached until all images have
 been ejected and the emulator has exited.
 
 Private operation 29 checks units 00–15 against the HBIOS disk count,
-excludes the boot unit, and asks for disk attributes and capacity.
+then asks for disk attributes and capacity.
 Only hard-disk class devices with 512-byte sectors are eligible.
 Every accepted unit has an HDnn name. Recognized USB, SD and IDE
 devices with single-digit IDs also have short names. Probing reads
-the first FAT32 primary partition (type 0Bh or 0Ch) or a FAT32 boot
-sector at LBA zero. A rejected partition ends that unit's probe.
+the first FAT32 primary partition (0Bh or 0Ch), otherwise the first
+FAT16 partition (04h, 06h or 0Eh). Standalone data devices may use
+a FAT boot sector at LBA zero. A rejected partition
+ends that unit's probe.
 The BPB hidden-sector count must agree with the start LBA.
 
+On the dual-TPA RomWBW build, a boot host must agree with the HBIOS
+boot inventory and have a boot slice in 0–63. The cold inventory must
+recognize all 64 native slices. Native units never take the LBA-zero
+FAT path. Only MBR entries 2–4 are considered. The partition must start
+at or beyond sector 1,050,624 (HD1K) or 1,064,960 (HD512) and must not
+overlap another occupied data partition. The older loader without a
+native inventory continues to exclude its boot unit. Keep the media
+and partition table stable for the entire session.
+
 The mapper accepts power-of-two cluster sizes from 1 through 64 sectors
-(512 bytes through 32 KiB), two mirrored FATs, at least eight reserved
-sectors and at least 65,525 data clusters. The exclusive end must fit
+(512 bytes through 32 KiB), and two mirrored FATs. FAT16 requires at least one
+reserved sector, a fixed root with a nonzero multiple of 16 entries and
+4,085–65,518 data clusters to avoid reserved links. The high bit of
+the private root descriptor marks a fixed root. Its low word holds
+the sector count. Subdirectories use ordinary cluster chains. Each
+mounted device retains its link width. FAT32 requires at least eight
+reserved sectors and at least 65,525 data clusters. The exclusive end must fit
 in 31 bits because HBIOS uses the top bit of the seek address as a flag.
 The FAT32 cluster count and the device driver can impose smaller limits.
-Floppy images of up to 128 clusters support arbitrary fragmentation.
-Larger floppy images and hard disks need one contiguous extent.
-Creation also requires FSInfo at sector 1, the backup boot sector at 6
+Existing floppy and hard disk images may be fragmented at any cluster
+boundary. No defragmentation or extra command is needed. DUP /CREATE
+still needs a contiguous free run for a new image.
+FAT32 creation also requires FSInfo at sector 1, the backup boot sector at 6
 and backup FSInfo at 7. GPT, extended partitions and hot swapping remain
-outside this implementation. Test evidence covers emulated SD and USB.
+outside this implementation. Tests use emulated IDE, SD and USB.
 See [the dual TPA build](BANKED-TPA63.md) for the removable boot image.
 
 Operations 1 and 21 take volume-relative sectors. The loader keeps
-the validated geometry, checks the bounds and converts each image
-extent to an absolute sector before installing it. Each mounted image
+the validated geometry and checks the bounds before installing the
+image map. It translates file sectors on demand. Each mounted image
 retains its own unit. Normal I/O, DUP and the sector cache use that unit
 even after a different volume is probed. Duplicate detection compares
-the unit and first sector, so identical sector numbers on separate
+the unit and first cluster, so identical cluster numbers on separate
 devices can coexist. These operations are specific to RomWBW. The
 cpmsim profile continues to use host files.
 
@@ -426,7 +443,7 @@ indicates the FAT read-only attribute. A listing does not check image
 contents, infer a format or guarantee that an image can be mounted.
 After 18 rows press Enter to continue or Q to quit.
 
-The browser uses the same FAT32 geometry checks, short names and directory
+The browser uses the same FAT16 and FAT32 geometry checks, short names and directory
 chain walker as MOUNT. It accepts folder components of one to eight
 characters without an extension. It skips deleted entries, dot entries,
 volume labels and long-name records. The existing limit is 16 clusters
@@ -521,18 +538,18 @@ devices, checks the current drive and write protection, then resets
 affected letters before formatting. Every changed sector is read back.
 See [DUP qualification](BANKED-RUNTIME-FDB.md#formatting-and-checking-media).
 
-### FAT32 update order
+### FAT16 and FAT32 update order
 
 The transient shares MOUNT's BPB checks and cluster calculations. Its
 private 181/49h operation 21 writes one selected host sector from 9200h. The
 loader excludes the MBR, boot blocks and addresses outside the selected
 volume, permitting the two FSInfo sectors. DUP initializes the requested records before
-linking clusters. Both FAT copies and both FSInfo free counts are written
+linking clusters. Both FAT copies and, for FAT32, both FSInfo free counts are written
 and read back before publishing and verifying the short directory entry.
 Current drives, cached file mappings and image ownership are unchanged.
 The FAT updates are not power-fail atomic. On interruption during metadata
-writes or a verification failure, check the FAT32 volume before reuse.
-Only use disposable copies of the supported, clean FAT32 lab layout.
+writes or a verification failure, check the FAT volume before reuse.
+Only use disposable copies of the supported, clean FAT16 or FAT32 lab layout.
 
 The shared capability is creation of a new host image. Physical-only
 backends have no such operation. Standard under cpmsim has a separate
@@ -664,7 +681,7 @@ filesystem of equal length. Use copies.
 
 For an extracted z80pack .DSK on macOS, use the cpmtools logical driver.
 The installed libdsk raw driver misread the 4 MB layout. These commands
-operate on individual images, outside their FAT32 container.
+operate on individual images, outside their FAT container.
 
 ```sh
 cpmls -T logical -f z80pack-hd Z80HD.DSK
@@ -698,9 +715,34 @@ Close files and use MOUNT with /U on each mounted drive before quitting.
 Use CONFIG /SAVE to retain those assignments. After cold boot repeat
 only the MOUNT commands. The USB contents persist independently.
 
-Each virtual hard disk must occupy one contiguous FAT32 chain. MOUNT checks
-every link and the end marker before publishing its base sector. Floppies
-can still be fragmented. The 512 MiB image has 8,192 directory slots,
+MOUNT validates the exact image length against the selected format and
+walks every link before replacing the active mapping. Each cluster must
+be in the data range and the final link must be an end marker. The
+expected length bounds the walk even for a cycle. Use MOUNT.COM and the
+loader from the same build. The map now stores FAT cluster numbers.
+
+Each device has 128 checkpoints. The group size is the smallest power
+of two that covers the image in 128 groups or fewer. The top bit marks
+the new representation and bit 30 flags an internal discontinuity.
+A jump between groups requires no flag. BIOS and DUP resolve contiguous
+groups directly. Inside a fragmented group they follow FAT links from
+the checkpoint or the last successful position in that group. A backward
+seek can cost up to one group walk. A successful mount invalidates the
+cursor. The unit, FAT and data addresses, cluster limit and group geometry
+occupy 16 bytes per device at 7D80h–7E7Fh in the loader bank.
+Bit 7 of byte 1 selects FAT16 links for that device.
+
+Run `python3 tools/check_banked_fragments.py LAB` on a dual-TPA RC2014
+lab with the mixed USB fixture, SIGM directory, RCZ80_std.rom and
+rc2014-usb. The test uses disposable copies. It alternates 501 floppy
+clusters between distant SD runs, rejects a cyclic replacement, copies
+Z2CON.WS to a native slice and checks the full floppy format including
+the partial last sector. On USB it separates the last two clusters of
+Z80HDB, updates the final record and checks the entire final allocation
+block. It undoes the expected writes and compares the resulting digests
+with the original digests of both host images.
+
+The 512 MiB image has 8,192 directory slots,
 32,768 allocation blocks and 4,194,304 CP/M records. Private loader RAM
 at 4000h–4FFFh holds one large allocation vector. A successful login
 tags the vector with the logical drive. A visit to a smaller drive leaves
@@ -718,7 +760,7 @@ capacity does not change the BDOS limit on individual files.
 
 The USB fixture contains a 600 MiB FAT32 partition at LBA 2048 on
 a 601 MiB device. The Z80 reads its geometry from the BPB and walks
-fragmented floppy chains. The loader bank holds the service
+fragmented floppy and hard disk chains. The loader bank holds the service
 at 2000h, bootstrap rows at 3000h, per-letter definitions at 3100h,
 cache routines at 3900h, sixteen 512-byte cluster
 maps at 5000h and sixteen 128-byte device descriptors at 7000h.
@@ -729,7 +771,7 @@ cache invalidation and 7B22h for the Open/Make hook. Three owner bytes
 at 7B24h–7B26h identify the large, current short and previous short
 vectors (FFh when invalid). The 62 KiB TPA is unchanged. Ordinary
 CP/M writes change files inside existing images. Only DUP /CREATE
-allocates FAT32 clusters and publishes a new entry. It does not resize
+allocates FAT16 or FAT32 clusters and publishes a new entry. It does not resize
 or replace existing images. The duplicate mount check compares first
 clusters on a trusted volume. This build does not validate arbitrary or cross-linked
 FAT media.
