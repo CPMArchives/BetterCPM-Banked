@@ -1,4 +1,4 @@
-# BetterCP/M Banked 1.1 RC3
+# BetterCP/M Banked 1.1
 
 Use the **Slices** package to add Banked to a RomWBW Combo system. Read
 README.txt before choosing HD1K or HD512. The two layouts are different.

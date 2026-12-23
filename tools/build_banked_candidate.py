@@ -46,9 +46,9 @@ def build(work, dest, repository, final=False):
     build_sim(repository,runtime,'linear')
     host = json.loads((runtime/'environment.json').read_text())
     common = {'RELEASE.md':(ROOT/'docs/releases/BANKED-1.1.md').read_bytes()}
-    if final:
+    if not final:
         common['RELEASE.md'] = common['RELEASE.md'].replace(
-            b'# BetterCP/M Banked 1.1 RC3\n', b'# BetterCP/M Banked 1.1\n', 1)
+            b'# BetterCP/M Banked 1.1\n', b'# BetterCP/M Banked 1.1 RC3\n', 1)
     for name in ('LICENSE','COPYING','NOTICE','LICENSES/CC-BY-4.0.txt'):
         common['licenses/BetterCPM/'+Path(name).name] = (ROOT/name).read_bytes()
     common['licenses/third_party/z80pack/LICENSE'] = (runtime/'z80pack/LICENSE').read_bytes()
