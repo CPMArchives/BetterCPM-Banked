@@ -45,9 +45,35 @@ RD_DOMAIN:
         POP BC
         POP HL
         OR A
-        JP NZ,BC_BDERR
+        JR NZ,RD_OFFLINE
         LD A,(DW_BIND+1)
         CP 16
-        JP NC,BC_BDERR
+        JR NC,RD_OFFLINE
 RD_NEXTDRIVE:
         DJNZ RD_DOMAIN
+        JR RD_VALID
+; A failed binding may be a configured image slot with no media.
+; Query only on failure, before changing the current DU.
+RD_OFFLINE:
+        LD A,16
+        SUB B
+        LD D,A
+        LD E,4
+        LD BC,049B5H
+        CALL BDOS
+        OR A
+        JP NZ,BC_BDERR
+        LD A,(9400H)
+        CP 5
+        JP C,BC_BDERR
+        CP 7
+        JP NC,BC_BDERR
+        LD A,(9402H)
+        OR A
+        JP NZ,BC_BDERR
+        LD DE,RD_NOMEDIA
+        LD C,9
+        CALL BDOS
+        JP BC_DURST
+RD_NOMEDIA: DB 13,10,'NO DISK MOUNTED',13,10,'$'
+RD_VALID:

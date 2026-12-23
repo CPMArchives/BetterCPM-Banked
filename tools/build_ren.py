@@ -42,7 +42,13 @@ def expanded_source():
     adapt('LD A,(RF_ATTR)\n        AND 1\n        JP NZ,R_FAILURE',
           'LD A,(R_PMODE)\n        OR A\n        JR NZ,RFT_POK\n        LD A,(RF_ATTR)\n        AND 1\n        JP NZ,R_FAILURE\nRFT_POK:')
     adapt('LD DE,RF_FILE\n        LD C,23\n        CALL BDOS', 'CALL R_DO')
-    code += resident
+    # Only the transient accepts a destination drive. The resident RCP
+    # retains its compact, location-free template parser.
+    adapt('RF_TEMPLATE:', 'RF_TEMPLATE:\n        CALL RF_PREFIX\n        JP C,BC_DBAD')
+    adapt('        LD A,(BC_DSAVE)\n        LD D,A\n        CALL FS_PARSE',
+          '        CALL RF_DEFAULT\n        LD D,A\n        CALL FS_PARSE')
+    adapt('        CALL RE_DVALID', '        CALL RF_MATCH\n        JP C,BC_DBAD\n        CALL RE_DVALID')
+    code += resident + '\n' + (common/'ren-drive.inc').read_text(encoding='ascii')
     era = (ROOT / 'src/cpx/era-resident.inc').read_text(encoding='ascii')
     code += era[era.index('RE_CAPTURE:'):era.index('RE_FAILED:')]
     code += era[era.index('RE_DVALID:'):]

@@ -1,0 +1,17 @@
+# MOUNT - Attach a host disk image
+
+Put a copy in state/63/disks/images or state/62/disks/images
+for your current profile. Use an uppercase short name.
+B: accepts IBM 3740 images (256256 bytes) by default.
+
+Always include .DSK, .IMG or .RAW. The image must match the drive format.
+
+```text
+MOUNT B: ARCHIVE.DSK /RO
+DIR B:
+MOUNT B: /U
+```
+
+Use CONFIG /SHOW to check the format and R/O or R/W status.
+Omit /RO for a writable image authorized at launch.
+Close all files before dismounting. See HELP DUP for creation.

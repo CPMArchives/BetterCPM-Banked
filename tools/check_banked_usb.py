@@ -87,7 +87,9 @@ def boot(work, lab, usb, actions, *, timeout=25, sd=None, selector=None, boot_un
         for line,marker in actions:
             print(line,flush=True)
             term.type_command(line)
-            if isinstance(marker,list):
+            if callable(marker):
+                marker(term)
+            elif isinstance(marker,list):
                 for pattern,keys in marker:
                     term.expect(pattern,timeout)
                     for byte in keys.encode('ascii'):
@@ -499,7 +501,7 @@ def interactive(work,lab,library_file,folder,sd=None):
         source = work/'source'
         source.mkdir()
         for p in (folder or lab/'SIGM').iterdir():
-            if p.is_file() and p.suffix.upper()=='.DSK':
+            if p.is_file() and p.suffix.upper() in ('.DSK','.IMG','.RAW'):
                 shutil.copyfile(p,source/p.name)
         if not any(p.name.upper()=='WORK.DSK' for p in source.iterdir()):
             (source/'WORK.DSK').write_bytes(bytes([229])*FULL)
@@ -553,7 +555,7 @@ if __name__ == '__main__':
     mode.add_argument('--runtime',action='store_true',help='exercise CONFIG, device guards and A-P')
     mode.add_argument('--exchange',action='store_true',help='replace media through two aliases')
     mode.add_argument('--interactive',action='store_true')
-    parser.add_argument('--folder',type=Path,help='seed a new lab USB with supported raw .DSK files')
+    parser.add_argument('--folder',type=Path,help='seed a new lab USB with raw .DSK, .IMG and .RAW files')
     parser.add_argument('--sd',type=Path,help='attach a separate existing SD image')
     parser.add_argument('--usb',type=Path,help='persistent lab USB image')
     parser.add_argument('--log',type=Path,help='save regression transcript')

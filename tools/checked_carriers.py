@@ -1,4 +1,5 @@
 """Emit checked carrier bindings only in a verified prepared-profile workspace."""
+import os
 from pathlib import Path
 import binascii
 import struct
@@ -16,7 +17,7 @@ PRIVATE_RSX = frozenset(('STATEFUL', 'TEST', 'M2SCRN', 'ANSISCRN', 'ADM3A', 'VT5
 def selected_contract(assembler=None):
     if not selected_context(ROOT/'src/system/layout.inc'):
         return None
-    return load_contract(ROOT, assembler or Path.home()/'bin/z80asm')
+    return load_contract(ROOT, assembler or Path(os.environ.get('BETTERCPM_ASSEMBLER', Path.home()/'bin/z80asm')))
 
 
 def binding(name, contract, kind):

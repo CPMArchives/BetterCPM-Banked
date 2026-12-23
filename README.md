@@ -1,25 +1,85 @@
-# BetterCP/M Banked
+# BetterCP/M Banked 1.1
 
-[Project website](https://cpmarchives.github.io/BetterCPM-Banked/) · [Download the complete 1.0.3 kit](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/v1.0.3/BetterCPM-Banked-1.0.3.zip) · [Release guide](docs/releases/BANKED-1.0.3.md)
+[Try It Live!](https://cpmarchives.github.io/BetterCPM-Banked/) · [Release guide](docs/releases/BANKED-1.1.md) · [Downloads and checksums](https://github.com/CPMArchives/BetterCPM-Banked/releases/tag/banked-v1.1)
 
-BetterCP/M Banked runs CP/M 2.2 applications on bank-switched Z80 systems. The cpmsim reference system provides a **62 KiB transient program area** with three private banks and shared memory.
+BetterCP/M Banked runs CP/M 2.2 applications on bank-switched Z80 systems.
+The 63 KiB profile gives programs **64,512 bytes**. A 62 KiB profile
+provides 63,488 bytes. Both support sixteen logical drives, A: through P:,
+and 32 user areas per drive.
 
-## Run 1.0.3 on macOS
+## Choose one package
 
-Download the release kit above. GitHub's automatic source archives omit the ready-to-boot disks. Install Python 3 and Apple Command Line Tools. Extract the kit to a fresh writable folder and run these commands in that folder.
+| Package | Use it to | Instructions |
+| --- | --- | --- |
+| [cpmsim](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.1/BetterCPM-Banked-1.1-cpmsim.zip) | Run Banked in Terminal on macOS | [Mac setup](#start-on-macos) |
+| [Slices](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.1/BetterCPM-Banked-1.1-Slices.zip) | Add Banked to a standard RomWBW HD1K or HD512 Combo image | [Offline installer and native upgrades](docs/user/INSTALL-SLICES.md) |
+| [Standalone](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.1/BetterCPM-Banked-1.1-Standalone.zip) | Boot a dedicated spare device with sixteen HD512 slices | [Whole-device installation](docs/user/INSTALL-ROMWBW.md) |
+
+Check your ZIP against [SHA256SUMS](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.1/SHA256SUMS).
+The GitHub source archives omit the ready-to-run kits.
+
+Both RomWBW packages require working firmware. Testing used an emulated
+RC2014 with RCZ80_std 3.6.0. Physical hardware remains unverified.
+**Back up the entire disk before installation.** Use a spare card for
+the new image. Flashing replaces the destination layout. Never write
+an individual slice as a whole disk.
+
+## Start on macOS
+
+Install Python 3 and Apple Command Line Tools. Extract cpmsim into
+Downloads. With the original folder name, paste this into Terminal
+from any directory to verify the contents and start Banked.
 
 ```sh
-shasum -a 256 -c SHA256SUMS
-sh Start.command
+(cd "$HOME/Downloads/BetterCPM-Banked-1.1-cpmsim" && shasum -a 256 -c SHA256SUMS && sh Start.command 63)
 ```
 
-Press Return to boot at A0 [ROOT] or R for recovery. Try DIR, HELP STAT, STAT MEM /PAUSE and SUBMIT ASK on the default 800 KiB disk. Use H0: for work, ROOT: to return and EXIT to halt.
+The launcher builds the simulator on first use. Press Return to boot
+or R for recovery. Change the final argument to 62 to use the fallback.
+Each profile keeps its own working disk. Use `EXIT` before backing up
+the working files. Keep earlier floppy kits separate and follow the
+[transfer instructions](docs/releases/BANKED-1.1.md#cpmsim-on-macos).
 
-## What ships
+## First checks
 
-Nine disk sets from 160 to 1,440 KiB share the cpmsim BASIC profile with ABI 2 and an 8000h split. Run sh Start.command 160 for the smallest set. Keep working disks from previous versions separate. The [disk guide](https://cpmarchives.github.io/BetterCPM-Banked/disk-guide.html) lists every file. [Try It Live!](https://cpmarchives.github.io/BetterCPM-Banked/) boots the same 800 KiB image in your browser.
+Run `VER /V`, `STAT MEM`, `CONFIG /SHOW` and `DIR A:`. Use `BIG` to
+test the maximum COM size, except on 62 KiB RomWBW where the command
+is `MAX62`. For help run `HELP MOUNT` or `HELP DUP` and press Q to exit.
 
-- [Distribution and recovery tests](docs/engineering/BANKED-1.0.3-AUDIT.md)
+Always give MOUNT the full filename including .DSK, .IMG or .RAW.
+The image geometry must match the configured drive. New images
+default to .DSK. On macOS, host images open read-only unless the
+launcher grants write access. RomWBW can write directly to images on
+FAT12, FAT16 and FAT32. Unmount images before using FAT.COM on that
+volume. The [browser session](website/live/README.md) uses temporary
+disks and loses changes on reload.
+
+## Resident extensions
+
+The Banked service manager runs extensions in a separate bank. The
+[SDK counter example](sdk/banked/README.md) exports a service named
+`TICK` that a client can call. The current leaf format has no device or
+keyboard hooks. The SDK’s original disk setup examples target Banked
+1.0. For the 1.1 test procedure see the [acceptance record](docs/engineering/BANKED-1.1-ACCEPTANCE.md).
+
+## Build the RomWBW development version
+
+With Make, Git, Python 3.9+, Udo Munk’s Z80/8080 Macro Assembler 2.1
+(`z80asm`) and cpmtools on PATH, run this from the checkout root.
+
+```sh
+make romwbw
+```
+
+The build works offline without a release kit, ROM file or emulator.
+Find the dual-TPA slices and native installers in `build/romwbw/`.
+See [RomWBW build and installation](docs/user/INSTALL-SLICES.md) for
+the included utilities, disk layouts and upgrade procedure.
+
+## Release and development records
+
+- [Banked 1.1 acceptance results](docs/engineering/BANKED-1.1-ACCEPTANCE.md)
+- [Legacy 1.0.3 floppy sets](https://cpmarchives.github.io/BetterCPM-Banked/disk-guide.html)
 - [Banked roadmap](docs/engineering/BANKED-1.x-ROADMAP.md)
 - [Original 1.0 release](https://github.com/CPMArchives/BetterCPM/releases/tag/banked-v1.0)
 - [BetterCP/M Standard](https://github.com/CPMArchives/BetterCPM)

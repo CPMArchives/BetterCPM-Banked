@@ -13,7 +13,7 @@ def main():
  changes,out=run('/C /N /Y B1:*.DOC *.TXT',fixture())
  assert len(changes)==2
  changes,out=run('/C B1:*.DOC *.TXT',fixture(),'NY')
- assert len(changes)==1 and '1 FILES RENAMED, 1 SKIPPED' in out,out
+ assert len(changes)==1 and '1 FILE RENAMED, 1 SKIPPED' in out,out
  changes,out=run('/C B1:*.DOC *.TXT',fixture(),'\x03')
  assert not changes
  changes,out=run('B1:*.DOC *.TXT',{(1,1,A):1,(1,1,B):2})

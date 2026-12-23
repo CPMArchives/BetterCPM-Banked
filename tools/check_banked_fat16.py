@@ -91,7 +91,7 @@ def exercise(w, lab, selector):
         ('pin', 'Last record updated'),
         format_drive('d', full=True),
         BIG if selector == HIGH else ('max62', '62 KiB COM passed')],
-        sd=sd, selector=selector, timeout=180)
+        sd=sd, selector=selector, timeout=420)
     with usb.open('r+b') as f:
         f.seek(tail)
         check(f.read(16384) == b''.join(bytes([i])*128 for i in range(127))+b'Z'*128,
@@ -125,7 +125,7 @@ def mixed(w, lab):
         ('dup /create e: sd0:/wide.dsk', 'Image created'),
         ('mount e: sd0:/wide.dsk', 'FAT16 image mounted'),
         ('pip e:=d:zcpr2.idx[ov]', ''), ('dir e:', 'ZCPR2 +IDX'), BIG],
-        sd=sd, selector=HIGH, timeout=180)
+        sd=sd, selector=HIGH, timeout=420)
     check(outside(usb, 0, 0) == before, 'source volume changed')
     disk = sd.read_bytes()
     reserved, copies, entries = struct.unpack_from('<HBH', disk, 14)

@@ -5,50 +5,42 @@
   const keys = byId('live-keys'), state = byId('live-state'), reset = byId('live-reset');
   const recover = byId('live-recovery');
   const buttons = [...dialog.querySelectorAll('[data-run]')];
+  const toggle = byId("live-switch");
+  let profile = 63;
   let vm, terminal, timer, factory, loading = false, running = false, failed = false;
 
-  async function loadFactory() {
+  async function loadFactory(profile) {
     if (!window.Machine) {
       await new Promise((resolve, reject) => {
         const script = document.createElement('script');
-        script.src = 'live/journal.js';
+        script.src = 'live/journal.js?v=1.1';
         script.onload = resolve;
         script.onerror = () => reject(Error('Could not load the Journal emulator.'));
         document.head.append(script);
       });
     }
     const compressed = !!window.DecompressionStream;
-    const reply = await fetch(compressed ? 'live/banked-1.0.3.bin' : 'live/drivea-1.0.3.dsk');
+    const name = 'live/banked-1.1-' + profile;
+    const path = name + (compressed ? '.bin' : '.raw');
+    const embedded = byId(path);
+    const reply = await fetch(embedded ? embedded.textContent : path);
     if (!reply.ok) throw Error('Disk download failed.');
-    let bytes;
+    const disk = new Uint8Array(8519680);
     if (compressed) {
-      bytes = await new Response(reply.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+      const stream = reply.body.pipeThrough(new DecompressionStream('gzip'));
+      disk.set(new Uint8Array(await new Response(stream).arrayBuffer()));
     } else {
-      // Older WebKit can load the original A image and create the blank disks locally.
-      const a = new Uint8Array(await reply.arrayBuffer());
-      if (a.length !== 819200) throw Error('Invalid system disk size.');
-      const sizes = Array.from({length:16}, (_,i) => i===0 ? a.length : (i===14 ? 320 : 360)*1024);
-      bytes = new ArrayBuffer(64+sizes.reduce((total,n) => total+n,0));
-      const table = new DataView(bytes);
-      sizes.forEach((size,i) => table.setUint32(i*4,size,true));
-      const images = new Uint8Array(bytes,64);
-      images.set(a);
-      images.fill(0xe5,a.length);
+      disk.fill(0xe5);
+      disk.set(new Uint8Array(await reply.arrayBuffer()));
     }
-    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    const expected = {
+      63:'1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44',
+      62:'6ec462b355211e7f0c541871f289435dfb4b2db13a1dfdae800b017ffa714212'
+    };
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', disk));
     const hex = Array.from(digest, b => b.toString(16).padStart(2,'0')).join('');
-    if (hex !== 'd0f222ff52a456b23d5ad625a79de8a946aa33b81cc65541d00c7ab20b7e66d2')
-      throw Error('Disk verification failed.');
-    const table = new DataView(bytes);
-    let offset = 64;
-    const drives = Array.from({length:16}, (_, i) => {
-      const size = table.getUint32(i*4, true);
-      const drive = new Uint8Array(bytes, offset, size);
-      offset += size;
-      return drive;
-    });
-    if (offset !== bytes.byteLength) throw Error('Invalid disk sizes.');
-    return drives;
+    if (hex !== expected[profile]) throw Error('Disk verification failed.');
+    return [disk, new Uint8Array(256256).fill(0xe5)];
   }
 
   // Keep BASIC scrollback and handle the cursor and erase sequences used by TED.
@@ -108,7 +100,8 @@
 
   function status(label) {
     if (state.textContent !== label) state.textContent = label;
-    reset.disabled = loading;
+    reset.disabled = toggle.disabled = loading;
+    toggle.textContent = 'Boot ' + (profile === 63 ? 62 : 63) + 'K';
     recover.disabled = !vm || loading || failed;
     for (const button of buttons)
       button.disabled = !vm || failed || vm.proc.halted || (running && button.dataset.run !== 'ctrl');
@@ -130,7 +123,7 @@
         running = !vm.proc.halted && (!waiting || vm.queue.length > 0);
       }
       terminal.paint(vm.proc.halted);
-      status(vm.proc.halted ? 'Halted · Reset disks to boot' : running ? 'Running…' : 'Ready · 800 KiB disk / 62 KiB TPA');
+      status(vm.proc.halted ? 'Halted · Reset disks to boot' : running ? 'Running…' : 'Ready · 8 MiB disk / '+profile+' KiB TPA');
       if (running) timer = setTimeout(tick,0);
     } catch (error) { fail(error); }
   }
@@ -156,10 +149,10 @@
     loading = true;
     failed = false;
     vm = null;
-    screen.textContent = 'BetterCP/M Banked 1.0.3\nLoading the 800 KiB system disk…';
+    screen.textContent = 'BetterCP/M Banked 1.1\nLoading the '+profile+'K system…';
     status('Loading…');
     try {
-      factory ??= await loadFactory();
+      factory ??= await loadFactory(profile);
       disks = factory.map(d => d.slice());
       loading = false;
       start(false);
@@ -175,6 +168,14 @@
   dialog.onclose = () => { if (!dialog.open) clearTimeout(timer); };
   recover.onclick = () => {
     if (confirm('Restart in recovery with the current disks? Unsaved work will be lost.')) start(true);
+    focus();
+  };
+  toggle.onclick = () => {
+    if (!vm || confirm('Discard temporary disks and boot the other memory profile?')) {
+      profile = profile === 63 ? 62 : 63;
+      factory = null;
+      boot();
+    }
     focus();
   };
   reset.onclick = () => {

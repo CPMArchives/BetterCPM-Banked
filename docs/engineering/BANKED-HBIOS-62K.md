@@ -311,9 +311,9 @@ MOUNT D: /U
 ```
 
 Ctrl-\\ exits and discards session changes. For other known raw IBM 3740
-images use `--folder /path/to/folder` with 1 to 240 .DSK files. Use unique
-one-to-eight character stems containing letters, digits, hyphens or
-underscores. The launcher prepares a temporary /SIGM directory once at
+images use `--folder /path/to/folder` with 1 to 240 .DSK, .IMG or .RAW files.
+Use unique short filenames with one to eight letters, digits, hyphens or
+underscores before the extension. The launcher prepares a temporary /SIGM directory once at
 startup and fills omitted trailing bytes with E5h. Size alone cannot
 establish geometry. Close files and leave D before changing images.
 
@@ -357,7 +357,7 @@ Use only disposable data. To seed another
 volume, pass `--usb NEW.img --folder DIRECTORY` with up to 239 supported
 raw images using simple short names. The folder is imported once.
 
-### Discover FAT16 and FAT32 image libraries
+### Discover FAT12, FAT16 and FAT32 image libraries
 
 Run `MOUNT /HOSTS` before choosing an image. On the two-device RC2014
 lab, HD04 is SD0 and HD05 is USB0. HDnn identifies an HBIOS unit in
@@ -392,7 +392,7 @@ Only hard-disk class devices with 512-byte sectors are eligible.
 Every accepted unit has an HDnn name. Recognized USB, SD and IDE
 devices with single-digit IDs also have short names. Probing reads
 the first FAT32 primary partition (0Bh or 0Ch), otherwise the first
-FAT16 partition (04h, 06h or 0Eh). Standalone data devices may use
+FAT16 partition (04h, 06h or 0Eh), then the first FAT12 partition (01h). Standalone data devices may use
 a FAT boot sector at LBA zero. A rejected partition
 ends that unit's probe.
 The BPB hidden-sector count must agree with the start LBA.
@@ -407,9 +407,12 @@ native inventory continues to exclude its boot unit. Keep the media
 and partition table stable for the entire session.
 
 The mapper accepts power-of-two cluster sizes from 1 through 64 sectors
-(512 bytes through 32 KiB), and two mirrored FATs. FAT16 requires at least one
-reserved sector, a fixed root with a nonzero multiple of 16 entries and
-4,085–65,518 data clusters to avoid reserved links. The high bit of
+(512 bytes through 32 KiB) and two mirrored FATs. FAT12 and FAT16
+require at least one reserved sector and a fixed root with a nonzero
+multiple of 16 entries. Accept 1–4,078 data clusters for FAT12 and
+4,085–65,518 for FAT16 to keep data clusters below reserved link values.
+The volume must have enough FAT sectors for every entry including
+entries 0 and 1. For FAT12 this is ceil(3 × (clusters + 2) / 1024). The high bit of
 the private root descriptor marks a fixed root. Its low word holds
 the sector count. Subdirectories use ordinary cluster chains. Each
 mounted device retains its link width. FAT32 requires at least eight
@@ -438,12 +441,13 @@ cpmsim profile continues to use host files.
 `MOUNT /DIR` lists the root of USB0. Follow a folder by typing its path.
 The last slash is optional. No drive letter, CONFIG assignment or prior
 mount is needed. The command lists subfolders with a slash and <DIR>,
-and .DSK files with exact byte counts in FAT directory order. R/O
+and .DSK, .IMG and .RAW files with exact byte counts in FAT directory
+order. MOUNT requires the extension even for a unique name. R/O
 indicates the FAT read-only attribute. A listing does not check image
 contents, infer a format or guarantee that an image can be mounted.
 After 18 rows press Enter to continue or Q to quit.
 
-The browser uses the same FAT16 and FAT32 geometry checks, short names and directory
+The browser uses the same FAT12, FAT16 and FAT32 geometry checks, short names and directory
 chain walker as MOUNT. It accepts folder components of one to eight
 characters without an extension. It skips deleted entries, dot entries,
 volume labels and long-name records. The existing limit is 16 clusters
@@ -493,8 +497,9 @@ The letter selects the configured FDF definition. The file size includes
 reserved tracks, even when CONFIG rounds two formats to the same capacity.
 Quick creation writes E5h only to the CP/M directory records. It creates an
 empty filesystem without installing boot code. Use an existing folder or the root,
-one to eight letters, digits, underscores or hyphens per name, and a .DSK
-suffix. The folder must have a free directory slot. DUP refuses existing
+one to eight letters, digits, underscores or hyphens per name, and an
+optional .DSK, .IMG or .RAW suffix. DUP /CREATE supplies .DSK if omitted.
+The folder must have a free directory slot. DUP refuses existing
 names and never creates folders. It does not save CONFIG changes.
 
 DUP compares both FATs and counts free clusters before writing.
@@ -538,7 +543,7 @@ devices, checks the current drive and write protection, then resets
 affected letters before formatting. Every changed sector is read back.
 See [DUP qualification](BANKED-RUNTIME-FDB.md#formatting-and-checking-media).
 
-### FAT16 and FAT32 update order
+### FAT12, FAT16 and FAT32 update order
 
 The transient shares MOUNT's BPB checks and cluster calculations. Its
 private 181/49h operation 21 writes one selected host sector from 9200h. The
@@ -549,7 +554,7 @@ and read back before publishing and verifying the short directory entry.
 Current drives, cached file mappings and image ownership are unchanged.
 The FAT updates are not power-fail atomic. On interruption during metadata
 writes or a verification failure, check the FAT volume before reuse.
-Only use disposable copies of the supported, clean FAT16 or FAT32 lab layout.
+Only use disposable copies of the supported, clean FAT12, FAT16 or FAT32 lab layout.
 
 The shared capability is creation of a new host image. Physical-only
 backends have no such operation. Standard under cpmsim has a separate
@@ -730,7 +735,18 @@ the checkpoint or the last successful position in that group. A backward
 seek can cost up to one group walk. A successful mount invalidates the
 cursor. The unit, FAT and data addresses, cluster limit and group geometry
 occupy 16 bytes per device at 7D80h–7E7Fh in the loader bank.
-Bit 7 of byte 1 selects FAT16 links for that device.
+Bit 7 of byte 1 selects fixed-root media. An exclusive cluster limit
+below 4,087 then selects FAT12. For cluster n, read two bytes starting
+at floor(3n/2), even across sectors. Take the low 12 bits for an even
+cluster and the high 12 bits for an odd cluster. Each byte uses the same
+per-device sector reader as FAT16 and FAT32.
+
+During MOUNT and DUP /CREATE the packed FAT12 entries occupy at most
+12 sectors in transient memory at A800h–BFFFh. Creation assembles the
+new links at C000h–D7FFh. It checks both mirrors against the original
+before formatting, rechecks each sector at commit and writes changed
+sectors only. Shared nibbles and sector padding survive. As for FAT16,
+an interruption between writes can require filesystem repair.
 
 Run `python3 tools/check_banked_fragments.py LAB` on a dual-TPA RC2014
 lab with the mixed USB fixture, SIGM directory, RCZ80_std.rom and
@@ -771,7 +787,7 @@ cache invalidation and 7B22h for the Open/Make hook. Three owner bytes
 at 7B24h–7B26h identify the large, current short and previous short
 vectors (FFh when invalid). The 62 KiB TPA is unchanged. Ordinary
 CP/M writes change files inside existing images. Only DUP /CREATE
-allocates FAT16 or FAT32 clusters and publishes a new entry. It does not resize
+allocates FAT12, FAT16 or FAT32 clusters and publishes a new entry. It does not resize
 or replace existing images. The duplicate mount check compares first
 clusters on a trusted volume. This build does not validate arbitrary or cross-linked
 FAT media.

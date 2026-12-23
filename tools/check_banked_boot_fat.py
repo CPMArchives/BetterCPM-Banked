@@ -1,4 +1,4 @@
-"""Probe FAT16 and FAT32 alongside private copies of RomWBW Combo slices."""
+"""Probe FAT12, FAT16 and FAT32 alongside private copies of RomWBW Combo slices."""
 import argparse
 from pathlib import Path
 import shutil
@@ -23,7 +23,15 @@ def exercise(w, lab, combo, kind, unit=2, fault=None, bits=32):
     host = {2: 'ide0', 4: 'sd0', 5: 'usb0'}[unit]
     volume = w/'volume.img'
     sectors = SECTORS
-    if bits == 16:
+    if bits == 12:
+        # Replace the empty reservation on a disposable copy only.
+        sectors = 4096
+        with volume.open('xb') as f:
+            f.truncate(sectors*512)
+        subprocess.run(['/sbin/newfs_msdos','-F','12','-c','1','-S','512',
+                        '-s',str(sectors),'-h','4','-u','16','-o',
+                        str((prefix+64*stride)//512), volume], check=True)
+    elif bits == 16:
         with (combo/(kind+'_combo.img')).open('rb') as src:
             src.seek(466)
             part, base, sectors = struct.unpack('<B3xII', src.read(12))
@@ -40,7 +48,7 @@ def exercise(w, lab, combo, kind, unit=2, fault=None, bits=32):
     with volume.open('rb') as f:
         f.seek(32)
         total, = struct.unpack('<I', f.read(4))
-    length = total-1 if fault == 'short' else SECTORS
+    length = total-1 if fault == 'short' else sectors
     start = (prefix + 64*stride)//512
     # Keep the supplied FAT16 entry on the modern image. The short
     # Combo download contains the MBR and six slices only.
@@ -61,9 +69,9 @@ def exercise(w, lab, combo, kind, unit=2, fault=None, bits=32):
         f.write((combo/(kind+'_combo.img')).read_bytes())
         check(f.tell() == header+prefix+6*stride, 'expected six Combo slices')
         f.write((lab/(kind+'_banked.img')).read_bytes())
-        if bits == 32:
+        if bits != 16:
             f.seek(header+slot)
-            f.write(struct.pack('<B3xII', 12, start, length))
+            f.write(struct.pack('<B3xII', 1 if bits == 12 else 12, start, length))
         if fault == 'overlap':
             f.seek(header+498)
             f.write(struct.pack('<B3xII', 6, start+100, 100))
@@ -120,12 +128,12 @@ if __name__ == '__main__':
     p.add_argument('combo', type=Path)
     p.add_argument('--unit', type=int, choices=(2, 4, 5),
                    help='restrict to IDE0 (2), SD0 (4) or USB0 (5)')
-    p.add_argument('--bits', type=int, choices=(16,32), default=32)
+    p.add_argument('--bits', type=int, choices=(12,16,32), default=32)
     args = p.parse_args()
     for case in [('hd1k', 2), ('hd512', 2), ('hd1k', 4), ('hd512', 5),
                  ('hd1k', 2, 'native'), ('hd512', 2, 'native'),
                  ('hd1k', 2, 'overlap'), ('hd1k', 2, 'short')]:
-        if args.bits == 16 and len(case) > 2:
+        if args.bits != 32 and len(case) > 2:
             continue
         if args.unit is not None and args.unit != case[1]:
             continue

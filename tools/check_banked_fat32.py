@@ -54,16 +54,16 @@ def volume(work, source, *, start=START, sizes=()):
         chain([7])
         write(cluster(2),entry('SIGM',7))
         write(cluster(7),entry('.',7)+entry('..',0)+bytes([229])*448)
-        paths = sorted(p for p in source.iterdir() if p.suffix.upper()=='.DSK' and p.is_file())
+        paths = sorted(p for p in source.iterdir() if p.suffix.upper() in ('.DSK','.IMG','.RAW') and p.is_file())
         check(0 < len(paths) <= 240, 'demo needs 1..240 disk images')
         linear = any(p.stat().st_size > 1048576 for p in paths)
         cursor = 0
         names = set()
         for i, path in enumerate(paths):
             name = path.stem.upper()
-            check(re.fullmatch(r'[A-Z0-9_-]{1,8}',name) and name not in names,
+            check(re.fullmatch(r'[A-Z0-9_-]{1,8}',name) and path.name.upper() not in names,
                   f'invalid or duplicate short name {path.name}')
-            names.add(name)
+            names.add(path.name.upper())
             size = path.stat().st_size
             data = None if size > 1048576 else path.read_bytes()
             if size not in sizes:
@@ -79,7 +79,7 @@ def volume(work, source, *, start=START, sizes=()):
             cursor += count
             check(max(numbers)<(SECTORS-DATA)//16+2,'library exceeds test volume')
             chain(numbers)
-            write(cluster(7)+512+32*i,entry(name.ljust(8)+'DSK',numbers[0],size))
+            write(cluster(7)+512+32*i,entry(name.ljust(8)+path.suffix[1:].upper(),numbers[0],size))
             if data is None:
                 with path.open('rb') as src:
                     f.seek(cluster(numbers[0]))

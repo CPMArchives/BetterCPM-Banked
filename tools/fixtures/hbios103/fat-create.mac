@@ -41,7 +41,7 @@ DIRCOPY EQU 0A200H
         LD (NEED),HL
         LD (NEED+2),DE
 ; @volume@
-        CALL IS16
+        CALL SMALL
         JP NZ,COMP
         LD HL,(BUF+48)
         DEC HL
@@ -53,7 +53,7 @@ DIRCOPY EQU 0A200H
         OR A
         SBC HL,DE
         JP NZ,FAIL
-; Resolve short names. The final component must have the .DSK suffix.
+; Resolve short names. Only creation can omit the image extension.
 COMP:   LD HL,NAME
         LD B,11
 PAD:    LD (HL),' '
@@ -65,6 +65,10 @@ PAD:    LD (HL),' '
 CHARS:  LD A,(HL)
         CP '/'
         JR Z,DOWN
+        OR A
+        JR Z,FINAL
+        CP ' '
+        JR Z,FINAL
         CP '.'
         JR Z,FINAL
         LD A,B
@@ -97,10 +101,18 @@ DOWN:   LD A,B
 FINAL:  LD A,B
         CP 8
         JP Z,USAGE
-        LD DE,SUFFIX
-        LD B,4
-        CALL MATCH
-        JP NZ,USAGE
+        LD A,(HL)
+        CP '.'
+        JR NZ,DSKDEFAULT
+        INC HL
+        CALL SETEXT
+        JR OPTIONS
+DSKDEFAULT:
+        PUSH HL
+        LD HL,EXT
+        CALL COPYEXT
+        POP HL
+OPTIONS:
         LD A,(HL)
         OR A
         JR Z,DEFAULT
@@ -111,10 +123,6 @@ FINAL:  LD A,B
         LD A,1
         LD (FILLALL),A
 DEFAULT:
-        LD HL,EXT
-        LD DE,NAME+8
-        LD BC,3
-        LDIR
         LD A,1
         LD (LAST),A
 SCAN:   LD A,16
@@ -392,12 +400,20 @@ REWIND: LD HL,NEED
 SPACE:  LD HL,2
         LD DE,0
         CALL SETCLUS
-        LD HL,(HRES)
+        CALL IS12
+        JR NC,SPACE16
+        CALL CHECK12
+TEST12: CALL GET12
+        LD HL,(LINK)
+        LD A,H
+        OR L
+        JR TREADY
+SPACE16:LD HL,(HRES)
         LD (FATSEC),HL
         CALL PAIR
         LD HL,2
         CALL LINKPTR
-TEST:   CALL IS16
+TEST:   CALL SMALL
         JR Z,TWIDE
         LD A,(HL)
         INC HL
@@ -451,6 +467,8 @@ STEP:   CALL INCCL
         CALL INLIMIT
         JR NC,ENOUGH
 MORE:   POP HL
+        CALL IS12
+        JP C,TEST12
         LD A,H
         CP 094H
         JP NZ,TEST
@@ -514,13 +532,115 @@ PAIR:   LD HL,(FATSEC)
         CALL READ
         LD DE,CHECK
         JP SAME
-ALLOC:  CALL NEXT
+; Compare both copies with the initial snapshot before formatting and
+; again before committing. Write back only changed sectors, second FAT
+; first, then primary. Each is verified before directory publication.
+CHECK12:XOR A
+        JR PASS12
+FLUSH12:LD A,1
+PASS12: LD (MODE12),A
+        LD HL,(HRES)
+        LD (FATSEC),HL
+        LD HL,0
+        LD (FATSEC+2),HL
+        LD HL,PACKED
+        LD A,(PAGES12)
+        LD B,A
+SECT12: PUSH BC
+        PUSH HL
+        CALL PAIR
+        POP DE
+        PUSH DE
+        CALL SAME
+        LD A,(MODE12)
+        OR A
+        JR Z,SKIP12
+        POP HL
+        PUSH HL
+        LD DE,6144
+        ADD HL,DE
+        LD DE,BUF
+        LD BC,512
+        LDIR
+        LD HL,BUF
+        LD DE,CHECK
+        LD BC,512
+CMP12:  LD A,(DE)
+        CPI
+        JR NZ,WRITE12
+        INC DE
+        JP PE,CMP12
+        JR SKIP12
+WRITE12:CALL VERIFIED
+        LD HL,(FATSEC)
+        LD (LBA),HL
+        LD HL,(FATSEC+2)
+        LD (LBA+2),HL
+        CALL VERIFIED
+SKIP12: LD HL,FATSEC
+        CALL INC32
+        POP HL
+        INC H
+        INC H
+        POP BC
+        DJNZ SECT12
+        RET
+MODE12: DB 0
+; Build a second table in transient RAM at C000h..D7FFh. Adjacent
+; entries share a byte, including at 512-byte sector boundaries.
+ALLOC12:LD HL,PACKED
+        LD DE,PACKED+6144
+        LD BC,6144
+        LDIR
+PUT12:  CALL GET12
+        LD HL,(LINK)
+        LD A,H
+        OR L
+        JP NZ,FAIL
+        CALL PTR12
+        PUSH AF
+        LD DE,6144
+        ADD HL,DE
+        PUSH HL
+        CALL INCCL
+        CALL DECLEFT
+        JR NZ,VALUE12
+        LD HL,0FFFH
+VALUE12:EX DE,HL
+        POP HL
+        POP AF
+        JR C,ODD12
+        LD (HL),E
+        INC HL
+        LD A,(HL)
+        AND 0F0H
+        OR D
+        LD (HL),A
+        JR CONT12
+ODD12:  LD B,4
+LEFT12: SLA E
+        RL D
+        DJNZ LEFT12
+        LD A,(HL)
+        AND 15
+        OR E
+        LD (HL),A
+        INC HL
+        LD (HL),D
+CONT12: LD HL,(REMAIN)
+        LD A,H
+        OR L
+        JR NZ,PUT12
+        JP FLUSH12
+ALLOC:  CALL IS12
+        JP C,ALLOC12
+        CALL NEXT
         LD HL,(LBA)
         LD (FATSEC),HL
         LD DE,(LBA+2)
         LD (FATSEC+2),DE
         CALL PAIR
-        CALL IS16
+        CALL SMALL
         LD A,(CLUS)
         JR NZ,APOINT
         AND 127
@@ -535,7 +655,7 @@ SETLINK:PUSH HL
         LD HL,0FFFFH
         LD DE,00FFFH
 NEXTID: POP IX
-        CALL IS16
+        CALL SMALL
         JR Z,AWIDE
         LD A,(IX+0)
         OR (IX+1)
@@ -579,7 +699,7 @@ FLUSH:  CALL VERIFIED
         JP NZ,ALLOC
         RET
 ; Check both FSInfo records up front, then publish the free count.
-INFOS:  CALL IS16
+INFOS:  CALL SMALL
         RET NZ
         LD HL,7
         CALL INFO
@@ -681,7 +801,8 @@ FREE:   DW 0,0
 RUN:    DW 0,0
 FIRST:  DW 0,0
 DIRTY:  DB 0
-SYNTAX: DB 'DUP /CREATE E: USB0:/SIGM/NEW.DSK [/FULL]',13,10,'$'
+SYNTAX: DB 'DUP /CREATE E: USB0:/SIGM/NEW.DSK [/FULL]',13,10
+        DB 'Use .DSK (default), .IMG or .RAW.',13,10,'$'
 NOTVIRT:DB 'Select a configured virtual drive.',13,10,'$'
 EXISTS: DB 'Name already exists. Nothing changed.',13,10,'$'
 MISSING:DB 'Folder not found.',13,10,'$'

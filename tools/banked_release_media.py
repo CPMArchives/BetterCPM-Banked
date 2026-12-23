@@ -1,0 +1,68 @@
+"""Build the 1.1 user-facing files shared by the two TPA profiles."""
+from pathlib import Path
+import shutil
+import struct
+
+from banked_cli import frontend
+from build_help import help_library
+from check_banked_calls import assemble, check
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def subjects(files, linear):
+    # Keep the curated utility topics and their A0-specific examples.
+    library = (files/'help.lbr').read_bytes()
+    folder = files.parent/'subjects'
+    folder.mkdir()
+    for i in range(32,128*int.from_bytes(library[14:16],'little'),32):
+        if library[i]:
+            continue
+        name = library[i+1:i+9].decode('ascii').rstrip()
+        start, count = struct.unpack_from('<HH',library,i+12)
+        text = library[start*128:(start+count)*128].split(b'\x1a')[0]
+        (folder/(name+'.HLP')).write_bytes(text.replace(b'\r\n',b'\n'))
+    common = ROOT/'src/banked/help'
+    for directory in (common,common/('cpmsim' if linear else 'romwbw')):
+        for topic in directory.glob('*.HLP'):
+            shutil.copyfile(topic,folder/topic.name)
+    if not linear:
+        (folder/'EXIT.HLP').unlink(missing_ok=True)
+    (files/'help.lbr').write_bytes(help_library(folder))
+
+
+def prepare(work, files, linear):
+    platform = 'cpmsim' if linear else 'RomWBW HBIOS'
+    tree = work/'tree'
+    src = tree/'src/banked'
+    # Use the current A-P transients instead of the 1.0.3 seed copies.
+    for cmd in ('REN', 'ERA'):
+        shutil.copyfile(tree/'build/utilities'/(cmd+'.COM'), files/(cmd.lower()+'.com'))
+    for cmd, name in [('VER','ver'),('CPX','cpx-profile'),('RSX','rsx-cli')]:
+        program = (ROOT/'src/banked'/(name+'.mac')).read_text()
+        if cmd == 'VER':
+            program = program.replace('cpmsim',platform)
+        program = program.replace('        INCLUDE tpa.inc',(src/'tpa.inc').read_text())
+        code = frontend(tree,cmd,program).replace('1.0.3','1.1')
+        binary = assemble(work,shutil.which('z80asm'),cmd.lower()+'11',code,256)[0]
+        (files/(cmd.lower()+'.com')).write_bytes(binary)
+    check(b'1.0.3' not in (files/'config.com').read_bytes(),'stale CONFIG version')
+    note = ['BetterCP/M Banked 1.1 - '+platform,'VER /V reports the active TPA. STAT MEM shows memory use.',
+            'CONFIG /SHOW lists drives. CONFIG /SAVE saves assignments.',
+            'Mount image files again after boot. See HELP MOUNT and HELP DUP.']
+    if not linear:
+        note += ['Use ASSIGN /L to list devices. See HELP INSTALL and HELP REBOOT.']
+    (files/'banked.txt').write_bytes(('\r\n'.join(note)+'\r\n').encode().ljust(384,b'\x1a'))
+    subjects(files,linear)
+
+
+def combo_startup(image, directory):
+    """Only Combo reserves B for MD0. The standalone IDE profile uses slice 1."""
+    entry = image.index(b'\0STARTUP SUB',directory,directory+16384)
+    block = struct.unpack_from('<H',image,entry+16)[0]
+    offset = directory+block*4096
+    original = image[offset:offset+128].rstrip(b'\x1a')
+    check(original.endswith(b'A0:INFO\r\n'),'unexpected startup commands')
+    commands = original.replace(b'A0:INFO',b'A0:ASSIGN B:=MD0:\r\nA0:INFO')
+    check(len(commands)<=128,'startup overflow')
+    image[offset:offset+128] = commands.ljust(128,b'\x1a')

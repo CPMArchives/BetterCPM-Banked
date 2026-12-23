@@ -15,7 +15,18 @@ paging hardware and adds overhead to direct BIOS calls including SELDSK.
 Use 6 at the selector to force 62 KiB. The selector does not qualify
 unrelated hardware or applications using private firmware internals.
 
-## Reproduce in an empty output folder
+## Build the RomWBW distribution
+
+Run `make romwbw` in the checkout. This is the standalone build described
+in [the installation guide](../user/INSTALL-SLICES.md). It creates the
+checked cpmsim-fullram inputs for the common kernel in a temporary tree,
+assembles the 62 KiB limit probe and generates the drive geometry.
+The normal dual builder then produces both layouts in `build/romwbw/`.
+The selector uses CRC16-CCITT 20A7h for the first 32 KiB of the stock
+RCZ80_std 3.6.0 ROM. The explicit `--rom` path below verifies both
+the whole ROM digest and that CRC against the supplied file.
+
+## Reproduce the combined cpmsim and RomWBW tests in an empty folder
 
 Use the 1.0.3 build kit with the released 800 KiB drivea.dsk, the
 existing Banked build tools, the linear cpmsim binary, the EmulatorKit
@@ -151,6 +162,12 @@ share addresses at different times. Never add their free counts.
 The slices section measures the two independently bounded code regions
 in the loader bank. The build warns below 64 bytes and rejects overflow.
 
+The cold_scan entry shares 3100h–38FFh with the 16 drive rows.
+The initial native inventory runs once from this area. START clears all
+2,048 bytes before restoring saved rows or setting defaults. The scan
+uses 238 bytes for HD1K or 248 for HD512. Its unused bytes are available
+only during initialization. Both disk packers must include the scan.
+
 The loader service reserves 2000h–7FFFh in the firmware's 8Eh bank.
 The two code slots include constants and ROM geometry. The gaps between
 them hold disk definitions. The rest includes a 4 KiB allocation vector,
@@ -178,7 +195,20 @@ handle rollover policy, verified physical transfer routines, stack
 measurements and a safe point for switching. The model never changes
 a RAM disk or executes a guest task.
 
-### FAT16 and FAT32 on a native boot disk
+### FAT12 qualification
+
+Run `python3 -B tools/check_banked_fat12.py "$OUT"` in the same macOS
+lab. The fixture uses a standalone USB FAT12 volume and a type 01 SD
+partition. It checks a subdirectory, fragmented floppy formatting,
+creation and PIP. Clusters 341 and 682 straddle sectors with opposite
+parity. Compare the entire source with the expected format, both FAT
+copies, adjacent file and partition boundaries, and verify the extracted
+file and filesystem independently. Negative tests cover a mirror mismatch,
+a short table, cyclic and bad links, exhausted media and retained drive
+assignments. A separate test pairs a fragmented FAT12 Z80HD with a
+FAT16 floppy at the supported cluster-count boundaries.
+
+### FAT12, FAT16 and FAT32 on a native boot disk
 
 Use the dual-TPA output directory above and a directory containing
 the original six-slice `hd1k_combo.img` and `hd512_combo.img` downloads.
@@ -187,9 +217,12 @@ The test uses macOS newfs_msdos and fsck_msdos.
 ```sh
 python3 -B tools/check_banked_boot_fat.py "$OUT" "$COMBO"
 python3 -B tools/check_banked_boot_fat.py "$OUT" "$COMBO" --bits 16 --unit 2
+python3 -B tools/check_banked_boot_fat.py "$OUT" "$COMBO" --bits 12 --unit 2
 python3 -B tools/check_banked_fat16.py "$OUT"
 ```
 
+The FAT12 run replaces the empty reservation on a disposable disk copy
+with a 2 MiB type 01 partition after the 64 native slices.
 The FAT16 run creates a filesystem in the reserved Combo partition on
 a disposable image. The fragmentation test uses separate USB and SD
 volumes with fixed roots, nested lookup and a cyclic chain. The mixed
@@ -297,8 +330,8 @@ python3 -B tools/check_banked_tpa.py "$KIT"
 
 The external utility runs in the TPA and performs its own filesystem
 operations through HBIOS. Its FAT support does not extend the private
-host probe or image mapper. MOUNT and DUP accept FAT16 and FAT32.
-Use FAT.COM for FAT12 file transfers.
+host probe or image mapper. MOUNT and DUP accept FAT12, FAT16 and FAT32.
+Use FAT.COM for individual file transfers.
 
 | Native operation | Existing code to reuse | Additional work |
 | --- | --- | --- |
@@ -317,6 +350,18 @@ changing metadata. The external FAT.COM bypasses those checks.
 
 ### Emulator results, 23 December 2026
 
+- FAT12 on IDE0 passed HD1K and HD512 Combo tests at 63 and 62 KiB.
+  In both cases the host check found no changes outside the FAT partition
+  after startup. The cold inventory shares the row cache. The remaining
+  resident code margins are 48 and 45 bytes on HD1K, 66 and 45 on HD512.
+- USB and SD FAT12 tests passed on both layouts, including an independent
+  12,288-byte file comparison, both FAT copies, neighbouring entries,
+  fragmented full format and partial-sector slack. The 63 KiB run also
+  read a fragmented 4 MiB Z80HD on a 4,078-cluster FAT12 volume alongside
+  a fragmented floppy on a 4,085-cluster FAT16 volume. Mismatched FATs,
+  undersized FATs, cyclic or bad links and a full disk were rejected
+  without changing the corresponding media.
+
 - FAT16 on IDE0 passed creation, mounting, copying and host checks on
   both Combo layouts in slice 6, using both TPAs. HD1K still selected
   FAT32 when the earlier FAT16 partition was unformatted.
@@ -325,9 +370,8 @@ changing metadata. The external FAT.COM bypasses those checks.
   and host comparison of the final 16 KiB block. At 63 KiB the mixed
   FAT32 to FAT16 copy matched all 12,288 bytes. Both FAT copies matched
   and fsck_msdos accepted the created volume.
-- The FAT16-enabled builds passed ROM FAT.COM transfers on FAT12 and
-  FAT16 at both TPA sizes. Native browsing accepted only the FAT16
-  fixture of that pair.
+- ROM FAT.COM transfers and native browsing passed on both FAT12 and
+  FAT16 at both TPA sizes with the FAT12-enabled loader.
 
 - Stock RCZ80_std 3.6.0, HD1K and HD512 Combo, boot 2.6. Both layouts
   passed MD1 listing, duplicate rejection, write rejection, saved mapping
@@ -342,3 +386,65 @@ changing metadata. The external FAT.COM bypasses those checks.
   RAM disk, 63/62/63 switching, size limits and saved CONFIG tests.
 - No physical hardware, host formatting or simultaneous changes to
   mounted images were tested.
+
+## Native installation on Combo media
+
+The source build and staging instructions are in INSTALL-SLICES.md.
+The packer emits separate INSTALL.COM programs with embedded extent
+templates and CRC16-CCITT values for each 4 KiB BANKED.PAK block. Their
+data comes from the packed dual-TPA slices. The program runs entirely
+as a transient. The manifest and code must fit below 2000h. The allocation
+map occupies 2000h through 27FFh, package buffer 2800h through 37FFh,
+and CRC tables 3800h through 39FFh. The directory occupies up to 32 KiB
+from 4000h. Firmware disk operations use a 512-byte buffer at C000h,
+visible across the 63 KiB gateway. SP starts at CD00h.
+
+The installer reads the current drive via BDOS and addresses the target
+via HBIOS. It checks all package blocks before prompting and again during
+the copy. Old file blocks stay reserved while the new files are staged.
+The installer verifies the HD1K fixed extent entries. Both CONFIG snapshots
+and their format caches live relative to the main kernel at sector 256
+on HD1K and sector 0 on HD512. The separate HD1K bootstrap must never
+be used as the source of saved settings. Directory publication and
+reserved-sector updates still require uninterrupted power.
+
+To reproduce, set LAB to the directory with rc2014-usb, RCZ80_std.rom
+and both unmodified six-slice RomWBW 3.6.0 Combo images. OUT is the
+directory produced by build_banked_tpa.py. Run sequentially to avoid
+serial console timeouts.
+
+```sh
+set -e
+for layout in hd512 hd1k; do
+    for host in stock 62 63; do
+        python3 -B tools/check_banked_install.py "$LAB" "$OUT" "$layout" "$host"
+        python3 -B tools/check_banked_install.py "$LAB" "$OUT" "$layout" "$host" --upgrade
+    done
+done
+```
+
+The test stages the kit on slice 6, boots slice 0 or 6, installs to
+slice 7 and compares all other sectors with a pre-install digest. It
+extracts file contents independently and reboots the target to run a
+maximum-size COM. Upgrade fixtures modify a kernel byte, VER.COM and
+startup padding, put a sentinel in the saved settings area, and add
+a personal file in user 9. This checks preservation of raw settings
+bytes, not migration between incompatible CONFIG record versions.
+
+### Results on 23 December 2026
+
+Eight runs passed on disposable copies of the RomWBW 3.6.0 Combo
+images in the RC2014 emulator. The following four cases passed on
+**each** of HD512 and HD1K.
+
+| Running system | Operation | Installed system probe |
+|---|---|---|
+| Stock disk CP/M 2.2 | New | BIG, 64,512 bytes |
+| Stock disk CP/M 2.2 | Upgrade | MAX62, 63,488 bytes |
+| Banked 63 KiB | New | BIG, 64,512 bytes |
+| Banked 62 KiB | Upgrade | MAX62, 63,488 bytes |
+
+The checks included independent file comparisons and whole-disk guards.
+Additional stock tests refused protected destinations, new installations
+on occupied slices and upgrades on empty slices. No hardware, power
+interruption or migration from an actual earlier release was tested.

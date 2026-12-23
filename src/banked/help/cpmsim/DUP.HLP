@@ -1,0 +1,24 @@
+# DUP - Create, verify and format disks
+
+On cpmsim, EXIT and run one of these in the kit folder
+in macOS Terminal. Use 62 in place of 63 for that profile.
+
+Creation adds .DSK to a bare name. You can specify .IMG or .RAW instead.
+
+```text
+sh Start.command 63 --create WORK.DSK
+sh Start.command 63 --write WORK.DSK
+```
+
+The first creates a blank IBM 3740 image. The second reopens it.
+Only that image can be written during this session.
+At the CP/M prompt with B: set to IBM3740, enter
+
+```text
+MOUNT B: WORK.DSK
+DUP /VERIFY B:
+```
+
+Verification reads every sector. Back up before formatting.
+DUP /FORMAT B: erases the directory. Adding /FULL overwrites
+and checks every sector. New images need no formatting.

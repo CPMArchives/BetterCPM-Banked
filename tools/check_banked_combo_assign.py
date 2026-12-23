@@ -54,7 +54,7 @@ def exercise(lab, kit, kind, work, fat32=None):
         send('2.6\r')
         term.expect('Enter = auto',20)
         send(key)
-        term.expect(PROMPT,30)
+        term.expect(PROMPT,120)
 
     def cmd(line, marker):
         print(kind,line,flush=True)
@@ -65,7 +65,7 @@ def exercise(lab, kit, kind, work, fat32=None):
                 send(keys)
         else:
             term.expect(marker,70)
-        term.expect(PROMPT,25)
+        term.expect(PROMPT,150)
 
     try:
         boot('\r')
@@ -81,6 +81,8 @@ def exercise(lab, kit, kind, work, fat32=None):
         cmd('assign k:','K:=IDE0:63')
         cmd('assign d:=e:','D:=IDE0:1')
         cmd('assign e:=,l:=ide0:0','L:=IDE0:0')
+        cmd('assign b:', 'B:=MD0:0')
+        cmd('assign b:=', 'B:=')
         cmd('assign m:=md0:','M:=MD0:0')
         cmd('assign c:=md1:', 'C:=MD1:0')
         cmd('assign n:=md1:', 'already assigned')

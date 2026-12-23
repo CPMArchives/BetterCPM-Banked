@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 from check_banked_calls import assemble, check
 from check_banked_hbios_62k import ROOT, catalogue, usb_io
 from fixtures.hbios103.bind import splice
+from banked_install import native_pair
 from romwbw_media import SIZE, DIRECTORY
 
 SRC = ROOT/'src/banked/romwbw'
@@ -48,22 +49,26 @@ def service(w, modern, *, engineering=False):
            f'STRIDE EQU {16384 if modern else 16640}\nLASTHI EQU {8 if modern else 64}\n' + src)
     src = src.replace('COMBO EQU 0','COMBO EQU 1')
     src = src.replace('; @slice-native@', (SRC/'slice-native.inc').read_text())
+    src = src.replace('; @slice-scan@', (SRC/'slice-scan.inc').read_text())
     code, symbols = assemble(w,shutil.which('z80asm'),'volumes',src,0x2000)
     offset = symbols['ROMCAT']-0x2000
     check(0 <= offset <= 3968-128 and not any(code[offset:offset+128]),'ROM geometry overlaps code')
     code = code[:offset]+catalogue(reference='ROM384')+code[offset+128:]
-    check(len(code)<=8192 and not any(code[3968:6400]),'volume service overflow')
+    check(len(code)<=8192 and not any(code[3968:4352]),'volume service overflow')
     # Use the actual end label. Counting trailing zeros would silently
     # reclaim initialized variables or zero-valued instruction operands.
     usage = {}
     profile = ('hd1k' if modern else 'hd512') + ('-lab' if engineering else '')
     for name, base, end, limit in [('lower', 0x2000, symbols['VLOWEND'], 0x2f80),
+                                   ('cold_scan', symbols['NSCAN'], symbols['NEND'], 0x3900),
                                    ('upper', 0x3900, 0x2000+len(code), 0x4000)]:
         check(base <= end <= limit, f'{profile} {name} loader overflow')
         usage[name] = dict(start=base, end_exclusive=end, capacity=limit-base,
                            used=end-base, free=limit-end)
         print(f'{profile} loader {name}: {end-base}/{limit-base} bytes, '
               f'{limit-end} free' + (' (low space)' if limit-end < 64 else ''))
+    check(symbols['NSCAN'] == symbols['CACHE'] == 0x3100 and
+          not any(code[symbols['NEND']-0x2000:6400]), 'cold scan outside row cache')
     usage['workspace'] = loader_workspace(symbols)
     (w/'loader-budget.json').write_text(json.dumps(usage))
     return code
@@ -156,7 +161,7 @@ def pack(w, old, modern):
     kernel[4096:4864] = io.ljust(768,b'\0')
     code = service(w,modern)
     kernel[5632:9600] = code[:3968]
-    kernel[12032:13824] = code[6400:].ljust(1792,b'\0')
+    kernel[9984:13824] = code[4352:].ljust(3840,b'\0')
     if modern:
         kernel[9728:9856] = catalogue(reference='HD1K')
     # Preserve the selector's fixed offsets. Replace only the classic
@@ -185,7 +190,9 @@ def pack(w, old, modern):
 
 def export(folder):
     with (folder/'Banked-Boot.img').open('rb') as f:
-        old = f.read(SIZE)
+        old = bytearray(f.read(SIZE))
+    from banked_release_media import combo_startup
+    combo_startup(old,DIRECTORY)
     template=(ROOT/'tools/fixtures/hbios103/install.html').read_text()
     files={}
     budgets={}
@@ -196,6 +203,11 @@ def export(folder):
             with (folder/(name+'_banked.img')).open('xb') as f:
                 f.write(data)
             files[name+'_banked.img']=data
+            native = folder/name
+            native.mkdir()
+            for filename, payload in native_pair(Path(d), data, modern).items():
+                (native/filename).write_bytes(payload)
+                files[name+'/'+filename] = payload
             encoded=base64.b64encode(gzip.compress(data,mtime=0)).decode('ascii')
             template=template.replace('@@'+name.upper()+'@@',encoded)
     (folder/'loader-budget.json').write_text(json.dumps(budgets, indent=2)+'\n')

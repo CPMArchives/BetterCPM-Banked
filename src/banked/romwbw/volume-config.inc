@@ -76,6 +76,15 @@ VHPAD:  LD A,' '
         DJNZ VHPAD
         ; @end-host-prefix@
 VSTATUS:CALL PUTS
+        LD A,(VI+2)
+        OR A
+        JR Z,VDEVNO
+        LD A,(VI+127)
+        OR A
+        LD HL,VREADONLY
+        JR NZ,VACCESS
+        LD HL,VREADWRITE
+VACCESS:CALL PUTS
 VDEVNO: LD HL,VNUMTAG
         CALL PUTS
         LD A,(VI+3)
@@ -447,6 +456,8 @@ VCOL:   DB ':  ',0
 VNONE:  DB 'Unassigned',0
 VFIX:   DB 'IDE0  Slice ',0
 VIMAGE: DB 'HOST  ',0
+VREADONLY: DB ' R/O',0
+VREADWRITE: DB ' R/W',0
 VEMPTY: DB 'Empty',0
 VFOPT:  DB '/FORMATS',0
 VSOPT:  DB '/SET',0

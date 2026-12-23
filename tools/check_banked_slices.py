@@ -63,7 +63,7 @@ def exercise(w, lab, kind, index, definitions, installed=None):
     target=f'2.{index}'
     boot(w,lab,usb,[('config /show',rf'A: +{kind.upper()} +8 MiB'),BIG,
           ('pip a:copy.com=a:ver.com[ov]',''),('dir a:copy.com','COPY +COM'),
-          ('config /set m ram','Drive changed'),SAVED],boot_unit=target,selector=HIGH,timeout=100)
+          ('assign b:=','B:='), ('config /set m ram','Drive changed'),SAVED],boot_unit=target,selector=HIGH,timeout=100)
     boot(w,lab,usb,[('config /show','M: +RAM256'),('max62','62 KiB COM passed'),
           ('dir a:copy.com','COPY +COM')],boot_unit=target,selector=LOW,timeout=100)
     check((w/'console.log').read_bytes().count(f'Booting Disk Unit 2, Slice {index},'.encode())==2,'boot selection')

@@ -1,20 +1,54 @@
-# Try It Live! • BetterCP/M Banked 1.0.3
+# Try It Live! · BetterCP/M Banked 1.1
 
-Select **Try It Live!** on the [Banked website](https://cpmarchives.github.io/BetterCPM-Banked/). Enter commands at A0 [ROOT], or use a shortcut with an empty command line. Try `VER`, `STAT MEM /PAUSE`, `RSX LIST`, `DIR *.COM` and `SUBMIT ASK`. For a file copy, select `H0:`, enter `PIP NOTES.TXT=A0:DASM.TXT` and then `DIR`.
+Select **Try It Live!** to boot the 63 KiB cpmsim system. At the A0 [ROOT]
+prompt, use **BIG** to run a 64,512-byte program. **Boot 62K** starts the
+portable layout with its own system disk and 63,488-byte test program.
+Each profile starts with an 8 MiB CP/M volume on A:.
 
-- Close or Escape pauses the session. Reopen it in the same tab to resume.
-- Recovery restarts the machine with your current temporary disks. Use V to verify, L for the log, M for a minimal boot or B for normal boot.
-- EXIT halts the machine. Reset disks restores the original images. Reloading or leaving the page also loses changes.
-- This is the BASIC console with ABI2, an 8000h split, three private banks and a 62 KiB TPA. It has limited ANSI support for cursor placement and erasure. Use the downloadable kit for persistent work, full terminal testing, host transfers and other disk sizes.
+## Try a virtual floppy
 
-## Implementation and source
+Select **Mount B:** at an empty prompt or type the first command below.
+The browser supplies one writable IBM 3740 floppy named WORK.DSK.
 
-[journal.js](journal.js) uses the BetterJOUR/NAL Z80 interpreter and cpmsim memory and disk functions from *At the Prompt 02 — You Mean I Can Do That With DIR?*. The browser adapter adds RTC80 reads for TIME and bounds DMA at 64 KiB. [console.js](console.js) adapts the Journal keyboard and terminal session to Banked. The emulator and media load on demand. Commands and disk writes stay in memory in this tab.
+```text
+MOUNT B: WORK.DSK
+PIP B:=A:BANKED.TXT
+MOUNT B: /U
+MOUNT B: WORK.DSK /RO
+TYPE B:BANKED.TXT
+```
 
-The [complete 1.0.3 distribution](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/v1.0.3/BetterCPM-Banked-1.0.3.zip) includes corresponding sources, manuals and license notices. See also [the release source tree](https://github.com/CPMArchives/BetterCPM-Banked/tree/v1.0.3), [license](../../LICENSE) and [notices](../../NOTICE). Original emulator code is GPL-2.0-or-later. Third-party programs retain their own terms.
+Use **Q** to leave HELP, **Space** to continue a paged report and
+**Ctrl-K** to recall a command. For a RAM disk, try `CONFIG /SET M RAM`,
+then `PIP M:=A:BIG.COM[OV]` and `M:BIG`.
 
-## Rebuild and check
+- Close or Escape pauses the machine. Reopen it in this tab to resume.
+- Recovery restarts with the current disk images and fresh RAM. Press V
+  to verify and B to boot. Remount WORK.DSK after rebooting.
+- EXIT halts the machine. Reset disks, changing profiles or reloading
+  the page discards all session changes.
+- The browser has no access to local image folders or host transfers.
+  Use the downloadable simulator for persistent work.
 
-From the repository root run `python3 tools/pack_live.py /path/to/BetterCPM-Banked-1.0.3.zip`. The packer checks the published ZIP and the 800 KiB A disk against its inventory, then creates the same fifteen blank work drives as the launcher. The gzip payload consists of sixteen little-endian 32-bit lengths followed by the exact physical images in a–p order. The browser checks the uncompressed SHA-256 before boot. Serve website/ over HTTPS or localhost in a modern browser. If gzip streams are unavailable, the adapter loads the original A image, creates the blank drives and verifies the same digest.
+## Implementation and checks
 
-For the CPU smoke test, load journal.js and [check_live.js](../../tools/check_live.js) in the same JavaScript context with a fresh array named `disks` containing these sixteen Uint8Arrays. The script throws on failure and returns run counters in `report`. It exercises startup, application loading, time, cross-drive I/O, batch input and CPU halt.
+The BetterJOUR/NAL Z80 interpreter in [journal.js](journal.js) implements
+cpmsim bank selection, clock reads and the port 163 linear block service.
+[console.js](console.js) loads the selected disk on demand and verifies
+SHA-256 before boot. Browsers without gzip streams restore the omitted
+E5 padding. Both paths reconstruct the exact cpmsim factory disk.
+
+From the repository root, use Python 3 and Node 22 or newer.
+
+```sh
+python3 tools/pack_banked_11_live.py build/1.1/BetterCPM-Banked-1.1-cpmsim.zip
+node tools/check_banked_11_live.mjs
+python3 tools/preview_banked_live.py
+```
+
+The preview embeds the same scripts and media for offline testing.
+Serve the website over HTTPS or localhost for on-demand loading.
+
+Original emulator code is GPL-2.0-or-later. See the [source tree](../../),
+[license](../../LICENSE) and [notices](../../NOTICE). Third-party programs
+retain their own terms.

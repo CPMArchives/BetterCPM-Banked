@@ -34,7 +34,7 @@ def main():
     cmd+=key_args('\rX',delay=25)+['-id','500','-it'];stages.append('invalid')
     cmd+=key_args('N',delay=25);capture('decline','ERA cancelled.')
     cmd+=['-id','6000'];command(':ERA FIRST.DAT');capture('again','Erase? Y/N')
-    cmd+=key_args('Y',delay=25);capture('erase','1 FILES ERASED')
+    cmd+=key_args('Y',delay=25);capture('erase','1 FILE ERASED')
     cmd+=['-id','6000'];command(':ERA ROFILE.DAT[$RO]');capture('readonly','Read only. Erase? Y/N')
     cmd+=key_args('N',delay=25);capture('protected','SKIPPED - PROTECTED')
     cmd+=['-id','6000'];command(':ERA ROFILE.DAT[$RO]');capture('cancel-question','Read only. Erase? Y/N')
@@ -48,7 +48,7 @@ def main():
     assert 'Erase? Y/N' in texts['invalid'] and 'ERA cancelled.' not in texts['invalid']
     assert 'A0:FIRST.DAT - Erase? Y/N' in texts['first']
     assert 'A0:FIRST.DAT - Erase? Y/N' in texts['again']
-    assert 'Erase? Y/N' in texts['again'] and '1 FILES ERASED' in texts['erase']
+    assert 'Erase? Y/N' in texts['again'] and '1 FILE ERASED' in texts['erase']
     assert 'SKIPPED - PROTECTED' in texts['protected'] and 'ERA cancelled.' in texts['cancel']
     assert 'A0>' in texts['returned']
     after=extract_raw(disk.read_bytes());(w/'after.raw').write_bytes(after);now=files(after[20480:])

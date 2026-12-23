@@ -1,0 +1,31 @@
+--- a/cpmsim/srcsim/sim.h
++++ b/cpmsim/srcsim/sim.h
+@@ -31,7 +31,7 @@
+ #define HAS_DISKS	/* uses disk images */
+ /*#define HAS_CONFIG*/	/* has no configuration file */
+ 
+-#define PIPES		/* use named pipes for auxiliary device */
++#undef PIPES		/* standalone linear build uses local auxiliary files */
+ #define NETWORKING	/* TCP/IP networked serial ports */
+ #define NUMSOC	4	/* number of server sockets */
+ #define TCPASYNC	/* tcp/ip server can use async I/O */
+--- a/cpmsim/srcsim/simio.c
++++ b/cpmsim/srcsim/simio.c
+@@ -1633,7 +1633,7 @@
+ 		if ((aux_in = open("auxiliaryin.txt", O_RDONLY)) == -1) {
+ 			LOGE(TAG, "can't open auxiliaryin.txt");
+ 			cpu_error = IOERROR;
+-			cpu_state = STOPPED;
++			cpu_state = ST_STOPPED;
+ 			return (BYTE) 0;
+ 		}
+ 	}
+@@ -1679,7 +1679,7 @@
+ 		if ((aux_out = creat("auxiliaryout.txt", 0644)) == -1) {
+ 			LOGE(TAG, "can't open auxiliaryout.txt");
+ 			cpu_error = IOERROR;
+-			cpu_state = STOPPED;
++			cpu_state = ST_STOPPED;
+ 			return;
+ 		}
+ 	}

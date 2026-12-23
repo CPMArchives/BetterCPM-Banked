@@ -188,7 +188,7 @@ def main():
     from utility_versions import banner
     assert banner('ERA').encode() in text
     text = execute(':ERA /Y B1:*.DAT', label='safe-broad')
-    assert b'1 FILES ERASED, 3 SKIPPED, 34K FREED' in text, text[-500:]
+    assert b'1 FILE ERASED, 3 SKIPPED, 34K FREED' in text, text[-500:]
     remains(1, all_names-{'NORMAL.DAT'})
     execute(':ERA /Y /R B2:*.DAT[$SYS+$RO,$RW]', label='matching-branch')
     remains(2, {'SYSTEM.DAT','READONLY.DAT'})

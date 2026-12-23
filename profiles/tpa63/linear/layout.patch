@@ -947,10 +947,11 @@
          shutil.copy(work/name, files)
      if usb:
          shutil.copyfile(work/'tree/dir.com',files/'dir.com')
-@@ -511,6 +506,7 @@
+@@ -511,7 +506,8 @@
              shutil.copyfile(work/'tree/volume-tools'/name,files/name.lower())
-     if linear:
-         (files/'banked.txt').write_bytes(b'Banked cpmsim linear image profile. See CONFIG /SHOW.\r\n')
+     if usb:
+         from banked_release_media import prepare
+         prepare(work, files, linear)
 +    (files/'cold.com').write_bytes(assemble(work,shutil.which('z80asm'),'livecold',(ROOT/'src/banked/cold-live.mac').read_text(),256)[0])
      payload = [(f.name, f.read_bytes()) for f in sorted(files.iterdir())]
      raw = bytearray(image(bytes(20480), boot, payload + (extra or [])))
@@ -1007,7 +1008,7 @@
      if name in ("bdos","recovery-boot","system","recovery"):
          src=src.replace("        LD A,0AAH\n        OUT (160),A\n        LD A,080H\n        OUT (160),A","        DI")
      if name == 'console':
-         src = src.replace('cpmsim commands', 'cpmsim linear' if (Path(__file__).resolve().parents[1]/'linear-profile').exists() else 'HBIOS study').replace('A0:EXIT halts cpmsim.', 'A: boot. BASIC.')
+         src = src.replace('cpmsim commands', 'cpmsim linear' if (Path(__file__).resolve().parents[1]/'linear-profile').exists() else 'HBIOS study').replace('A0:EXIT halts cpmsim.', 'Boot drive: A:')
 -    if name == 'gates':
 -        src = src.replace('ALVIEW: DS 128', 'ALVIEW: DS 256')
 -        src = src.replace('IN A,(MMU)', read).replace('OUT (MMU),A', '''PUSH AF

@@ -204,7 +204,8 @@ Writing 1 ejects, 2 opens, 19 reads and 20 writes. FE80h holds little-endian
 block (4), guest address (2), unit (1), status (1, zero for success), exact
 image size (4), and read-only (1, in/out). Reads and writes use 512-byte
 blocks with a bounded final partial block. FFh selects the bootstrap file.
-Slots 0–15 use local uppercase .DSK files under disks/images. Format,
+Slots 0–15 use local uppercase .DSK, .IMG or .RAW files under disks/images.
+The full filename selects the writable image for a session. Format,
 geometry, allocation, and directory operations belong to the guest.
 
 The `linear-test` profile adds 0010 on top of 0009. Output to port 164
@@ -217,3 +218,11 @@ Update the pinned hashes and repeat the linear and classic tests. To back
 out, regenerate the runtime profile and use its original boot disk. For an
 already patched source tree apply git apply -R to 0010 (if present), then
 0009. No upstream checkout edits are required by the builder.
+
+### Standalone auxiliary I/O in linear builds
+
+Patch 0011 selects z80pack's file-backed AUX device and fixes two legacy
+STOPPED references in that code path. This avoids a PATH dependency on
+cpmrecv and keeps a detached receiver from inheriting the launcher's
+session lock. It applies only to linear and linear-test. To restore
+named pipes, omit 0011 from those lists and supply the matching receiver.

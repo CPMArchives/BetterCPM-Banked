@@ -104,6 +104,7 @@ RO:     DB ' /RO',0
 OFF:    DB 'Image offline',13,10,'$'
 ROMSG:  DB 'Image mounted read-only',13,10,'$'
 RWMSG:  DB 'Image mounted read/write',13,10,'$'
-BAD:    DB 'Mount refused. Check drive, image size and ownership.',13,10,'$'
-USAGE:  DB 'MOUNT H: NAME.DSK [/RO] or MOUNT H: /U',13,10,'$'
+BAD:    DB 'Mount refused. Check .DSK, .IMG or .RAW name, size and ownership.',13,10,'$'
+USAGE:  DB 'MOUNT H: NAME.DSK [/RO] or MOUNT H: /U',13,10
+        DB 'Specify .DSK, .IMG or .RAW.',13,10,'$'
         END

@@ -121,15 +121,25 @@ HPLAIN:
         JP Z,HBPB
 HMBR:   LD IX,HBUF+446
         LD B,4
-; Preserve FAT32 selection when a Combo table also reserves a FAT16
-; slot. Remember the first FAT16 entry (all four entries in page 93h).
+; Preserve FAT32, then FAT16 precedence on multi-partition devices.
+; All entries are on page 93h. C holds the first FAT16 offset and
+; L holds the first FAT12 offset until a FAT16 entry supersedes it.
 HSCANMBR:LD C,0
+        LD L,C
 HENTRY: LD A,(IX+4)
         CP 11
         JR Z,HPART
         CP 12
         JR Z,HPART
-        CP 4
+        CP 1
+        JR NZ,HOTHERFAT
+        LD A,L
+        OR A
+        JR NZ,HSKIP
+        PUSH IX
+        POP HL
+        JR HSKIP
+HOTHERFAT:CP 4
         JR Z,HKEEP
         CP 6
         JR Z,HKEEP
@@ -146,7 +156,11 @@ HSKIP:  LD DE,16
         DJNZ HENTRY
         LD A,C
         OR A
+        JR NZ,HSELECT
+        LD C,L
+        OR C
         JP Z,FAIL
+HSELECT:
         LD B,093H
         PUSH BC
         POP IX
@@ -193,7 +207,7 @@ HPART:  LD (HPARTID),A
         CALL HBOOT
         JP HBPB
 HFORMAT:
-        ; 04/06/0E require FAT16, 0B/0C FAT32. On unpartitioned
+        ; 01 requires FAT12, 04/06/0E FAT16, 0B/0C FAT32. On unpartitioned
         ; media select by FATSz16, then check the actual cluster count.
         LD HL,(HBUF+22)
         LD A,H
@@ -448,8 +462,9 @@ HIO:    LD (MCMD),A
         SBC HL,BC
         POP HL
         JR NC,HGO
-        LD A,H
-        OR A
+        ; Only FAT32 can update the reserved FSInfo sector pair.
+        LD A,(HROOT+3)
+        OR H
         JP NZ,FAIL
         LD A,L
         CP 1
@@ -631,6 +646,12 @@ FCOMMIT:LD (FCURSOR),HL
 ; share BUF1, and no mounted image depends on the current HPROBE unit.
 FLINK:  BIT 7,(IX+1)
         JR Z,F32LINK
+        ; Limit = data clusters + 2. FAT16 begins at 4087 (0FF7h).
+        LD A,(IX+2)
+        SUB 0F7H
+        LD A,(IX+3)
+        SBC A,15
+        JP C,F12LINK
         LD A,L
         LD (FENTRY),A
         JR FSEC
@@ -640,42 +661,9 @@ F32LINK:LD A,L
         ADD HL,HL
         RL E
         RL D
-FSEC:   LD L,H
-        LD H,E
-        LD E,D
-        LD D,0
-        LD C,(IX+10)
-        LD B,(IX+11)
-        ADD HL,BC
-        EX DE,HL
-        LD C,(IX+12)
-        LD B,(IX+13)
-        ADC HL,BC
-        EX DE,HL
-        PUSH DE
-        PUSH HL
-        LD BC,(FSECT)
-        OR A
-        SBC HL,BC
-        JR NZ,FMISS
-        EX DE,HL
-        LD BC,(FSECT+2)
-        SBC HL,BC
-FMISS:  POP HL
-        POP DE
-        JR Z,FHIT
-        LD (FSECT),HL
-        LD (FSECT+2),DE
-        LD A,(IX+15)
-        LD (NID),A
-        PUSH IX
-        PUSH IY
-        CALL NREAD
-        POP IY
-        POP IX
-        OR A
+FSEC:   CALL FSECTOR
         RET NZ
-FHIT:   LD A,(FENTRY)
+        LD A,(FENTRY)
         LD L,A
         LD H,0
         ADD HL,HL

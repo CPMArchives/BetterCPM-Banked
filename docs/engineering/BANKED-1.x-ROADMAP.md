@@ -11,18 +11,22 @@ planning. No release date has been set.
 
 ## 1.1 — Virtual storage, RomWBW integration and 63 KiB TPA
 
-### 1. Finish native FAT32 and FAT16 image storage
+### 1. Finish native FAT12, FAT16 and FAT32 image storage
 
-Share path lookup, image mapping and validation across FAT formats.
-Isolate root-directory handling, cluster encoding and free-space updates
-so FAT12 can be added later. Native FAT12 is outside 1.1.
+The 1.1 storage scope now includes native FAT12. Share path lookup,
+image mapping and validation across the three FAT formats. Reuse the
+drive-row cache at cold boot for native disk discovery, before restoring
+assignments. Keep both TPA layouts.
 
+- FAT12 passed fragmented floppy reads and writes on both TPA layouts,
+  plus a fragmented 4 MiB hard disk read at 63 KiB.
 - FAT16 and FAT32 fragmented floppy and hard disk access passed [read and write
   tests](BANKED-TPA63.md) on both TPA layouts. DUP /CREATE still needs
   contiguous free space.
-- FAT16 and FAT32 boot-disk access passed [Combo tests](BANKED-TPA63.md) on
+- FAT12, FAT16 and FAT32 boot-disk access passed [Combo tests](BANKED-TPA63.md) on
   HD1K and HD512 with both TPA layouts. Native slices remained unchanged.
   FAT16 used the supplied partition entries on disposable IDE copies.
+  FAT12 used a replacement partition on disposable IDE copies.
   Qualify CompactFlash in emulation.
 - Measure performance and test full media, damaged metadata, interrupted
   writes and recovery. Verify that failed operations preserve unrelated
@@ -67,7 +71,6 @@ command environment milestone remains separate.
 
 ## FAT work after 1.1
 
-- Add native FAT12 image support using the shared FAT16 and FAT32 code.
 - Explore listing and copying individual host files, moving, renaming
   and deleting files, and creating and managing directories. Protect
   mounted images across all drive letters before allowing metadata changes.
@@ -109,7 +112,7 @@ unrelated slice preservation. See the [command examples and supported
 subset](../user/INSTALL-SLICES.md#working-with-the-other-systems).
 
 **Virtual media for the RomWBW release.** Include read-only browsing of
-existing FAT32 and FAT16 folders with `MOUNT /DIR USB0:/SIGM/`. Show the names and
+existing FAT12, FAT16 and FAT32 folders with `MOUNT /DIR USB0:/SIGM/`. Show the names and
 sizes of available disk images without changing any drive assignment.
 Let DUP create a formatted blank image in an existing folder using the
 selected FDF definition. Refuse to overwrite an existing file.
@@ -223,6 +226,21 @@ command interpreter would require separate design decisions.
 **Demonstration.** A third-party program uses extra memory without managing bank
 switching, reports the same free space as STAT for an unchanged drive and
 releases its resources on exit.
+
+### Post-1.1 engineering reassessment — reclaiming RomWBW RAM disk banks
+
+Study whether BetterCP/M can temporarily reconfigure the running HBIOS
+at cold boot to reclaim RAM disk banks for extended memory and task
+switching without rebuilding or reflashing RomWBW. This is a feasibility
+study only and does not gate 1.1.
+
+Use disposable emulator images to test whether HBIOS can exclude the
+reclaimed banks from all MD0 accesses, including direct firmware calls.
+Check that existing RAM disk files survive, that unsupported firmware
+and failed setup leave the original allocation intact, and that a
+firmware restart restores the original layout before another OS boots.
+Compare the result with storing task snapshots in a reserved RAM disk
+file using the standard HBIOS interface.
 
 ### Virtual consoles as a system service
 

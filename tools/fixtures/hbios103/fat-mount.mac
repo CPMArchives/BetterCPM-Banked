@@ -1,4 +1,4 @@
-; MOUNT D: /SIGM/SIGMV104.DSK  -- isolated RC2014 FAT32 experiment
+; MOUNT D: /SIGM/SIGMV104.DSK  -- RomWBW FAT image host
 ; Only the transient uses shared TPA. Image maps reside in the loader bank.
         ASEG
         ORG 0100H
@@ -85,7 +85,9 @@ OPEN:
         ENDIF
 ; @volume@
         IF USB EQ 1
-VOLUME: CALL IS16
+VOLUME: CALL IS12
+        CALL C,LOAD12
+        CALL SMALL
         JR Z,VCHAIN
         LD HL,(HROOT)
         LD (RLEFT),HL
@@ -138,14 +140,14 @@ CHAR:   LD A,(HL)
         JP Z,FOLDER
         CP '.'
         JP NZ,USAGE
-FILE:   LD DE,SUFFIX
-        LD B,5
-        CALL MATCH
+FILE:   LD A,B
+        CP 8
+        JP Z,USAGE
+        INC HL
+        CALL SETEXT
+        LD A,(HL)
+        OR A
         JP NZ,USAGE
-        LD HL,EXT
-        LD DE,NAME+8
-        LD BC,3
-        LDIR
         XOR A
         CALL FIND
         ; Check the exact raw image length against the selected format.
@@ -219,7 +221,9 @@ NOCARRY:LD BC,(LINK)
         SBC HL,BC
         JR NZ,JUMPED
         CALL ADVANCE
-        CALL IS16
+        CALL IS12
+        JR C,FETCH
+        CALL SMALL
         LD A,(CLUS)
         JR Z,FWIDE
         OR A
@@ -336,9 +340,12 @@ RESET:
         ENDIF
         LD DE,READY
         IF USB EQ 1
-        CALL IS16
+        CALL SMALL
         JR Z,SAY
         LD DE,RD16
+        CALL IS12
+        JR NC,SAY
+        LD DE,RD12
         ENDIF
         JR SAY
 FOLDER: INC HL
@@ -359,9 +366,12 @@ BUSY:   POP DE
         JR SAY
 FAIL:   LD DE,ERR
         IF USB EQ 1
-        CALL IS16
+        CALL SMALL
         JR Z,FMSG
         LD DE,E16
+        CALL IS12
+        JR NC,FMSG
+        LD DE,E12
 FMSG:
         LD A,(BROWSE)
         OR A
@@ -514,7 +524,15 @@ DOK:
 ; Fixed root sectors have no cluster chain. A folder switches back
 ; to the ordinary cluster walker for the rest of the path.
 RLEFT:  DW 0
-IS16:   LD A,(HROOT+3)
+; Fixed-root media share all directory logic. Carry iff FAT12.
+IS12:   CALL SMALL
+        RET Z
+        LD A,(HLIMIT)
+        SUB 0F7H
+        LD A,(HLIMIT+1)
+        SBC A,15
+        RET
+SMALL:  LD A,(HROOT+3)
         AND 128
         RET
 FIXED:  LD BC,(RLEFT)
@@ -537,16 +555,91 @@ RSTEP:  DEC BC
         RET
 DIRCLUS:LD BC,0
         LD (RLEFT),BC
-        CALL IS16
+        CALL SMALL
         JR Z,DHIGH
         LD DE,0
 DHIGH:  JP SETCLUS
+; The packed table occupies at most 12 sectors. Cache only the part
+; covering actual data clusters, even if the BPB specifies padding.
+PACKED  EQU 0A800H
+PAGES12:DB 0
+LOAD12: LD HL,(HLIMIT)
+        LD B,H
+        LD C,L
+        ADD HL,HL
+        ADD HL,BC
+        DEC HL
+        LD A,H
+        SRL A
+        SRL A
+        INC A
+        LD (PAGES12),A
+        LD B,A
+        LD HL,(HRES)
+        LD DE,0
+        LD IX,PACKED
+P12READ:PUSH BC
+        PUSH IX
+        CALL READ
+        POP DE
+        LD HL,BUF
+        LD BC,512
+        LDIR
+        PUSH DE
+        POP IX
+        LD HL,(LBA)
+        LD DE,(LBA+2)
+        INC HL
+        LD A,H
+        OR L
+        JR NZ,P12NEXT
+        INC DE
+P12NEXT:POP BC
+        DJNZ P12READ
+        RET
+; Address of packed pair at floor(3*n/2). Carry selects the high 12 bits.
+PTR12:  LD HL,(CLUS)
+        LD B,H
+        LD C,L
+        SRL H
+        RR L
+        ADD HL,BC
+        LD DE,PACKED
+        ADD HL,DE
+        RR C
+        RET
+GET12:  CALL PTR12
+        LD C,(HL)
+        INC HL
+        LD B,(HL)
+        JR NC,P12LOW
+        LD A,4
+P12SH:  SRL B
+        RR C
+        DEC A
+        JR NZ,P12SH
+P12LOW: LD A,B
+        AND 15
+        LD B,A
+        LD DE,0
+        CP 15
+        JP NZ,LSAVE
+        LD A,C
+        CP 248
+        JP C,LSAVE
+        LD B,255
+        LD DE,00FFFH
+        JP LSAVE
         ENDIF
-; Decode 16-bit or masked 28-bit links, normalizing end markers.
-NEXT:   LD HL,(CLUS)
+; Normalize end markers across all three widths.
+NEXT:   IF USB EQ 1
+        CALL IS12
+        JP C,GET12
+        ENDIF
+        LD HL,(CLUS)
         LD DE,(CLUS+2)
         IF USB EQ 1
-        CALL IS16
+        CALL SMALL
         JR Z,NWIDE
         LD C,L
         LD B,0
@@ -585,7 +678,7 @@ GETLINK:CALL LINKPTR
         INC HL
         LD B,(HL)
         IF USB EQ 1
-        CALL IS16
+        CALL SMALL
         JR Z,LWIDE
         LD DE,0
         LD A,B
@@ -608,7 +701,7 @@ LSAVE:  LD (LINK),BC
         RET
 LINKPTR:ADD HL,HL
         IF USB EQ 1
-        CALL IS16
+        CALL SMALL
         JR NZ,LPADD
         ENDIF
         ADD HL,HL
@@ -888,8 +981,27 @@ HSEP:   DB ':/'
         ELSE
 PREFIX: DB ' D: /'
         ENDIF
-SUFFIX: DB '.'
-EXT:    DB 'DSK',0
+; Shared by MOUNT, /DIR and DUP /CREATE. Check the exact three
+; extension bytes. Each command checks its own following delimiter.
+SETEXT: CALL IMGEXT
+        JP NZ,USAGE
+COPYEXT:LD DE,NAME+8
+        LD BC,3
+        LDIR
+        RET
+IMGEXT: LD DE,EXT
+        CALL TRYEXT
+        RET Z
+        LD DE,EXT+3
+        CALL TRYEXT
+        RET Z
+        LD DE,EXT+6
+TRYEXT: PUSH HL
+        LD B,3
+        CALL MATCH
+        POP HL
+        RET
+EXT:    DB 'DSKIMGRAW'
 NAME:   DS 11,32
 LENGTH: DW 0E900H,3
 SIZE:   DW 0,0
@@ -901,12 +1013,14 @@ DEST:   DW 0
 ; @end-fat@
         IF USB EQ 1
 WRONG:  DB 'Image size does not match CONFIG. Assignment unchanged.',13,10,'$'
+RD12:   DB ' FAT12 image mounted read/write',13,10,'$'
 RD16:   DB ' FAT16 image mounted read/write',13,10,'$'
 READY:  DB ' FAT32 image mounted read/write',13,10,'$'
 OFF:    DB 'Image offline',13,10,'$'
 LEAVE:  DB 'Leave all aliases before changing images.',13,10,'$'
 HELP:   DB 'MOUNT /HOSTS',13,10,'MOUNT /DIR [USB0:/SIGM/]',13,10
-        DB 'MOUNT D: USB0:/SIGM/NAME.DSK or MOUNT E: /U',13,10,'$'
+        DB 'MOUNT D: USB0:/SIGM/NAME.DSK or MOUNT E: /U',13,10
+        DB 'Specify .DSK, .IMG or .RAW.',13,10,'$'
 ; Browse through the same partition, BPB, folder and FAT checks as OPEN.
 ; No logical drive is required. READ uses only private operation 1.
 HOSTOPT:DB '/HOSTS',0
@@ -920,7 +1034,7 @@ DIRARG: LD HL,082H
         CALL 5
         LD HL,0
         JP PICK
-HTITLE: DB 'FAT16/FAT32 image hosts',13,10,'$'
+HTITLE: DB 'FAT12/FAT16/FAT32 image hosts',13,10,'$'
 HDIR:   LD HL,082H
         LD DE,DIROPT
         LD B,4
@@ -995,7 +1109,7 @@ DHEAD:  LD DE,DCOLS
         LD A,255
         JP FIND
 ; Skip deleted, dot, label and long-name slots. Show only ordinary
-; .DSK files and short folder names that the mount parser accepts.
+; .DSK, .IMG and .RAW files and short folder names that the mount parser accepts.
 DENTRY: CP 0E5H
         RET Z
         CP '.'
@@ -1023,9 +1137,7 @@ DTRIM:  LD A,8
         POP HL
         LD DE,8
         ADD HL,DE
-        LD DE,EXT
-        LD B,3
-        CALL MATCH
+        CALL IMGEXT
         RET NZ
         JR DROW
 DSUB:   LD A,(IX+8)
@@ -1058,8 +1170,14 @@ DNAME:  LD A,(HL)
         DJNZ DNAME
         BIT 4,(IX+11)
         JR NZ,DFOLDER
-        LD DE,DDOT
-        CALL DPRINT
+        LD A,'.'
+        CALL DPUT
+        LD A,(IX+8)
+        CALL DPUT
+        LD A,(IX+9)
+        CALL DPUT
+        LD A,(IX+10)
+        CALL DPUT
         CALL DPAD
         PUSH IX
         POP HL
@@ -1155,7 +1273,6 @@ DNCH:   DB 0
 DROWS:  DB 0
 DTITLE: DB ':/$'
 DCOLS:  DB 13,10,'Name               Bytes',13,10,'------------  ----------',13,10,'$'
-DDOT:   DB '.DSK$'
 DSUBTAG:DB '        <DIR>$'
 DRO:    DB '  R/O$'
 DCR:    DB 13,10,'$'
@@ -1164,6 +1281,7 @@ DDIGITS:DS 10,32
 DMORE:  DB 'More? ENTER continues, Q quits. $'
 DNONE:  DB 'No disk images or folders.',13,10,'$'
 DNOTFOUND: DB 'Folder not found.',13,10,'$'
+E12:    DB 'FAT12 image unavailable. Assignment unchanged.',13,10,'$'
 E16:    DB 'FAT16 image unavailable. Assignment unchanged.',13,10,'$'
 DBAD:   DB 'Cannot read FAT directory. Check media and path.',13,10,'$'
 

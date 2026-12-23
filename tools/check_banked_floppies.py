@@ -83,7 +83,7 @@ def check(kit, volume, sim, exercise=None):
                 send('h:')
                 send('pip sample.txt=a0:banked.txt')
                 send('type sample.txt','1.0.3')
-                send('ren other.txt=sample.txt','1 FILES RENAMED')
+                send('ren other.txt=sample.txt','1 FILE RENAMED')
                 send('noah /add demo.lbr other.txt','1 file added')
                 send('noah /test demo.lbr','CRC OK')
                 send('help stat','Banked storage and memory',b'')

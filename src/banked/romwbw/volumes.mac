@@ -32,7 +32,14 @@ START:  LD (USER+1),A
         CALL RAMPROBE
         IF COMBO EQ 1
         CALL ROMPROBE
+        ; Execute the one-shot inventory in CACHE before any drive rows
+        ; exist. Erase it before replay or a CONFIG save can see it.
         CALL NSCAN
+        LD HL,03100H
+        LD DE,03101H
+        LD BC,2047
+        LD (HL),0
+        LDIR
         ENDIF
         CALL RESTORE
         LD HL,06000H
@@ -937,8 +944,51 @@ MDCAT:  CP 4
         RET
 PARAM:  DW 0
 INDEX:  DB 0
+        IF COMBO EQ 1
+; Read FAT sector DE:HL >> 8. Z on success, invalidated for each walk.
+FSECTOR:LD L,H
+        LD H,E
+        LD E,D
+        LD D,0
+        LD C,(IX+10)
+        LD B,(IX+11)
+        ADD HL,BC
+        EX DE,HL
+        LD C,(IX+12)
+        LD B,(IX+13)
+        ADC HL,BC
+        EX DE,HL
+        PUSH DE
+        PUSH HL
+        LD BC,(FSECT)
+        OR A
+        SBC HL,BC
+        JR NZ,FMISS
+        EX DE,HL
+        LD BC,(FSECT+2)
+        SBC HL,BC
+FMISS:  POP HL
+        POP DE
+        RET Z
+        LD (FSECT),HL
+        LD (FSECT+2),DE
+        LD A,(IX+15)
+        LD (NID),A
+        PUSH IX
+        PUSH IY
+        CALL NREAD
+        POP IY
+        POP IX
+        OR A
+        RET
+        ENDIF
 VLOWEND:
         DS 02F80H-$,0
+        DS 03100H-$,0
+        IF COMBO EQ 1
+; @slice-scan@
+NEND:
+        ENDIF
         DS 03900H-$,0
 ; @volume-cache@
 ; @fat-host@

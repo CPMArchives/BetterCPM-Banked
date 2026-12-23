@@ -1,0 +1,14 @@
+# DUP - Create and verify disk images
+
+Creation adds .DSK to a bare name. You can specify .IMG or .RAW instead.
+
+```text
+CONFIG /SET K HOST IBM3740
+DUP /CREATE K: USB0:/NEW.DSK
+MOUNT K: USB0:/NEW.DSK
+DUP /VERIFY K:
+```
+
+Creation needs contiguous free space. /FULL initializes all sectors.
+DUP /FORMAT K: erases the directory. Adding /FULL overwrites and
+checks all sectors. Back up first. This formats CP/M media only.

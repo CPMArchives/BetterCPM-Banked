@@ -1,0 +1,9 @@
+# ASSIGN - RomWBW drive mapping
+
+ASSIGN lists active drives. ASSIGN /L lists devices.
+ASSIGN K:=IDE0:7 maps slice 7. Check the unit and slice first.
+ASSIGN C:=MD1: maps the read-only ROM disk.
+ASSIGN B:=MD0: maps the RAM disk. Remove this line from the Combo
+STARTUP.SUB before choosing another use for B.
+ASSIGN K:= removes the mapping. ASSIGN D:=E: swaps drives.
+Use CONFIG /SAVE to retain assignments. The boot drive is protected.

@@ -362,7 +362,14 @@ R_COUNTS:
         XOR A
         LD (R_COMMA),A
         LD HL,(R_RENAMED)
+        DEC HL
+        LD A,H
+        OR L
+        INC HL
+        LD DE,R_RNONE
+        JR Z,R_RNPRINT
         LD DE,R_RNMSG
+R_RNPRINT:
         CALL R_COUNT
         LD HL,(R_SKIPPED)
         LD DE,R_SKMSG
@@ -427,6 +434,7 @@ R_INDENT: DB '   ','$'
 R_ARROW: DB ' -> ','$'
 R_CRLF: DB 13,10,'$'
 R_SEPARATOR: DB ', ','$'
+R_RNONE: DB ' FILE RENAMED','$'
 R_RNMSG: DB ' FILES RENAMED','$'
 R_SKMSG: DB ' SKIPPED','$'
 
