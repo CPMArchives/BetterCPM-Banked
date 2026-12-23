@@ -79,18 +79,20 @@ def prepare(w, source, rom):
 
 def exercise(w,lab,k,rom):
     prepare(w,lab/'Banked-USB.ide' if rom else lab/'factory'/str(k)/'drivea.dsk',rom)
+    maximum = BIG if k==63 else ('max62' if rom else 'big','62 KiB COM passed')
     commands = [('probe','BIOS SELDSK and DPB passed'),('rsx load counter','RSX updated'),
-                ('rsx list','TICK 1[.]0'),('rsx unload tick','RSX updated'),
+                ('rsx list','TICK 1[.]0'), ('ver /v',f'TPA available: {k}K'),
+                maximum, ('rsx list','TICK 1[.]0'), ('rsx unload tick','RSX updated'),
                 ('rsx list',f'TPA available: {k}K'),('cpx list',f'TPA available: {k}K'),
                 ('config /show','HD512'),
-                BIG if k==63 else ('max62' if rom else 'big','62 KiB COM passed'),
+                maximum,
                 OVER if k==63 or not rom else ('over62',OVER[1])]
     if rom:
         shutil.copyfile(lab/'Banked-USB.img',w/'usb.img')
         boot(w,lab,w/'usb.img',commands,selector=HIGH if k==63 else LOW,timeout=220)
     else:
         session(lab/'runtime/cpmsim/cpmsim',w,commands)
-    print('PASS',k,'KiB','RomWBW' if rom else 'cpmsim','BIOS, RSX, CPX, CONFIG, COM limits')
+    print('PASS',k,'KiB','RomWBW' if rom else 'cpmsim','BIOS, maximum COM with TICK loaded, RSX, CPX, CONFIG, COM limits')
 
 
 if __name__=='__main__':

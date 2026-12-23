@@ -41,7 +41,7 @@ E5 padding. Both paths reconstruct the exact cpmsim factory disk.
 From the repository root, use Python 3 and Node 22 or newer.
 
 ```sh
-python3 tools/pack_banked_11_live.py build/1.1-rc3/BetterCPM-Banked-1.1-rc3-cpmsim.zip
+python3 tools/pack_banked_11_live.py build/1.1/BetterCPM-Banked-1.1-cpmsim.zip
 node tools/check_banked_11_live.mjs
 python3 tools/preview_banked_live.py
 ```
