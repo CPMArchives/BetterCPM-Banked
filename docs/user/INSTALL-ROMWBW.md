@@ -34,7 +34,8 @@ The test system is an emulated RC2014 running RCZ80_std 3.6.0.
    firmware may default directly to the portable build.
 3. At the CP/M prompt run DIR A: and STAT MEM. With 63 KiB run BIG.
    With 62 KiB run MAX62 instead. Use CONFIG /SHOW to inspect drives.
-   The preview can label native slices IDE0 even when booted elsewhere.
+   Use ASSIGN /L to list native units and ASSIGN to see the active map.
+   REBOOT /C returns to the RomWBW boot prompt.
 4. Keep the boot device connected. Use a separate FAT32 device for image
    collections. MOUNT /HOSTS excludes the entire boot unit. Check the
    displayed host names and use, for example, MOUNT /DIR SD0:/SIGM/

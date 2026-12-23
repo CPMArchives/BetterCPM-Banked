@@ -376,6 +376,9 @@ def utilities(builder, root, formats):
             '; @device-list@', (root/'src/utilities/disk/device-list.inc').read_text()).replace(
             '; @device-editor@', (b/'volume-editor.inc').read_text()).replace(
             '; @assignment-ui@', assignment_ui(b,usb=True)))
+        if not (root/'linear-profile').exists():
+            from native_commands import configure
+            configure(root, b, cli, change)
         if (root/'linear-profile').exists():
             # Keep the legacy USB0 and USBHD spellings specific to RomWBW.
             source = splice(cli.read_text(), '        JR Z,VHARD', 'VHARD:', '        JR NZ,VFOPT2')

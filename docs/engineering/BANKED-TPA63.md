@@ -121,8 +121,8 @@ Slice 5 (Word Processing) booted ZSDOS and used D:ASSIGN from slice 0.
 Banked booted from 2.6 with 63 KiB, copied VER.COM, saved a RAM drive,
 then recovered it under the 62 KiB fallback. Both filesystem checks,
 extracted copy comparisons and comparisons of every byte outside
-slice 6 passed. The Banked installer profile still exposes only its
-boot slice as native storage. CONFIG cannot yet map the others.
+slice 6 passed. That first preview exposed only its own slice. The
+subsequent native mapping test below covers access in both directions.
 
 Place Binary/hd1k_combo.img, Binary/hd512_combo.img, Binary/RCZ80_std.rom,
 Source/Images/diskdefs and the lab rc2014-usb binary in LAB. KIT is
@@ -138,3 +138,39 @@ done
 
 The optional Python action `install` uses Playwright Chromium in place
 of the Node harness when browser automation is available.
+
+### Native assignments and restart
+
+The loader owns the physical map. Slot 0 follows the boot unit and slice
+returned by HBIOS. Native rows store the actual slice in byte 1 and unit in
+byte 3. Replay replaces the bootstrap address with the current boot location.
+An invalid map falls back to the preceding valid record or defaults. Slots
+remain distinct from HBIOS unit numbers. The loader checks capacity, partition
+bounds and duplicate unit/slice pairs. HD1K uses a 2048-sector prefix and
+16384-sector stride. HD512 uses zero prefix and 16640-sector stride. The
+HD1K BANKED.SYS guard applies to the bootstrap slot only.
+
+Private operation 31 returns the cold inventory at 9600h, the boot unit and
+slice at 9640h, the native ID at 9642h and the immutable native and RAM
+records at 9700h and 9780h. CONFIG and ASSIGN use the same preflight,
+reset and commit services. ASSIGN has no resident component.
+
+Run on copies of the official images with the lab and kit above.
+
+```sh
+python3 -B tools/check_banked_combo_assign.py "$LAB" "$KIT" hd1k
+python3 -B tools/check_banked_combo_assign.py "$LAB" "$KIT" hd512
+```
+
+The test boots 2.6, verifies D through I and the real A mapping, edits
+a second HBIOS unit in CONFIG, rejects invalid assignments, swaps letters
+and transfers a reservation. It saves at 63 KiB and reboots at 62 KiB.
+A unique directory entry distinguishes SD0 from IDE0 at the same slice.
+Independent host reads compare the copied CP/M records and verify all bytes
+outside the Banked slice. Both REBOOT modes must return to the boot prompt.
+
+REBOOT is built twice from src/banked/reboot.mac. The RomWBW build
+uses HBIOS reset functions F001h and F002h. On cpmsim the portable build
+enters page zero for warm boot or derives the BIOS cold entry from the
+WBOOT vector. The portable COM was also exercised on a private BetterCP/M
+Standard cpmsim disk. Standard distribution packaging is separate.

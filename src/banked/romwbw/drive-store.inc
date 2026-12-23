@@ -191,9 +191,17 @@ DEVROW: LD A,C
         LD A,(INFO)
         CP 2
         RET NZ
+        IF COMBO EQ 1
+        ; A moved system must never replay the old boot location.
+        LD A,(NSL)
+        LD (INFO+1),A
+        LD A,(BOOTUNIT)
+        LD (INFO+3),A
+        ELSE
         LD A,(INFO+1)
         OR A
         RET NZ
+        ENDIF
 RUNROW: CALL ACTION
         LD A,C
         OR A

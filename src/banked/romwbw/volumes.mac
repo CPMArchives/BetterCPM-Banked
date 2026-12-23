@@ -1,5 +1,6 @@
 ; Loader bank. RAM disks do not consume an HBIOS application bank.
 ; Entry 2000h runs once from the loader. FDCAh calls 2003h from bank 0.
+COMBO EQU 0
         ASEG
         ORG 02000H
         JP START
@@ -29,6 +30,9 @@ START:  LD (USER+1),A
         LD BC,128
         LDIR
         CALL RAMPROBE
+        IF COMBO EQ 1
+        CALL NSCAN
+        ENDIF
         CALL RESTORE
         LD HL,06000H
         LD DE,INFO
@@ -57,6 +61,9 @@ COLD:   CALL LETTER
         LD (IX+2),1
         LD HL,CAT
         LD A,C
+        IF COMBO EQ 1
+        CALL NDEFAULT
+        ELSE
         CP 3
         JR Z,VIRT
         CP 4
@@ -66,6 +73,7 @@ VIRT:   LD (IX+0),5
         LD (IX+4),80
         LD (IX+2),0
         LD HL,CAT+128
+        ENDIF
 DEFAULT: LD (IY+1),L
         LD (IY+2),H
         INC C
@@ -152,6 +160,10 @@ PINTEST:CALL PINPTR
 ; @ram-disk@
 ; @volume-sector@
 ACTION: LD A,B
+        IF COMBO EQ 1
+        CP 31
+        JP Z,NQUERY
+        ENDIF
         CP 29
         JP Z,HPROBE
         CP 1
@@ -257,9 +269,15 @@ IDLE:   LD A,(IX+0)
 GUARD:  LD A,(IX+0)
         CP 2
         JP NZ,IDLE
+        IF COMBO EQ 1
+        LD A,C
+        OR A
+        RET NZ
+        ELSE
         LD A,(IX+1)
         OR A
         RET NZ
+        ENDIF
         POP HL
         LD C,4
         RET
@@ -381,9 +399,13 @@ ONLINE:
         LD (IX+2),1
         JP OK
 ; A native slice has one device and one writable logical view.
+        IF COMBO EQ 1
+UNIQUE: CALL NVALID
+        ELSE
 UNIQUE: LD A,(INFO+1)
         CP 16
         JR NC,BADSL
+        ENDIF
         LD HL,STATE
         LD DE,128
         LD A,0
@@ -397,6 +419,16 @@ DUP:    CP C
         LD A,(INFO+1)
         CP (HL)
         DEC HL
+        IF COMBO EQ 1
+        JR NZ,OTHER
+        PUSH HL
+        INC HL
+        INC HL
+        INC HL
+        LD A,(NID)
+        CP (HL)
+        POP HL
+        ENDIF
         JR Z,TAKEN
 OTHER:  POP AF
 NEXT:   ADD HL,DE
@@ -419,6 +451,12 @@ AVAILABLE:
         CP 255
         JR NZ,EXPLICIT
         ; /SET shorthand may repurpose only an unshared device.
+        IF COMBO EQ 1
+        ; Follow a prior swap. For an unbound letter reuse its own slot.
+        LD A,(IY+0)
+        CP 16
+        JR C,EXPLICIT
+        ENDIF
         LD A,(INDEX)
 EXPLICIT:CP 16
         JP NC,FAIL
@@ -564,6 +602,19 @@ APPLY:  LD A,B
         LD A,(INFO)
         OR A
         JR NZ,ASSIGN
+        IF COMBO EQ 1
+        ; Native and RAM devices are exclusive. Release their reservation
+        ; on /SET OFF so another letter can immediately claim the medium.
+        LD A,(IY+0)
+        CP 16
+        JR NC,UNLINK
+        LD A,(IX+0)
+        CP 4
+        JR NC,UNLINK
+        LD (IX+0),0
+        LD (IX+2),0
+UNLINK:
+        ENDIF
         LD (IY+0),255
         JP OK
 ASSIGN: LD A,H
@@ -591,6 +642,10 @@ RETYPE: LD (IX+0),A
         JP NZ,OK
         LD A,(INFO+1)
         LD (IX+1),A
+        IF COMBO EQ 1
+        LD A,(INFO+11)
+        LD (IX+3),A
+        ENDIF
         LD (IX+2),1
         JP OK
 EMPTY:  XOR A
@@ -615,7 +670,16 @@ REPORT: PUSH IX
         JR Z,FORMAT
         XOR A
         LD (INFO+2),A
-FORMAT: CALL RECORD
+FORMAT:
+        IF COMBO EQ 1
+        LD A,(IX+0)
+        CP 2
+        JR NZ,NOTNAT
+        LD A,(IX+3)
+        LD (INFO+11),A
+NOTNAT:
+        ENDIF
+        CALL RECORD
         LD DE,DPB
         LD BC,128
         LDIR
@@ -852,9 +916,13 @@ LINBASE:PUSH HL
         INC D
         JR IMGUNIT
 VTRACK: DW 0
+        IF COMBO EQ 1
+; @slice-native@
+        ELSE
 SLICE:  LD C,2
         LD L,(IX+1)
         RET
+        ENDIF
 BUSY:   LD C,2
         RET
 ALIAS:  LD C,3

@@ -21,7 +21,7 @@ DBLOAD: LD A,(DBREADY)
         ; REPORT writes VI and VF, so keep the pending assignment private.
         LD HL,VI
         LD DE,08200H
-        LD BC,11
+        LD BC,12
         LDIR
         LD D,0
 DBBOOT: PUSH DE
@@ -32,7 +32,7 @@ DBBOOT: PUSH DE
         LD A,(VI)
         CP 2
         JR NZ,DBANOTHER
-        LD A,(VI+1)
+        LD A,(VI+3)
         OR A
         JR Z,DBSYSTEM
 DBANOTHER:
@@ -47,7 +47,7 @@ DBSYSTEM:
         LD (FDBFCB),A
         LD HL,08200H
         LD DE,VI
-        LD BC,11
+        LD BC,12
         LDIR
         CALL FDBLOAD
         CALL CFREST
@@ -180,7 +180,7 @@ DBFOUND:POP AF
         LDIR
         RET
 
-; Native hardware retains its immutable HD512 boot geometry.
+; Native hardware retains its immutable boot geometry.
 DBFILTER:
         XOR A
 DBTEST: PUSH AF
