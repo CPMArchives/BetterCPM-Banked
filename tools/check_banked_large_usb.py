@@ -227,7 +227,7 @@ def browse(w, lab, source):
         ('big','62 KiB COM passed')])
     text = (w/'console.log').read_bytes()
     check(text.count(b'LAST.DSK') == 1 and not any(x in text for x in
-          [b'SKIP.TXT',b'LABEL.DSK',b'LONG.DSK',b'ONE.DSK',b'Cannot read FAT32']),
+          [b'SKIP.TXT',b'LABEL.DSK',b'LONG.DSK',b'ONE.DSK',b'Cannot read FAT']),
           'paging, filtering or end-of-chain error')
     check(before == digest(usb), 'browse wrote to fixture')
     print('PASS root, mixed sizes, live mount, nested folders, paging, FAT chain and 62 KiB')
@@ -291,8 +291,8 @@ def qualify(w, lab, source):
         ('config /bind f 5 z80hdb','Incompatible'),
         ('config /set h usbhd z80hdb','Drive changed'),
         ('mount h: usb0:/sigm/hd1k.dsk','Image size'),
-        ('mount h: usb0:/sigm/z80hdb.dsk','requires contiguous'),
-        ('big','62 KiB COM passed')],timeout=60)
+        ('mount h: usb0:/sigm/z80hdb.dsk','FAT32 image unavailable'),
+        ('big','62 KiB COM passed')],timeout=180)
     check(digest(usb)==before,'Unexpected USB write')
     print('Device, size and chain rejections left USB unchanged')
 

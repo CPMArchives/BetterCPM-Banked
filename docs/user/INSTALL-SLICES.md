@@ -132,9 +132,14 @@ with `ASSIGN C:=`. Only one letter can own MD1 at a time.
 
 FAT.COM handles individual files on FAT media. It uses numeric HBIOS
 units, including for access to a FAT volume on a disk with CP/M slices.
-Banked's MOUNT and DUP commands operate on CP/M disk images on FAT32
+Banked's MOUNT and DUP commands operate on CP/M disk images on FAT16 or FAT32
 media. For example, `MOUNT /DIR SD0:/SIGM/` lists images. A file
 copied by FAT.COM remains a file until mounted.
+
+Existing floppy and hard disk images can be fragmented. Mount them as
+usual. MOUNT checks the entire FAT chain, so large or heavily fragmented
+images can take longer to mount. DUP /CREATE still requires one
+contiguous run of free space for a new image.
 
 **Before changing a FAT volume with FAT.COM, unmount every image
 backed by that volume.** Use `MOUNT D: /U` for each affected drive.
@@ -155,8 +160,33 @@ must match the boot layout. The HD512 secondary disk check requires
 a conventional Combo partition table. Up to 64 complete slices per
 disk can be selected. ASSIGN implements drive queries, listing, native
 assignments, RAM, ROM, swaps and removal. Boot options (/B) and physical
-floppies are outside this subset. Use a separate device for
-FAT32 collections. MOUNT /HOSTS excludes the boot device.
+floppies are outside this subset.
+
+## FAT16 and FAT32 on the boot disk
+
+Run `MOUNT /HOSTS` to see which disks have a usable FAT16 or FAT32 volume.
+A standard HD1K or HD512 boot disk can hold both the operating systems
+and a FAT image collection. The FAT primary partition must follow
+all 64 native slices, even if you use only a few. Its earliest start
+sector is 1,050,624 on HD1K or 1,064,960 on HD512. Banked checks the
+partition table and the FAT boot sector before listing it.
+
+For example, if IDE0 appears in the list and K: is available, try the
+following with an existing IBM 3740 image.
+
+```text
+MOUNT /DIR IDE0:/SIGM/
+CONFIG /SET K HOST IBM3740
+MOUNT K: IDE0:/SIGM/SIGMV104.DSK
+DIR K:
+MOUNT K: /U
+```
+
+The standard RomWBW 3.6.0 Combo partition table specifies FAT16.
+IDE0 appears only when the partition contains a supported filesystem.
+Installing Banked does not create or convert partitions. Banked selects
+one volume per device, preferring the first FAT32 entry, otherwise the
+first FAT16 entry. A separate FAT16 or FAT32 card also works.
 
 On HD1K the reserved tracks cannot hold the full Banked system. Leave
 the read-only system file BANKED.SYS in place. Moving, deleting or

@@ -1,5 +1,6 @@
 """RC2014 CH375 + independent FAT32 USB device. Lab profile only."""
 import argparse
+import json
 from contextlib import contextmanager, ExitStack
 from pathlib import Path
 import os
@@ -17,7 +18,7 @@ START = 2048
 KIT = '6d2893fb50831e3beb3d12e573b40da835336c119cfd0e51f681af48bb086300'
 
 
-def build(work, kit, dest):
+def build(work, kit, dest, budget=None):
     check(digest(kit/'disks/800/drivea.dsk') == KIT, 'expected Banked 1.0.3')
     report = link(work, kit, usb=True)
     raw = bytearray(build_disk(work, kit, usb=True))
@@ -27,6 +28,17 @@ def build(work, kit, dest):
         f.write(raw)
         for _ in range(15):
             f.write(bytes([229])*SIZE)
+    if budget:
+        # Component slots can overlap at different boot phases. Report
+        # each linked limit individually, never sum them as available RAM.
+        slots = {}
+        for name, part in report['components'].items():
+            if 'capacity' in part:
+                slots[name] = dict(used=part['size'], capacity=part['capacity'],
+                                   free=part['capacity']-part['size'])
+        budget.write_text(json.dumps(dict(tpa=report['common']-256,
+            memory=report['memory'], components=slots,
+            loader=json.loads((work/'loader-budget.json').read_text()))))
     print('IDE ready, TPA', report['common']-256, flush=True)
 
 
@@ -77,7 +89,7 @@ def boot(work, lab, usb, actions, *, timeout=25, sd=None, selector=None, boot_un
             term.type_command(line)
             if isinstance(marker,list):
                 for pattern,keys in marker:
-                    term.expect(pattern,25)
+                    term.expect(pattern,timeout)
                     for byte in keys.encode('ascii'):
                         os.write(term.master,bytes([byte]))
                         time.sleep(.12)
@@ -545,12 +557,13 @@ if __name__ == '__main__':
     parser.add_argument('--sd',type=Path,help='attach a separate existing SD image')
     parser.add_argument('--usb',type=Path,help='persistent lab USB image')
     parser.add_argument('--log',type=Path,help='save regression transcript')
+    parser.add_argument('--budget', type=Path, help='write build memory usage as JSON')
     args = parser.parse_args()
     lab = args.lab.resolve()
     with TemporaryDirectory() as t:
         work = Path(t)
         if args.build:
-            build(work,args.build.resolve(),lab/'Banked-USB.ide')
+            build(work,args.build.resolve(),lab/'Banked-USB.ide',args.budget)
         elif args.interactive:
             interactive(work,lab,args.usb.absolute() if args.usb else lab/'Banked-USB.img',args.folder,
                         args.sd.absolute() if args.sd else None)

@@ -36,10 +36,10 @@ def exercise(lab, w):
                 (f'c:fat copy a:ver.com {unit}:/{name}', r'1 File\(s\) Copied'),
                 (f'c:fat dir {unit}:/', name),
                 (f'c:fat copy {unit}:/{name} a:{name}',r'1 File\(s\) Copied'),
-                (f'mount /dir {host}:/','FAT32 image unavailable'),
+                (f'mount /dir {host}:/', 'image unavailable' if unit == 5 else 'No disk images or folders'),
             ])
         boot(w,lab,usb,actions,timeout=75,sd=sd,selector=selector)
-        print('PASS',selector[1],'ROM FAT.COM FAT12 and FAT16, native mount rejection',flush=True)
+        print('PASS',selector[1],'ROM FAT.COM FAT12 and FAT16, native FAT12 rejection and FAT16 browse',flush=True)
 
 
 if __name__ == '__main__':

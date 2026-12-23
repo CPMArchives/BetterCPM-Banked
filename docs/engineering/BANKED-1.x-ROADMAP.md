@@ -17,12 +17,13 @@ Share path lookup, image mapping and validation across FAT formats.
 Isolate root-directory handling, cluster encoding and free-space updates
 so FAT12 can be added later. Native FAT12 is outside 1.1.
 
-- Support fragmented hard disk and floppy images, including floppies
-  beyond the current 128-cluster map. Verify reads and writes across
-  extent boundaries.
-- Discover and use a FAT32 partition on the boot device without exposing
-  native slices to FAT writes. Support the FAT16 partition used by the
-  standard RomWBW Combo layout. Qualify CompactFlash in emulation.
+- FAT16 and FAT32 fragmented floppy and hard disk access passed [read and write
+  tests](BANKED-TPA63.md) on both TPA layouts. DUP /CREATE still needs
+  contiguous free space.
+- FAT16 and FAT32 boot-disk access passed [Combo tests](BANKED-TPA63.md) on
+  HD1K and HD512 with both TPA layouts. Native slices remained unchanged.
+  FAT16 used the supplied partition entries on disposable IDE copies.
+  Qualify CompactFlash in emulation.
 - Measure performance and test full media, damaged metadata, interrupted
   writes and recovery. Verify that failed operations preserve unrelated
   files, slices and assignments.
@@ -198,7 +199,9 @@ command interpreter would require separate design decisions.
   Extended memory gives applications and bundled tools a documented way
   to reserve space and transfer data. Task switching saves and restores
   execution state and decides when a task can safely suspend or resume.
-  Neither service requires the other to be enabled.
+  Implement the shared memory manager first. Both services must work
+  independently once that foundation is available. Keep a per-build
+  [memory budget](BANKED-TPA63.md#memory-budget) for both TPA layouts.
 - Evaluate each proposed memory architecture against both workloads
   before fixing its interfaces. Share capacity discovery, allocation,
   ownership, transfer, accounting and reclamation. Keep hardware mapping
@@ -244,7 +247,16 @@ failed request leaves the active console usable and leaks no memory.
 
 Continue the [task switching study](BetterCPM-Banked-Task-Switching-Handoff.txt)
 alongside extended memory and virtual consoles. Keep delivery unassigned.
-Only one task runs at a time. Preserve the full 62 KiB TPA for each task.
+Only one task runs at a time. Preserve each profile's full TPA.
+
+**Prerequisite for parking a task.** The platform must identify spare
+banks or pages explicitly. Exclude firmware, RAM disk, loader, resident
+services, active application and common memory. Reserve the whole task
+and screen allocation before changing focus. Test owner and generation
+checks, bounded transfers, release and rollback with zero, insufficient
+and sufficient space. Verify a failed reservation leaves the running
+program, disk mappings and other owners unchanged. Never shrink MD0
+automatically. Keep the scheduler out of the storage loader.
 
 **Evidence from the 19 December 2026 study, _Parking a 62K program_
 (baseline `fd911aed`).** Two cooperating Z80 probes completed 100 verified
@@ -254,10 +266,11 @@ ran one transient and had no spare application banks. A host model tested
 two logical screens, allocation contention and rollback. Resuming two
 unmodified applications under Banked remains unproven.
 
-**Memory budget.** One parked image including page zero, a register frame
-and two 4 KiB consoles require at least 71,958 bytes before allocator
-overhead or scrollback. Budget at least three additional 32 KiB banks
-with packing for that design. The measured switch code, frame, transfer
+**Memory budget.** The [host model](BANKED-TPA63.md#memory-budget)
+packs page zero, one TPA, a 22-byte register frame and two 4 KiB screens
+into one allocation. Minimum totals are 71,958 bytes at 62 KiB and
+72,982 bytes at 63 KiB, before additional OS state, allocator overhead
+or scrollback. Both require three 32 KiB banks or five 16 KiB pages. The measured switch code, frame, transfer
 window and temporary pushes total 297 bytes. The study baseline had 148
 bytes free in common RAM. The [HBIOS bank discovery build](BANKED-HBIOS-62K.md#varying-the-hbios-application-pool)
 has 171 bytes free and a tested seven-bank profile for the next experiment. Test reuse of the idle transfer window and move saved

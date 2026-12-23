@@ -41,6 +41,8 @@ DIRCOPY EQU 0A200H
         LD (NEED),HL
         LD (NEED+2),DE
 ; @volume@
+        CALL IS16
+        JP NZ,COMP
         LD HL,(BUF+48)
         DEC HL
         LD A,H
@@ -117,7 +119,11 @@ DEFAULT:
         LD (LAST),A
 SCAN:   LD A,16
         LD (BUDGET),A
-DIRCL:  CALL ADDRESS
+DIRCL:  CALL FIXED
+        JR Z,CDIR
+        CALL ROOTSEC
+        JR SECTOR
+CDIR:   CALL ADDRESS
         PUSH HL
         PUSH DE
         ; A directory cluster must be allocated before searching it.
@@ -166,7 +172,12 @@ ADV:    LD DE,32
         CALL ADVSEC
         POP BC
         DJNZ SECTOR
-        CALL ISEOF
+        CALL FIXED
+        JR Z,CNEXT
+        CALL RSTEP
+        JP NZ,SECTOR
+        JP DIRDONE
+CNEXT:  CALL ISEOF
         JP NC,DIRDONE
         LD HL,BUDGET
         DEC (HL)
@@ -188,7 +199,7 @@ FOUND:  POP BC
         LD H,(IX+27)
         LD E,(IX+20)
         LD D,(IX+21)
-        CALL SETCLUS
+        CALL DIRCLUS
         JP COMP
 ENDDIR: POP BC
         CALL REMEMBER
@@ -205,6 +216,14 @@ ENDDIR: POP BC
         LD A,(DIRCOPY+480)
         OR A
         JR NZ,DIRDONE
+        CALL FIXED
+        JR Z,CVARIABLE
+        DEC BC
+        LD A,B
+        OR C
+        JR Z,DIRDONE
+        JR CNEXTSEC
+CVARIABLE:
         LD HL,(HDATA)
         LD A,(HSPC)
         DEC A
@@ -214,7 +233,7 @@ ENDDIR: POP BC
         AND B
         CP B
         JR Z,ATEND
-        LD HL,(LBA)
+CNEXTSEC:LD HL,(LBA)
         LD DE,(LBA+2)
         CALL ADVSEC
         JR CHECKEND
@@ -376,8 +395,16 @@ SPACE:  LD HL,2
         LD HL,(HRES)
         LD (FATSEC),HL
         CALL PAIR
-        LD HL,BUF+8
-TEST:   LD A,(HL)
+        LD HL,2
+        CALL LINKPTR
+TEST:   CALL IS16
+        JR Z,TWIDE
+        LD A,(HL)
+        INC HL
+        OR (HL)
+        INC HL
+        JR TREADY
+TWIDE:  LD A,(HL)
         INC HL
         OR (HL)
         INC HL
@@ -385,7 +412,7 @@ TEST:   LD A,(HL)
         INC HL
         OR (HL)
         INC HL
-        PUSH HL
+TREADY: PUSH HL
         JR NZ,USED
         LD HL,FREE
         CALL INC32
@@ -493,14 +520,13 @@ ALLOC:  CALL NEXT
         LD DE,(LBA+2)
         LD (FATSEC+2),DE
         CALL PAIR
+        CALL IS16
         LD A,(CLUS)
+        JR NZ,APOINT
         AND 127
-        LD L,A
+APOINT: LD L,A
         LD H,0
-        ADD HL,HL
-        ADD HL,HL
-        LD DE,BUF
-        ADD HL,DE
+        CALL LINKPTR
 SETLINK:PUSH HL
         CALL INCCL
         CALL DECLEFT
@@ -509,7 +535,16 @@ SETLINK:PUSH HL
         LD HL,0FFFFH
         LD DE,00FFFH
 NEXTID: POP IX
+        CALL IS16
+        JR Z,AWIDE
         LD A,(IX+0)
+        OR (IX+1)
+        JP NZ,FAIL
+        LD (IX+0),L
+        LD (IX+1),H
+        LD DE,2
+        JR ALAST
+AWIDE:  LD A,(IX+0)
         OR (IX+1)
         OR (IX+2)
         OR (IX+3)
@@ -518,16 +553,16 @@ NEXTID: POP IX
         LD (IX+1),H
         LD (IX+2),E
         LD (IX+3),D
-        LD A,B
+        LD DE,4
+ALAST:  LD A,B
         OR A
         JR Z,FLUSH
         PUSH IX
         POP HL
-        LD DE,4
         ADD HL,DE
         LD A,H
         CP 094H
-        JR NZ,SETLINK
+        JP NZ,SETLINK
 FLUSH:  CALL VERIFIED
         LD HL,(FATSEC)
         LD (LBA),HL
@@ -544,7 +579,9 @@ FLUSH:  CALL VERIFIED
         JP NZ,ALLOC
         RET
 ; Check both FSInfo records up front, then publish the free count.
-INFOS:  LD HL,7
+INFOS:  CALL IS16
+        RET NZ
+        LD HL,7
         CALL INFO
         LD HL,1
 INFO:   LD DE,0
@@ -649,12 +686,12 @@ NOTVIRT:DB 'Select a configured virtual drive.',13,10,'$'
 EXISTS: DB 'Name already exists. Nothing changed.',13,10,'$'
 MISSING:DB 'Folder not found.',13,10,'$'
 FULL:   DB 'No free directory slot.',13,10,'$'
-SCANNING: DB 'Checking FAT32 free space...',13,10,'$'
+SCANNING: DB 'Checking FAT free space...',13,10,'$'
 NOSPACE:DB 'Not enough free space. Nothing changed.',13,10,'$'
 SCATTER:DB 'Free space is fragmented. No contiguous run. Nothing changed.',13,10,'$'
 FORMATTING: DB 'Formatting blank image (one dot per 256 clusters)',13,10,'$'
 CREATED:DB 13,10,'Image created. Mounts unchanged.',13,10,'$'
-INVALID:DB 13,10,'Cannot create image. Check FAT32 volume and host I/O.',13,10,'$'
-DAMAGED:DB 13,10,'Metadata write or check failed. Check FAT32 before reuse.',13,10,'$'
+INVALID:DB 13,10,'Cannot create image. Check FAT volume and host I/O.',13,10,'$'
+DAMAGED:DB 13,10,'Metadata write or check failed. Check FAT before reuse.',13,10,'$'
 ; @fat@
         END

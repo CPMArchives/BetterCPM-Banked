@@ -85,7 +85,12 @@ OPEN:
         ENDIF
 ; @volume@
         IF USB EQ 1
-VOLUME: LD HL,(HROOT)
+VOLUME: CALL IS16
+        JR Z,VCHAIN
+        LD HL,(HROOT)
+        LD (RLEFT),HL
+        JR VDONE
+VCHAIN: LD HL,(HROOT)
         LD DE,(HROOT+2)
         ELSE
         LD HL,VBASE
@@ -105,6 +110,7 @@ VOLUME: LD HL,(HROOT)
         LD DE,0
         ENDIF
         CALL SETCLUS
+VDONE:
 ; @end-volume@
         IF USB EQ 1
         LD A,(BROWSE)
@@ -160,36 +166,43 @@ FILE:   LD DE,SUFFIX
         LD DE,09004H
         LD BC,4
         LDIR
-        ; One checked base for hard disks and floppies too large for
-        ; the 128-entry map. Smaller floppies may fragment arbitrarily.
+        ; Up to 128 checkpoints. Span is the smallest power of two
+        ; clusters which covers the chain in that many entries.
         CALL NCLUST
         LD (REMAIN),HL
         LD (REMAIN+2),DE
-        LD A,(0948FH)
+        CALL DECLEFT
+        LD HL,(REMAIN)
+        LD DE,(REMAIN+2)
+        LD BC,1
+SPANLP: LD A,E
+        OR H
+        JR NZ,DOUBLE
+        BIT 7,L
+        JR Z,SPANDONE
+DOUBLE: SRL E
+        RR H
+        RR L
+        SLA C
+        RL B
+        JR SPANLP
+SPANDONE:
+        LD (STRIDE),BC
+        LD HL,MAP
+        LD (DEST),HL
+        CALL MARK
+        JR FETCH
+; For consecutive clusters reuse the FAT sector unless we crossed
+; its last entry. On a jump, read the new sector even for a low link.
+FETCH:  CALL NEXT
+HDTEST: LD HL,(REMAIN)
+        LD DE,(REMAIN+2)
+        LD A,H
+        OR L
         OR D
         OR E
-        OR H
-        JR NZ,ONERUN
-        LD A,L
-        CP 129
-        JP C,FLOPPY
-ONERUN: CALL ADDRESS
-        LD (MAP),HL
-        LD (MAP+2),DE
-        JR FIRSTHD
-HDLOOP: LD A,(CLUS)
-        AND 127
-        JR Z,FIRSTHD
-        LD L,A
-        LD H,0
-        CALL GETLINK
-        JR HDTEST
-FIRSTHD:LD HL,(CLUS)
-        LD DE,(CLUS+2)
-        CALL SETCLUS
-        CALL NEXT
-HDTEST: CALL DECLEFT
         JP Z,LAST
+        CALL DECLEFT
         LD HL,(CLUS)
         LD DE,(CLUS+2)
         INC HL
@@ -197,29 +210,60 @@ HDTEST: CALL DECLEFT
         OR L
         JR NZ,NOCARRY
         INC DE
-NOCARRY:LD (CLUS),HL
-        LD (CLUS+2),DE
-        LD DE,(LINK)
+NOCARRY:LD BC,(LINK)
         OR A
-        SBC HL,DE
-        JP NZ,FRAGMENT
-        LD HL,(CLUS+2)
-        LD DE,(LINK+2)
-        SBC HL,DE
-        JP NZ,FRAGMENT
-        JR HDLOOP
-FRAGMENT:LD A,(0948FH)
+        SBC HL,BC
+        JR NZ,JUMPED
+        EX DE,HL
+        LD BC,(LINK+2)
+        SBC HL,BC
+        JR NZ,JUMPED
+        CALL ADVANCE
+        CALL IS16
+        LD A,(CLUS)
+        JR Z,FWIDE
         OR A
-        LD DE,FDLONG
-        JP Z,SAY
-        LD DE,NONCONT
-        JP SAY
-FDLONG: DB 'Over 128 floppy clusters. Contiguous image required.',13,10,'$'
-NONCONT:DB 'Hard disk image requires contiguous FAT32 clusters. Unchanged.',13,10,'$'
-FLOPPY:
-        LD A,(REMAIN)
-        LD (LEFT),A
+        JR FBOUND
+FWIDE:  AND 127
+FBOUND: JR Z,FETCH
+        LD L,A
+        LD H,0
+        CALL GETLINK
+        JR HDTEST
+JUMPED: CALL ADVANCE
+        JR Z,FETCH              ; jump between groups costs nothing
+        LD HL,(DEST)
+        DEC HL
+        SET 6,(HL)              ; walk FAT inside this group
+        JR FETCH
+ADVANCE:CALL SETNEXT
+        LD HL,(COUNTDOWN)
+        DEC HL
+        LD (COUNTDOWN),HL
+        LD A,H
+        OR L
+        RET NZ
+MARK:   LD HL,(DEST)
+        LD A,H
+        CP 097H
+        JP NC,FAIL
+        EX DE,HL
+        LD HL,CLUS
+        LD BC,4
+        LDIR
+        LD (DEST),DE
+        DEC DE
+        LD A,(DE)
+        OR 080H                 ; version tag, never a legacy LBA
+        LD (DE),A
+        LD HL,(STRIDE)
+        LD (COUNTDOWN),HL
+        XOR A
+        RET
+STRIDE: DW 0
+COUNTDOWN: DW 0
         ENDIF
+        IF USB EQ 0
         LD HL,MAP
         LD (DEST),HL
 CHAIN:  CALL ADDRESS
@@ -233,17 +277,13 @@ CHAIN:  CALL ADDRESS
         LDIR
         LD (DEST),DE
         CALL NEXT
-        IF USB EQ 1
-        LD HL,LEFT
-        DEC (HL)
-        ELSE
         LD HL,(DEST)
         LD A,L
         CP 080H
-        ENDIF
         JR Z,LAST
         CALL SETNEXT
         JR CHAIN
+        ENDIF
 LAST:   CALL ISEOF
         JP C,FAIL
         LD DE,2
@@ -295,6 +335,11 @@ RESET:
         CALL 5
         ENDIF
         LD DE,READY
+        IF USB EQ 1
+        CALL IS16
+        JR Z,SAY
+        LD DE,RD16
+        ENDIF
         JR SAY
 FOLDER: INC HL
         PUSH HL
@@ -314,6 +359,10 @@ BUSY:   POP DE
         JR SAY
 FAIL:   LD DE,ERR
         IF USB EQ 1
+        CALL IS16
+        JR Z,FMSG
+        LD DE,E16
+FMSG:
         LD A,(BROWSE)
         OR A
         JR Z,SAY
@@ -329,7 +378,13 @@ SAY:    LD C,9
 FIND:   LD (ATTR),A
         LD A,16
         LD (BUDGET),A
-DIR:    CALL ADDRESS
+DIR:    IF USB EQ 1
+        CALL FIXED
+        JR Z,DCHAIN
+        CALL ROOTSEC
+        JR SECTOR
+DCHAIN: ENDIF
+        CALL ADDRESS
         IF USB EQ 1
         LD A,(HSPC)
         LD B,A
@@ -394,6 +449,16 @@ SKIP:   LD DE,32
 DIRNC:
         POP BC
         DJNZ SECTOR
+        IF USB EQ 1
+        CALL FIXED
+        JR Z,DUSUAL
+        CALL RSTEP
+        JP NZ,SECTOR
+        LD A,(BROWSE)
+        OR A
+        JP NZ,DSTOP
+        JP FAIL
+DUSUAL: ENDIF
         CALL NEXT
         IF USB EQ 1
         LD A,(BROWSE)
@@ -439,11 +504,55 @@ DOK:
         LDIR
         POP HL
         POP DE
+        IF USB EQ 1
+        JP DIRCLUS
+        ELSE
         JP SETCLUS
+        ENDIF
 ; @fat@
-; FAT32 entries are 28-bit little-endian values.
+        IF USB EQ 1
+; Fixed root sectors have no cluster chain. A folder switches back
+; to the ordinary cluster walker for the rest of the path.
+RLEFT:  DW 0
+IS16:   LD A,(HROOT+3)
+        AND 128
+        RET
+FIXED:  LD BC,(RLEFT)
+        LD A,B
+        OR C
+        RET
+ROOTSEC:LD HL,(HDATA)
+        LD DE,(HDATA+2)
+        OR A
+        SBC HL,BC
+        JR NC,RREADY
+        DEC DE
+RREADY: LD B,1
+        RET
+RSTEP:  DEC BC
+        LD (RLEFT),BC
+        LD A,B
+        OR C
+        LD B,1
+        RET
+DIRCLUS:LD BC,0
+        LD (RLEFT),BC
+        CALL IS16
+        JR Z,DHIGH
+        LD DE,0
+DHIGH:  JP SETCLUS
+        ENDIF
+; Decode 16-bit or masked 28-bit links, normalizing end markers.
 NEXT:   LD HL,(CLUS)
         LD DE,(CLUS+2)
+        IF USB EQ 1
+        CALL IS16
+        JR Z,NWIDE
+        LD C,L
+        LD B,0
+        PUSH BC
+        JR NDIV
+NWIDE:  ENDIF
         LD A,L
         AND 127
         LD C,A
@@ -452,7 +561,7 @@ NEXT:   LD HL,(CLUS)
         ADD HL,HL
         RL E
         RL D
-        LD L,H
+NDIV:   LD L,H
         LD H,E
         LD E,D
         LD D,0
@@ -471,21 +580,40 @@ FATNO:
         ENDIF
         CALL READ
         POP HL
-GETLINK:ADD HL,HL
-        ADD HL,HL
-        LD BC,BUF
-        ADD HL,BC
+GETLINK:CALL LINKPTR
         LD C,(HL)
         INC HL
         LD B,(HL)
+        IF USB EQ 1
+        CALL IS16
+        JR Z,LWIDE
+        LD DE,0
+        LD A,B
+        CP 255
+        JR NZ,LSAVE
+        LD A,C
+        CP 248
+        JR C,LSAVE
+        LD DE,00FFFH
+        JR LSAVE
+LWIDE:  ENDIF
         INC HL
         LD E,(HL)
         INC HL
         LD A,(HL)
         AND 15
         LD D,A
-        LD (LINK),BC
+LSAVE:  LD (LINK),BC
         LD (LINK+2),DE
+        RET
+LINKPTR:ADD HL,HL
+        IF USB EQ 1
+        CALL IS16
+        JR NZ,LPADD
+        ENDIF
+        ADD HL,HL
+LPADD:  LD BC,BUF
+        ADD HL,BC
         RET
 ISEOF:  LD HL,(LINK)
         LD DE,0FFF8H
@@ -500,7 +628,14 @@ SETNEXT: LD HL,(LINK)
 SETCLUS: LD (CLUS),HL
         LD (CLUS+2),DE
         IF USB EQ 1
-        CALL INLIMIT
+        LD A,D
+        OR E
+        OR H
+        JR NZ,CHKMAX
+        LD A,L
+        CP 2
+        JP C,FAIL
+CHKMAX: CALL INLIMIT
         JP NC,FAIL
         RET
 INLIMIT:LD BC,(HLIMIT)
@@ -635,7 +770,6 @@ BPB:    DW 512
         DB 0F8H
         DW 0,16,4,VBASE,VHIGH,0C000H,012H,600,0,0,0,2,0
         ENDIF
-LEFT:   DB 0
 DRIVE:  DB 3
         IF USB EQ 1
 PREFIX: DB ': '
@@ -767,6 +901,7 @@ DEST:   DW 0
 ; @end-fat@
         IF USB EQ 1
 WRONG:  DB 'Image size does not match CONFIG. Assignment unchanged.',13,10,'$'
+RD16:   DB ' FAT16 image mounted read/write',13,10,'$'
 READY:  DB ' FAT32 image mounted read/write',13,10,'$'
 OFF:    DB 'Image offline',13,10,'$'
 LEAVE:  DB 'Leave all aliases before changing images.',13,10,'$'
@@ -785,7 +920,7 @@ DIRARG: LD HL,082H
         CALL 5
         LD HL,0
         JP PICK
-HTITLE: DB 'FAT32 image hosts',13,10,'$'
+HTITLE: DB 'FAT16/FAT32 image hosts',13,10,'$'
 HDIR:   LD HL,082H
         LD DE,DIROPT
         LD B,4
@@ -1029,7 +1164,8 @@ DDIGITS:DS 10,32
 DMORE:  DB 'More? ENTER continues, Q quits. $'
 DNONE:  DB 'No disk images or folders.',13,10,'$'
 DNOTFOUND: DB 'Folder not found.',13,10,'$'
-DBAD:   DB 'Cannot read FAT32 directory. Check media and path.',13,10,'$'
+E16:    DB 'FAT16 image unavailable. Assignment unchanged.',13,10,'$'
+DBAD:   DB 'Cannot read FAT directory. Check media and path.',13,10,'$'
 
         ELSE
 READY:  DB 'D: FAT32 IBM 3740 mounted read only',13,10,'$'

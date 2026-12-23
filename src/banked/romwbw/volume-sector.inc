@@ -74,6 +74,9 @@ MDIR:   LD (MCMD),A
         LD C,0
         JR Z,MIO
         CALL MIMAGE
+        LD A,C
+        CP 5
+        JP NZ,FAIL
         LD C,B
 MIO:    LD A,C
         LD (MUNIT),A
@@ -97,6 +100,182 @@ MIO:    LD A,C
 MCMD:   DB 0
 MUNIT:  DB 0
 ; Reuse the same validated FAT maps as normal BIOS transfers.
-MIMAGE: CP 6
-        JP Z,LINBASE
-        JP FDSECTOR
+MIMAGE: JP LINBASE
+
+; Shared loader-bank sector read for native discovery and FAT traversal.
+        IF COMBO EQ 0
+NID:    DB 0
+        ENDIF
+NREAD:
+        LD A,(NID)
+        LD C,A
+        LD B,012H
+        SET 7,D
+        CALL 0FFF0H
+        OR A
+        RET NZ
+        LD A,(NID)
+        LD C,A
+        LD B,013H
+        LD A,(USER+1)
+        LD D,A
+        LD E,1
+        LD HL,BUF1
+        CALL 0FFF0H
+        OR A
+        RET
+
+; The sixteen 512-byte maps stay at 5000..6FFF. Per-device geometry
+; lives at 7D80..7E7F above the unit inventory, below the loader stack.
+CONTEXT:LD A,(IY+0)
+        RLCA
+        RLCA
+        RLCA
+        RLCA
+        LD L,A
+        LD H,0
+        LD DE,07D80H
+        ADD HL,DE
+        RET
+; Build in scratch. Commit only after all checks and alias detection.
+; 0 SPC, 1 shift (bit 7 selects FAT16), 2 limit, 6 data LBA, 10 FAT LBA, 14 last group, 15 unit.
+; The first 80 bytes at 7800h hold links and pins. Work areas
+; below BUF1 are filled on each operation, never read at cold start.
+FTEMP   EQU 07850H
+PREPMAP:LD A,(HUNIT)
+        CP 255
+        JP Z,FBAD
+        LD (FTEMP+15),A
+        LD A,(HSPC)
+        LD (FTEMP),A
+        LD HL,(HLIMIT)
+        LD DE,(HLIMIT+2)
+        LD (FTEMP+2),HL
+        LD (FTEMP+4),DE
+        LD HL,(HDATA)
+        LD DE,(HDATA+2)
+        CALL HABS
+        LD (FTEMP+6),HL
+        LD (FTEMP+8),DE
+        LD HL,(HRES)
+        LD DE,0
+        CALL HABS
+        LD (FTEMP+10),HL
+        LD (FTEMP+12),DE
+        ; Independently derive the last cluster index from size-1.
+        LD HL,(09004H)
+        LD DE,(09006H)
+        LD A,H
+        OR L
+        JR NZ,FSIZED
+        DEC DE
+FSIZED: DEC HL
+        LD L,H
+        LD H,E
+        LD E,D
+        LD A,(HSPC)
+FSDIV:  SRL E
+        RR H
+        RR L
+        SRL A
+        JR NZ,FSDIV
+        LD B,0
+FCOUNT: LD A,E
+        OR H
+        JR NZ,FHALF
+        BIT 7,L
+        JR Z,FGROUPS
+FHALF:  SRL E
+        RR H
+        RR L
+        INC B
+        JR FCOUNT
+FGROUPS:LD A,(HROOT+3)
+        AND 128
+        OR B
+        LD (FTEMP+1),A
+        LD A,L
+        LD (FTEMP+14),A
+        INC A
+        LD B,A
+        LD IX,FTEMP
+        LD HL,LIST
+FPOINT: PUSH BC
+        CALL FGET
+        PUSH HL
+        LD H,B
+        LD L,C
+        LD A,D
+        AND 0B0H
+        CP 080H
+        JR NZ,FINVALID
+        RES 6,D
+        RES 7,D
+        CALL FVALID
+        JR NC,FINVALID
+        POP HL
+        POP BC
+        DJNZ FPOINT
+        SCF
+        RET
+FINVALID:POP HL
+        POP BC
+FBAD:   OR A
+        RET
+
+; FAT16 must fit below the reserved markers. Check capacity in
+; whole 256-entry FAT sectors including the two reserved entries.
+H16COUNT:
+        LD A,D
+        OR E
+        JP NZ,FAIL
+        LD BC,4085
+        SBC HL,BC
+        JP C,FAIL
+        ADD HL,BC
+        LD BC,0FFEFH
+        OR A
+        SBC HL,BC
+        JP NC,FAIL
+        ADD HL,BC
+        INC HL
+        INC HL
+        LD (HLIMIT),HL
+        LD (HLIMIT+2),DE
+        DEC HL
+        LD L,H
+        LD H,0
+        LD BC,(HFAT)
+        OR A
+        SBC HL,BC
+        JP NC,FAIL
+        JP HPUBLISH
+
+; Common BPB checks, in the first loader code region.
+HBPB:   LD HL,HBUF+28
+        LD DE,HBASE
+        LD B,4
+HHIDDEN:LD A,(DE)
+        CP (HL)
+        JP NZ,FAIL
+        INC HL
+        INC DE
+        DJNZ HHIDDEN
+        LD HL,(HBUF+11)
+        LD DE,512
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        ; Power-of-two sectors per cluster, 512 bytes through 32 KiB.
+        LD A,(HBUF+13)
+        LD (HSPC),A
+        LD B,A
+        DEC A
+        CP 64
+        JP NC,FAIL
+        AND B
+        JP NZ,FAIL
+        LD A,(HBUF+16)
+        CP 2
+        JP NZ,FAIL
+        JP HFORMAT
