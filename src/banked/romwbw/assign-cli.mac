@@ -50,6 +50,15 @@ EDIT:   INC HL
         JP Z,SWAP
         LD DE,MDNAME
         PUSH HL
+        INC HL
+        INC HL
+        LD A,(HL)
+        DEC HL
+        DEC HL
+        CP '1'
+        JR NZ,MDZERO
+        LD DE,ROMNAME
+MDZERO:
         LD B,4
 MDTEST: LD A,(DE)
         CP (HL)
@@ -58,12 +67,21 @@ MDTEST: LD A,(DE)
         INC DE
         DJNZ MDTEST
         POP DE
+        DEC HL
+        DEC HL
+        LD A,(HL)
+        SUB '0'-3
+        LD (VI),A
+        INC HL
+        INC HL
         LD A,(HL)
         CP '0'
         JR NZ,MDREADY
         INC HL
-MDREADY:LD A,3
-        LD (VI),A
+MDREADY:LD A,(VI)
+        CP 4
+        LD DE,09800H
+        JR Z,MAKE
         LD DE,09780H
         JR MAKE
 NATIVE: POP HL
@@ -189,6 +207,9 @@ SHOW:   LD E,4
         LD A,(VI)
         OR A
         JR Z,NL
+        CP 4
+        LD DE,ROMNAME
+        JR Z,MDOUT
         CP 3
         LD DE,MDNAME
         JR Z,MDOUT
@@ -230,6 +251,10 @@ ADV:    LD A,(NSEL)
         JR C,INVLP
         LD E,9
         CALL VCALL
+        LD A,(VI+125)
+        OR A
+        LD DE,ROMMSG
+        CALL NZ,PRINT
         LD A,(VI+126)
         OR A
         JP Z,0
@@ -266,6 +291,8 @@ PRINT:  LD C,9
 REST:   DW 0
 VDRV:   DB 0
 VHDFMT: DS 8,0
+ROMNAME:DB 'MD1:$'
+ROMMSG: DB 'MD1:0  ROM disk (read only)',13,10,'$'
 MDNAME: DB 'MD0:$'
 MDMSG:  DB 'MD0:0  RAM disk',13,10,'$'
 EQMSG:  DB ':=$'
@@ -273,7 +300,7 @@ VIRT:   DB 'HOST device $'
 LINE:   DB 13,10,'$'
 RANGE:  DB ':0-', '$'
 UNITMSG:DB '  HBIOS unit $'
-HELP:   DB 'ASSIGN [/? | /L | D: | D:=IDE0:1 | D:=MD0: | D:=E: | D:=]',13,10
+HELP:   DB 'ASSIGN [/? | /L | D: | D:=IDE0:1 | D:=MD0: | D:=MD1: | D:=E: | D:=]',13,10
         DB 'Comma lists run in order. CONFIG /SAVE retains changes.',13,10,'$'
 ; @native@
 ; @ops@

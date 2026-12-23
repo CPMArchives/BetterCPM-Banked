@@ -107,12 +107,12 @@ FALL:   CALL SHOW
         LD BC,352
         LDIR
         LD HL,REMAP
-        LD DE,093DCH
+        LD DE,092D8H
         LD BC,MAPEND-REMAP
         LDIR
         LD A,0CDH
         LD (09078H),A
-        LD HL,07BDCH
+        LD HL,07AD8H
         LD (09079H),HL
         JP 08400H
 SHOW:   LD A,(HL)

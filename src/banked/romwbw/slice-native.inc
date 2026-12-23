@@ -20,7 +20,37 @@ NQUERY: LD HL,UNITS
         LD HL,RAMCAT
         LD BC,128
         LDIR
+        LD HL,ROMCAT
+        LD BC,128
+        LDIR
         JP OK
+ROMCAT: DS 128,0
+; Only expose the verified RCZ80_std MD1 layout. No initialization.
+ROMPROBE:
+        LD BC,01701H
+        CALL 0FFF0H
+        OR D
+        RET NZ
+        DEC E
+        RET NZ
+        LD A,C
+        CP 014H
+        RET NZ
+        LD BC,01A01H
+        CALL 0FFF0H
+        OR D
+        OR E
+        OR L
+        OR C
+        RET NZ
+        LD A,B
+        CP 2
+        RET NZ
+        LD A,H
+        CP 3
+        RET NZ
+        LD (ROMOK),A
+        RET
 NPTR:   ADD A,A
         ADD A,A
         LD H,07DH

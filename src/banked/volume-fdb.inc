@@ -193,7 +193,11 @@ DBTEST: PUSH AF
         CALL SAME
         JR Z,DBADD
         JR DBNO
-DBVIRT: CP 3
+DBVIRT: CP 4
+        JR NZ,DBRAM
+        LD A,3
+        JR DBCLASS
+DBRAM:  CP 3
         JR NZ,DBIMG
         LD A,2                  ; RAM256 is separate from disk images
         JR DBCLASS
@@ -695,6 +699,14 @@ DBEXT:  ADD HL,HL
         LD (VF+104),HL
         LD (IY+15),1
         LD HL,VF
+        LD DE,VROMID
+        LD B,8
+        CALL SAME
+        JR NZ,DBNOTROM
+        LD (IY+15),3
+        OR A
+        RET
+DBNOTROM:LD HL,VF
         LD DE,VRAMID
         LD B,8
         CALL SAME

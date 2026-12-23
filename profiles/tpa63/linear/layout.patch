@@ -987,21 +987,17 @@
      return src
  
  
-@@ -97,11 +99,11 @@
-             src = splice(src,'UB_CHECKRO:', '        CALL    UB_TESTBIT', """UB_CHECKRO:
-         CALL XBASE+XFLAGP-PINWRAP""")
-             src = src.replace('PINLAST:', """XFLAGP: CALL XBASE+XFLAGS-PINWRAP
--        LD (0FF92H),HL
--        LD HL,0FF92H
-+        LD (08880H),HL
-+        LD HL,08880H
-         RET
- XFLAGS: PUSH DE
--        LD DE,(0FF90H)
-+        LD DE,(0FE7DH)
-         LD HL,(UB_RDONLY)
-         LD A,H
-         OR D
+@@ -93,8 +95,8 @@
+         # simulator supplies the same hardware mask at FF90..FF93.
+         linear = (Path(__file__).resolve().parents[1]/'linear-profile').exists()
+-        flags = '0FF90H' if linear else '07AFCH'
+-        scratch = '0FF92H' if linear else '07AFEH'
++        flags = '0FE7DH' if linear else '07AFCH'
++        scratch = '08880H' if linear else '07AFEH'
+         # Leave Function 28 and selective resets on the soft vector.
+         src = splice(src,'UB_ROVEC:', 'UB_GETDPB:', """UB_ROVEC:
+         CALL XBASE+XFLAGS-PINWRAP
+         JP UB_RETHL""")
 @@ -112,28 +114,20 @@
          POP DE
          RET

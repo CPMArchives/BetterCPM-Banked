@@ -2,6 +2,10 @@
 ; RAMCAT is generated from the same FDF as the guest catalogue. This
 ; immutable limit prevents a replaced FDB or saved row from mapping past MD0.
 RAMCAT  EQU 02F80H
+ROMOK:  DB 0
+        IF COMBO EQ 0
+ROMCAT  EQU 0
+        ENDIF
 RAMOK:  DB 0
 RAMPROBE:
         ; RCZ80_std uses disk unit 0 for MD0. Require memory disk zero,
@@ -137,7 +141,11 @@ RAMIO:  PUSH BC
 ; End RAM backend
 
 ; Same convention as UNIQUE. Check before any assignment is removed.
-RAMUNIQ:LD A,(RAMOK)
+RAMUNIQ:CP 4
+        LD A,(RAMOK)
+        JR NZ,MDUNIQ
+        LD A,(ROMOK)
+MDUNIQ:
         OR A
         JP Z,BADSL
         LD HL,STATE
@@ -146,8 +154,8 @@ RAMUNIQ:LD A,(RAMOK)
 RAMLOOP:CP C
         JR Z,RAMSKIP
         PUSH AF
-        LD A,(HL)
-        CP 3
+        LD A,(INFO)
+        CP (HL)
         JR Z,RAMDUP
         POP AF
 RAMSKIP:ADD HL,DE
@@ -161,7 +169,15 @@ RAMDUP: POP AF
         JP ALIAS
 
 ; Both /SET and the editor reach this point only after validation.
-RAMOPEN:PUSH BC
+RAMOPEN:
+        ; ROM never goes through the RAM directory initializer.
+        LD A,H
+        CP ROMCAT/256
+        JR NZ,MDINIT
+        LD A,L
+        CP ROMCAT AND 255
+        RET Z
+MDINIT: PUSH BC
         PUSH HL
         PUSH IX
         PUSH IY
@@ -175,12 +191,15 @@ RAMOPEN:PUSH BC
 
 ; The mapper supplies a checked track and biased sector within the track.
 ; Bound both again before returning a firmware LBA, including direct calls.
-RAMADDR:LD HL,(VTRACK)
+ROMADDR:LD BC,03001H           ; 48 tracks, unit 1
+        JR MDADDR
+RAMADDR:LD BC,02000H
+MDADDR: LD HL,(VTRACK)
         LD A,H
         OR A
         JP NZ,FAIL
         LD A,L
-        CP 32
+        CP B
         JP NC,FAIL
         ADD HL,HL
         ADD HL,HL
@@ -194,5 +213,9 @@ RAMADDR:LD HL,(VTRACK)
         JP NC,FAIL
         ADD HL,DE
         LD DE,0
-        LD C,0
+        LD A,C
+        OR A
+        RET Z
+        LD B,C
+        LD C,5
         RET
