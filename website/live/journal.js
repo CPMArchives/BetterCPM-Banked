@@ -117,7 +117,7 @@ function rtc80(command) {
  return [bcd(now.getSeconds()),bcd(now.getMinutes()),bcd(now.getHours()),days&255,(days>>8)&255][command] ?? 0;
 }
 function Machine(images,emit){
- const mem=new Uint8Array(3*65536),ports=new Uint8Array(256),queue=[],geo=images.map(()=>new Uint8Array([77,0,26,0,128,0,0,0,0,0,0,0,0]));
+ const mem=new Uint8Array(12*65536),ports=new Uint8Array(256),queue=[],geo=images.map(()=>new Uint8Array([77,0,26,0,128,0,0,0,0,0,0,0,0]));
  mem.set(images[0].subarray(0,128));ports[20]=1;
  let split=65536,base=0,reads=0,writes=0,sw=0,count=0,idle=0;
  function read(a){a&=65535;return mem[a<split?base+a:a]}
@@ -131,20 +131,65 @@ function Machine(images,emit){
  else if(cmd===1){writes++;for(let i=0;i<len;i++)img[pos+i]=read(dma+i)}
  else return 7;return 0
  }
+ // cpmsim linear block service. The browser exposes only two in-memory files.
+ const slots = new Map();
+ const work = images[1];
+ function linear(op) {
+   const m = 0xfe80, word = a => read(a) + 256*read(a+1);
+   const number = a => word(a) + 65536*word(a+2);
+   const unit = read(m+6), dma = word(m+4), slot = slots.get(unit);
+   write(m+7,1);
+   if (unit > 15 && unit !== 255) return;
+   if (op === 1 && unit !== 255) {
+     slots.delete(unit);
+   } else if (op === 2) {
+     let disk = images[0], ro = false;
+     if (unit === 255) {
+       if (slot) return;
+     } else {
+       if (!work || dma > 65536-9) return;
+       const name = Array.from('WORK.DSK', (_,i) => read(dma+i));
+       if (String.fromCharCode(...name) !== 'WORK.DSK' || read(dma+8)) return;
+       for (const [id, other] of slots)
+         if (id !== unit && other.disk === work) return;
+       disk = work;
+       ro = !!read(m+12);
+     }
+     if (number(m+8) !== disk.length) return;
+     slots.set(unit,{disk,ro});
+     write(m+12,Number(ro));
+   } else if (op === 19 || op === 20) {
+     const pos = number(m)*512;
+     if (!slot || dma > 65536-512 || pos >= slot.disk.length) return;
+     if (op === 19) {
+       reads++;
+       for (let i=0;i<512;i++) write(dma+i,slot.disk[pos+i] ?? 0);
+     } else {
+       if (slot.ro) return;
+       writes++;
+       const n = Math.min(512,slot.disk.length-pos);
+       for (let i=0;i<n;i++) slot.disk[pos+i]=read(dma+i);
+     }
+   } else return;
+   write(m+7,0);
+ }
  function input(p){
  switch(p){case 0:if(!queue.length)idle++;return queue.length?255:0;
  case 1:idle=0;return queue.shift()??0;
  case 19:return ports[18]===127?2:geo[ports[10]]?.[ports[18]]??255;
+ case 163:return 0xb1;
  case 26:return rtc80(ports[25]);
  default:return ports[p]}
  }
  function output(p,v){ports[p]=v;
  switch(p){case 1:idle=0;emit(v);break;case 13:ports[14]=disk(v);break;
  case 19:if(geo[ports[10]])geo[ports[10]][ports[18]]=v;break;
- case 21:if(v>=ports[20])throw Error('Bank '+v);base=v*65536;sw++;break;
+ case 21:if(v>=ports[20]||v>=12)throw Error('Bank '+v);base=v*65536;sw++;break;
+ case 163:linear(v);break;
  case 22:split=v*256;break}
  }
  const proc=cpu({read,write,input,output});
- function run(n){idle=0;let i=0;while(i<n&&!proc.halted&&idle<180){proc.step();i++}count+=i;return idle>=180}
+ // HELP polls slowly enough to span several rendering time slices.
+ function run(n){if(queue.length)idle=0;let i=0;while(i<n&&!proc.halted&&idle<180){proc.step();i++}count+=i;return idle>=180}
  return {run,proc,queue,ports,geo,mem,get stats(){return {count,reads,writes,sw,pc:proc.pc.toString(16),bank:ports[21],split}}}
 }
