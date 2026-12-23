@@ -95,7 +95,7 @@ h1 span{font-size:.78em;margin-top:.04em}.hero>div,.two>div{min-width:0}.checksu
 <div class="wrap hero"><div><div class="eyebrow"><span class="dot"></span>Banked 1.1 · macOS &amp; RomWBW</div>
 <h1 aria-label="BetterCP/M Banked"><svg class="wordmark" aria-hidden="true" focusable="false" viewBox="0 0 868 172"><use href="#bettercpm"/></svg><span>Banked</span></h1>
 <p class="lede">Give your program 63 KiB of a Z80’s 64 KiB address space. BetterCP/M keeps the operating system in separate memory banks so familiar CP/M 2.2 programs have room to run.</p>
-<div class="actions"><button class="button primary" type="button" id="try-live" aria-haspopup="dialog" aria-controls="live">Try It Live!</button><a class="button" href="#download">↓ Download 1.1</a><a class="button" href="#start">Install →</a></div>
+<div class="actions"><button class="button primary" type="button" id="try-live" aria-haspopup="dialog" aria-controls="live">Try It Live!</button><a class="button" href="#download">Download</a><a class="button" href="#explore">Explore</a></div>
 <p class="notice">63 KiB by default on supported systems · 62 KiB fallback</p></div>
 <div class="terminal"><div class="termbar"><span class="lights" aria-hidden="true">●●●</span><span>BANKED / SYSTEM CONSOLE</span></div><pre><span class="dim">A0 [ROOT]&gt; </span>VER
 <span class="amber">BetterCP/M Banked 1.1</span>
@@ -107,8 +107,45 @@ NDR  2.0
 
 <span class="dim">A0 [ROOT]&gt; </span><span class="cursor">&nbsp;</span></pre><div class="termnote">Try It Live! boots Banked 1.1 with 63 KiB of TPA.</div></div></div>
 <div class="strip"><div class="wrap stats"><div class="stat"><div class="number">63 KiB</div><small>Transient program area</small></div><div class="stat"><div class="number">3</div><small>Private memory banks</small></div><div class="stat"><div class="number">16</div><small>Logical drives, A-P</small></div><div class="stat"><div class="number">32</div><small>User areas per drive</small></div></div></div>
+<section id="explore" aria-labelledby="explore-title"><div class="wrap">
+<div class="eyebrow">01 / The operating system</div>
+<h2 id="explore-title">What does banking give you?</h2>
+<p class="intro">Your Z80 can address 64 KiB at a time. BetterCP/M switches memory banks to run system services, then switches back to give your program almost the entire address space.</p>
+<div class="cards">
+<article class="card">
+<span class="tag">[01] MORE TPA</span>
+<h3>Up to 63 KiB for your program</h3>
+<p>That’s 64,512 bytes for a single CP/M application. Run <code>BIG</code> in the browser to test the full program area, right up to address FCFFh.</p>
+</article>
+<article class="card">
+<span class="tag">[02] ROMWBW &amp; RC2014</span>
+<h3>Put your hardware to work</h3>
+<p>Use RomWBW’s HBIOS to access CompactFlash storage and a RAM disk. Add Banked to an existing Combo card or boot it from a dedicated card.</p>
+</article>
+<article class="card">
+<span class="tag">[03] MORE DRIVES</span>
+<h3>16 drives, 32 user areas each</h3>
+<p>That gives you 512 places to organize files across drives A through P. Give directories names and set a search path to find programs from any drive.</p>
+</article>
+<article class="card">
+<span class="tag">[04] MORE STORAGE</span>
+<h3>Up to 512 MiB per volume</h3>
+<p>Mount a floppy image, copy files to a hard disk or RAM disk, then swap images without rebooting. Use the same CP/M commands throughout.</p>
+</article>
+<article class="card">
+<span class="tag">[05] NATIVE FAT SUPPORT</span>
+<h3>Share disks with a modern PC</h3>
+<p>On RomWBW, mount CP/M images directly from FAT12, FAT16 or FAT32 volumes. Unmount images on that volume before using <code>FAT.COM</code> to transfer individual files.</p>
+</article>
+<article class="card">
+<span class="tag">[06] MORE EXTENSIBILITY</span>
+<h3>Keep your TPA intact</h3>
+<p>Resident system extensions (RSXs) run in a separate memory bank. Load an extension and your program still has the same amount of memory available.</p>
+</article>
+</div>
+</div></section>
 <section id="download"><div class="wrap">
-<div class="eyebrow">01 / Download</div><h2>Choose your Banked 1.1 kit.</h2>
+<div class="eyebrow">02 / Download</div><h2>Choose your Banked 1.1 kit.</h2>
 <p class="intro">Choose one ZIP. For an existing RomWBW Combo installation, use Slices. Choose Standalone only if you can dedicate a spare device to Banked.</p>
 <div class="kits">
 <article class="card">
@@ -134,7 +171,7 @@ NDR  2.0
 <p class="notice">Compare the ZIP with SHA256SUMS before extracting it. Each kit also includes checksums for its contents.</p>
 </div></section>
 <section id="start"><div class="wrap">
-<div class="eyebrow">02 / Installation</div><h2>From download to first boot.</h2>
+<div class="eyebrow">03 / Installation</div><h2>From download to first boot.</h2>
 <p class="intro">Both RomWBW kits require working firmware and a supported storage device. They leave the firmware in place. Testing used an emulated RC2014 running RomWBW 3.6.0. Physical hardware remains unverified.</p>
 <p class="notice"><strong>Before writing a device, back up the entire original disk.</strong> Flashing erases the destination. Use a spare device, check its model and capacity, verify the write and decline any offer to initialize or format it.</p>
 <article id="cpmsim" class="two">
@@ -167,7 +204,7 @@ NDR  2.0
 <p>Run <code>BIG</code> to test the maximum program size. On 62 KiB RomWBW use <code>MAX62</code> instead. Expect 64,512 bytes at 63 KiB or 63,488 bytes at 62 KiB.</p></div></article>
 </div></section>
 <section id="utilities"><div class="wrap two"><div>
-<div class="eyebrow">03 / Storage</div><h2>Mount a virtual disk.</h2>
+<div class="eyebrow">04 / Storage</div><h2>Mount a virtual disk.</h2>
 <p>On RomWBW, <code>MOUNT /HOSTS</code> lists FAT12, FAT16 and FAT32 volumes. The example uses an IBM 3740 floppy on IDE0 and a free K: drive. Use a backup copy. Substitute your own host, path and drive.</p>
 <p>Use the complete <code>.DSK</code>, <code>.IMG</code> or <code>.RAW</code> filename. Match the drive geometry to the image. New images default to <code>.DSK</code>. Close files and unmount before using FAT.COM on the backing volume.</p>
 <details><summary>Try a writable floppy in the browser or on macOS</summary><p>In Try It Live!, click <strong>Mount B:</strong>. On macOS, add <code>--create WORK</code> to the launch command, then run <code>MOUNT B: WORK.DSK</code> at the CP/M prompt. Copy a file with <code>PIP B:=A:BANKED.TXT</code> and check it with <code>DIR B:</code>. In a later Mac session, use <code>--write WORK.DSK</code> to allow writes to that existing image.</p></details>
@@ -184,9 +221,9 @@ MOUNT K: /U</pre><div class="termnote">Use HELP MOUNT or HELP DUP for more comma
 <details><summary>Archives and checksums</summary><p><code>CR CRCKSUM LZH MD5SUM NOAH SQ UNCR UNLZH USQ</code></p></details>
 <details><summary>Development and terminal tools</summary><p><code>ADMTST ANSITST DASM DDT DLINK DSYM DUMP LINK VT52TST ZSM4</code></p></details>
 </div></section>
-<section id="docs"><div class="wrap two"><div><div class="eyebrow">04 / Documentation</div><h2>Inside Banked.</h2>
+<section id="docs"><div class="wrap two"><div><div class="eyebrow">05 / Documentation</div><h2>Inside Banked.</h2>
 <div class="links"><a href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/docs/releases/BANKED-1.1.md">Banked 1.1 user guide ↗</a><a href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/docs/user/INSTALL-SLICES.md">RomWBW Combo and upgrades ↗</a><a href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/docs/user/INSTALL-ROMWBW.md">RomWBW standalone media ↗</a><a href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/docs/engineering/BANKED-1.1-ACCEPTANCE.md">1.1 acceptance results ↗</a><a href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/docs/engineering/BANKED-1.x-ROADMAP.md">Banked roadmap ↗</a><a href="disk-guide.html">Legacy 1.0.3 floppy sets →</a></div></div>
-<div><div class="eyebrow">05 / Related projects</div><h2>The family.</h2><div class="links"><a href="https://cpmarchives.github.io/BetterCPM/">BetterCP/M Standard ↗</a><a href="https://cpmarchives.github.io/cpmimage/">BetterW/B · CP/M Image Workbench ↗</a><a href="https://github.com/CPMArchives/BetterCPM/releases/tag/banked-v1.0">Original Banked 1.0 release ↗</a></div></div></div></section></main>
+<div><div class="eyebrow">06 / Related projects</div><h2>The family.</h2><div class="links"><a href="https://cpmarchives.github.io/BetterCPM/">BetterCP/M Standard ↗</a><a href="https://cpmarchives.github.io/cpmimage/">BetterW/B · CP/M Image Workbench ↗</a><a href="https://github.com/CPMArchives/BetterCPM/releases/tag/banked-v1.0">Original Banked 1.0 release ↗</a></div></div></div></section></main>
 <footer><div class="wrap foot"><div><a class="brand" href="#main" aria-label="BetterCP/M Banked"><svg class="wordmark" aria-hidden="true" focusable="false" viewBox="0 0 868 172"><use href="#bettercpm"/></svg><span>Banked</span></a><p>Maintained by CPMArchives · Original software GPL-2.0-or-later</p><p>Documentation CC BY 4.0 · Third-party works retain their own licenses.</p></div><div><a href="https://github.com/CPMArchives/BetterCPM-Banked">Source on GitHub ↗</a><br><a href="https://github.com/CPMArchives/BetterCPM-Banked/issues">Report an issue ↗</a></div></div></footer><script>
 (()=>{const root=document.documentElement,button=document.querySelector('.theme-toggle');let saved=null;try{saved=localStorage.getItem('bettercpm-theme')}catch{}const setTheme=theme=>{root.dataset.theme=theme;const light=theme==='light';button.textContent=light?'Dark theme':'Light theme';button.setAttribute('aria-label',`Switch to ${light?'dark':'light'} theme`)};setTheme(saved==='dark'?'dark':'light');button.addEventListener('click',()=>{const theme=root.dataset.theme==='light'?'dark':'light';setTheme(theme);try{localStorage.setItem('bettercpm-theme',theme)}catch{}})})();
 </script><dialog id="live" aria-labelledby="live-title">
