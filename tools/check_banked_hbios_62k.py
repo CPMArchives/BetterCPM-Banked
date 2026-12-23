@@ -205,6 +205,12 @@ PINLAST:""")
         change(tree/'tools/build_banked.py', "        self.place('files',",
                "        (ROOT/'pin.bin').write_bytes(code[ub['PINWRAP']-0x4600:ub['PINLAST']-0x4600])\n"
                "        self.place('files',")
+        if not linear:
+            # Publish RomWBW RST 08h alongside the CP/M vectors on every launch.
+            launch = rom.parent/'launch.mac'
+            change(launch,'LD BC,8\n        CALL SEND','LD BC,11\n        CALL SEND')
+            change(launch,'VECTORS: JP BIOS+3\n        DB 0,0\n        JP GATE',
+                   'VECTORS: JP BIOS+3\n        DB 0,0\n        JP GATE\n        JP 0FFF0H')
         change(rom.parent/'launch.mac','COMTRANSFER:',"""COMTRANSFER:
         CALL 07B20H
         LD BC,0E00H
@@ -301,7 +307,7 @@ def catalogue(*, bootstrap=False, reference=None):
     profiles = [select_fdf(ROOT/'metadata/DISK.FDF','HD512'),
                 select_fdf(ROOT/'metadata/volume-bootstrap.fdf','IBM3740')]
     if reference is not None:
-        profiles = [select_fdf(ROOT/'metadata/volume-bootstrap.fdf',reference) if reference in ('IBM3740','RAM256') else
+        profiles = [select_fdf(ROOT/'metadata/volume-bootstrap.fdf',reference) if reference in ('IBM3740','RAM256','ROM384') else
                     select_fdf(ROOT/'metadata/DISK.FDF',reference)]
     elif not bootstrap:
         profiles.extend(select_fdf(ROOT/'metadata/DISK.FDF',name) for name in (*FORMATS,*LINEAR_IMAGES))
@@ -329,7 +335,7 @@ def catalogue(*, bootstrap=False, reference=None):
             # The mounted /FULL writer streams whole 8 KiB clusters.
             check(f.image_bytes%8192==0 and f.cks==0 and f.spt in (64,128,16384)
                   and sectors<=1048576 and sectors*4%f.spt==0,'linear geometry')
-            row[15] = 2 if f.name == 'RAM256' else 1
+            row[15] = {'RAM256': 2, 'ROM384': 3}.get(f.name, 1)
             struct.pack_into('<I',row,8,f.image_bytes)
             struct.pack_into('<HI',row,96,((sectors+15)//16)&65535,sectors)
             struct.pack_into('<H',binding,18,sectors*4//f.spt)

@@ -112,6 +112,37 @@ Use `REBOOT /C` to return to the RomWBW boot loader. `REBOOT /W` requests
 the firmware's warm reboot. Both restart the machine in the RCZ80_std
 emulator. Close files first and save anything important on the RAM disk.
 
+## Use the RomWBW ROM disk
+
+On RCZ80_std, `ASSIGN /L` shows MD1 when the firmware provides the
+384 KiB ROM disk. Choose a free drive letter. For example, from A:
+
+```text
+ASSIGN C:=MD1:
+DIR C:
+C:FAT DIR 4:/
+```
+
+The last command assumes the HBIOS device inventory identifies unit 4
+as a card containing a FAT filesystem. Check the unit number first.
+`CONFIG /SET C ROM` makes the same assignment. In CONFIG's device
+editor choose A, then O for ROM disk, and select ROM384 for the
+logical drive. Use `CONFIG /SAVE` to retain it. Remove the mapping
+with `ASSIGN C:=`. Only one letter can own MD1 at a time.
+
+FAT.COM handles individual files on FAT media. It uses numeric HBIOS
+units, including for access to a FAT volume on a disk with CP/M slices.
+Banked's MOUNT and DUP commands operate on CP/M disk images on FAT32
+media. For example, `MOUNT /DIR SD0:/SIGM/` lists images. A file
+copied by FAT.COM remains a file until mounted.
+
+**Before changing a FAT volume with FAT.COM, unmount every image
+backed by that volume.** Use `MOUNT D: /U` for each affected drive.
+FAT.COM accesses firmware directly and cannot see Banked's mounted
+image state. Never use FAT FORMAT on a system disk or a disk with data
+you intend to keep. Some ROM utilities depend on the stock CP/M BIOS.
+Continue to use the Banked copies of ASSIGN and CONFIG on A:.
+
 ## Preview limits
 
 Standard HD1K expects a type 2E partition at sector 2048 with 1048576
@@ -123,8 +154,8 @@ The first 16 HBIOS units are scanned at startup. Extra native disks
 must match the boot layout. The HD512 secondary disk check requires
 a conventional Combo partition table. Up to 64 complete slices per
 disk can be selected. ASSIGN implements drive queries, listing, native
-assignments, RAM, swaps and removal. Boot options (/B), physical floppies
-and the ROM disk are outside this subset. Use a separate device for
+assignments, RAM, ROM, swaps and removal. Boot options (/B) and physical
+floppies are outside this subset. Use a separate device for
 FAT32 collections. MOUNT /HOSTS excludes the boot device.
 
 On HD1K the reserved tracks cannot hold the full Banked system. Leave

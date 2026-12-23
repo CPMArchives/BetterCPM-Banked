@@ -53,7 +53,7 @@ FIRM:   EX AF,AF'
         LD A,1
         CALL 0FDFBH
         POP AF
-        CALL 0FFF0H
+        CALL FWIO
         DI
         PUSH AF
         XOR A
@@ -249,5 +249,60 @@ RECORD: LD BC,128
 BLOCK:  REPT 128
         LDI
         ENDM
+        RET
+; Firmware occupies C000-FFFF during calls. For disk DMA into the
+; application top page, expose that page at 8000-BFFF for the transfer.
+; Reject a span crossing the mapping boundary or the end of the TPA.
+FWIO:   PUSH AF
+        LD A,B
+        AND 0FEH
+        CP 012H
+        JR NZ,FWTEST
+        BIT 0,B
+        JR NZ,FWDISK
+        JR FWPLAIN
+FWTEST: LD A,B
+        CP 014H
+        JR NZ,FWPLAIN
+FWDISK: LD A,E
+        ADD A,A
+        JR C,FWBAD
+        ADD A,H
+        JR C,FWBAD
+        PUSH AF
+        LD A,H
+        CP 0C0H
+        JR C,FWBELOW
+        POP AF
+        CP 0FDH
+        JR C,FWALIAS
+        JR NZ,FWBAD
+        LD A,L
+        OR A
+        JR NZ,FWBAD
+FWALIAS:LD A,(PAGE)
+        OUT (07AH),A
+        RES 6,H
+        POP AF
+        CALL 0FFF0H
+        DI
+        PUSH AF
+        LD A,62
+        OUT (07AH),A
+        SET 6,H
+        POP AF
+        RET
+FWBELOW:POP AF
+        CP 0C0H
+        JR C,FWPLAIN
+        JR NZ,FWBAD
+        LD A,L
+        OR A
+        JR NZ,FWBAD
+FWPLAIN:POP AF
+        JP 0FFF0H
+FWBAD:  POP AF
+        LD A,255
+        OR A
         RET
         END

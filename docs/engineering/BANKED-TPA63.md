@@ -151,8 +151,8 @@ bounds and duplicate unit/slice pairs. HD1K uses a 2048-sector prefix and
 HD1K BANKED.SYS guard applies to the bootstrap slot only.
 
 Private operation 31 returns the cold inventory at 9600h, the boot unit and
-slice at 9640h, the native ID at 9642h and the immutable native and RAM
-records at 9700h and 9780h. CONFIG and ASSIGN use the same preflight,
+slice at 9640h, the native ID at 9642h and the immutable native, RAM and ROM
+records at 9700h, 9780h and 9800h. CONFIG and ASSIGN use the same preflight,
 reset and commit services. ASSIGN has no resident component.
 
 Run on copies of the official images with the lab and kit above.
@@ -174,3 +174,82 @@ uses HBIOS reset functions F001h and F002h. On cpmsim the portable build
 enters page zero for warm boot or derives the BIOS cold entry from the
 WBOOT vector. The portable COM was also exercised on a private BetterCP/M
 Standard cpmsim disk. Standard distribution packaging is separate.
+
+## RCZ80_std ROM disk and FAT.COM
+
+Type 4 selects the read-only MD1 device. Probe unit 1 for the RomWBW
+memory device, ROM attribute 14h, device number 1, 768 sectors of 512
+bytes. ROM384 describes 48 tracks of 64 records, 2 KiB blocks and 256
+directory entries. CONFIG compares the FDB row with the immutable
+geometry. Neither a saved assignment nor a user-edited FDB may expand
+that range. The mapper checks both track and sector. Raw DUP operations
+exclude type 4. The disk reader refuses MD1 writes independently of
+the hardware mask returned through BDOS function 29. The RAM disk's
+directory initialization never runs on MD1.
+
+Both profiles restore JP FFF0h at RST 08h on program entry. The 62 KiB
+profile sees the firmware proxy directly. Its fallback sector remapper
+now occupies 7AD8h through 7AFBh, followed by the hardware protection
+mask and scratch word. Keep the reader below that range. The allocation
+and protection helpers starting at 7B20h can use the full 224 bytes.
+
+The 63 KiB gateway publishes the HBIOS signature at the two pointer
+locations read by FAT.COM 1.1 (FFFEh) and 1.2 (FFFCh). This is a
+signature only. Programs reading other HBIOS data structures directly
+need separate tests. During HBIOS disk calls 13h and 14h, the application
+page at C000h is temporarily visible at 8000h when the complete DMA
+buffer is in C000h..FCFFh. A buffer crossing C000h or extending beyond
+FCFFh returns an error. FAT.COM uses a stack buffer in this region.
+
+Run from the repository root. LAB holds the stock 3.6.0 Combo files,
+ROM and emulator. KIT holds the dual build, matching emulator, ROM and
+the disposable SIGM FAT32 fixture. The small FAT tests use macOS
+newfs_msdos. No command formats a user device.
+
+```sh
+python3 -B tools/check_banked_combo_assign.py "$LAB" "$KIT" hd1k --fat32 "$KIT/Banked-USB.img"
+python3 -B tools/check_banked_combo_assign.py "$LAB" "$KIT" hd512
+python3 -B tools/check_banked_rom_fat.py "$KIT"
+python3 -B tools/check_banked_tpa.py "$KIT"
+```
+
+### Scope of native FAT support
+
+The external utility runs in the TPA and performs its own filesystem
+operations through HBIOS. Its FAT support does not extend the private
+host probe or image mapper. MOUNT and DUP currently accept FAT32.
+Keep native FAT16 support in the 1.1 Combo work. FAT12 can follow if
+there is demand for small FAT media.
+
+| Native operation | Existing code to reuse | Additional work |
+| --- | --- | --- |
+| List all short names | MOUNT folder scanner and pagination | Relax the DSK filter under a separate option and show attributes. |
+| Import a file | Path lookup and FAT chain reader | Stream arbitrary lengths, validate chains and handle the last partial CP/M record. |
+| Rename an entry | Short-name validation and directory lookup | Check collisions, attributes, long-name companions and mounted-image ownership. |
+| Export a file | DUP allocation, mirrored FAT checks and final directory publication | Handle zero-length files, record padding, replacement policy and failures. |
+| Make a folder | DUP allocation and entry publication | Initialize a directory cluster and parent references. |
+| Delete files | Chain validation and metadata writes | Protect mounted images and recover partial chain releases safely. |
+| Format a host | Firmware sector access | Build partition-aware filesystem geometry and metadata. Keep separate from CP/M image formatting. |
+
+For FAT16, add fixed-root handling, 16-bit cluster entries and appropriate
+partition, capacity and free-space checks. FAT12 also packs two cluster
+entries into three bytes, sometimes across sectors. Both formats require
+different allocation updates from FAT32, which uses FSInfo. For any new
+native write operation, check ownership across all drive letters before
+changing metadata. The external FAT.COM bypasses those checks.
+
+### Emulator results, 23 December 2026
+
+- Stock RCZ80_std 3.6.0, HD1K and HD512 Combo, boot 2.6. Both layouts
+  passed MD1 listing, duplicate rejection, write rejection, saved mapping
+  replay and reboot. The HD512 run selected ROM384 interactively.
+- ROM FAT.COM 1.1 copied VER.COM both ways on an 8 MiB FAT12 USB volume
+  and a 64 MiB FAT16 SD volume under both TPA layouts. MOUNT rejected
+  both hosts. On the FAT32 SIGM fixture the HD1K run made a directory,
+  exported and renamed VER.COM at 63 KiB, imported it at 62 KiB and
+  deleted the FAT file. The returned CP/M records matched byte for byte.
+  Separate FAT.COM 1.2 directory probes passed at both TPA sizes.
+- The TPA suite passed the cpmsim regression, final 512 MiB image block,
+  RAM disk, 63/62/63 switching, size limits and saved CONFIG tests.
+- No physical hardware, host formatting or simultaneous changes to
+  mounted images were tested.

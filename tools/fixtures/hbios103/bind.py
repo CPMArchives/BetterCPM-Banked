@@ -89,19 +89,23 @@ def bind(name, src):
     from pathlib import Path
     if name == 'bdos' and (Path(__file__).resolve().parents[1]/'usb-profile').exists():
         src = wide_bdos(src)
-        if (Path(__file__).resolve().parents[1]/'linear-profile').exists():
-            # Leave Function 28 and selective resets on the soft vector.
-            src = splice(src,'UB_ROVEC:', 'UB_GETDPB:', """UB_ROVEC:
+        # 7AFC..7AFF are reserved at the end of the HBIOS reader. The
+        # simulator supplies the same hardware mask at FF90..FF93.
+        linear = (Path(__file__).resolve().parents[1]/'linear-profile').exists()
+        flags = '0FF90H' if linear else '07AFCH'
+        scratch = '0FF92H' if linear else '07AFEH'
+        # Leave Function 28 and selective resets on the soft vector.
+        src = splice(src,'UB_ROVEC:', 'UB_GETDPB:', """UB_ROVEC:
         CALL XBASE+XFLAGS-PINWRAP
         JP UB_RETHL""")
-            src = splice(src,'UB_CHECKRO:', '        CALL    UB_TESTBIT', """UB_CHECKRO:
+        src = splice(src,'UB_CHECKRO:', '        CALL    UB_TESTBIT', """UB_CHECKRO:
         CALL XBASE+XFLAGP-PINWRAP""")
-            src = src.replace('PINLAST:', """XFLAGP: CALL XBASE+XFLAGS-PINWRAP
-        LD (0FF92H),HL
-        LD HL,0FF92H
+        src = src.replace('PINLAST:', f"""XFLAGP: CALL XBASE+XFLAGS-PINWRAP
+        LD ({scratch}),HL
+        LD HL,{scratch}
         RET
 XFLAGS: PUSH DE
-        LD DE,(0FF90H)
+        LD DE,({flags})
         LD HL,(UB_RDONLY)
         LD A,H
         OR D

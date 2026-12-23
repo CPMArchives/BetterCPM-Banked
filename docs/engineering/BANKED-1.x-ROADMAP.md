@@ -11,7 +11,11 @@ planning. No release date has been set.
 
 ## 1.1 — Virtual storage, RomWBW integration and 63 KiB TPA
 
-### 1. Finish FAT storage
+### 1. Finish native FAT32 and FAT16 image storage
+
+Share path lookup, image mapping and validation across FAT formats.
+Isolate root-directory handling, cluster encoding and free-space updates
+so FAT12 can be added later. Native FAT12 is outside 1.1.
 
 - Support fragmented hard disk and floppy images, including floppies
   beyond the current 128-cluster map. Verify reads and writes across
@@ -28,6 +32,11 @@ planning. No release date has been set.
 - Support both standard HD1K and HD512 installation workflows and verify
   the optional offline installer in a browser. Test upgrades on existing
   Combo media with personal data and saved settings.
+- Retain read-only access to the 384 KiB MD1 ROM disk on RCZ80_std.
+  Retest RomWBW FAT.COM on the 62 KiB and 63 KiB builds with FAT12,
+  FAT16 and FAT32 media. File transfers through FAT.COM are independent
+  of native MOUNT and DUP support. Document the need to unmount images
+  before changing their backing volume with FAT.COM.
 - Retest native slice access and ASSIGN on the release media.
   Include storage reporting in STAT and recovery from invalid drive
   settings. Keep the wider diagnostics and recovery redesign separate.
@@ -54,6 +63,17 @@ website and interactive emulator with the approved release media.
 See [TPA and Combo qualification](BANKED-TPA63.md) for current evidence.
 Hot swapping, GPT and extended partitions remain deferred. The 1.2
 command environment milestone remains separate.
+
+## FAT work after 1.1
+
+- Add native FAT12 image support using the shared FAT16 and FAT32 code.
+- Explore listing and copying individual host files, moving, renaming
+  and deleting files, and creating and managing directories. Protect
+  mounted images across all drive letters before allowing metadata changes.
+- Consider host FAT formatting only if user demand warrants it.
+
+These items have no committed release date. RomWBW users can use
+FAT.COM for individual file operations in the meantime.
 
 ## Optional RSX utilities
 
@@ -88,7 +108,7 @@ unrelated slice preservation. See the [command examples and supported
 subset](../user/INSTALL-SLICES.md#working-with-the-other-systems).
 
 **Virtual media for the RomWBW release.** Include read-only browsing of
-existing FAT32 folders with `MOUNT /DIR USB0:/SIGM/`. Show the names and
+existing FAT32 and FAT16 folders with `MOUNT /DIR USB0:/SIGM/`. Show the names and
 sizes of available disk images without changing any drive assignment.
 Let DUP create a formatted blank image in an existing folder using the
 selected FDF definition. Refuse to overwrite an existing file.
@@ -96,8 +116,9 @@ selected FDF definition. Refuse to overwrite an existing file.
 Qualify the workflow from the CP/M prompt. Create an image, find it in
 the listing, mount it, copy a file, eject, remount and verify the file.
 Check that existing images remain intact and the selected TPA is preserved.
-Defer moving, renaming and deleting host files and creating directories
-to the broader 1.4 filesystem work.
+Keep general host file management separate from the 1.1 image workflow.
+DUP formats CP/M filesystems inside images. Formatting the host FAT
+volume is a separate operation.
 
 Keep cpmsim as the regression reference and IMSAI Z80 as the priority
 vintage target. Keep RC2014-specific paging in the platform adapter,

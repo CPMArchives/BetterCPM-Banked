@@ -23,13 +23,45 @@ def service(w, modern, *, engineering=False):
            f'STRIDE EQU {16384 if modern else 16640}\nLASTHI EQU {8 if modern else 64}\n' + src)
     src = src.replace('COMBO EQU 0','COMBO EQU 1')
     src = src.replace('; @slice-native@', (SRC/'slice-native.inc').read_text())
-    code, _ = assemble(w,shutil.which('z80asm'),'volumes',src,0x2000)
+    code, symbols = assemble(w,shutil.which('z80asm'),'volumes',src,0x2000)
+    offset = symbols['ROMCAT']-0x2000
+    check(0 <= offset <= 3968-128 and not any(code[offset:offset+128]),'ROM geometry overlaps code')
+    code = code[:offset]+catalogue(reference='ROM384')+code[offset+128:]
     check(len(code)<=8192 and not any(code[3968:6400]),'volume service overflow')
     return code
 
 
 def reader(w, modern):
     src = usb_io((SRC/'io.mac').read_text()).replace('CP 30\n        JP NC,REJECT','CP 32\n        JP NC,REJECT')
+    # COMBO resolves native slices in the loader. Only raw boot I/O
+    # still needs BASE. Reserve 7AD8..7AFB for the 62K sector remapper.
+    src = splice(src,'DRIVE:  LD C,L','NATIVE: LD DE,(BASE)', '''DRIVE:  POP HL
+        JR INVALID
+RAWSEL:''')
+    src = splice(src,'ADVANCE: LD A,C','INVALID: LD A,1','ADVANCE: JR SEEK')
+    src = src.replace('DIRECT: POP BC','''        CP 1                    ; MD1 is read only, including direct BIOS calls
+        JR NZ,DIRECT
+        LD A,(CMD)
+        CP 013H
+        LD A,1
+        JR Z,DIRECT
+        POP BC
+        JP INVALID
+DIRECT: POP BC''')
+    src = src.replace('        DJNZ INITONE', '''        DJNZ INITONE
+        ; The published device types at 7B00h follow logical drive order.
+        ; Keep the physical write protection separate from the BDOS soft mask.
+        LD HL,07B0FH
+        LD DE,0
+        LD B,16
+ROMMASK:LD A,(HL)
+        XOR 4
+        SUB 1
+        RL E
+        RL D
+        DEC L
+        DJNZ ROMMASK
+        LD (07AFCH),DE''')
     src = splice(src,'        LD HL,(LIMIT)\n        LD BC,(BASE)','READY:  LD (ONLINE)', '''        XOR A
 IDENT:  LD (IX+0),A
         INC IX
@@ -47,7 +79,7 @@ IDENT:  LD (IX+0),A
 VALID:  LD A,1
         JR ALLOW''')
     code,sy = assemble(w,shutil.which('z80asm'),'io',src,0x7800)
-    check(len(code)<=768 and code[0x78:0x7b]==bytes.fromhex('114000'), 'raw reader ABI')
+    check(len(code)<=0x2d8 and code[0x78:0x7b]==bytes.fromhex('114000'), 'raw reader ABI')
     return code
 
 

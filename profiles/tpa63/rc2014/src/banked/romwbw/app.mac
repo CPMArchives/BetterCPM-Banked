@@ -164,4 +164,9 @@ PUBLICA:DS 256
         EXX
         LD B,254
         JP INPAGE
+; FAT 1.1 and 1.2 probe the legacy and current HBIOS signature pointers.
+; The firmware page remains hidden until the FFF0h gateway runs.
+IDENT:  DB 057H,0A8H
+        DS 0FFFCH-$,0
+        DW IDENT,IDENT
         END

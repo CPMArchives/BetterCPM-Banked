@@ -3,6 +3,7 @@ import argparse
 import os
 from pathlib import Path
 import struct
+import shutil
 from tempfile import TemporaryDirectory
 import time
 
@@ -11,7 +12,7 @@ from check_banked_slices import outside
 from check_banked_usb import Terminal, PROMPT, SIZE, check, ide_header
 
 
-def exercise(lab, kit, kind, work):
+def exercise(lab, kit, kind, work, fat32=None):
     prefix, stride = geometry(kind)
     combo = (lab/(kind+'_combo.img')).read_bytes()
     system = (kit/(kind+'_banked.img')).read_bytes()
@@ -36,6 +37,10 @@ def exercise(lab, kit, kind, work):
     sd_guard = outside(sd,0,0)
     exe = lab/'rc2014-usb'
     os.environ.pop('RC2014_USB0',None)
+    if fat32:
+        usb = work/'test.usb'
+        shutil.copyfile(fat32, usb)
+        os.environ['RC2014_USB0'] = str(usb)
     term = Terminal(exe,work,command=[str(exe),'-b','-a','-f','-r',str(lab/'RCZ80_std.rom'),
                                      '-i',str(ide),'-S',str(sd)])
 
@@ -77,7 +82,26 @@ def exercise(lab, kit, kind, work):
         cmd('assign d:=e:','D:=IDE0:1')
         cmd('assign e:=,l:=ide0:0','L:=IDE0:0')
         cmd('assign m:=md0:','M:=MD0:0')
+        cmd('assign c:=md1:', 'C:=MD1:0')
+        cmd('assign n:=md1:', 'already assigned')
+        cmd('config /show', 'C: +ROM384 +384 KiB +MD1 +ROM disk')
+        cmd('pip c:=a:ver.com[ov]', 'DESTINATION DRIVE IS R/O')
+        cmd('assign c:=', 'C:=')
         ready = r'Your choice: \[ \]\x08\x08'
+        if kind == 'hd512':
+            cmd('config',[(ready,'C'),('Physical device','02\r'),(ready,'A'),('Disable','O'),
+                          (ready,'+'),('Add which','C'),('ROM384','A'),('C +ROM disk 384 KiB',''),
+                          (ready,'S'),('02: +C +MD1 +ROM disk',''),('Physical device','\r'),
+                          (ready,'\x03')])
+        else:
+            cmd('config /set c rom', 'Drive changed')
+        cmd('dir c:fat.com','FAT +COM')
+        if fat32:
+            cmd('c:fat dir 5:/','SIGM')
+            cmd('c:fat md 5:/WBWTEST',r'\r\n')
+            cmd('c:fat copy a:ver.com 5:/WBWTEST/',r'1 File\(s\) Copied')
+            cmd('c:fat ren 5:/WBWTEST/VER.COM 5:/WBWTEST/T.COM',r'1 File\(s\) Renamed')
+
         cmd('config',[(ready,'C'),('Physical device','09\r'),(ready,'A'),('Disable','N'),
                       ('HBIOS unit','4\r'),('Slice \\[0-63','0\r'),(ready,'S'),
                       ('09: +J +SD0 +Fixed slice 0',''),('Physical device','\x03'),(ready,'\x03')])
@@ -87,6 +111,14 @@ def exercise(lab, kit, kind, work):
         term.type_command('reboot /c')
         boot('6')
         cmd('max62','62 KiB COM passed')
+        cmd('assign c:', 'C:=MD1:0')
+        cmd('dir c:fat.com','FAT +COM')
+        cmd('pip c:=a:ver.com[ov]', 'DESTINATION DRIVE IS R/O')
+        if fat32:
+            cmd('c:fat dir 5:/WBWTEST/','T.COM')
+            cmd('c:fat copy 5:/WBWTEST/T.COM a:BACK.COM',r'1 File\(s\) Copied')
+            cmd('c:fat del 5:/WBWTEST/T.COM',r'1 File\(s\) Deleted')
+
         cmd('assign',r'(?s)D:=IDE0:1.*J:=SD0:0.*K:=IDE0:63.*L:=IDE0:0.*M:=MD0:0')
         cmd('dir j:sdcheck.com','SDCHECK +COM')
         cmd('pip a:sample.com=l:assign.com[ov]',r'\r\n')
@@ -113,7 +145,11 @@ def exercise(lab, kit, kind, work):
 
     with ide.open('rb') as f:
         f.seek(start)
-        actual = extract(f.read(stride),b'SAMPLE')
+        result = f.read(stride)
+        actual = extract(result,b'SAMPLE')
+        if fat32:
+            check(extract(result,b'BACK') == extract(system,b'VER'), 'FAT round trip differs')
+            print('PASS ROM FAT.COM, cross-TPA round trip and byte comparison')
     check(extract(combo[prefix:prefix+stride],b'ASSIGN')==actual,'wrong slice contents')
     print('PASS',kind,'native assignments and reboot',flush=True)
 
@@ -123,6 +159,7 @@ if __name__=='__main__':
     parser.add_argument('lab',type=Path,help='Combo images, RCZ80_std.rom and rc2014-usb')
     parser.add_argument('kit',type=Path,help='new Banked slice images')
     parser.add_argument('kind',choices=['hd1k','hd512'])
+    parser.add_argument('--fat32',type=Path,help='copy of the SIGM FAT32 fixture to exercise ROM FAT.COM')
     args=parser.parse_args()
     with TemporaryDirectory() as folder:
-        exercise(args.lab.resolve(),args.kit.resolve(),args.kind,Path(folder))
+        exercise(args.lab.resolve(),args.kit.resolve(),args.kind,Path(folder),args.fat32)

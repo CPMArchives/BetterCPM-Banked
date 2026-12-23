@@ -160,7 +160,7 @@ def compare_rows(w, disk, run):
     run([('config /formats','IBM3740')])
     output = (w/'console.log').read_bytes().rsplit(b'Disk format definitions',1)[1]
     entries = [d.format for d in read_fdb(volume_fdb()).descriptors
-               if b'\n'+d.ident.encode()+b' ' in output]
+               if d.ident != 'ROM384' and b'\n'+d.ident.encode()+b' ' in output]
     check(len(entries)==88,'shipped format coverage changed')
     for i in range(0,len(entries),15):
         group=entries[i:i+15]

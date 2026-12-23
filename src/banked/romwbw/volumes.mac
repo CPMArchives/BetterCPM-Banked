@@ -31,6 +31,7 @@ START:  LD (USER+1),A
         LDIR
         CALL RAMPROBE
         IF COMBO EQ 1
+        CALL ROMPROBE
         CALL NSCAN
         ENDIF
         CALL RESTORE
@@ -328,6 +329,8 @@ DEVICE: CALL SLOT
         POP HL
         LD BC,128
         LDIR
+        LD A,(ROMOK)
+        LD (INFO+125),A
         LD A,(RAMOK)
         LD (INFO+126),A
         JP OK
@@ -336,18 +339,24 @@ EDIT:   CALL PINTEST
         LD A,(INFO)
         OR A
         JR Z,MAKE
+        CP 4
+        JR Z,EDITMD
         CP 3
         JR NZ,NOTRAM
+EDITMD:
         CALL RAMUNIQ
         LD A,B
         CP 11
         JR NZ,OPENMD
-        LD HL,RAMCAT
+        LD A,(INFO)
+        CALL MDCAT
         LD DE,DPB
         LD BC,80
         LDIR
         JP OK
-OPENMD: CALL RAMOPEN
+OPENMD: LD A,(INFO)
+        CALL MDCAT
+        CALL RAMOPEN
         JR MAKE
 NOTRAM: CP 2
         JR NZ,FLOPPY
@@ -391,6 +400,8 @@ KEEP:   INC L
         LD (IX+5),0
         LD (IX+2),0
         LD A,(IX+0)
+        CP 4
+        JR Z,ONLINE
         CP 3
         JR Z,ONLINE
         CP 2
@@ -468,8 +479,11 @@ EXPLICIT:CP 16
         CP 255
         JR NZ,BOUND
         LD A,(INFO)
+        CP 4
+        JR Z,SETMD
         CP 3
         JR NZ,OTHERSET
+SETMD:
         CALL RAMUNIQ
         JR SOLE
 OTHERSET:CP 2
@@ -477,6 +491,8 @@ OTHERSET:CP 2
         CALL UNIQUE
         JR SOLE
 BOUND:  LD A,(IX+0)
+        CP 4
+        JR Z,SOLE
         CP 3
         JR Z,SOLE
         CP 6
@@ -505,6 +521,8 @@ SKIP:   INC L
         CP 255
         JR NZ,NAT
         LD A,(INFO)
+        CP 4
+        JR Z,NAT
         CP 3
         JR Z,NAT
         CP 6
@@ -518,8 +536,7 @@ NAT:    LD A,(INFO+10)
         LD A,(IX+0)
         JR NZ,NATTYPE
         LD A,(INFO)
-NATTYPE:CP 3
-        LD HL,RAMCAT
+NATTYPE:CALL MDCAT
         JR Z,LOOK
         CP 2
         LD HL,CAT
@@ -546,9 +563,11 @@ NAME:   LD A,(DE)
         LD A,(IX+0)
         JR NZ,VDTYPE
         LD A,(INFO)
-VDTYPE: CP 3
+VDTYPE: CP 4
+        JR Z,VALIDMD
+        CP 3
         JR NZ,VDOTHER
-        CALL NATIVEFMT
+VALIDMD:CALL NATIVEFMT
         JP NZ,FAIL
         LD A,B
         CP 5
@@ -609,7 +628,7 @@ APPLY:  LD A,B
         CP 16
         JR NC,UNLINK
         LD A,(IX+0)
-        CP 4
+        CP 5
         JR NC,UNLINK
         LD (IX+0),0
         LD (IX+2),0
@@ -636,6 +655,8 @@ RETYPE: LD (IX+0),A
         LD (IX+5),0
         LD (IX+3),3
         LD (IX+4),80
+        CP 4
+        JP Z,ONLINE
         CP 3
         JP Z,ONLINE
         CP 2
@@ -826,6 +847,8 @@ RESOLVE: LD A,(IX+2)
         JP Z,SLICE
         CP 3
         JP Z,RAMADDR
+        CP 4
+        JP Z,ROMADDR
         LD A,(INDEX)
         INC A
         CP (IX+2)
@@ -1004,6 +1027,12 @@ ACUSED: DJNZ ACBIT
         JR NZ,ACBYTE
         LD HL,0
         JP OK
+MDCAT:  CP 4
+        LD HL,ROMCAT
+        RET Z
+        CP 3
+        LD HL,RAMCAT
+        RET
 PARAM:  DW 0
 INDEX:  DB 0
         DS 02F80H-$,0

@@ -107,6 +107,8 @@ OVGAP:  CALL BLANKS
         OR A
         JR Z,OVPAD
         LD B,9
+        CP 4
+        JR Z,OVPAD
         CP 3
         JR Z,OVPAD
         LD B,8
@@ -240,6 +242,8 @@ EDOPEN: LD (EDUNIT),A
         CALL VDMASK
         LD A,(VI+126)
         LD (HASRAM),A
+        LD A,(VI+125)
+        LD (HASROM),A
         LD HL,VI
         LD DE,PROFILE
         LD BC,5
@@ -465,7 +469,11 @@ EDKIND: LD HL,VDEVICE
         JR Z,EDNORAM
         LD HL,VRAMKEY
         CALL PUTS
-EDNORAM:LD HL,VDISKEY
+EDNORAM:LD A,(HASROM)
+        OR A
+        LD HL,VROMKEY
+        CALL NZ,PUTS
+        LD HL,VDISKEY
         CALL PUTS
         CALL KEY
         CP 'R'
@@ -475,8 +483,14 @@ EDNORAM:LD HL,VDISKEY
         JP Z,LDEDIT
         LD A,3
         JR EDKSET
-EDNOTR:
-        CP 'V'
+EDNOTR: CP 'O'
+        JR NZ,EDNOTO
+        LD A,(HASROM)
+        OR A
+        JP Z,LDEDIT
+        LD A,4
+        JR EDKSET
+EDNOTO: CP 'V'
         JR NZ,EDHARD
         LD A,(PROFILE)
         CP 5
@@ -603,7 +617,7 @@ EDAPPLY:LD A,(EDUNIT)
         OR A
         JP NZ,EDOFF
         JR EDALL
-EDLIMIT:CP 4
+EDLIMIT:CP 5
         JR NC,EDALL
         LD A,(NSEEN)
         CP 2
@@ -621,8 +635,11 @@ EDPRE:  LD (VDRV),A
         POP HL
         JP NZ,EDBAD
         LD A,(PROFILE)
+        CP 4
+        JR Z,EDMEM
         CP 3
         JR NZ,EDOWNER
+EDMEM:
         ; Operation 11 returned the physical RAM geometry in VF.
         LD DE,VF
         LD B,80
@@ -719,6 +736,10 @@ EDWNEXT:LD A,(VDRV)
 EDVALID:LD A,(PROFILE)
         CP 2
         JR Z,EDNAT
+        CP 4
+        LD A,3
+        JR Z,EDCLASS
+        LD A,(PROFILE)
         CP 3
         JR NZ,EDIMG
         LD A,2                  ; RAM256 is separate from disk images
@@ -759,7 +780,7 @@ EDERROR:CALL PUTS
         JP LDEDIT
 EDBADMSG:DB ': Select a compatible format with [+] or remove this drive with [-].',0
 EDOFFMSG:DB 'Device disabled. Choose a device type with [A] or remove drives with [-].',0
-EDONEMSG:DB 'RAM disks and native slices allow one drive. Remove extra drives with [-].',0
+EDONEMSG:DB 'Memory disks and native slices allow one drive. Remove extra drives with [-].',0
 EDNOMSG:DB 'No compatible formats in DISK.FDB. Check the device settings.',0
 EDRETRY:DB 13,10,'Press ENTER to edit.',0
 OVTITLE:DB 'Disk drive configuration',13,10
@@ -787,6 +808,7 @@ REMOVEQ:DB 'Remove which logical drive? [A-P] ',0
 MOVEQ:  DB 'Move drive ',0
 MOVEFROM:DB ' from device ',0
 MOVEEND:DB '? [Y/N] ',0
+HASROM: DB 0
 HASRAM: DB 0
 PROFILE:DS 5,0
 EDUNIT: DB 0

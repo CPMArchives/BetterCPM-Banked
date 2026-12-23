@@ -30,9 +30,13 @@ VONLINE:LD HL,VF
         LD A,(VI)
         CP 5
         JR NC,VUSB
+        CP 4
+        LD HL,VROMHOST
+        JR Z,VMEMHOST
         CP 3
         JR NZ,VSLINFO
         LD HL,VRAMHOST
+VMEMHOST:
         CALL PUTS
         JR VDEVNO
 VSLINFO:
@@ -107,6 +111,10 @@ VDHOST:
         LD A,(VI)
         OR A
         LD HL,VDOFF
+        ADD HL,DE
+        JR Z,VDPRINT
+        CP 4
+        LD HL,VDROM
         ADD HL,DE
         JR Z,VDPRINT
         CP 3
@@ -224,16 +232,23 @@ VREG:   LD DE,VSOPT
 VSET:   CALL VGET
         CALL VLETTER
         CALL VSPACE
-VPARSE: LD DE,VRAMOPT
+VPARSE: LD DE,VROMOPT
+        CALL WORD
+        JR NZ,VTRYRAM
+        LD A,4
+        LD DE,VROMID
+        JR VMEM
+VTRYRAM:LD DE,VRAMOPT
         CALL WORD
         JR NZ,VHDTRY
         LD A,3
-        LD (VI),A
+        LD DE,VRAMID
+VMEM:   LD (VI),A
         XOR A
         LD (VI+1),A
         PUSH HL
         PUSH BC
-        LD HL,VRAMID
+        EX DE,HL
         JP VFMTCP
 VHDTRY: LD DE,VHOSTHD
         CALL WORD
@@ -397,6 +412,11 @@ VDOPT:  DB '/DEVICES',0
 VBOPT:  DB '/BIND',0
 VDTITLE:DB 'Disk drive definitions',13,10,0
 VDCOLS: DB 'Host  Device description',13,10,0
+VROMHOST:DB 'MD1   ROM disk (read only)',0
+VDROM:  DB 'MD1   ROM disk 384 KiB',0
+VROMID: DB 'ROM384  '
+VROMOPT:DB 'ROM',0
+VROMKEY:DB '[O] ROM disk ',0
 VRAMHOST:DB 'MD0   RAM disk',0
 VDRAM:  DB 'MD0   RAM disk 256 KiB',0
 VRAMID: DB 'RAM256  '
