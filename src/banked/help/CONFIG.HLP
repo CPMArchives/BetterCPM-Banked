@@ -1,0 +1,11 @@
+# CONFIG - Drive configuration
+
+CONFIG /SHOW lists the current devices, drives and formats.
+CONFIG opens the menus. Choose C, select a physical device and
+use + to add a drive or change its format. S applies the change.
+CONFIG /SAVE stores the assignments for the next cold boot.
+Image paths are temporary. Put MOUNT commands in STARTUP.SUB
+after the drive setup to reopen images at startup.
+
+CONFIG /SET M RAM assigns an available RAM disk to M.
+Use one drive letter per RAM disk. Its files are volatile.

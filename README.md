@@ -4,6 +4,27 @@
 
 BetterCP/M Banked runs CP/M 2.2 applications on bank-switched Z80 systems. The cpmsim reference system provides a **62 KiB transient program area** with three private banks and shared memory.
 
+## Banked 1.1 candidate
+
+See the [candidate guide](docs/releases/BANKED-1.1.md) for cpmsim,
+RomWBW Combo and standalone disk choices. See the
+[qualification notes](docs/engineering/BANKED-1.1-RC1.md) for the
+combined package build and regression commands.
+
+## Build the RomWBW development version
+
+With Make, Git, Python 3.9+, Udo Munk’s Z80/8080 Macro Assembler 2.1
+(`z80asm`) and cpmtools on PATH, run this from the checkout root.
+
+```sh
+make romwbw
+```
+
+The build works offline without a release kit, ROM file or emulator.
+Find the dual-TPA slices and native installers in `build/romwbw/`.
+See [RomWBW build and installation](docs/user/INSTALL-SLICES.md) for
+the included utilities, disk layouts and upgrade procedure.
+
 ## Run 1.0.3 on macOS
 
 Download the release kit above. GitHub's automatic source archives omit the ready-to-boot disks. Install Python 3 and Apple Command Line Tools. Extract the kit to a fresh writable folder and run these commands in that folder.

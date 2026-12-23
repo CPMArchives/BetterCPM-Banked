@@ -19,6 +19,11 @@ PROFILES = ROOT / 'profiles/tpa63'
 STOCK = 'd05ce96c8d36dcf3b599a6c36c2b698c56198a7d54708f2d64e856b4f6bbd5cb'
 
 
+# CRC16-CCITT of the first 32 KiB of the stock RCZ80_std 3.6.0 ROM.
+# The selector checks the running firmware. No ROM bytes go into the disk.
+STOCK_CRC = 0x20A7
+
+
 def stage(work, name):
     """Apply only the target's layout changes in a fresh private build tree."""
     tree = work / name
@@ -61,7 +66,9 @@ def stat_and_probes(w, low, high):
 
 def combine(w, portable, enhanced, firmware, dest):
     """Pack both layouts without overlapping saved CONFIG and FDB sectors."""
-    check(hashlib.sha256(firmware).hexdigest() == STOCK, 'expected stock RCZ80_std 3.6.0')
+    if firmware is not None:
+        check(hashlib.sha256(firmware).hexdigest() == STOCK, 'expected stock RCZ80_std 3.6.0')
+        check(binascii.crc_hqx(firmware[:32768], 65535) == STOCK_CRC, 'stock selector CRC')
     with portable.open('rb') as f, enhanced.open('rb') as g:
         header = f.read(1024)
         check(header == g.read(1024), 'IDE geometry differs')
@@ -71,7 +78,7 @@ def combine(w, portable, enhanced, firmware, dest):
         data = bytes.fromhex(expected)
         check(disk[pos:pos+len(data)] == data, f'boot ABI changed at {pos:x}')
     check(low[4096:4896] == disk[4096:4896], 'portable reader mismatch')
-    crc = binascii.crc_hqx(firmware[:32768], 65535)
+    crc = STOCK_CRC
     src = f'ROMCRC EQU {crc}\n' + (PROFILES/'select.mac').read_text()
     src += (ROOT/'src/banked/crc.inc').read_text() + '\nPORTABLE: END\n'
     selector, symbols = assemble(w, shutil.which('z80asm'), 'selector', src, 0xe000)
@@ -132,6 +139,28 @@ def boot_media(output):
             package.write(output/name, name)
 
 
+def build_romwbw(w, kit, output, firmware=None):
+    tools = stage(w, 'rc2014')
+    portable = w/'portable.ide'
+    (w/'baseline').mkdir()
+    build(w/'baseline', kit, portable, w/'62.json')
+    (w/'high').mkdir()
+    subprocess.run([sys.executable, '-B', tools/'check_banked_usb.py',
+                    w/'high', '--build', kit, '--budget', w/'63.json'], check=True)
+    combine(w, portable, w/'high/Banked-USB.ide', firmware,
+            output/'Banked-USB.ide')
+    boot_media(output)
+    from build_banked_slices import export
+    export(output)
+    budget = {key: json.loads((w/(key+'.json')).read_text()) for key in ('62', '63')}
+    for key, values in budget.items():
+        check(values['tpa'] == int(key)*1024, 'TPA budget mismatch')
+    slices = output/'loader-budget.json'
+    budget['slices'] = json.loads(slices.read_text())
+    (output/'memory-budget.json').write_text(json.dumps(budget, indent=2)+'\n')
+    slices.unlink()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('kit', type=Path)
@@ -150,25 +179,7 @@ def main():
             subprocess.run([sys.executable, '-B', tools/'build_banked_linear.py',
                             kit, output/'disks/drivea.dsk'], check=True)
         if args.rom:
-            tools = stage(w, 'rc2014')
-            portable = w/'portable.ide'
-            (w/'baseline').mkdir()
-            build(w/'baseline', kit, portable, w/'62.json')
-            (w/'high').mkdir()
-            subprocess.run([sys.executable, '-B', tools/'check_banked_usb.py',
-                            w/'high', '--build', kit, '--budget', w/'63.json'], check=True)
-            combine(w, portable, w/'high/Banked-USB.ide', args.rom.read_bytes(),
-                    output/'Banked-USB.ide')
-            boot_media(output)
-            from build_banked_slices import export
-            export(output)
-            budget = {key: json.loads((w/(key+'.json')).read_text()) for key in ('62', '63')}
-            for key, values in budget.items():
-                check(values['tpa'] == int(key)*1024, 'TPA budget mismatch')
-            slices = output/'loader-budget.json'
-            budget['slices'] = json.loads(slices.read_text())
-            (output/'memory-budget.json').write_text(json.dumps(budget, indent=2)+'\n')
-            slices.unlink()
+            build_romwbw(w, kit, output, args.rom.read_bytes())
 
 
 if __name__ == '__main__':

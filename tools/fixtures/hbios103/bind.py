@@ -120,7 +120,7 @@ PINLAST:""")
     if name in ("bdos","recovery-boot","system","recovery"):
         src=src.replace("        LD A,0AAH\n        OUT (160),A\n        LD A,080H\n        OUT (160),A","        DI")
     if name == 'console':
-        src = src.replace('cpmsim commands', 'cpmsim linear' if (Path(__file__).resolve().parents[1]/'linear-profile').exists() else 'HBIOS study').replace('A0:EXIT halts cpmsim.', 'A: boot. BASIC.')
+        src = src.replace('cpmsim commands', 'cpmsim linear' if (Path(__file__).resolve().parents[1]/'linear-profile').exists() else 'HBIOS study').replace('A0:EXIT halts cpmsim.', 'Boot drive: A:')
     if name == 'gates':
         src = src.replace('ALVIEW: DS 128', 'ALVIEW: DS 256')
         src = src.replace('IN A,(MMU)', read).replace('OUT (MMU),A', '''PUSH AF
@@ -458,7 +458,7 @@ STOREID:''')
                    rows[2], ('/FORMAT d:', 'Erase only the directory. Y confirms.'),
                    ('/FORMAT d: /FULL', 'Erase and read back every sector.')]
         if not host:
-            options.insert(1, ('/CREATE d: path', 'Use a MOUNT /HOSTS path. Optional /FULL.'))
+            options.insert(1, ('/CREATE d: path', 'Default .DSK. Also .IMG or .RAW. Optional /FULL.'))
         SCREENS_BANKED['DUP'] = title, usage, options
     text = frontend(root, 'DUP', dup())
     if usb:

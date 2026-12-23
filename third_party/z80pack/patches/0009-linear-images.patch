@@ -26,7 +26,7 @@
  
 --- /dev/null
 +++ b/cpmsim/srcsim/linear.inc
-@@ -0,0 +1,80 @@
+@@ -0,0 +1,82 @@
 +/* Optional raw file block service v1. No filesystem or format interpretation.
 + * Mailbox FE80: 32-bit block, DMA word, unit, status, byte length, flags.
 + * Unit FF is the startup file. Image names are local to disks/images.
@@ -70,7 +70,9 @@
 +                    c!='_' && c!='-' && c!='.') return;
 +                name[i] = c;
 +            }
-+            if (i == sizeof name || i < 5 || memcmp(name+i-4,".DSK",4)) return;
++            if (i == sizeof name || i < 5) return;
++            if (memcmp(name+i-4,".DSK",4) && memcmp(name+i-4,".IMG",4) &&
++                memcmp(name+i-4,".RAW",4)) return;
 +            name[i] = 0;
 +            ro = dma_read(VD+12) || !allow || strcmp(name,allow);
 +            dir = open("disks/images",O_RDONLY|O_DIRECTORY|O_NOFOLLOW);

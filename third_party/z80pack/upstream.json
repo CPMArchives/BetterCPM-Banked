@@ -38,11 +38,15 @@
     },
     {
       "file": "0009-linear-images.patch",
-      "sha256": "7917e8edc2a578b42d2ac44e1627a6cc27613116cf3f57473df51499c6045d40"
+      "sha256": "6c43c426c42d8db61fdd89089fe29b494e8f9aa61c936b85b24246c27fe04c64"
     },
     {
       "file": "0010-linear-observer.patch",
       "sha256": "790b0b3477f2a6f4a4de827c31bd433cbd24f54d89b700f01793f7bc18f880a1"
+    },
+    {
+      "file": "0011-linear-file-aux.patch",
+      "sha256": "7057576508b27e634b84177094aac78338992b3481b16adb6f1f99a8806bde43"
     }
   ],
   "profiles": {
@@ -73,7 +77,8 @@
       "0006-guest-mount.patch",
       "0007-mount-help.patch",
       "0008-guest-help-topics.patch",
-      "0009-linear-images.patch"
+      "0009-linear-images.patch",
+      "0011-linear-file-aux.patch"
     ],
     "linear-test": [
       "0001-disk-geometry.patch",
@@ -84,7 +89,8 @@
       "0007-mount-help.patch",
       "0008-guest-help-topics.patch",
       "0009-linear-images.patch",
-      "0010-linear-observer.patch"
+      "0010-linear-observer.patch",
+      "0011-linear-file-aux.patch"
     ]
   }
 }

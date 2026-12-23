@@ -33,7 +33,7 @@ def main():
  cmd+=key_args('X'*32+'\x08'*28+'\r',delay=25)+['-id','1500','-it'];stages.append('overflow-name')
  # Clear an overflowed current line, then correct a typo with backspace.
  cmd+=key_args('X'*32+'\x15new.daz\x08t\r',delay=25);capture('replacement','Rename? Y/N')
- cmd+=key_args('Y',delay=25);capture('renamed','1 FILES RENAMED')
+ cmd+=key_args('Y',delay=25);capture('renamed','1 FILE RENAMED')
  cmd+=['-id','6000','-it','-ix'];stages.append('returned')
  (w/'invocation.json').write_text(json.dumps(cmd,indent=2)+'\n');run(cmd,cwd=w,timeout=900,check=True)
  caps=sorted(w.glob('trs80-text-*.bin'),key=lambda p:int(p.stem.rsplit('-',1)[1]));assert len(caps)==len(stages)

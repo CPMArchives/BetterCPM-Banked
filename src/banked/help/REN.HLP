@@ -1,0 +1,23 @@
+# REN - Rename files in place
+
+These examples rename BANKED.TXT to TEST.TXT on M:.
+Use any one of the following forms.
+
+```text
+REN TEST.TXT=M:BANKED.TXT
+REN M:TEST.TXT=BANKED.TXT
+REN M:TEST.TXT=M:BANKED.TXT
+REN M:BANKED.TXT M:TEST.TXT
+```
+
+A drive on the new name selects that drive in the current user
+area. An explicit source must agree. REN never moves files
+between drives or user areas.
+
+## Change extensions
+
+Use /DRY to preview the proposed names before changing files.
+
+```text
+REN /DRY D0:*.DOC *.TXT
+```

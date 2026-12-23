@@ -1,0 +1,5 @@
+# REBOOT - Return to RomWBW
+
+Close files first. REBOOT /W requests a firmware warm restart.
+REBOOT /C requests a cold restart. At the loader use S to see
+bootable slices. Enter the unit and slice, for example 2.6.

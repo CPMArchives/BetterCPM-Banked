@@ -34,7 +34,7 @@ def run(command, cwd, log=None, timeout=900, env=None):
     return result.stdout
 
 
-def source_identity(profile=None, source_root=ROOT):
+def source_identity(profile=None, source_root=ROOT, *, assembler=None):
     """Hash actual build inputs, not filesystem timestamps or prebuilt media."""
     files = {}
     for folder in ('src', 'tools', 'metadata', 'third_party'):
@@ -47,7 +47,7 @@ def source_identity(profile=None, source_root=ROOT):
     else:
         revision = project_revision(source_root)
     identity = {'revision': revision, 'inputs': files,
-                'assembler_sha256': digest((Path.home() / 'bin/z80asm').read_bytes())}
+                'assembler_sha256': digest((assembler or Path.home() / 'bin/z80asm').read_bytes())}
     if profile:
         identity['profile'] = profile_inputs(profile, source_root/'src/system/layout.inc')[0]
     return identity

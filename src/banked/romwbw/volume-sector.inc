@@ -138,7 +138,7 @@ CONTEXT:LD A,(IY+0)
         ADD HL,DE
         RET
 ; Build in scratch. Commit only after all checks and alias detection.
-; 0 SPC, 1 shift (bit 7 selects FAT16), 2 limit, 6 data LBA, 10 FAT LBA, 14 last group, 15 unit.
+; 0 SPC, 1 shift (bit 7 selects fixed root), 2 limit, 6 data LBA, 10 FAT LBA, 14 last group, 15 unit.
 ; The first 80 bytes at 7800h hold links and pins. Work areas
 ; below BUF1 are filled on each operation, never read at cold start.
 FTEMP   EQU 07850H
@@ -231,8 +231,11 @@ H16COUNT:
         JP NZ,FAIL
         LD BC,4085
         SBC HL,BC
-        JP C,FAIL
+        JR C,H12COUNT
         ADD HL,BC
+        LD A,(HPARTID)
+        DEC A
+        JP Z,FAIL
         LD BC,0FFEFH
         OR A
         SBC HL,BC
@@ -251,6 +254,86 @@ H16COUNT:
         JP NC,FAIL
         JP HPUBLISH
 
+; Allow type 01 or standalone only. Keep the last cluster below FF0h.
+H12COUNT:
+        ADD HL,BC
+        LD A,H
+        OR L
+        JP Z,FAIL
+        LD A,(HPARTID)
+        CP 2
+        JP NC,FAIL
+        LD BC,4079
+        OR A
+        SBC HL,BC
+        JP NC,FAIL
+        ADD HL,BC
+        INC HL
+        INC HL
+        LD (HLIMIT),HL
+        LD (HLIMIT+2),DE
+        ; FAT bytes = ceil(3*limit/2). Require floor((3*limit-1)/1024) < sectors.
+        LD B,H
+        LD C,L
+        ADD HL,HL
+        ADD HL,BC
+        DEC HL
+        LD L,H
+        SRL L
+        SRL L
+        LD H,0
+        LD BC,(HFAT)
+        OR A
+        SBC HL,BC
+        JP NC,FAIL
+        JP HPUBLISH
+; Read at n + floor(n/2). Save parity and handle byte 511 via FSECTOR.
+F12LINK:
+        LD B,H
+        LD C,L
+        SRL H
+        RR L
+        PUSH AF
+        ADD HL,BC
+        PUSH HL
+        CALL F12BYTE
+        POP HL
+        JR NZ,F12ERR
+        INC HL
+        PUSH BC
+        CALL F12BYTE
+        LD H,C
+        POP BC
+        JR NZ,F12ERR
+        LD L,C
+        POP AF
+        JR NC,F12EVEN
+        LD B,4
+F12ODD: SRL H
+        RR L
+        DJNZ F12ODD
+F12EVEN:LD A,H
+        AND 15
+        LD H,A
+        LD DE,0
+        JP FVALID
+F12ERR: POP AF
+        OR A
+        RET
+F12BYTE:
+        PUSH HL
+        SRL H
+        LD DE,0
+        CALL FSECTOR
+        POP HL
+        RET NZ
+        LD A,H
+        AND 1
+        ADD A,BUF1/256
+        LD H,A
+        LD C,(HL)
+        XOR A
+        RET
 ; Common BPB checks, in the first loader code region.
 HBPB:   LD HL,HBUF+28
         LD DE,HBASE

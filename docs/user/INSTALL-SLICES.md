@@ -1,6 +1,6 @@
 # Add BetterCP/M Banked to RomWBW
 
-Engineering preview for the RC2014. Keep the original card and a complete
+Version 1.1 for the RC2014. Keep the original card and a complete
 backup. Work with a spare card. The package contains no RomWBW firmware
 or other operating systems.
 
@@ -40,6 +40,86 @@ https://wwarthen.github.io/RomWBW/UserGuide/
 Never append to a full disk backup or flash a single slice as a whole
 disk. If you want help finding a blank slot, use the optional method below.
 
+## Install or upgrade at the CP/M prompt
+
+Use a spare copy of a standard RomWBW Combo disk. Make a full backup
+first, including the reserved sectors. The native installer works on
+existing media with a standard partition table and space for the entire
+destination slice. It cannot append to a short image or repartition it.
+
+1. At the RomWBW boot prompt use D and S to identify your disk unit
+   and the occupied boot slices. An unlisted slice can still contain data.
+2. Boot stock RomWBW CP/M 2.2 or BetterCP/M Banked from a different
+   slice. Use a separate writable CP/M drive with about 1.3 MiB free
+   to stage the files. The stock RAM disk is too small.
+3. Copy both INSTALL.COM and BANKED.PAK from the same hd1k or hd512
+   folder in binary mode. Use the layout of the destination disk.
+   Select the staging drive and user area as current. Close any files
+   on the target. Leave the media in place throughout.
+4. Specify the physical unit and slice exactly as at the boot prompt.
+   For example, for unit 2 slice 7 choose **one** of these commands.
+
+       INSTALL 2.7
+       INSTALL 2.7 /UPGRADE
+
+   The first requires a uniformly blank slice (00, E5 or FF). The second
+   requires a matching Banked Combo installation. Neither form accepts
+   a drive letter. Both protect the boot slice and reserve slices 0 to 5.
+   Units 0 to 9 and slices 6 to 63 are supported. HD512 requires the
+   standard classic Combo MBR with the type 06 partition in slot two.
+   HD1K requires the standard type 2E partition in slot one.
+5. Wait for the complete media and package checks. Check the target
+   again before answering Y. Each dot during package processing is
+   128 KiB. Allow several minutes. After verification reset the machine
+   before accessing the destination. At the boot prompt select 2.7 in
+   this example. The installed system becomes A:. Press Enter for auto
+   selection or 6 for the portable 62 KiB layout.
+
+An upgrade stages fresh copies of the distributed user 0 files in free
+blocks (allow approximately 1.1 MiB extra). It keeps existing STARTUP.SUB,
+SYSTEM.NDR, WORK.NDR, DISK.FDB, SUPPDISK.FDB and SUPPDISK.FDF, saved
+CONFIG data, unrelated files and other user areas. Other user 0 files
+whose names match the kit are replaced, including locally modified tools.
+Review custom databases for new format definitions after upgrading.
+
+INSTALL checks the package against the checksums in its matching COM,
+checks the directory for invalid or shared blocks, and reads back each
+write. The fixed HD1K BANKED.SYS entries must remain intact. The system
+and directory writes are not atomic. After a write failure or power loss,
+restore the backup before trying again. Never use SYSCOPY alone or copy
+BANKED.SYS by hand to update these slices.
+
+## From a source checkout to native installation
+
+Install Make, Git, Python 3.9 or later, Udo Munk's Z80/8080 Macro
+Assembler 2.1 (`z80asm`) and cpmtools (`cpmcp` and `cpmrm`). Put the
+commands on PATH. Other assemblers named z80asm may use different
+options and source syntax.
+
+```sh
+git clone https://github.com/CPMArchives/BetterCPM-Banked.git
+cd BetterCPM-Banked
+make romwbw
+```
+
+After cloning, the build runs offline. It rebuilds the checked modules,
+loader, both system layouts, TPA probes and native installers. Existing
+utilities come from the checksum-verified 800 KiB disk tracked in
+`website/live/drivea-1.0.3.dsk`. No separate kit is required. The
+selector uses the stock RCZ80_std 3.6.0 firmware checksum at boot.
+Building requires neither the firmware file nor an emulator.
+
+Look in `build/romwbw/` for the results. Repeating the command replaces
+generated files, so keep working disks elsewhere.
+
+- `hd1k_banked.img` and `hd512_banked.img` are the raw slices.
+- `hd1k/` and `hd512/` each contain INSTALL.COM and BANKED.PAK.
+  Transfer one matching pair to a staging drive and follow the native
+  installation procedure above.
+- `BetterCPM-Banked-Slice-Preview.zip` includes the slices, both pairs,
+  the offline browser installer, instructions and checksums.
+- `memory-budget.json` records both TPA limits and loader usage.
+
 ## Optional offline installer
 
 1. Extract the ZIP. Open Install-Banked.html in a current browser. The
@@ -65,6 +145,28 @@ disk. If you want help finding a blank slot, use the optional method below.
 
 Run STAT MEM and DIR A:. Use BIG on the 63 KiB profile or MAX62 on the
 62 KiB profile. The selector offers 6 for the portable fallback on RC2014.
+
+## Startup and recovery
+
+On a fresh Combo installation, A0:STARTUP.SUB loads the named directories,
+sets the path and runs A0:ASSIGN B:=MD0: before INFO. This last assignment
+is a convenience for the standard RomWBW RAM disk. It runs after the saved
+configuration loads. Remove that command if B: has another purpose, MD0:
+is absent or you want to put the RAM disk elsewhere. Edit a backup first.
+Upgrades retain the existing startup file. The standalone 16-slice image
+keeps B: on disk and does not run the RAM assignment.
+
+Check the current map with CONFIG /SHOW. Changes take effect in memory.
+Use CONFIG /SAVE to retain them. Reboot before saving to abandon edits,
+bearing in mind that startup commands will run again. Save a written copy
+of the map and keep a whole-disk backup. MOUNT paths are session state.
+
+
+Banked keeps two generations. If the newest record or its format data
+fails validation, check the previous assignments with CONFIG /SHOW.
+If neither copy validates, the defaults load. Reconstruct missing drives
+before saving again. Reboot and check the result. If disk errors continue,
+stop writing and restore a backup to spare media.
 
 ## Working with the other systems
 
@@ -132,14 +234,37 @@ with `ASSIGN C:=`. Only one letter can own MD1 at a time.
 
 FAT.COM handles individual files on FAT media. It uses numeric HBIOS
 units, including for access to a FAT volume on a disk with CP/M slices.
-Banked's MOUNT and DUP commands operate on CP/M disk images on FAT16 or FAT32
+Banked's MOUNT and DUP commands operate on CP/M disk images on FAT12, FAT16 or FAT32
 media. For example, `MOUNT /DIR SD0:/SIGM/` lists images. A file
 copied by FAT.COM remains a file until mounted.
 
 Existing floppy and hard disk images can be fragmented. Mount them as
 usual. MOUNT checks the entire FAT chain, so large or heavily fragmented
 images can take longer to mount. DUP /CREATE still requires one
-contiguous run of free space for a new image.
+contiguous run of free space for a new image. A FAT12 host can hold
+floppy images and smaller hard disk images. The 512 MiB Z80HDB format
+requires a larger host. Use an existing volume with 512-byte sectors,
+two FAT copies and a cluster size of at most 32 KiB. DUP formats the
+CP/M image only. It cannot format the host card.
+
+MOUNT requires an explicit .DSK, .IMG or .RAW extension. MOUNT /DIR
+lists all three. DUP /CREATE adds .DSK when the extension is omitted.
+Use raw sector images matching the configured drive geometry.
+
+For example, if E: is an available IBM 3740 virtual floppy and the SD
+card appears as SD0, create and mount a blank image with these commands.
+
+```text
+MOUNT /HOSTS
+DUP /CREATE E: SD0:/WORK
+MOUNT /DIR SD0:/
+MOUNT E: SD0:/WORK.DSK
+DIR E:
+```
+
+DUP refuses to replace an existing WORK.DSK. Close files and use
+`MOUNT E: /U` to eject the image. CONFIG /SAVE stores drive settings.
+To reopen an image after a cold boot, run its MOUNT command again.
 
 **Before changing a FAT volume with FAT.COM, unmount every image
 backed by that volume.** Use `MOUNT D: /U` for each affected drive.
@@ -148,12 +273,12 @@ image state. Never use FAT FORMAT on a system disk or a disk with data
 you intend to keep. Some ROM utilities depend on the stock CP/M BIOS.
 Continue to use the Banked copies of ASSIGN and CONFIG on A:.
 
-## Preview limits
+## 1.1 limits
 
 Standard HD1K expects a type 2E partition at sector 2048 with 1048576
 sectors. Classic HD512 starts at sector zero. The installer checks for
 a standard MBR and boot signatures in slices 0 and 1. Custom layouts,
-emulator IDE headers and partition-only dumps are outside this preview.
+emulator IDE headers and partition-only dumps are outside this version.
 
 The first 16 HBIOS units are scanned at startup. Extra native disks
 must match the boot layout. The HD512 secondary disk check requires
@@ -162,9 +287,9 @@ disk can be selected. ASSIGN implements drive queries, listing, native
 assignments, RAM, ROM, swaps and removal. Boot options (/B) and physical
 floppies are outside this subset.
 
-## FAT16 and FAT32 on the boot disk
+## FAT image libraries on the boot disk
 
-Run `MOUNT /HOSTS` to see which disks have a usable FAT16 or FAT32 volume.
+Run `MOUNT /HOSTS` to see which disks have a usable FAT12, FAT16 or FAT32 volume.
 A standard HD1K or HD512 boot disk can hold both the operating systems
 and a FAT image collection. The FAT primary partition must follow
 all 64 native slices, even if you use only a few. Its earliest start
@@ -185,8 +310,9 @@ MOUNT K: /U
 The standard RomWBW 3.6.0 Combo partition table specifies FAT16.
 IDE0 appears only when the partition contains a supported filesystem.
 Installing Banked does not create or convert partitions. Banked selects
-one volume per device, preferring the first FAT32 entry, otherwise the
-first FAT16 entry. A separate FAT16 or FAT32 card also works.
+one volume per device. It prefers the first FAT32 partition, then
+FAT16, then FAT12. An invalid selected partition ends the probe.
+A separate FAT12, FAT16 or FAT32 card also works.
 
 On HD1K the reserved tracks cannot hold the full Banked system. Leave
 the read-only system file BANKED.SYS in place. Moving, deleting or

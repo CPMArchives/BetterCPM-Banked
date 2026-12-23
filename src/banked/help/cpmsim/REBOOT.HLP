@@ -1,0 +1,4 @@
+# REBOOT - Restart BetterCP/M
+
+REBOOT /W performs a warm boot. REBOOT /C requests a cold start.
+Use EXIT to stop the simulator.

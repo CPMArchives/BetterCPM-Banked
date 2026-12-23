@@ -1,0 +1,16 @@
+# MOUNT - Disk images on FAT12, FAT16 and FAT32
+
+Always include .DSK, .IMG or .RAW. The image must match the drive format.
+
+```text
+MOUNT /HOSTS
+MOUNT /DIR USB0:/SIGM/
+CONFIG /SET K HOST IBM3740
+MOUNT K: USB0:/SIGM/SIGMV104.DSK
+DIR K:
+MOUNT K: /U
+```
+
+Use the host reported by /HOSTS and a matching format from DISK.FDB.
+Use short file names. Fragmented images are supported. Close files
+and unmount the images before changing the host with FAT.COM.

@@ -1,0 +1,9 @@
+# INSTALL - Install or upgrade a RomWBW Combo slice
+
+Back up the whole disk. Boot another slice. On a staging drive,
+place INSTALL.COM and BANKED.PAK from the same HD1K or HD512 folder.
+Select that drive. Identify the unit and slice at the boot menu.
+INSTALL 2.7 requires a blank slice 7 on unit 2.
+INSTALL 2.7 /UPGRADE requires an existing matching Banked slice.
+Allow free space for another copy of the system utilities.
+Reset after verification. Boot 2.7 in this example.

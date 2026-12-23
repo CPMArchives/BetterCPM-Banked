@@ -1,4 +1,4 @@
-# BetterCP/M Banked for RomWBW — engineering preview
+# BetterCP/M Banked for RomWBW — version 1.1
 
 Use a dedicated spare USB stick, SD card or CompactFlash card. The target
 computer must already run RomWBW with a working driver for that device
@@ -18,7 +18,7 @@ The test system is an emulated RC2014 running RCZ80_std 3.6.0.
    Check the destination again, flash and let verification finish.
    The image contains 136,314,880 bytes (130 MiB). A larger device is fine.
    No partitioning or formatting is required. Copying the file into a
-   FAT32 directory will not boot the system.
+   FAT directory will not boot the system.
 4. Decline any offer to initialize or format the written device. Eject it
    safely and attach it to the powered-off target.
 
@@ -37,10 +37,14 @@ The test system is an emulated RC2014 running RCZ80_std 3.6.0.
    Use ASSIGN /L to list native units and ASSIGN to see the active map.
    REBOOT /C returns to the RomWBW boot prompt.
 4. Keep the boot device connected. This 16-slice raw image has no
-   FAT16 or FAT32 partition. Use MOUNT /HOSTS to find a separate FAT16 or FAT32 device
+   FAT partition. Use MOUNT /HOSTS to find a separate FAT device
    and MOUNT /DIR SD0:/SIGM/ if that directory exists on a second card.
    Standard 64-slice RomWBW installations can also use a separate
-   FAT16 or FAT32 partition on the boot disk.
+   FAT12, FAT16 or FAT32 partition on the boot disk.
+
+MOUNT requires an explicit .DSK, .IMG or .RAW extension. MOUNT /DIR
+lists all three. DUP /CREATE adds .DSK when the extension is omitted.
+Use raw sector images matching the configured drive geometry.
 
 The image contains sixteen native HD512 slices, each with 8 MiB of data
 and 128 KiB reserved. Any extra capacity is outside this layout.

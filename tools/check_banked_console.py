@@ -212,6 +212,17 @@ def build(work, args, layout, item, linked, split, *, faults=False, profile=Inte
     return disk, sizes, tag
 
 
+def maximum_com(work, assembler):
+    code, _ = assemble(work, assembler, 'big', (DATA/'big.mac').read_text(), 256)
+    check(len(code) <= RECORD, 'fixture COM too long')
+    big = bytearray(62*1024)
+    big[:len(code)] = code
+    big[0x7eff:0x7f01] = b'\x7f\x80'
+    big[0xbeff:0xbf01] = b'\xbf\xc0'
+    big[-4:] = bytes.fromhex('3e a7 c9 5a')
+    return big
+
+
 def media(work, args, split, case, *, additions=()):
     # Keep the state-dependent diagnostic pair off the hands-on disk.
     com, warm, fault = b'', None, 'missing'
@@ -224,13 +235,8 @@ def media(work, args, split, case, *, additions=()):
     hello, _ = assemble(work, args.assembler, 'hello', (DATA/'hello.mac').read_text(), 256)
     # EXIT.COM unlocks cpmsim's control port and requests a clean halt.
     stop = bytes.fromhex('3e aa d3 a0 3e 80 d3 a0 76')
-    code, _ = assemble(work, args.assembler, 'big', (DATA/'big.mac').read_text(), 256)
-    check(max(len(code), len(hello)) <= RECORD, 'fixture COM too long')
-    big = bytearray(62*1024)
-    big[:len(code)] = code
-    big[0x7eff:0x7f01] = b'\x7f\x80'
-    big[0xbeff:0xbf01] = b'\xbf\xc0'
-    big[-4:] = bytes.fromhex('3e a7 c9 5a')
+    check(len(hello) <= RECORD, 'fixture COM too long')
+    big = maximum_com(work, args.assembler)
     extra = [(1, b'HELLO   COM', 5, hello.ljust(RECORD, b'\0')),
              (3, b'EXIT    COM', 7, stop.ljust(RECORD, b'\0')),
              (5, b'BIG     COM', 66, big),

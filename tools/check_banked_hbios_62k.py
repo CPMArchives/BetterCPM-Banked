@@ -223,7 +223,7 @@ PINLAST:""")
 
     change(tree/'src/banked/info-variables.mac',
            'Try HELP, STAT MEM /PAUSE or CONFIG. EXIT halts cpmsim.',
-           'Try BIG, STAT MEM /PAUSE or RSX LIST. A: boot.')
+           'Try BIG, STAT MEM /PAUSE or RSX LIST.')
     tools = tree/'tools'
     shutil.copyfile(SRC/'bind.py', tools/'bind.py')
     if usb:
@@ -289,6 +289,11 @@ PINLAST:""")
     (ROOT/'info.com').write_bytes(builder.assemble('info',0x100,includes={})[0])
     (ROOT/'stat.com').write_bytes(builder.recovery_stat(report))
     return''')
+    if usb:
+        for path in (base, tree/'src/banked/info-variables.mac', tree/'src/banked/console.mac',
+                     tree/'src/banked/config-show.mac', tree/'src/banked/config-menu.inc',
+                     tools/'banked_cli.py'):
+            path.write_text(path.read_text().replace('1.0.3','1.1'))
     shutil.copyfile(kit/'disks/layout.json', work/'layout.json')
     subprocess.run([sys.executable, '-B', script, '800', kit, work/'800'], check=True, cwd=tree)
     report = json.loads((tree/'report.json').read_text())
@@ -504,6 +509,9 @@ REQ:    DS 80,0
     if linear:
         cp = ROOT/'src/banked/cpmsim'
         mount = (cp/'linear-mount.mac').read_text()
+    if usb:
+        marker = '        LD A,(80H)'
+        mount = mount.replace(marker, (ROOT/'src/banked/cli-spaces.inc').read_text()+'\n'+marker, 1)
     (work/'mount.com').write_bytes(assemble(work, shutil.which('z80asm'), 'mount', mount, 256)[0])
     files = work/'files'
     files.mkdir()
@@ -525,8 +533,9 @@ REQ:    DS 80,0
         shutil.copyfile(work/'tree/dir.com',files/'dir.com')
         for name in ('FDB.COM','FDBVIEW.OVL'):
             shutil.copyfile(work/'tree/volume-tools'/name,files/name.lower())
-    if linear:
-        (files/'banked.txt').write_bytes(b'Banked cpmsim linear image profile. See CONFIG /SHOW.\r\n')
+    if usb:
+        from banked_release_media import prepare
+        prepare(work, files, linear)
     payload = [(f.name, f.read_bytes()) for f in sorted(files.iterdir())]
     raw = bytearray(image(bytes(20480), boot, payload + (extra or [])))
     check(len(core) <= DIRECTORY-32768, 'reserved track overflow')
@@ -538,7 +547,7 @@ REQ:    DS 80,0
         raw[4096+0x320:4096+0x320+len(helper)] = helper
         service = asm('volumes',0x2000) if linear else native_service(work, False, engineering=True)
         check(len(service)<=8192,'volume cache code overlaps bitmap')
-        check(not any(service[4096:6400]), 'volume service overlaps runtime cache')
+        check(not any(service[4096:4352]), 'volume service overlaps bootstrap rows')
         check(not any(service[0xf80:0x1000]), 'volume code overlaps RAM geometry')
         raw[5632:5632+len(service)] = service
         raw[9600:9728] = catalogue(reference='RAM256')
