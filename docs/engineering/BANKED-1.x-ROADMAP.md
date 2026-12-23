@@ -28,7 +28,7 @@ planning. No release date has been set.
 - Support both standard HD1K and HD512 installation workflows and verify
   the optional offline installer in a browser. Test upgrades on existing
   Combo media with personal data and saved settings.
-- Close the native slice access issue under Platform priorities below.
+- Retest native slice access and ASSIGN on the release media.
   Include storage reporting in STAT and recovery from invalid drive
   settings. Keep the wider diagnostics and recovery redesign separate.
 
@@ -79,21 +79,13 @@ offline way to select a free slice and create a new image. Build both
 paths from the same slice bytes and verify identical output on each
 official Combo layout. See the [installation guide](../user/INSTALL-SLICES.md).
 
-**Open RomWBW compatibility issue — access to other native slices.**
-In the single-slice preview, Banked exposes only its boot slice as native
-storage. On both official RomWBW 3.6.0 Combo layouts (HD512 and HD1K),
-all six original systems could read Banked on slice 6 as I: in the
-one-disk emulator. Banked could not map their slices in return.
-
-- Keep the boot slice on A: and follow RomWBW's default assignments for
-  other available slices where practical.
-- Let CONFIG select the HBIOS unit and actual slice number, detect HD512
-  or HD1K, and save and restore assignments alongside virtual drives.
-  Display the real boot location instead of reporting local slot 0 as
-  the physical slice.
-- Verify on both Combo layouts that Banked can read files from other
-  slices after a cold boot. Reject duplicate writable mappings and
-  out-of-range slices. Confirm unrelated slices remain unchanged.
+**Native slice access.** CONFIG and ASSIGN.COM share the same live
+drive map and CONFIG /SAVE records. Retain A: on the real boot slice
+and discover bootable neighbours on the Combo image. Keep REBOOT.COM
+available to return to firmware. Verify actual HBIOS unit and slice,
+both HD1K and HD512, cold restore, duplicate and bounds checks and
+unrelated slice preservation. See the [command examples and supported
+subset](../user/INSTALL-SLICES.md#working-with-the-other-systems).
 
 **Virtual media for the RomWBW release.** Include read-only browsing of
 existing FAT32 folders with `MOUNT /DIR USB0:/SIGM/`. Show the names and

@@ -50,7 +50,7 @@ FATWRITE: JP FAIL''')
         LD C,5
         RET''')
         # One guarded bootstrap device. Other devices can change type.
-        src = splice(src,'        CP 3\n        JR Z,VIRT','DEFAULT:', '''        OR A
+        src = splice(src,'        IF COMBO EQ 1\n        CALL NDEFAULT','DEFAULT:', '''        OR A
         JR Z,DEFAULT
         LD (IX+0),6
         LD (IX+2),0
@@ -61,7 +61,7 @@ FATWRITE: JP FAIL''')
         LD (IX+4),80
         LD HL,CAT+128''')
         # Saved mappings must replay the bootstrap row, and only that row.
-        src = splice(src,'UNIQUE: LD A,(INFO+1)','BADSL:', '''UNIQUE: LD A,(INFO+1)
+        src = splice(src,'        IF COMBO EQ 1\nUNIQUE:','BADSL:', '''UNIQUE: LD A,(INFO+1)
         OR C
         RET Z''')
         src = src.replace('VDOTHER:CP 2','VDOTHER:CP 2\n        JP Z,FAIL')

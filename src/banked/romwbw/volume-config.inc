@@ -20,7 +20,7 @@ VROW:   LD E,4
         JR NZ,VONLINE
         LD HL,VNONE
         CALL PUTS
-        JR VLINE
+        JP VLINE
 VONLINE:LD HL,VF
         LD B,8
         CALL VFIELD
@@ -36,6 +36,7 @@ VONLINE:LD HL,VF
         CALL PUTS
         JR VDEVNO
 VSLINFO:
+        ; @show-host@
         LD HL,VFIX
         CALL PUTS
         LD A,(VI+1)
@@ -114,6 +115,7 @@ VDHOST:
         JR Z,VDPRINT
         CP 2
         JR NZ,VDVIRT
+        ; @show-unit@
         LD HL,VDIDE
         ADD HL,DE
         CALL PUTS
@@ -266,23 +268,25 @@ VCOPY:  LD A,B
         INC DE
         DEC C
         JR NZ,VCOPY
-        JR VEND
+        JP VEND
 VPAD:   LD A,' '
         LD (DE),A
         INC DE
         DEC C
         JR NZ,VPAD
-        JR VEND
+        JP VEND
 VIDE:   LD DE,VOFF
         CALL WORD
         JR NZ,VDISK
         XOR A
         LD (VI),A
-        JR VEND
-VDISK:  LD DE,VIDEOPT
+        JP VEND
+VDISK:  ; @parse-host@
+        LD DE,VIDEOPT
         CALL WORD
         JP NZ,USAGE
         CALL VSPACE
+        ; @parse-slice@
         CALL VNUMBER
         JP VSLICE
 VNUMBER:CALL VDIGIT

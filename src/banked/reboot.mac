@@ -1,0 +1,50 @@
+; REBOOT /W or /C. Keep the HBIOS call confined to the RomWBW build.
+        ASEG
+        ORG 0100H
+        LD HL,0081H
+        LD A,(0080H)
+        LD B,A
+        CALL TOKEN
+        CP '/'
+        JR NZ,HELP
+        CALL TOKEN
+        AND 05FH
+        LD D,A
+        CALL TOKEN
+        OR A
+        JR NZ,HELP
+        LD A,D
+        LD C,1
+        CP 'W'
+        JR Z,RESET
+        INC C
+        CP 'C'
+        JR NZ,HELP
+RESET:  IF ROMWBW EQ 1
+        LD B,0F0H
+        CALL 0FFF0H
+        JP 0
+        ELSE
+        DEC C
+        JP Z,0
+        LD HL,(1)
+        DEC HL
+        DEC HL
+        DEC HL
+        JP (HL)
+        ENDIF
+TOKEN:  LD A,B
+        OR A
+        RET Z
+        DEC B
+        LD A,(HL)
+        INC HL
+        CP ' '
+        JR Z,TOKEN
+        RET
+HELP:   LD DE,MSG
+        LD C,9
+        CALL 5
+        JP 0
+MSG:    DB 'REBOOT /W  Warm boot',13,10,'REBOOT /C  Cold boot',13,10,'$'
+        END

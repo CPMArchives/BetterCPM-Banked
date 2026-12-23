@@ -439,7 +439,11 @@ def build_disk(work, kit, *, usb=False, linear=False, extra=None):
         return data
 
     boot = asm('boot', 4096)
-    io = asm('io', 0x7800)
+    if usb and not linear:
+        from build_banked_slices import reader, service as native_service
+        io = reader(work, False)
+    else:
+        io = asm('io', 0x7800)
     check(len(io) <= (768 if usb else 896), f'I/O overlaps image inventory ({len(io)})')
 
     core = (work/'tree/core').read_bytes()
@@ -497,6 +501,12 @@ REQ:    DS 80,0
     (work/'mount.com').write_bytes(assemble(work, shutil.which('z80asm'), 'mount', mount, 256)[0])
     files = work/'files'
     files.mkdir()
+    if usb:
+        reboot = (ROOT/'src/banked/reboot.mac').read_text()
+        (files/'reboot.com').write_bytes(assemble(work, shutil.which('z80asm'), 'reboot',
+            f'ROMWBW EQU {int(not linear)}\n'+reboot, 256)[0])
+        if not linear:
+            shutil.copy(work/'tree/assign.com',files/'assign.com')
     cpm('cpmcp', 'a', 'a.dsk', '0:*', files)
     # EXIT halts cpmsim. Keep the other distribution files.
     if not linear:
@@ -520,7 +530,7 @@ REQ:    DS 80,0
         helper = (work/'tree/pin.bin').read_bytes()
         check(0<len(helper)<=224, 'pin helper exceeds private I/O buffer')
         raw[4096+0x320:4096+0x320+len(helper)] = helper
-        service = asm('volumes',0x2000)
+        service = asm('volumes',0x2000) if linear else native_service(work, False, engineering=True)
         check(len(service)<=8192,'volume cache code overlaps bitmap')
         check(not any(service[4096:6400]), 'volume service overlaps runtime cache')
         check(not any(service[0xf80:0x1000]), 'volume code overlaps RAM geometry')

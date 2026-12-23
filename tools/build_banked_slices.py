@@ -1,4 +1,4 @@
-"""Pack independent, one-native-drive RomWBW system slices from a dual build."""
+"""Pack independent, multi-slice RomWBW system slices from a dual build."""
 import base64
 import gzip
 import hashlib
@@ -15,35 +15,21 @@ from romwbw_media import SIZE, DIRECTORY
 SRC = ROOT/'src/banked/romwbw'
 
 
-def service(w, modern):
+def service(w, modern, *, engineering=False):
     src = (SRC/'volumes.mac').read_text()
     for name in ('drive-store','ram-disk','volume-sector','volume-cache','fat-host'):
         src = src.replace('; @'+name+'@', (SRC/(name+'.inc')).read_text())
-    # As on linear cpmsim, only one native device exists. Keep D/E as
-    # floppies and assign the other devices empty virtual hard disks.
-    src = src.replace('        CP 3\n        JR Z,VIRT', '''        OR A
-        JR Z,DEFAULT
-        LD (IX+0),6
-        LD (IX+2),0
-        CP 3
-        JR Z,VIRT''')
-    src = splice(src, 'UNIQUE: LD A,(INFO+1)', 'BADSL:', '''UNIQUE: LD A,(INFO+1)
-        OR C
-        RET Z''')
-    if modern:
-        src = splice(src,'SLICE:  LD C,2','BUSY:',(SRC/'slice-native.inc').read_text())
-    else:
-        src = src.replace('SLICE:  LD C,2','''SLICE:  LD A,(IX+1)
-        OR A
-        JP NZ,FAIL
-        LD C,2''')
+    src = (f'ENGINE EQU {int(engineering)}\nMODERN EQU {int(modern)}\nPREFIX EQU {2048 if modern else 0}\n'
+           f'STRIDE EQU {16384 if modern else 16640}\nLASTHI EQU {8 if modern else 64}\n' + src)
+    src = src.replace('COMBO EQU 0','COMBO EQU 1')
+    src = src.replace('; @slice-native@', (SRC/'slice-native.inc').read_text())
     code, _ = assemble(w,shutil.which('z80asm'),'volumes',src,0x2000)
     check(len(code)<=8192 and not any(code[3968:6400]),'volume service overflow')
     return code
 
 
 def reader(w, modern):
-    src = usb_io((SRC/'io.mac').read_text())
+    src = usb_io((SRC/'io.mac').read_text()).replace('CP 30\n        JP NC,REJECT','CP 32\n        JP NC,REJECT')
     src = splice(src,'        LD HL,(LIMIT)\n        LD BC,(BASE)','READY:  LD (ONLINE)', '''        XOR A
 IDENT:  LD (IX+0),A
         INC IX

@@ -23,7 +23,7 @@ OVREAD: LD (VDRV),A
         LD A,(VI)
         CP 2
         JR NZ,OVSAVE
-        LD A,(VI+1)
+        LD A,(VI+3)
         OR A
         JR NZ,OVSAVE
         LD (BOOTROW),HL
@@ -499,10 +499,11 @@ EDKSET: LD (PROFILE),A
 EDNATIVE:
         CP 'N'
         JP NZ,LDEDIT
-EDSL:   LD HL,VNUM
+EDSL:   ; @choose-host@
+        LD HL,VNUM
         CALL VDINPUT
         CALL TWODIG
-        CP 16
+        CP 64
         JP NC,LDEDIT
         LD (PROFILE+1),A
         LD A,2

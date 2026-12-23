@@ -66,6 +66,52 @@ disk. If you want help finding a blank slot, use the optional method below.
 Run STAT MEM and DIR A:. Use BIG on the 63 KiB profile or MAX62 on the
 62 KiB profile. The selector offers 6 for the portable fallback on RC2014.
 
+## Working with the other systems
+
+At the RomWBW boot prompt enter `S` to list the bootable slices. For
+example, `2.6` selects Banked when installed after the six stock systems
+on IDE0. With no saved assignments the boot slice becomes A: and the
+other bootable slices among the first eight appear from D: onward.
+On this Combo, D: through I: correspond to CP/M 2.2, ZSDOS, NZ-COM,
+CP/M 3, ZPM3 and Word Processing. These are live, writable filesystems.
+Use `DIR D:ASSIGN.COM` for a first read test. Run Banked's own utilities
+from A: and avoid running another system's configuration programs.
+
+```text
+ASSIGN
+ASSIGN /L
+ASSIGN D:
+CONFIG /SHOW
+```
+
+`ASSIGN /L` lists eligible units and their slice ranges. For example,
+`IDE0:0-63` means 64 addressable slices. A slice can still be blank or
+unformatted. Mapping one does not create a filesystem. In CONFIG choose
+C, pick a physical device, then A and N. Enter the HBIOS unit number
+from `ASSIGN /L`, followed by the slice number. Use + to select a letter
+and compatible format if required. Apply with S.
+
+For example, on a disposable copy, move CP/M 2.2 from D: to L: and back.
+
+```text
+ASSIGN D:=,L:=IDE0:0
+DIR L:ASSIGN.COM
+ASSIGN L:=
+CONFIG /SET D IDE0 0
+```
+
+`ASSIGN D:=E:` swaps the two drive letters. `ASSIGN M:=MD0:` selects
+the supported RAM disk. Close files and change to A: first. The system
+protects the boot device, rejects duplicate writable mappings and checks
+device capacity. Comma lists run left to right. Earlier successful
+changes remain active if a later operation fails. Review the result
+with `CONFIG /SHOW`. Run `CONFIG /SAVE` only to retain the assignments
+after reboot. Use MOUNT for image files.
+
+Use `REBOOT /C` to return to the RomWBW boot loader. `REBOOT /W` requests
+the firmware's warm reboot. Both restart the machine in the RCZ80_std
+emulator. Close files first and save anything important on the RAM disk.
+
 ## Preview limits
 
 Standard HD1K expects a type 2E partition at sector 2048 with 1048576
@@ -73,10 +119,13 @@ sectors. Classic HD512 starts at sector zero. The installer checks for
 a standard MBR and boot signatures in slices 0 and 1. Custom layouts,
 emulator IDE headers and partition-only dumps are outside this preview.
 
-Banked treats its own boot slice as local slot 0. CONFIG may label this
-IDE0 even when booting another device. Other physical slices are not
-automatically assigned. D and E start as empty virtual floppies. For
-FAT32 libraries use a separate device. The boot device remains excluded.
+The first 16 HBIOS units are scanned at startup. Extra native disks
+must match the boot layout. The HD512 secondary disk check requires
+a conventional Combo partition table. Up to 64 complete slices per
+disk can be selected. ASSIGN implements drive queries, listing, native
+assignments, RAM, swaps and removal. Boot options (/B), physical floppies
+and the ROM disk are outside this subset. Use a separate device for
+FAT32 collections. MOUNT /HOSTS excludes the boot device.
 
 On HD1K the reserved tracks cannot hold the full Banked system. Leave
 the read-only system file BANKED.SYS in place. Moving, deleting or
