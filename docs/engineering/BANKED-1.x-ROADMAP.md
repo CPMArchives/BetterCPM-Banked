@@ -338,6 +338,14 @@ Provide nested IF–THEN–ELSE, compound conditions, string and numeric compari
 command results, parameterized system queries, error handling and explicit
 environment preservation and restoration.
 
+**Optional support for program return codes.** Consider CP/M Plus BDOS
+Function 108 for 1.3 if enough bundled utilities can report meaningful
+results to scripts. This is not a release requirement. Distinguish failures
+the CCP detects, such as a missing command or a load error, from results
+reported by a program. If a legacy program supplies no status, treat its
+outcome as unknown. Never infer success or reuse the previous command’s
+result.
+
 **Demonstration.** A script checks B: for 100 KiB free, distinguishes insufficient
 space from an unavailable drive, handles the copy result and restores temporary
 definitions.
