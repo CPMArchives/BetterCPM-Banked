@@ -198,18 +198,17 @@ boot. Keep diagnostics available without the CCP, a filesystem or TCAP.
 Measure the boot space cost on both splits. Persistent repairs and a general
 command interpreter would require separate design decisions.
 
-- Design the memory manager around two peer services from the outset.
-  Extended memory gives applications and bundled tools a documented way
-  to reserve space and transfer data. Task switching saves and restores
-  execution state and decides when a task can safely suspend or resume.
-  Implement the shared memory manager first. Both services must work
-  independently once that foundation is available. Keep a per-build
+- Implement extended memory management first, giving applications and
+  bundled tools a documented way to reserve space and transfer data.
+  Preserve a reasonable path to future task snapshots where this adds
+  no unnecessary complexity, but do not implement task switching as
+  part of the memory manager. Keep a per-build
   [memory budget](BANKED-TPA63.md#memory-budget) for both TPA layouts.
-- Evaluate each proposed memory architecture against both workloads
-  before fixing its interfaces. Share capacity discovery, allocation,
-  ownership, transfer, accounting and reclamation. Keep hardware mapping
-  in the platform layer. Verify through STAT MEM that disabling task
-  switching leaves the full spare pool available to other clients.
+- Share capacity discovery, allocation, ownership, transfer, accounting
+  and reclamation. Keep hardware mapping in the platform layer.
+  Verify through STAT MEM that the full spare pool is available to
+  memory clients without task switching. Evaluate future snapshot
+  workloads when fixing interfaces, without making them a release gate.
 - Let applications, utilities and command processors query the same read-only
   system information. Return numeric values directly. Define units, resource
   selection and how to distinguish unavailable information from zero.
@@ -244,10 +243,13 @@ file using the standard HBIOS interface.
 
 ### Virtual consoles as a system service
 
-Define a CCP-independent service that can maintain several
-logical screens on one terminal. A debugger, screen capture tool or
-scrollback viewer should be able to use it before task switching exists.
-Leave the delivery milestone open pending the memory and terminal tests.
+**Deferred investigation only (24 December 2026).** Evaluate virtual
+consoles together with single-user task switching, after extended
+memory management and other foundational work are in place. Do not
+commit to a standalone virtual console subsystem or a release milestone.
+
+The study should consider a CCP-independent service that can maintain
+several logical screens on one terminal.
 
 The service owns each screen, cursor, attributes and terminal interpreter
 state. Use TCAP to render that state on the attached terminal. Reserve
@@ -263,9 +265,15 @@ failed request leaves the active console usable and leaks no memory.
 
 ### Single-user task switching — feasibility study
 
-Continue the [task switching study](BetterCPM-Banked-Task-Switching-Handoff.txt)
-alongside extended memory and virtual consoles. Keep delivery unassigned.
-Only one task runs at a time. Preserve each profile's full TPA.
+**Deferred investigation only (24 December 2026).** Resume the
+[task switching study](BetterCPM-Banked-Task-Switching-Handoff.txt)
+with virtual consoles after extended memory management and other
+foundational work are in place. Commit only to feasibility studies,
+not production implementation or a release milestone. Reassess the
+user benefit against the measured engineering, memory, performance
+and compatibility costs before any implementation commitment.
+Only one task runs at a time; general multitasking is out of scope.
+Preserve each profile's full TPA in the study.
 
 **Prerequisite for parking a task.** The platform must identify spare
 banks or pages explicitly. Exclude firmware, RAM disk, loader, resident
@@ -375,9 +383,10 @@ the number of image files in a collection.
 
 **Demonstration.** With I: through L: floating, enter `INFOCOM:` to
 select the marked user area. Reuse an existing mapping when possible.
-Fill the pool, park an editor and request a fifth volume. Reclaim only
-an eligible drive or refuse without changing the session. Resume the
-editor and verify its writes reached only the original volume.
+Fill the pool and request a fifth volume. Reclaim only an eligible
+drive or refuse without changing the session. Testing a parked editor
+and its volume ownership belongs to the deferred task switching study,
+not this release's acceptance criteria.
 
 See the [MOUNT feasibility handoff](BetterCPM-Banked-Mount-Handoff.txt)
 for discovery, failure tests and the relationship to task switching.
@@ -408,12 +417,13 @@ Check that every index entry and cross-reference resolves on the release media.
 `STAT MEM /PAUSE` and follow a related link to RSX. Confirm that direct
 `HELP STAT` reaches the same topic.
 
-Qualify reliable application suspension and return before adding pop-up
-help. Use the [virtual console service](#virtual-consoles-as-a-system-service)
-for display restoration. Expand TCAP coverage and limited-terminal support.
+Expand TCAP coverage and limited-terminal support. Pop-up help requiring
+application suspension and the [virtual console service](#virtual-consoles-as-a-system-service)
+remains conditional on the deferred task switching feasibility study;
+it is not a release requirement.
 
-**Demonstration.** Switch buffers, consult HELP and return with text, cursor
-and terminal state intact.
+**Demonstration.** Switch TED buffers, preserving text and cursor position,
+and consult HELP independently at the command prompt.
 
 ## 1.7 — File management, archives and backup
 
