@@ -4,10 +4,51 @@ Adopted 19 December 2026. These milestone assignments govern Banked development
 after [Banked 1.0](https://github.com/CPMArchives/BetterCPM/releases/tag/banked-v1.0).
 Banked development continues on `main` in [BetterCPM-Banked](https://github.com/CPMArchives/BetterCPM-Banked). The original BetterCPM repository hosts Standard.
 
-**1.1 scope locked 23 December 2026.** The three goals and release checks
-below define completion. This decision brings core storage work forward
-from 1.4. The former 1.1 architecture studies remain available for future
-planning. No release date has been set.
+## Completion criteria
+
+Revised 24 December 2026. [Banked 1.1](BANKED-1.1-ACCEPTANCE.md) delivered
+virtual storage, RomWBW integration and the 63 KiB TPA. It brought much of
+the original 1.4 storage work forward. The remaining milestones retain
+their numbers. Assess the architecture and the distribution separately.
+
+### Architectural completion
+
+The 1.x architecture is complete when the six projects below and their
+essential supporting services pass their demonstrations and the
+[release checks](#requirements-for-every-release) on supported profiles.
+Document the interfaces so another program or command processor can use
+them. The order expresses engineering priority. It assigns no new release
+numbers.
+
+| Priority | Project | Evidence of completion | Milestone |
+| --- | --- | --- | --- |
+| 1 | Memory management system (MMS) | An application reserves, transfers and releases data across banks. The system reclaims abandoned allocations and preserves batch input. | Unassigned |
+| 2 | Dynamic CPX 2.0 | Load RCP.CPX at startup, add and remove another command package at the prompt and retain the full TPA. | 1.2 |
+| 3 | Shared system-information services | An independent program and STAT agree on resource values and distinguish zero from unavailable information. | Unassigned |
+| 4 | Command environment | Replace the CCP without losing session definitions and restore selected definitions safely. | 1.2 |
+| 5 | Scripting and automation | A script branches on system queries and command results, handles errors and restores its environment. | 1.3 |
+| 6 | Automatic volume management | A named directory selects a volume safely, with fixed drives and active mappings protected. | 1.4 |
+
+Essential supporting services include bank-safe TCAP and CCP-independent
+session state, raw recovery when startup fails, and enough STAT and CONFIG
+support to inspect and configure the resources these projects use.
+Qualify those capabilities with the projects that depend on them. Broader
+terminal coverage, recovery enhancements, hardware-aware FDF filtering,
+additional FAT operations and new media formats can proceed separately.
+
+### Distribution completion
+
+The 1.x distribution is complete when the architecture is complete and
+the planned applications, utilities, documentation and installation media
+work together in the shipped kits. Verify the 1.5–1.8 demonstrations from
+the installed media, including BetterDE/BUG, TED, HELP, file management,
+archives, backup and diagnostics. Check manuals, examples and HELP against
+the shipped commands on each supported profile.
+
+Applications and utilities may ship independently as they become ready.
+The architecture can be declared complete while work on 1.5–1.8 continues.
+New [optional extensions](BANKED-EXTENSION-IDEAS.md), additional platform
+ports and feasibility studies do not hold up either decision.
 
 ## 1.1 — Virtual storage, RomWBW integration and 63 KiB TPA
 
@@ -184,11 +225,18 @@ that quitting returns to the command prompt. Keep ordinary `STAT MEM` and
 batch output uninterrupted. Document the switch in both `STAT /HELP` and
 `HELP STAT`.
 
-## Deferred system services and architecture studies
+## System services without a release number
 
-The following work has no assigned delivery milestone. Retain the
-experiments and demonstrations as research notes. Only storage-related
-STAT reporting and recovery are included in 1.1 from this section.
+MMS and the shared system-information interface are required for
+architectural completion. The supporting work below extends the storage
+reporting and recovery facilities shipped in 1.1.
+
+**MMS integration.** Identify a safe memory pool on each supported
+profile, including stock RomWBW. Account for RAM disk ownership and
+verify safe refusal when no space is available. The prototype uses
+XSUB's Bank 0 allocation. Before adopting that layout, provide a working
+home for XSUB and verify that SUBMIT scripts can still supply application
+input. Leave the choice of implementation open.
 
 **Recovery console design review.** Use the existing raw console to answer
 “What failed, which settings will this boot use, and what can I safely try?”
@@ -225,6 +273,11 @@ command interpreter would require separate design decisions.
 **Demonstration.** A third-party program uses extra memory without managing bank
 switching, reports the same free space as STAT for an unchanged drive and
 releases its resources on exit.
+
+## Feasibility studies
+
+These investigations carry no delivery commitment. MMS needs a verified
+source of memory on RomWBW. Reclaiming RAM disk banks is one candidate.
 
 ### MMS demonstration candidate — BDS C
 
@@ -351,6 +404,25 @@ against conflicting access through any alias. Establish the ownership
 rules before allowing a second task to reuse a drive.
 
 ## 1.2 — Command environment
+
+### Dynamic CPX 2.0
+
+Restore dynamically loadable command packages. Banked 1.1 has a fixed
+CCP and an informational `CPX LIST`. Implement startup loading, runtime
+loading and unloading, and an inventory of installed packages. Document
+how a CCP dispatches commands and how packages initialize, release
+resources and survive a transient program's return to the prompt.
+
+**Demonstration.** Boot with RCP.CPX on disposable media. With the
+corresponding COM files off the search path, exercise DIR, TYPE, REN
+and ERA. Load a second package from the prompt, invoke its command and
+run a maximum-size COM program with both packages installed. Verify
+both packages still work, then unload the second and confirm that its
+command disappears while RCP.CPX and PROMPT still work. Check that a
+failed load leaves the inventory, free memory and commands unchanged.
+Repeat at 62 and 63 KiB on supported profiles.
+
+### Session environment and replacement CCPs
 
 The operating system preserves the environment. Each CCP determines how to
 interpret it. Integrate variables, aliases, ordered collections, protection,
