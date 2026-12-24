@@ -226,6 +226,32 @@ command interpreter would require separate design decisions.
 switching, reports the same free space as STAT for an unchanged drive and
 releases its resources on exit.
 
+### MMS demonstration candidate — BDS C
+
+**Feasibility study only (24 December 2026).** After an independently
+working extended-memory manager is available, investigate whether BDS C
+can compile larger or more complex individual C source modules by
+placing its compiler symbol table or other suitable working data in
+extended memory. Preserve ordinary CP/M compilation and the maximum
+executable size supported by the target TPA; do not claim that larger
+compiler workspace permits a larger transient executable.
+
+Use the original [public-domain BDS C distribution and compiler/linker
+source](https://www.bdsoft.com/resources/bdsc.html) as the reference.
+Establish the unmodified compiler's memory and symbol-table limits,
+trace accesses and both compiler passes, and assess the smallest useful
+adaptation through the MMS allocation and transfer interface. Measure
+memory overhead, compilation time and output compatibility on ordinary
+workloads, plus a source module that exceeds the original compiler's
+workspace. Include resource exhaustion, cleanup and operation without
+spare banks; preserve a viable ordinary-memory path.
+
+A successful demonstration would show a source module that the original
+compiler cannot compile because of workspace exhaustion being compiled
+by the adapted compiler using MMS, with independently verified output.
+This is a candidate investigation, not a commitment to modify or
+distribute BDS C, nor a prerequisite for releasing MMS.
+
 ### Post-1.1 engineering reassessment — reclaiming RomWBW RAM disk banks
 
 Study whether BetterCP/M can temporarily reconfigure the running HBIOS
