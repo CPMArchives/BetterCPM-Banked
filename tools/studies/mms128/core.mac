@@ -1,0 +1,292 @@
+; Private kernel entry only, DI, bank zero. Caller provides a stable
+; 128-byte transfer buffer (9000h..BFFFh). Owner C=1..127.
+        ASEG
+        ORG 05600H
+        JP INIT
+        JP ALLOC
+        JP FREE
+        JP READ
+        JP WRITE
+        JP COUNT
+; Return to existing cold start at its LD HL,2E00h continuation.
+INIT:   CALL ENTER
+        LD HL,01C00H
+        LD B,0
+CLEAR:  LD E,0
+        CALL ST
+        INC HL
+        CALL ST
+        INC HL
+        DJNZ CLEAR
+        BIT 5,H
+        JR Z,CLEAR
+        LD HL,02E00H
+        RET
+; Stage bank-crossing instructions in the existing idle gateway window.
+; Clobbers scratch window. No other service runs while active.
+ENTER:  PUSH AF
+        PUSH HL
+        PUSH DE
+        PUSH BC
+        LD HL,COPY
+        LD DE,WIN
+        LD BC,CEND-COPY
+        LDIR
+        POP BC
+        POP DE
+        POP HL
+        POP AF
+        RET
+COPY:   LD A,D
+        OUT (PORTM),A
+        LD E,(HL)
+        LD A,HOME
+        OUT (PORTM),A
+        RET
+WR:     LD A,D
+        OUT (PORTM),A
+        LD (HL),E
+        LD A,HOME
+        OUT (PORTM),A
+        RET
+; At entry A is the bank, HL source and DE destination.
+MOVE:   LD BC,128
+        OUT (PORTM),A
+        LDIR
+        LD A,HOME
+        OUT (PORTM),A
+        RET
+CEND:
+LDX:    LD D,META
+        CALL WIN
+        LD A,E
+        OR A
+        RET
+ST:     LD D,META
+        JP WIN+WR-COPY
+; 1Cxx owner/head, 1Dxx run length, 1Exx next start, 1F00..1F1F bitmap.
+; A unit -> HL bitmap address, E value, D mask, Z if free. Preserve A.
+BITMAP: PUSH BC
+        LD C,A
+        AND 7
+        INC A
+        LD B,A
+        LD A,C
+        SRL A
+        SRL A
+        SRL A
+        LD L,A
+        LD H,01FH
+        CALL LDX
+        LD A,080H
+MASK:   RLCA
+        DJNZ MASK
+        LD D,A
+        AND E
+        LD A,C
+        POP BC
+        RET
+TOGGLE: PUSH AF
+        LD A,D
+        XOR E
+        LD E,A
+        CALL ST
+        POP AF
+        RET
+ERR:    SCF
+        RET
+COUNT:  CALL ENTER
+        LD BC,0
+        JR FIND
+; B requested, C owner. Scan for a full run first, count free for fallback.
+ALLOC:  LD A,C
+        DEC A
+        CP 127
+        JP NC,ERR
+        LD A,B
+        OR A
+        JR Z,ERR
+        CALL ENTER
+FIND:   PUSH BC
+        LD C,B
+        LD B,0
+        XOR A
+SEARCH: CALL BITMAP
+        JR NZ,BUSY
+        INC B
+        DEC C
+        JR Z,FULL
+        JR ADV
+BUSY:   POP HL
+        PUSH HL
+        LD C,H
+ADV:    INC A
+        CP NP
+        JR C,SEARCH
+        LD A,B
+        POP BC
+        DEC B
+        INC B
+        RET Z
+        CP B
+        JR C,ERR
+        XOR A
+        JR START
+FULL:   POP BC
+        SUB B
+        INC A
+START:  SET 7,C
+SCAN:   CALL BITMAP
+        JR Z,FOUND
+        INC A
+        JR SCAN
+FOUND:  BIT 7,C
+        JR Z,LINK
+        LD (FIRST),A
+        JR SAVE
+LINK:   LD HL,(TAIL)
+        LD E,A
+        CALL ST
+        LD A,E
+SAVE:   LD L,A
+        LD H,01CH
+        LD E,C
+        CALL ST
+        RES 7,C
+        LD A,L
+        PUSH HL
+RUN:    CALL BITMAP
+        JR NZ,CLOSE
+        CALL TOGGLE
+        INC A
+        DEC B
+        JR NZ,RUN
+CLOSE:  POP HL
+        PUSH AF
+        SUB L
+        LD E,A
+        INC H
+        CALL ST
+        INC H
+        LD (TAIL),HL
+        POP AF
+        INC B
+        DEC B
+        JR NZ,SCAN
+        LD E,255
+        CALL ST
+        LD A,(FIRST)
+        OR A
+        RET
+HEAD:   CALL ENTER
+        CP NP
+        JP NC,ERR
+        BIT 7,C
+        JP NZ,ERR
+        LD L,A
+        LD H,01CH
+        CALL LDX
+        XOR 128
+        CP C
+        JP NZ,ERR
+        OR A
+        RET
+FREE:   CALL HEAD
+        RET C
+DROP:   LD E,0
+        CALL ST
+        INC H
+        CALL LDX
+        LD B,A
+        LD A,L
+        PUSH HL
+UNSET:  CALL BITMAP
+        CALL TOGGLE
+        INC A
+        DJNZ UNSET
+        POP HL
+        INC H
+        CALL LDX
+        CP 255
+        JR Z,OK
+        LD L,A
+        LD H,01CH
+        JR DROP
+OK:     OR A
+        RET
+READ:   LD HL,0
+        JR TRANS
+WRITE:  LD HL,1
+TRANS:  LD (MODE),HL
+        PUSH DE
+        PUSH AF
+        LD A,D
+        CP 090H
+        JR C,REJECT
+        LD A,E
+        ADD A,127
+        LD A,D
+        ADC A,0
+        CP 0C0H
+        JR NC,REJECT
+        POP AF
+        PUSH AF
+        CALL HEAD
+        JR C,REJECT
+        POP AF
+NEXT:   INC H
+        CALL LDX
+        LD A,B
+        SUB E
+        JR C,HIT
+        LD B,A
+        INC H
+        CALL LDX
+        CP NP
+        JR NC,FAILIO
+        LD L,A
+        LD H,01CH
+        CALL LDX
+        CP C
+        JR NZ,FAILIO
+        JR NEXT
+HIT:    LD A,L
+        ADD A,B
+        JR LOCATE
+REJECT: POP AF
+FAILIO: POP DE
+        SCF
+        RET
+LOCATE: LD D,META
+        CP 56
+        JR C,LOCAL
+        SUB 56
+        LD D,EXTRA
+BANK:   CP STRIDE
+        JR C,LOCAL
+        SUB STRIDE
+        INC D
+        JR BANK
+LOCAL:  SRL A
+        LD H,A
+        LD L,0
+        RR L
+        LD A,D
+        POP DE
+        LD BC,(MODE)
+        DEC C
+        JR NZ,FROM
+        EX DE,HL
+FROM:   CALL WIN+MOVE-COPY
+        OR A
+        RET
+MODE:   DW 0
+FIRST:  DB 0
+TAIL:   DW 0
+; Disabled XSUB manager returns unsupported, also charged to this slot.
+NOXS:   LD A,255
+        LD L,A
+        LD H,0
+        LD B,H
+        RET
+        END
