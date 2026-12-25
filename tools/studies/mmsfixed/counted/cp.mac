@@ -1,0 +1,39 @@
+XFER:   LD A,META
+        OUT (PORT),A
+        JP 0F40H
+; Each register set copies a separate half of this 128-byte record.
+; HL source, DE destination, BC payload. Alternate AF holds countdown.
+BURST:  EX AF,AF'
+SOURCE: LD A,0
+        OUT (24),A
+        LD C,(HL)
+        INC HL
+        LD B,(HL)
+        INC HL
+        EX DE,HL
+        EXX
+        LD C,(HL)
+        INC HL
+        LD B,(HL)
+        INC HL
+        EX DE,HL
+TARGET: LD A,0
+        OUT (PORT),A
+        LD (HL),C
+        INC HL
+        LD (HL),B
+        INC HL
+        EX DE,HL
+        EXX
+        LD (HL),C
+        INC HL
+        LD (HL),B
+        INC HL
+        EX DE,HL
+        EX AF,AF'
+        DEC A
+        JP NZ,BURST
+        LD A,META
+        OUT (PORT),A
+        OR A
+        RET
