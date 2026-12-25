@@ -1,0 +1,51 @@
+; Caller-supplied common code. On entry Q5 is mapped and SP is common.
+; Q4 payload transfers must use a buffer visible when Q5 disappears.
+KA:     PUSH AF
+        CALL HOME
+        POP AF
+        CALL 05603H
+        JR RETURN
+KF:     PUSH AF
+        CALL HOME
+        POP AF
+        CALL 05606H
+        JR RETURN
+KI:     CALL HOME
+        CALL 0560FH
+        JR RETURN
+KW:     PUSH AF
+        PUSH BC
+        PUSH HL
+        EX DE,HL
+        LD DE,0A800H
+        LD BC,128
+        LDIR
+        CALL HOME
+        POP HL
+        POP BC
+        POP AF
+        LD DE,0A800H
+        CALL 0560CH
+        JR RETURN
+KR:     PUSH DE
+        PUSH AF
+        CALL HOME
+        POP AF
+        LD DE,0A800H
+        CALL 05609H
+        POP DE
+        CALL RETURN
+        RET C
+        LD HL,0A800H
+        LD BC,128
+        LDIR
+        RET
+RETURN: PUSH AF
+        LD A,META
+        OUT (PORT),A
+        POP AF
+        RET
+HOME:   LD A,SYSTEM
+        OUT (PORT),A
+        RET
+BRDONE:
