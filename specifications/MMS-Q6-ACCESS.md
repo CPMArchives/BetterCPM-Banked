@@ -43,6 +43,23 @@ The [managed mapping experiment](../tools/studies/mmsmap/README.md) kept the act
 
 This is an API discipline. On these Z80 configurations a program issuing raw paging or DMA instructions can bypass the library. The test owner byte is supplied by a trusted harness. No hostile-program isolation or authenticated ownership is claimed.
 
+## Approved storage layout
+
+On 25 December 2026 the owner adopted the [compact descriptors and relocated data](../tools/studies/mmsspace/README.md) for ongoing MMS development. The following addresses are offsets in cpmsim bank 3 or the studied RC2014 page 60 (HBIOS bank 8Eh). They describe internal implementation state. Application code must not depend on those addresses.
+
+| Range | Use |
+|---|---|
+| 0800h–0FFFh | Service code and local state including the 128-byte STAGE at 0BA5h |
+| 1000h–1DFFh | Up to 512 seven-byte allocation extents |
+| 1E00h–1EDFh | 32 seven-byte object descriptors |
+| 1EE0h–1EFFh | 32 bytes unassigned |
+| 1F00h–1F7Fh | Full 128-byte COPY scratch record |
+| 1F80h–1FFFh | 128-byte switcher shadow |
+
+Each object descriptor stores one owner byte, one reservation byte, a two-byte internal handle and a three-byte logical length. Preserve the private eight-byte QUERY response by explicitly clearing its last byte. Continue to serialize RESIZE and I/O because they share temporary state. The public response remains subject to Q10.
+
+After boot handoff, establish exclusive ownership of the occupied ranges before installing the services. Clear the descriptor table and initialize the extent count before the first allocation. Retain the reservation through active mappings. Cold recovery ends the session and requires reinitialization. Keep the 32-byte gap uncommitted. The isolated implementation assumes exclusive use. Production integration must enforce it and resolve XSUB placement.
+
 ## Boundaries and follow-up
 
 | Topic | Remaining responsibility |

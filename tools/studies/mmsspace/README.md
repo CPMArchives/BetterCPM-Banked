@@ -1,5 +1,7 @@
 # MMS storage space after MAP and UNMAP
 
+**Approved development baseline** — The owner selected the move layout on 25 December 2026. See the [Q6 storage contract](../../../specifications/MMS-Q6-ACCESS.md#approved-storage-layout).
+
 Isolated BetterCP/M Banked 1.1 study, 25 December 2026. All sizes are bytes. The question is how much **contiguous space for growth** can be made available in 0800h–0FFFh, and what this saves across the bank. This study compares working layouts. It establishes no maximum.
 
 | Layout | cpmsim EXX free | Optional cpmsim DMA free | RC2014 RomWBW free | Additional contiguous | Net saved in bank |
@@ -42,10 +44,10 @@ For example, EXX previously had one byte plus the potential 512-byte gap. It now
 
 ## Qualification and reproduction
 
-Use disposable sibling copies and the environment in [mmsmap](../mmsmap/README.md). In separate fresh copies of this directory run bash test.sh with one argument, pack, short or move. The optional base argument repeats the prior layout. Save stdout as the corresponding Markdown report. The generator modifies scratch files only. The original ROM hash is required. These are expanded emulators with 65,536 units of 128 bytes. They do not model stock capacity.
+Use disposable sibling copies and the environment in [mmsmap](../mmsmap/README.md). Run `bash test.sh` in a fresh disposable copy for the approved move layout. To generate a single source tree for a subsequent study, use `bash setup.sh cp`, `bash setup.sh dma` or `bash setup.sh rc` in a fresh copy. The optional layout argument to test.sh selects move, pack, short or base for comparison. Use separate directories for each layout. Save stdout as the corresponding Markdown report. The generator modifies scratch files only. The original ROM hash is required. These are expanded emulators with 65,536 units of 128 bytes. They do not model stock capacity.
 
 Each layout runs all three profiles. On either side of COLD the guests run the existing services including a 65,535-byte overlapping COPY and RESIZE, hold all 32 descriptors over BIG and disk operations, check them again and exercise managed mapping including rejection, restoration and last-byte access. Each profile also requires deliberate aliasing to be detected. Reports give raw marker intervals, reads, writes and low/high addresses. The first 202 after 201 measures the combined installation and service workload, including setup and checks. It is not a standalone COPY benchmark.
 
 For the [second monitor](audit.md) rebuild isolated mmsreside cpplus and rcplus with the watch.c filter changed from `if(a<2048||a>=4096)return;` to `if(a>=8192||(a>=2048&&a<7680))return;` in both generated simulator sources before compilation. This watches 0000h–07FFh and 1E00h–1FFFh together in cpmsim bank 3 and RC2014 page 60 (HBIOS 8Eh). From a fresh copy run bash watch.sh with absolute paths to the move run and rebuilt binaries directory. The second monitor covers EXX and RC2014. DMA has the normal functional and alias tests only.
 
-The monitor can miss host accesses bypassing its hooks. Other firmware, faults, interrupts, unrelated extensions and physical boards remain unqualified. A production layout would need an explicit reservation after boot and before installing MMS. No new ownership contract or storage layout is approved here.
+The monitor can miss host accesses bypassing its hooks. Other firmware, faults, interrupts, unrelated extensions and physical boards remain unqualified. A production layout would need an explicit reservation after boot and before installing MMS. The approval covers the development layout. Production enforcement of exclusive ownership remains open.
