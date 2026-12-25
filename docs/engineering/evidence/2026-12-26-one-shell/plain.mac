@@ -1,0 +1,35 @@
+        ASEG
+        ORG 0
+; 0..125 read. 126 clear. 127 publish. 128..255 append low seven bits.
+        LD HL,52
+        LD A,E
+        CP 126
+        JR C,READ
+        JR Z,CLEAR
+        LD A,(HL)
+        CP 126
+        JR NC,BAD
+        LD A,E
+        CP 127
+        JR Z,COMMIT
+        LD A,(HL)
+        CP 125
+        JR NC,BAD
+        INC (HL)
+        LD C,(HL)
+        LD B,0
+        ADD HL,BC
+        RES 7,E
+        LD (HL),E
+        EX DE,HL
+        RET
+READ:   ADD HL,DE
+        JR RESULT
+CLEAR:  LD (HL),0
+        JR RESULT
+COMMIT: SET 7,(HL)
+RESULT: LD L,(HL)
+        RET
+BAD:    LD L,255
+        RET
+        END
