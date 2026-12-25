@@ -1,0 +1,287 @@
+; Kernel only, DI. A owner 1..127. BC units / ordinal. HL handle.
+; DE transfer buffer. Carry on error. NP is multiple of 256.
+        ASEG
+        ORG 05600H
+        JP INIT
+        JP ALLOC
+        JP FREE
+        JP READ
+        JP WRITE
+        JP COUNT
+INIT:   CALL ENTER
+        LD HL,0
+CLEAR:  LD DE,META*256
+        CALL WRIT
+        INC HL
+        LD A,H
+        CP TOP
+        JR C,CLEAR
+        LD HL,02E00H
+        RET
+ENTER:  PUSH AF
+        PUSH HL
+        PUSH DE
+        PUSH BC
+        LD HL,COPY
+        LD DE,WIN
+        LD BC,CEND-COPY
+        LDIR
+        POP BC
+        POP DE
+        POP HL
+        POP AF
+        RET
+COPY:   LD A,D
+        OUT (PORTM),A
+        LD E,(HL)
+        LD A,HOME
+        OUT (PORTM),A
+        RET
+WR:     LD A,D
+        OUT (PORTM),A
+        LD (HL),E
+        LD A,HOME
+        OUT (PORTM),A
+        RET
+MOVE:   LD BC,128
+        OUT (PORTM),A
+        LDIR
+        LD A,HOME
+        OUT (PORTM),A
+        RET
+CEND:
+WRIT:   JP WIN+WR-COPY
+TAG:    LD D,META
+        CALL WIN
+        LD A,E
+        OR A
+        RET
+; HL index, D low plane, BC value. Preserve HL,BC.
+PUT:    LD E,C
+        CALL WRIT
+        INC D
+        LD E,B
+        JR WRIT
+LENGTH: LD D,META+1
+        JR GET
+LINK:   LD D,META+3
+GET:    CALL WIN
+        PUSH DE
+        INC D
+        CALL WIN
+        LD A,E
+        POP DE
+        LD D,A
+        RET
+ERR:    SCF
+        RET
+COUNT:  CALL ENTER
+        LD HL,0
+        LD BC,0
+CNT:    CALL TAG
+        JR NZ,USED
+        INC BC
+USED:   INC HL
+        LD A,H
+        CP TOP
+        JR C,CNT
+        LD H,B
+        LD L,C
+        RET
+; First full run, otherwise use fragmented runs after counting.
+ALLOC:  DEC A
+        CP 127
+        JR NC,ERR
+        INC A
+        OR 128
+        LD (OWNER),A
+        LD A,B
+        OR C
+        JR Z,ERR
+        PUSH BC
+        CALL COUNT
+        POP BC
+        SBC HL,BC
+        JR C,ERR
+        LD (WANT),BC
+        LD HL,0
+FIND:   CALL TAG
+        JR NZ,BUSY
+        DEC BC
+        LD A,B
+        OR C
+        JR Z,FIT
+        JR ADV
+BUSY:   LD BC,(WANT)
+ADV:    INC HL
+        LD A,H
+        CP TOP
+        JR C,FIND
+        LD HL,0
+        JR START
+FIT:    INC HL
+        LD BC,(WANT)
+        SBC HL,BC
+START:  LD BC,(WANT)
+SCAN:   CALL TAG
+        JR Z,BUILD
+        INC HL
+        JR SCAN
+BUILD:  PUSH BC
+        LD A,(OWNER)
+        BIT 7,A
+        JR Z,APPEND
+        LD (FIRST),HL
+        JR BEGIN
+APPEND: PUSH HL
+        LD B,H
+        LD C,L
+        LD HL,(TAIL)
+        LD D,META+3
+        CALL PUT
+        POP HL
+BEGIN:  LD (TAIL),HL
+        POP BC
+        LD A,(OWNER)
+        LD E,A
+        LD D,META
+        CALL WRIT
+        LD A,1
+        LD (OWNER),A
+MORE:   INC HL
+        DEC BC
+        LD A,B
+        OR C
+        JR Z,CLOSE
+        CALL TAG
+        JR NZ,CLOSE
+        LD E,128
+        CALL WRIT
+        JR MORE
+CLOSE:  PUSH BC
+        PUSH HL
+        LD BC,(TAIL)
+        OR A
+        SBC HL,BC
+        LD B,H
+        LD C,L
+        LD HL,(TAIL)
+        LD D,META+1
+        CALL PUT
+        POP HL
+        POP BC
+        LD A,B
+        OR C
+        JR NZ,SCAN
+        LD HL,(TAIL)
+        LD BC,0FFFFH
+        LD D,META+3
+        CALL PUT
+        LD HL,(FIRST)
+        OR A
+        RET
+HEAD:   DEC A
+        CP 127
+        JP NC,ERR
+        INC A
+        OR 128
+        LD D,A
+        LD A,H
+        CP TOP
+        JP NC,ERR
+        CALL ENTER
+        LD A,D
+        PUSH AF
+        CALL TAG
+        POP AF
+        CP E
+        JP NZ,ERR
+        RET
+FREE:   CALL HEAD
+        RET C
+DROP:   PUSH HL
+        CALL LENGTH
+        LD B,D
+        LD C,E
+ZERO:   LD DE,META*256
+        CALL WRIT
+        INC HL
+        DEC BC
+        LD A,B
+        OR C
+        JR NZ,ZERO
+        POP HL
+        CALL LINK
+        EX DE,HL
+        LD A,H
+        CP TOP
+        JR C,DROP
+        RET
+READ:   PUSH AF
+        XOR A
+        JR IO
+WRITE:  PUSH AF
+        LD A,1
+IO:     LD (MODE),A
+        POP AF
+        PUSH DE
+        CALL HEAD
+        JR C,BAD
+NEXT:   PUSH HL
+        CALL LENGTH
+        LD H,B
+        LD L,C
+        OR A
+        SBC HL,DE
+        JR C,HIT
+        LD B,H
+        LD C,L
+        POP HL
+        CALL LINK
+        EX DE,HL
+        LD A,H
+        CP TOP
+        JR C,NEXT
+BAD:    POP DE
+        SCF
+        RET
+HIT:    POP HL
+        ADD HL,BC
+        POP DE
+        LD A,D
+        CP 090H
+        JP C,ERR
+        LD A,E
+        ADD A,127
+        LD A,D
+        ADC A,0
+        CP 0C0H
+        JP NC,ERR
+        LD A,L
+        ADD A,A
+        LD A,H
+        RLA
+        ADD A,BASE
+        RES 7,L
+        SRL L
+        LD H,L
+        LD L,0
+        RR L
+        LD BC,(MODE)
+        DEC C
+        JR NZ,FROM
+        EX DE,HL
+FROM:   CALL WIN+MOVE-COPY
+        OR A
+        RET
+MODE:   DB 0
+OWNER:  DB 0
+WANT:   DW 0
+FIRST:  DW 0
+TAIL:   DW 0
+NOXS:   LD A,255
+        LD L,A
+        LD H,0
+        LD B,H
+        RET
+        END
