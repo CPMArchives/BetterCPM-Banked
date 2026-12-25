@@ -17,7 +17,17 @@ Retain one owner per allocation. Permit authorized transfer to a live recipient,
 
 ## Alternatives
 
-Files remain useful for existing software. Copies can double payload storage. General grants and shared ownership add revocation and cleanup complexity. A permanent directory in MMS would consume core resources.
+Files and command arguments remain available for legacy tools. They require agreed filenames or conventions and do not by themselves provide a session clipboard.
+
+Independent copies remain appropriate for editable data. They were passed over as the universal mechanism because a 100 KiB original and a complete copy require 200 KiB of payload.
+
+Controlled transfer was selected for one consumer. It relinquishes source access and requires a live destination, so repeated paste calls for a surviving owner.
+
+Read grants remain open. Revocation adds bookkeeping and a writable direct mapping cannot enforce a read-only loan. Mediated reads are the proposed comparison.
+
+General writable sharing was deferred. Even sequential writers can leave incomplete updates after abort. Ownership, final release and revocation rules would be needed before adoption.
+
+A permanent publication directory in MMS was passed over to keep discovery and cleanup policy out of the allocator. Optional service placement remains open. These are engineering reasons from the comparison, with no separate owner rationale for each option.
 
 ## Reason
 

@@ -19,7 +19,17 @@ Lifetime follows ownership. Separate each shell invocation's temporary allocatio
 
 ## Alternatives
 
-Assigning IDs on every launch adds unnecessary bookkeeping for legacy applications. A general owner override risks misattribution. Separate lifetime flags can conflict with ownership. Keeping all shell allocations consumes memory the next command could use. Global warm-boot cleanup would lose persistent state.
+These are the trade-offs behind the approved recommendation. No separate owner rationale was recorded for each choice.
+
+One session-wide owner was passed over because cleanup could discard a surviving shell's state or retain a departing command's workspace. Per-task ownership was set aside with task switching under EDR-0101.
+
+Assigning IDs at every launch would detect exhaustion earlier. On-demand assignment was selected to avoid ID bookkeeping for programs that never use MMS. Failure on first use remains possible.
+
+Caller-supplied IDs and unrestricted overrides were passed over because an erroneous caller could charge memory to someone else. Only specific OS-managed exceptions remain.
+
+Separate lifetime flags were passed over because a permanent flag could outlive the owner responsible for cleanup. Saving every shell allocation would also retain disposable caches when the next program needs RAM. Explicit retention remains available.
+
+Manual release alone leaks after an abort. Global cleanup on warm boot destroys surviving state. Both were passed over in favor of automatic cleanup limited to departing owners.
 
 ## Reason
 

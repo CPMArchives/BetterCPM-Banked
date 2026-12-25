@@ -17,7 +17,11 @@ Include optional MAP and UNMAP on qualified profiles. Preserve ordinary service 
 
 ## Alternatives
 
-Ordinary transfers alone avoid the lifetime problem. Unrestricted mapping can displace code and stack. A copy-backed buffer would lose direct access.
+Ordinary transfers were retained as the general path. The earlier service-only proposal was superseded after the high-memory client demonstrated a direct scan while retaining a visible stack and continuation.
+
+Unrestricted direct mapping was passed over because the raw experiment displaced low code and exposed adjacent bytes. Restricting client placement addresses execution safety only.
+
+A copy-backed view was passed over for MAP because it would require a buffer and copies, duplicating the transfer path. No comparative benchmark for that option was recorded.
 
 ## Reason
 

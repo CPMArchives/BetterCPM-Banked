@@ -17,7 +17,15 @@ Adopt 32 through 255 seven-byte descriptor slots in a shared space for 544 recor
 
 ## Alternatives
 
-Fixed enlargement reduces extent capacity even with few objects. Separate backing requires more storage and access machinery. A fixed 32-slot maximum would avoid these costs but limit clients.
+The following dispositions reflect the approved design and the engineering comparison. No separate owner rationale for each alternative was recorded.
+
+Keeping 32 fixed slots was superseded. This would save three fixed bytes and 90 service bytes, but the 33rd object would fail even when space for metadata and payload remained.
+
+A fixed 255-slot table was passed over. It would avoid growth logic but permanently limit extents to 289 in the same 3,808 bytes. The selected layout restores 512 extent positions at width 32.
+
+Separate backing remains open if fragmentation becomes a practical limit. Keeping 512 extents and 255 descriptors together needs another 1,561 bytes plus a way to access and account for that storage. This alternative was not benchmarked.
+
+Application-level packing remains available for small records. It cannot raise the number of independently owned allocations, so it does not solve the whole problem.
 
 ## Reason
 

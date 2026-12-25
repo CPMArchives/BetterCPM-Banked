@@ -17,7 +17,11 @@ Pack 32 object descriptors into 224 bytes at 1E00h. Keep the 128-byte COPY recor
 
 ## Alternatives
 
-Packing alone gained 31 contiguous bytes. Reducing COPY scratch to 32 bytes gained 127 but increased the measured combined workload time by 65 to 83 percent across the three profiles. Retain both for reproduction.
+The near-full baseline was superseded. Its one free byte on cpmsim EXX left little growth room.
+
+Packing alone was passed over for the default because it gained only 31 contiguous bytes. It remains a fallback if the tail cannot be reserved.
+
+Reducing COPY scratch to 32 bytes was passed over because the 127-byte gain increased measured combined workload time by 65 to 83 percent across the three profiles. The selected layout opened 511 contiguous bytes at under 0.4 percent measured overhead. Keep both alternatives for reproduction.
 
 ## Reason
 

@@ -17,7 +17,11 @@ Hand off a system-wide clipboard investigation separately from core MMS. Explore
 
 ## Alternatives
 
-Compare file-based utility access, native clients and controlled legacy input injection. Consider optional RSX placement against shell and core services.
+No implementation path has been rejected. The following are engineering comparisons for the new investigation.
+
+File import and export are candidates for legacy interoperability. They add temporary file handling and ambiguity about exact byte lengths. Native calls could preserve lengths and support repeated paste but require cooperating software. Input injection might reach unmodified applications but risks unintended command execution and cannot capture arbitrary selections.
+
+An optional RSX could survive shell changes and avoid a permanent core cost. Dispatch and unloading need qualification. A shell-only prototype is simpler but ties availability to that shell. A core service would be universally available at a resident cost paid even when unused. Placement remains open pending measurements.
 
 ## Reason
 
