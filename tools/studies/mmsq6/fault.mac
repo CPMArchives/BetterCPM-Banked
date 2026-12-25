@@ -1,0 +1,29 @@
+; Q5CHECK just verified a 4096-byte 5Ah object. Ask to overwrite 384 bytes.
+        LD HL,0B000H
+        LD DE,0B001H
+        LD BC,383
+        LD (HL),0A5H
+        LDIR
+        LD HL,384
+        LD (LENGTH),HL
+        LD A,234
+        OUT (115),A
+        CALL WRITE
+        JP NC,BAD
+        LD A,235
+        OUT (115),A
+        CALL READ
+        JP C,BAD
+        LD HL,0B000H
+        LD B,128
+FIRST:  LD A,(HL)
+        CP 0A5H
+        JP NZ,BAD
+        INC HL
+        DJNZ FIRST
+        LD B,0
+REST1:  LD A,(HL)
+        CP 05AH
+        JP NZ,BAD
+        INC HL
+        DJNZ REST1
