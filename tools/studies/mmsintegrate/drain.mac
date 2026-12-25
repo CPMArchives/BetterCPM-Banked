@@ -1,0 +1,22 @@
+; Trusted fixture, inject after ownership changes and before serial publication.
+        LD A,1
+        LD (OWNER),A
+        LD HL,128
+        LD (SIZE),HL
+        XOR A
+        LD (SIZE+2),A
+        CALL ALLOC
+        JP C,BAD
+        CALL ALLOC
+        JP C,BAD
+        LD HL,0AA38H
+        LD DE,0AA30H
+        LD BC,4
+        LDIR
+        LD A,2
+        LD (NEWHO),A
+        LD A,205
+        OUT (115),A
+        LD C,17
+        CALL COMMON
+        JP BAD
