@@ -48,7 +48,9 @@ the shipped commands on each supported profile.
 Applications and utilities may ship independently as they become ready.
 The architecture can be declared complete while work on 1.5–1.8 continues.
 New [optional extensions](BANKED-EXTENSION-IDEAS.md), additional platform
-ports and feasibility studies do not hold up either decision.
+ports and feasibility studies do not hold up either decision. See the
+[Z-System productivity programme](#z-system-productivity-programme--approved-roadmap-scope)
+for additional approved roadmap scope without new release assignments.
 
 ## 1.1 — Virtual storage, RomWBW integration and 63 KiB TPA
 
@@ -544,3 +546,118 @@ switches the Banked console between BASIC and ANSI modes.
 
 **Demonstration.** Show what changed when an RSX loaded, check its state
 and trace the relevant calls. STAT continues to report current conditions.
+
+## Z-System productivity programme — approved roadmap scope
+
+Adopted 25 December 2026 following a comparison of the released
+[Banked 1.1](../releases/BANKED-1.1.md) with the mature Z-System environment
+(ZCPR 3.3/3.4, NZ-COM and Z3PLUS). The objective is a productive, enjoyable,
+customizable CP/M working environment, not a clone of Z-System or a promise
+of its private binary interfaces. Preserve CP/M 2.2 compatibility and the
+full advertised 62 or 63 KiB TPA with optional facilities active. Evaluate
+user benefit, usability and measured costs on each supported platform.
+
+This programme adds the identified productivity capabilities to the roadmap.
+It does not renumber releases, change the six-project architectural
+completion order, move the MMS work, or make every additional facility a
+gate for architectural or distribution completion. Existing milestone
+assignments below remain in force. Additional work has no assigned release
+number until dependencies, design, costs and acceptance evidence have been
+reviewed. Applications and optional extensions may be delivered independently.
+
+### Work already covered by existing milestones
+
+| Capability sought in Z-System | Banked delivery |
+| --- | --- |
+| Replaceable resident command packages (RCP), including runtime load and unload | 1.2 dynamic CPX 2.0 |
+| Parameterized and composable aliases (ARUNZ-style utility), with bounded nesting and cycle detection | 1.2 command environment; 1.3 scripting for compound flows |
+| Shared application and CCP environment, variables, protected definitions, location and environment stacks, and replacement CCP access | 1.2 and shared system-information services |
+| Prefix-searchable command recall and raw submitted-command history | 1.2; disk persistence is additional work below |
+| Conditional execution and programmable batch processing (FCP/ZEX-style capability), branching on queries and results, script errors and recovery | 1.3 scripting; no requirement to reproduce the Z-System package or monitor ABI |
+| Richer full-screen tools, terminal abstraction and cross-linked help | 1.5–1.8; bank-safe TCAP remains foundational |
+| Keyboard macros, remapping and optional I/O services | Independently released RSXs, subject to the required hooks and qualification |
+| More integrated application and utility ecosystem | 1.5–1.8 and independent application releases |
+
+### Additional productivity capabilities — release unassigned
+
+- **Extended command resolution (ECP).** Provide a documented, configurable
+  fallback invoked when an ordinary command cannot be resolved by the
+  installed command processor. An explicitly selected handler may interpret
+  the original command, expand a definition or resolve it through an
+  alternate source. This is not replacement of the CCP itself and does
+  not change the existing CPX or replacement-CCP decisions. Determine the
+  invocation contract, bypass, fallthrough, failed-handler behavior and
+  bounded redispatch so recursive failures cannot wedge the prompt.
+- **Executable command libraries.** Investigate transparent execution of
+  existing COM programs stored in command libraries, as with Z-System LX.
+  Preserve explicit drive/user and named-directory addressing, command
+  precedence, maximum COM size and caller context. Compare disk space,
+  directory entries, launch latency and corruption handling with ordinary
+  COM-file distribution. Choose format and loader only after the study.
+- **Installable command-error handlers.** Permit a configurable handler to
+  report a failed command and offer editing, correction or recovery,
+  without confusing command-processor failures with an application's
+  unknown result. A failing or missing handler must return safely to
+  ordinary error reporting; avoid infinite error recursion and preserve
+  pending script state according to the scripting contract.
+- **Nestable interactive shells.** Provide a way for an interactive program
+  to submit commands through the CCP and be automatically reinvoked when
+  that work completes. Support nesting, explicit exit to the previous shell,
+  cancellation, clean recovery and shell-private state as required. This
+  is a sequential command-environment facility, not task switching or
+  application suspension, and does not commit to implementing the deferred
+  virtual-console or task-switching studies. Evaluate an interface suitable
+  for independent shells without requiring the default CCP to implement
+  every user interface.
+- **Programmable full-screen file-management shell.** Provide a navigable
+  directory display, file tagging, group operations, copy, rename, delete,
+  viewing and configurable actions that can invoke external programs and
+  return to the previous working context. Integrate named directories,
+  mounted volumes and TCAP, and protect against accidental destructive
+  operations. Study alongside 1.7 file management; actual release remains
+  unassigned.
+- **User-defined menus.** Provide a text-configurable, full-screen or
+  limited-terminal menu interface with nested menus, parameters and
+  optional file selection. Use the shell and command interfaces rather
+  than hard-coding application-specific command logic into the CCP.
+- **Persistent, searchable command history.** Extend the existing history
+  facilities with optional on-disk persistence and search across sessions.
+  Preserve the raw command and prefix recall decisions; make retention,
+  scope, cleanup, storage limits and recording of sensitive input explicit.
+  Failure of the history store must not prevent normal command entry.
+- **Console and device I/O services.** Investigate loadable, bank-safe
+  services for keyboard macros and remapping, console output recording,
+  redirection to a file or supported peripheral, and relevant I/O
+  interception. Define which BIOS/BDOS paths are captured, ownership,
+  re-entry, cancellation, draining and cleanup. Distinguish redirection
+  from pipelines, which remain a separate syntax and execution question.
+  Do not claim general device hooks from the current leaf RSX interface.
+- **Directory protection and privilege convention.** Evaluate the Banked
+  equivalent of Z-System's password-protected directories and wheel-byte
+  convention. Retain the accepted canonical drive/user security policy
+  independent of NDR (EDR-0367), whole-drive and user-range protection
+  (EDR-0368), one administrator authentication mechanism rather than
+  unique DU passwords (EDR-0369), and below-CCP enforcement (EDR-0370).
+  Define application-visible privilege queries and safe denial where
+  useful; do not treat a mutable compatibility flag, directory name or
+  command-shell restriction as security enforcement. Individual directory
+  passwords would require explicit reconsideration of EDR-0369.
+
+### Qualification by productive workflows
+
+Demonstrate more than isolated command execution. A user should be able to
+enter a named work area, invoke a parameterized command, recall and correct
+a previous command, run a conditional build script, and move among a menu,
+file manager and external utilities before returning to the originating
+shell. Demonstrate command-library resolution and error recovery when the
+requested command is not found. Capture a build log through an optional
+I/O service. Verify clean returns, nesting limits, cancellation, protection,
+failed allocation, missing or corrupt files, raw recovery, unchanged
+session where appropriate, and the maximum-size COM program with optional
+facilities active. Document commands and public interfaces so independent
+applications can participate. Compare workflows and measured overhead
+with Banked 1.1 and the relevant Z-System facilities.
+
+Historical reference: [ZCPR 3.3 User's Guide](https://gaby.de/ftp/pub/cpm/znode51/specials/manuals/zcpr3.pdf),
+[Z3PLUS User's Manual](https://manualzilla.com/doc/6919195/z3plus-user-s-manual)
+and [Z-System User's Guide](https://oldcomputers-ddns.org/public/pub/manuals/zcpr/zsystem_users_guide.pdf).

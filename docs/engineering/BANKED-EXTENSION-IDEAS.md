@@ -12,10 +12,15 @@ instructions and a small test with each utility.
 - Keyboard macros — replay a sequence of keystrokes with a shortcut.
 - Keyboard remapping — translate individual keys for a preferred layout.
 - File timestamping — record file dates and times on compatible media.
+- Console output recording and redirection — capture a build or diagnostic
+  session to a file or supported peripheral when the required I/O hooks exist.
 
 RAM disk support is already built into Banked for cpmsim and RomWBW.
 Consider each utility's requirements for input, output or filesystem
-hooks before choosing its implementation.
+hooks before choosing its implementation. The
+[Z-System productivity programme](BANKED-1.x-ROADMAP.md#z-system-productivity-programme--approved-roadmap-scope)
+records the additional I/O-service goals; the current leaf RSX format does
+not establish general I/O interception.
 
 ## Sample RSXs
 
