@@ -1,0 +1,18 @@
+; Client tracks opaque high bytes keyed by slot in AC01..ACFF.
+        LD B,A
+        XOR A
+        LD (0AA21H),A
+        LD H,0ACH
+        LD A,(DEST)
+        LD L,A
+        LD A,(HL)
+        LD (0AA1FH),A
+        LD A,C
+        SUB 2
+        CP 4
+        LD A,B
+        JR NC,ARG
+        LD A,(OBJECT)
+ARG:    LD L,A
+        LD A,(HL)
+        LD (0AA1EH),A

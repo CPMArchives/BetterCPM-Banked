@@ -1,0 +1,51 @@
+; BC = primary slot and opcode. Check both handles before entering a service.
+CHECKGEN:
+        LD A,C
+        OR A
+        RET Z
+        CP 8
+        JR Z,NOTAG
+        CP 10
+        JR Z,NOTAG
+        CP 11
+        JR Z,NOTAG
+        CP 5
+        JR NZ,ONE
+        LD A,(DEST)
+        LD HL,0AA1FH
+        CALL MATCHTAG
+        RET C
+ONE:    LD A,C
+        CP 12
+        JR Z,DATAOP
+        CP 2
+        JR C,SLOTOP
+        CP 6
+        JR NC,SLOTOP
+DATAOP: LD A,(OBJECT)
+        JR PRIMARY
+SLOTOP: LD A,B
+PRIMARY: LD HL,0AA1EH
+MATCHTAG:
+        LD D,(HL)
+        PUSH DE
+        CALL LOCATE
+        POP DE
+        RET C
+        LD A,D
+        CP (IX+1)
+        JP NZ,ERROR
+NOTAG:  OR A
+        RET
+STAMP:  PUSH AF
+        LD (0AA21H),A
+        ; @next@
+        INC (HL)
+        LD A,(HL)
+        LD (IX+1),A
+        LD (0AA20H),A
+        POP AF
+        OR A
+        RET
+LASTID: DB 0
+HISTORY: DB 0
