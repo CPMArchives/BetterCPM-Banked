@@ -1,0 +1,76 @@
+; B = slot, C = operation index, DE = common parameter block.
+DISPATCH:
+        ; @system@
+        LD (PACKET),DE
+        PUSH BC
+        LD HL,WINDOW
+        LD DE,SHADOW
+        LD BC,128
+        LDIR
+        LD HL,TEMPLATE
+        LD DE,OVERLAY
+        LD BC,GLEN
+        LDIR
+        LD HL,(PACKET)
+        LD DE,OWNER
+        LD BC,18
+        LDIR
+        POP BC
+        LD A,C
+        CP 12
+        JR NC,INVALID
+        ADD A,A
+        LD E,A
+        LD D,0
+        LD HL,JUMPS
+        ADD HL,DE
+        LD E,(HL)
+        INC HL
+        LD D,(HL)
+        EX DE,HL
+        LD A,B
+        CALL INVOKE
+        JR C,RESTORE
+        PUSH AF
+        LD HL,AVAIL
+        LD DE,(PACKET)
+        EX DE,HL
+        LD BC,18
+        ADD HL,BC
+        EX DE,HL
+        LD BC,4
+        LDIR
+        POP AF
+        JR RESTORE
+INVALID: SCF
+RESTORE: PUSH AF
+        LD HL,SHADOW
+        LD DE,WINDOW
+        LD BC,128
+        LDIR
+        ; @app@
+        POP AF
+        LD B,A
+        POP HL
+        LD A,APP
+        JP GATE+3
+INVOKE: JP (HL)
+JUMPS:  DW ALLOC,FREE,READ,WRITE,FILL,COPY,QCALL,RESIZE,RESERVE,TRANSFER,INFO,FREEALL
+QCALL:  CALL QUERY
+        RET C
+        PUSH IX
+        POP HL
+        LD DE,(PACKET)
+        EX DE,HL
+        LD BC,22
+        ADD HL,BC
+        PUSH HL
+        EX DE,HL
+        LD BC,8
+        LDIR
+        POP IX
+        OR A
+        RET
+PACKET:   DW 0
+SHADOW: DS 128
+TEMPLATE:
