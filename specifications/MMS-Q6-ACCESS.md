@@ -49,6 +49,7 @@ On 25 December 2026 the owner adopted the [compact descriptors and relocated dat
 
 | Range | Use |
 |---|---|
+| 0500h–07FFh | G32 serial arrays, experimental addresses pending exclusive post-boot ownership |
 | 0800h–0FFFh | Service code and local state including the 128-byte STAGE at 0BA5h |
 | 1000h–1EDFh | Shared space for 544 seven-byte records. Extents grow upward and descriptors grow downward. |
 | 1EE0h–1EFFh | 32 bytes unassigned |
@@ -57,7 +58,7 @@ On 25 December 2026 the owner adopted the [compact descriptors and relocated dat
 
 Start with 32 descriptors at 1E00h–1EDFh and space for 512 extents. Reuse holes before extending. Slot i begins at 1EE0h minus 7i. Width W is the greater of 32 and the highest occupied slot. Keep at most 544 − W extents. At W = 255 the ceiling is 289. Enforce the prospective boundary on every insertion, including temporary allocations during resize. On failure restore the prior width and undo partial inserts. Trim empty trailing slots after release without changing live indices. Treat trimmed bytes as available for extents. Slot numbers are internal and confer no authority.
 
-Each object descriptor stores one owner byte, one reservation byte, a two-byte internal handle and a three-byte logical length. Preserve the private eight-byte QUERY response by explicitly clearing its last byte. Continue to serialize RESIZE and I/O because they share temporary state. The public response remains subject to Q10.
+Each object descriptor stores one byte packing the seven-bit owner and high reservation flag, the most significant serial byte, a two-byte internal handle and a three-byte logical length. The three lower serial bytes use separate 256-byte arrays indexed by slot. The tested low-byte CPIR search is a filter. Check all serial bytes, live state and owner before accepting a match. Preserve the private eight-byte QUERY response by explicitly clearing its last byte. Continue to serialize RESIZE and I/O because they share temporary state. The public response remains subject to Q10.
 
 After boot handoff, establish exclusive ownership of the occupied ranges before installing the services. Clear the descriptor table and initialize the extent count before the first allocation. Retain the reservation through active mappings. Cold recovery ends the session and requires reinitialization. Keep the 32-byte gap uncommitted. The isolated implementation assumes exclusive use. Production integration must enforce it and resolve XSUB placement.
 
@@ -65,7 +66,7 @@ After boot handoff, establish exclusive ownership of the occupied ranges before 
 
 | Topic | Remaining responsibility |
 |---|---|
-| Q7 | [Q7.1–Q7.4 approved](../docs/engineering/decisions/pending/2026-12-25-mms-q7-lifetime-approval.md). Assign OS-managed identities on demand. Reclaim by owner lifetime and preserve explicit shell state across reinvocation. [Q7.5 approved](../docs/engineering/decisions/pending/2026-12-25-mms-q75-approval.md). Each allocation has one owner. Authorized transfer ends the previous owner’s access. Keep exchange policy above MMS. Stale handles, abandoned mapping recovery and clearing remain open. |
+| Q7 | [Q7.1–Q7.4 approved](../docs/engineering/decisions/pending/2026-12-25-mms-q7-lifetime-approval.md). Assign OS-managed identities on demand. Reclaim by owner lifetime and preserve explicit shell state across reinvocation. [Q7.5 approved](../docs/engineering/decisions/pending/2026-12-25-mms-q75-approval.md). Each allocation has one owner. Authorized transfer ends the previous owner’s access. Keep exchange policy above MMS. [Q7.6 approved](../docs/engineering/decisions/pending/2026-12-25-mms-q76-approval.md). Issue nonzero 32-bit serials once each per installation for ALLOC, RESERVE and TRANSFER. Refuse issuance at exhaustion and keep existing objects usable. Invalidate all handles at cold reinstallation. Abandoned mapping recovery and clearing remain open. |
 | Q8 | Define resource exhaustion, recovery and any stronger guarantees for interrupted operations. |
 | Q9 | Describe reporting of available memory and selected backend. |
 | Q10 | Set public entry points, layouts, register and error conventions, allowed buffer addresses, progress reporting and compatibility discovery. |
