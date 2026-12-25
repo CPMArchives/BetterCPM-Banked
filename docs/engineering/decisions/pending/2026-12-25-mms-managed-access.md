@@ -1,0 +1,32 @@
+# Include managed MAP and UNMAP alongside ordinary MMS services
+
+Subject: BetterCP/M Banked 1.1 MMS Q6
+Category: Application access
+History: Accepted
+Implementation: Experimental
+Assessment: Unassessed
+Record: 25 December 2026. Project owner approved the service pair following isolated trials. The private binding and optional DMA backend remain separate questions.
+
+## Context
+
+The earlier 2026-12-25-mms-q6 proposal deferred direct access because raw switching displaced executing code and exposed adjacent bytes. The owner distinguished application-controlled hardware access from an MMS-managed window. The 2026-12-25-mms-map experiment then tested placement restrictions.
+
+## Decision
+
+Include optional MAP and UNMAP on qualified profiles. Preserve ordinary service transfers. Use the tested exclusive, owner-released view within one extent and hardware page as the design basis. This revises the service-only recommendation. Preserve EDR-0251 compatibility constraints.
+
+## Alternatives
+
+Ordinary transfers alone avoid the lifetime problem. Unrestricted mapping can displace code and stack. A copy-backed buffer would lose direct access.
+
+## Reason
+
+A cooperating client can use ordinary memory instructions while its active code and stack remain visible. MMS controls selection and restoration within this protocol.
+
+## Consequences
+
+Low references, including page zero, can disappear temporarily. Neighbouring data remains exposed to errant clients. Interrupt handling, trusted identity, task cleanup and the public ABI remain open. Approval does not qualify production hardware.
+
+## Evidence
+
+See the revised specifications/MMS-Q6-ACCESS.md. See tools/studies/mmsmap at c77bd31a5c8fe09c790a7dbf82aef558f6638d18 for the preceding experiment. Expanded cpmsim and RC2014 guests exercised restoration, direct writes, rejection cases, alias controls and the 63 KiB TPA.

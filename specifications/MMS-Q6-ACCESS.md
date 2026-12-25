@@ -4,7 +4,7 @@
 
 ## Disposition
 
-Q6 asks whether an application should access an extended object through services, map its memory into the Z80 address space, or have both options. The engineering recommendation is **service access only for the first production interface**. Bank selection, temporary mappings and DMA stay inside the implementation. This proposal can proceed to Q7 without defining a public mapping lifetime.
+The owner approved adding **MAP and UNMAP** to the service interface on 25 December 2026. This revises the earlier recommendation to defer direct access. Ordinary services remain available to clients that cannot maintain the required memory layout. Mapping is an optional facility for cooperating applications on qualified platforms.
 
 The owner previously selected eight-byte EXX on the NMI-free cpmsim profile, mapped LDIR on the studied RomWBW RC2014 configuration and individual qualification for other platforms. Those choices stand. Optional cpmsim DMA and the remainder of this contract are proposals for approval. The studies do not install a production MMS.
 
@@ -12,11 +12,11 @@ The owner previously selected eight-byte EXX on the NMI-free cpmsim profile, map
 
 1. Identify an allocation by an opaque handle. Identify a range by a zero-based byte offset and byte count. The caller never needs an allocation-unit number, extent, bank selector, physical address, pointer into a descriptor or DMA port.
 2. READ transfers object bytes to an ordinary caller buffer. WRITE transfers caller bytes to the object. COPY moves data between objects and supports overlap within one object as if the source were preserved. FILL changes only the named range. QUERY must return logical properties without leaking allocator handles or addresses. The private test descriptor must be filtered before any public binding.
-3. No public MAP, UNMAP, pin, executable window, raw bank lease or asynchronous completion is defined. The existing switcher can still map system components internally. A privileged task-image transfer remains a separate OS operation.
+3. MAP requests a single contiguous range within one extent and one hardware page. Reject unsafe placement or an invalid span. Keep the mapping exclusive until matching owner UNMAP restores the original mapping and workspace. The client must keep executing code, live stack and required data visible throughout, avoid OS calls and release before switching tasks. The private entry, operation numbers and packet layout remain experimental.
 4. Complete calls synchronously. Before changing data, check the handle, access rights, reservation state, exact logical lengths and caller buffer. Check both ends of COPY. Perform non-wrapping bounds checks using offset ≤ size and count ≤ size − offset. A validated zero count transfers nothing, including at end of object. No padding after the logical end is accessible.
 5. Resolve logical ranges against current extents. Split at discontinuities and device limits. Only coalesce physical spans after proving contiguity on both sides. Partial writes must preserve neighboring bytes. A complete overwrite may skip the preliminary read. COPY must choose a safe direction when ranges overlap.
 6. Return failure on invalid input before any transfer. A later device failure stops the operation. A completed portion can remain changed. Do not silently replay a request on another backend. A failed COPY need not leave a prefix because it may proceed backwards. Until a public progress convention is specified, callers must treat the destination range as uncertain on transfer failure. They must not assume rollback.
-7. On every ordinary return, including a reported error, restore the caller mapping, stack balance and borrowed switcher workspace. A public caller must receive the documented interrupt and register state. The private tests use DI, a common stack and volatile registers. They do not establish an interrupt-enabled ABI. Serialize entry and prohibit reentry and task changes while the gateway owns switcher scratch. Define safe interruption points before permitting long operations in a multitasking implementation.
+7. Except for a successful MAP, on every ordinary return, including a reported error, restore the caller mapping, stack balance and borrowed switcher workspace. A public caller must receive the documented interrupt and register state. The private tests use DI, a common stack and volatile registers. They do not establish an interrupt-enabled ABI. Serialize entry and prohibit reentry and task changes while the gateway owns switcher scratch. Define safe interruption points before permitting long operations in a multitasking implementation.
 
 ### What an application sees
 
@@ -35,11 +35,11 @@ Select the backend before serving requests. The tested fallback is a matched sof
 
 For an optional accelerated profile, the recommendation is no extra artificial wait by default, with guest programming cost still counted. Keep a separately labeled timing model for comparisons. The six-T-state sensitivity study is not physical throughput evidence. Neither simulated timing choice is part of the application interface.
 
-## Why defer application mapping?
+## Limits of managed direct access
 
 The [Q6 access experiment](../tools/studies/mmsq6/README.md) measured a genuine advantage for a raw scan of 4 KiB. It also made the second owner's data visible beyond the first object and overlaid the running client's low code and page zero. Code in common memory could restore the application page. Code executing in the displaced page could not safely continue there.
 
-A public mapping would need a guaranteed executable and stack location, rules for interrupts, OS entry and task suspension, protection of unrelated suballocations, pinning and cleanup after an abandoned mapping. A mapped bank containing another object cannot be made private by returning a shorter length. Reconsider mapping if a representative application demonstrates a material shortfall after service optimizations and a platform can satisfy those conditions.
+The [managed mapping experiment](../tools/studies/mmsmap/README.md) kept the active client and stack high, checked the immediate continuation and stack, and denied nested access. The client remains responsible for later references. A returned length does not hide adjacent bytes. Interrupts, pinning, abandoned mappings, ownership on task exit and public ABI still require qualification.
 
 This is an API discipline. On these Z80 configurations a program issuing raw paging or DMA instructions can bypass the library. The test owner byte is supplied by a trusted harness. No hostile-program isolation or authenticated ownership is claimed.
 

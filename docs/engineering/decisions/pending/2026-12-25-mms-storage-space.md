@@ -1,0 +1,32 @@
+# Compare packed MMS descriptors, shorter COPY scratch and relocated state
+
+Subject: BetterCP/M Banked 1.1 storage bank on expanded cpmsim and RomWBW RC2014
+Category: Resource allocation and qualification
+History: Experimental
+Implementation: Experimental
+Assessment: Unassessed
+Record: 25 December 2026. The owner requested isolated measurements. The implementer selected three comparisons. No production layout was selected.
+
+## Context
+
+The 2026-12-25-mms-managed-access decision retains MAP and UNMAP. The resulting private implementation left 1, 2 and 41 bytes in the 2,048-byte service area for EXX, optional DMA and RC2014 respectively. EDR-0251 and the owner's 512-byte fixed limit constrain growth.
+
+## Decision
+
+Measure contiguous headroom separately from net savings. Pack 32 service descriptors to seven bytes, preserve the private eight-byte reply, compare a 32-byte COPY record and separately move 480 bytes into 1E00h–1FFFh with full-size buffers. Preserve the extent ceiling, service count and application capacity.
+
+## Alternatives
+
+The unchanged layout has little room for growth. Reducing the number of objects or extents would change capacity. Borrowing application memory would compromise the purpose of this study. The low 2 KiB remain outside the budget.
+
+## Reason
+
+Padding wastes one byte per object. Shortening scratch trades repeated transfers for space. Relocation can open space for contiguous code while keeping the original transfer sizes if storage and firmware permit exclusive use of the gap.
+
+## Consequences
+
+The packed reply requires one additional byte of code. RESIZE and I/O share state and depend on serialized execution. A production relocation would require ownership through the live session, separate initialization and cold recovery rules. The study leaves XSUB displaced.
+
+## Evidence
+
+See tools/studies/mmsspace for variants, measurements, address traces, alias controls and test limits. See tools/studies/mmsmap for the baseline and tools/studies/mmsaudit for the adjacent extent window. Production integration and hardware qualification remain open.
