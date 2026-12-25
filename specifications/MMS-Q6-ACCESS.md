@@ -64,7 +64,7 @@ After boot handoff, establish exclusive ownership of the occupied ranges before 
 
 | Topic | Remaining responsibility |
 |---|---|
-| Q7 | [Q7.1–Q7.4 approved](../docs/engineering/decisions/pending/2026-12-25-mms-q7-lifetime-approval.md). Assign OS-managed identities on demand. Reclaim by owner lifetime and preserve explicit shell state across reinvocation. Transfer, stale handles, abandoned mapping recovery and clearing remain open. |
+| Q7 | [Q7.1–Q7.4 approved](../docs/engineering/decisions/pending/2026-12-25-mms-q7-lifetime-approval.md). Assign OS-managed identities on demand. Reclaim by owner lifetime and preserve explicit shell state across reinvocation. [Q7.5 approved](../docs/engineering/decisions/pending/2026-12-25-mms-q75-approval.md). Each allocation has one owner. Authorized transfer ends the previous owner’s access. Keep exchange policy above MMS. Stale handles, abandoned mapping recovery and clearing remain open. |
 | Q8 | Define resource exhaustion, recovery and any stronger guarantees for interrupted operations. |
 | Q9 | Describe reporting of available memory and selected backend. |
 | Q10 | Set public entry points, layouts, register and error conventions, allowed buffer addresses, progress reporting and compatibility discovery. |
