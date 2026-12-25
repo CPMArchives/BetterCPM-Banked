@@ -1,0 +1,68 @@
+; Copied over unused KA only while mapped. No caller registers required.
+ENTRYX: LD HL,RECOVER
+        JP GATE
+; Fixture supplies one trusted session identity, separate from packet.
+SESSIONX: DB 1
+OLDX:   DW 0
+RECOVER:
+        ; @system@
+        LD SP,WINDOW+128
+        LD A,(ACTIVE)
+        DEC A
+        JR NZ,STOPX
+        LD A,(SESSIONX)
+        LD HL,OWNER
+        CP (HL)
+        JR NZ,STOPX
+        CALL VALIDID
+        JR C,STOPX
+        LD HL,TEMPLATE
+        LD DE,OVERLAY
+        LD BC,GLEN
+        LDIR
+        LD HL,WINDOW+96
+        LD DE,WINDOW+97
+        LD BC,31
+        LD (HL),0A5H
+        LDIR
+        CALL FREEALL
+        JR C,STOPX
+; Count untouched low bytes of the stack and reject guard damage.
+        LD HL,WINDOW+96
+        LD B,32
+DEPTHX: LD A,(HL)
+        CP 0A5H
+        JR NZ,USEDX
+        INC HL
+        DJNZ DEPTHX
+USEDX:  LD A,B
+        CP 32
+        JR NC,STOPX
+        OUT (115),A
+        XOR A
+        LD (ACTIVE),A
+; No stack references from here through the original BIOS jump.
+        LD HL,SHADOW
+        LD DE,WINDOW
+        LD BC,128
+        LDIR
+        LD HL,SHADOW
+        LD DE,WINDOW
+        LD B,128
+CHECKX: LD A,(DE)
+        CP (HL)
+        JR NZ,STOPX
+        INC DE
+        INC HL
+        DJNZ CHECKX
+        LD HL,(OLDX)
+        LD (0FD07H),HL
+        ; @app@
+        LD A,241
+        OUT (115),A
+        LD HL,0FD06H
+        LD A,APP
+        JP GATE+3
+STOPX:  DI
+        HALT
+        JR STOPX
