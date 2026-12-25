@@ -640,6 +640,27 @@ This is a scope confirmation, not a claim that any feature has shipped.
   not change the existing CPX or replacement-CCP decisions. Determine the
   invocation contract, bypass, fallthrough, failed-handler behavior and
   bounded redispatch so recursive failures cannot wedge the prompt.
+- **File association and execution service.** Adopted for feasibility study
+  on 26 December 2026. Investigate one documented, configurable service for
+  directly executable script extensions and application-associated files.
+  Preserve ordinary native COM resolution and explicit SUBMIT invocation;
+  enable directly invoking existing SUB files and, when the script processor
+  is available, ZEX files, without requiring a per-file alias. Investigate
+  both explicit extensions and extensionless invocation, for example opening
+  LETTER.WS in WordStar by entering LETTER.WS or, when unambiguous and no
+  ordinary command matches, LETTER. Allow user-defined associations with
+  configurable command templates and argument passing. Distinguish executable
+  search paths from document locations and define deterministic precedence,
+  explicit qualifiers, ambiguity, canonical file identity, caller context,
+  missing handlers, cancellation, configuration scope and recovery. Make
+  resolution available to independent CCPs, menus, shells, file managers and
+  applications without hard-coding a particular editor into them. Study ECP
+  integration and optional use of MMS, comparing alternatives and actual
+  placement costs rather than presuming either is ready or required. Run the
+  resolver and target sequentially and demonstrate the full advertised 63 KiB
+  TPA (and 62 KiB fallback) on cpmsim and RomWBW. No ABI, format, syntax,
+  default precedence beyond preserving existing ordinary commands, mandatory
+  extra bank, or release assignment is approved by this scope decision.
 - **Executable command libraries.** Investigate transparent execution of
   existing COM programs stored in command libraries, as with Z-System LX.
   Preserve explicit drive/user and named-directory addressing, command
@@ -703,7 +724,9 @@ enter a named work area, invoke a parameterized command, recall and correct
 a previous command, run a conditional build script, and move among a menu,
 file manager and external utilities before returning to the originating
 shell. Demonstrate command-library resolution and error recovery when the
-requested command is not found. Capture a build log through an optional
+requested command is not found. Study invoking existing SUB files and ZEX
+scripts directly, and opening an associated document from the prompt and an
+independent application using the same configuration. Capture a build log through an optional
 I/O service. Verify clean returns, nesting limits, cancellation, protection,
 failed allocation, missing or corrupt files, raw recovery, unchanged
 session where appropriate, and the maximum-size COM program with optional
