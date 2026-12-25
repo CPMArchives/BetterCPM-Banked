@@ -43,7 +43,21 @@ The [managed mapping experiment](../tools/studies/mmsmap/README.md) kept the act
 
 This is an API discipline. On these Z80 configurations a program issuing raw paging or DMA instructions can bypass the library. The test owner byte is supplied by a trusted harness. No hostile-program isolation or authenticated ownership is claimed.
 
-## Approved storage layout
+## Approved independent-table records
+
+On 25 December 2026 the owner [approved the seven-byte records](../docs/engineering/decisions/pending/2026-12-25-mms-seven-approval.md) for independent dynamic descriptor and extent tables. Each 128-byte page holds eighteen records and two spare bytes. The two tables grow and shrink independently of payloads.
+
+| Byte offsets | Descriptor | Extent |
+|---|---|---|
+| 0 | Owner, zero for vacant | Valid bytes in final unit of this run, 1–128, zero for vacant |
+| 1–4 | Full nonzero G32 serial | Physical start unit (1–2) and unit count (3–4) |
+| 5–6 | Head extent reference | Next extent reference |
+
+The head describes the final logical run. Earlier runs have full final units. Exact length equals 128 times the total unit count minus 128 plus the head's valid byte count. These are private records. The inline serial supersedes separate serial arrays for this design while preserving Q7.6 issuance rules. The old slot tag in extent byte six is superseded. Keep Q7.7 owner cleanup semantics. Its old implementation cannot be used verbatim. Never reinterpret a live older table. Reservation encoding, physical directory placement, caching, recovery and service integration require separate decisions.
+
+## Earlier approved storage layout (historical)
+
+The following addresses, packing and limits describe the predecessor and remain relevant to its existing fixtures. They do not specify the independent-table layout.
 
 On 25 December 2026 the owner adopted the [compact descriptors and relocated data](../tools/studies/mmsspace/README.md) and subsequently approved [dynamic object descriptors](../tools/studies/mmsobjects/README.md) for ongoing MMS development. The following addresses are offsets in cpmsim bank 3 or the studied RC2014 page 60 (HBIOS bank 8Eh). They describe internal implementation state. Application code must not depend on those addresses.
 
@@ -67,7 +81,7 @@ After boot handoff, establish exclusive ownership of the occupied ranges before 
 | Topic | Remaining responsibility |
 |---|---|
 | Q7 | [Q7.1–Q7.4 approved](../docs/engineering/decisions/pending/2026-12-25-mms-q7-lifetime-approval.md). Assign OS-managed identities on demand. Reclaim by owner lifetime and preserve explicit shell state across reinvocation. [Q7.5 approved](../docs/engineering/decisions/pending/2026-12-25-mms-q75-approval.md). Each allocation has one owner. Authorized transfer ends the previous owner’s access. Keep exchange policy above MMS. [Q7.6 approved](../docs/engineering/decisions/pending/2026-12-25-mms-q76-approval.md). Issue nonzero 32-bit serials once each per installation for ALLOC, RESERVE and TRANSFER. Refuse issuance at exhaustion and keep existing objects usable. Invalidate all handles at cold reinstallation. [Q7.7 approved](../docs/engineering/decisions/pending/2026-12-25-mms-q77-approval.md). Recover controlled abandoned mappings through the resident gateway and use bulk FREEALL. [Q7.8 approved](../docs/engineering/decisions/pending/2026-12-25-mms-q78-approval.md). Leave payloads uninitialized on allocation and growth. Do not deliberately erase them on release or termination. Reuse may overwrite them immediately. |
-| Q8 | [Options under discussion](../docs/engineering/decisions/pending/2026-12-25-mms-q8-recovery-options.md). Define resource exhaustion, recovery and any stronger guarantees for interrupted operations. |
+| Q8 | [Options under discussion](../docs/engineering/decisions/pending/2026-12-25-mms-q8-recovery-options.md). Independent seven-byte records approved. [Cache recovery study](../tools/studies/mmsrecover/README.md) remains experimental. Define exhaustion, recovery and guarantees for interrupted operations. |
 | Q9 | Describe reporting of available memory and selected backend. |
 | Q10 | Set public entry points, layouts, register and error conventions, allowed buffer addresses, progress reporting and compatibility discovery. |
 | Implementation qualification | Validate arbitrary supported buffers, stack and interrupt behavior, serialization, initialization, XSUB relocation, reset handling, real hardware and packaging. |

@@ -1,0 +1,70 @@
+; Private guest fault selector AA40. Status at AA41 and event at AA42.
+; AA43 requests BIOS termination instead of a return to the diagnostic client.
+SAVESP: DW 0
+PENDING: DB 0
+POINT:  EX (SP),HL
+        PUSH AF
+        LD A,(0AA40H)
+        CP (HL)
+        JR Z,FIRE
+        POP AF
+        INC HL
+        EX (SP),HL
+        RET
+FIRE:   LD (0AA42H),A
+        XOR A
+        LD (0AA40H),A
+        ; @fire@
+; Disposable test stack in the high client. No interrupted frames are unwound.
+OVERFLOW: LD A,99
+        LD (0AA42H),A
+ABANDON: LD SP,0D000H
+        ; @undo@
+        LD A,1
+        JR RESULT
+FINISH: LD SP,0D000H
+        LD A,2
+RESULT: LD (0AA41H),A
+        LD A,(0AA43H)
+        OR A
+        JR NZ,TERMINATE
+        LD SP,(SAVESP)
+        LD A,(0AA41H)
+        CP 2
+        JP RESTORE
+; Controlled exit for trusted fixture owner 1, after stabilization.
+TERMINATE:
+        LD A,1
+        LD (OWNER),A
+        ; @enter@
+        CALL FREEALL
+        ; @leave@
+        LD HL,SHADOW
+        LD DE,WINDOW
+        LD BC,128
+        LDIR
+        ; @app@
+        LD A,251
+        OUT (115),A
+        LD HL,0FD06H
+        LD A,APP
+        JP GATE+3
+INVALIDATE:
+        XOR A
+        LD (DP),A
+        LD (EP),A
+        LD (DIRTYD),A
+        LD (DIRTYE),A
+        LD (LASTPAGE),A
+        LD (BATCH),A
+        LD (CACHED),A
+        LD (CACHED+1),A
+        LD (CACHED+2),A
+        LD (CACHED+3),A
+        LD (MP),A
+        INC A
+        LD (HINTD),A
+        LD (HINTE),A
+        LD BC,0
+        LD DE,MBUF
+        JP RREC
