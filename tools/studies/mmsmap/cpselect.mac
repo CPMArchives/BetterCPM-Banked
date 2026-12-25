@@ -1,0 +1,4 @@
+        LD DE,018D3H
+        LD (POST),DE
+        LD A,H
+        LD (SELECTOR),A

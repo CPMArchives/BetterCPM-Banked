@@ -1,0 +1,23 @@
+; HL physical unit, BC ordinal within extent. Also return max byte index
+; from the physical record start to the nearer extent or page end.
+        PUSH HL
+        LD HL,(SPAN)
+        OR A
+        SBC HL,BC
+        DEC HL
+        POP DE
+        LD A,E
+        CPL
+        ; @mask@
+        LD C,A
+        LD B,0
+        OR A
+        SBC HL,BC
+        JR NC,BOUND
+        ADD HL,BC
+        LD C,L
+BOUND:  LD B,C
+        LD C,255
+        SRL B
+        RR C
+        EX DE,HL
