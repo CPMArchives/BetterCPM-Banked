@@ -1,0 +1,53 @@
+; Test malformed requests in bank 0 from common code, then wrong bank.
+        LD HL,NEGTEST
+        LD DE,0C000H
+        LD BC,NEGEND-NEGTEST
+        LDIR
+        CALL 0C000H
+        JP Z,BAD
+        JR NEGEND
+NEGTEST: XOR A
+        OUT (21),A
+        OUT (36),A
+        IN A,(36)
+        OR A
+        JR Z,NEGRET
+        XOR A
+        OUT (32),A
+        OUT (33),A
+        LD A,081H
+        OUT (34),A
+        LD A,0BFH
+        OUT (35),A
+        XOR A
+        OUT (36),A
+        IN A,(36)
+        OR A
+        JR Z,NEGRET
+        XOR A
+        OUT (32),A
+        OUT (33),A
+        OUT (34),A
+        LD A,0B0H
+        OUT (35),A
+        LD A,2
+        OUT (36),A
+        IN A,(36)
+        OR A
+        JR Z,NEGRET
+        LD A,1
+        OUT (21),A
+        XOR A
+        OUT (32),A
+        OUT (33),A
+        OUT (34),A
+        LD A,0B0H
+        OUT (35),A
+        XOR A
+        OUT (36),A
+        IN A,(36)
+        OR A
+NEGRET: LD A,1
+        OUT (21),A
+        RET
+NEGEND:
