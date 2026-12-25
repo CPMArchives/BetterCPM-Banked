@@ -17,11 +17,13 @@ Propose an OS-assigned owner per invocation, with distinct longer-lived owners f
 
 Propose exclusive ownership with controlled handoff to a live recipient. Invalidate old references on release and handoff. Consider generation-tagged handles, with wrap policy still open. Restore an abandoned mapping through a trusted recovery path before reclaiming the departing owner's active and held objects. On incomplete cleanup retain the identity and outstanding allocations for recovery. Do not reuse the identity while references remain.
 
-Scope correction on 25 December 2026. The initial proposal at 7a1c0a1f62573943ca038b8670b17831b6916caa assumed task switching. EDR-0101 and EDR-0171 already defer it. Remove task owners, task reservations, suspension, closure and task-specific tests from current Q7 requirements. The full spare pool remains available to existing clients. No new roadmap decision or approval of Q7 is implied.
+Scope correction on 25 December 2026. The initial proposal at 7a1c0a1f62573943ca038b8670b17831b6916caa assumed task switching. EDR-0101 and EDR-0171 already defer it. Remove task owners, task reservations, suspension, closure and task-specific tests from current Q7 requirements. The full spare pool remains available to existing clients. The owner confirmed this deferral. Q7.1 through Q7.4 remain proposals.
+
+Refinement for sequential execution on 25 December 2026. Give each invocation a distinct logical lifetime. Consider assigning its numeric owner only on first need, including receipt of a transfer. Retain that identity through cleanup. Use the current invocation implicitly for ordinary calls. Limit alternate ownership to specific OS-managed operations such as saving shell state or establishing resident state. A shell reloaded by the CCP receives a fresh invocation. Only state explicitly retained for its logical shell instance spans the reload. Reclaim that state when the instance ends or is abandoned. A warm boot by itself does not establish which owners ended.
 
 ## Alternatives
 
-Manual release alone leaks on abort. One session-wide owner risks retaining a terminated command's objects or releasing shell state. Global warm-boot cleanup affects unrelated owners. Shared references complicate release and abandoned mapping recovery. Bare slots are small but can alias a later object belonging to the same owner.
+Eager assignment at every launch simplifies failure handling. Lazy assignment avoids consuming an ID for programs that never use MMS but can fail on first use. A general owner override complicates authorization. Manual release alone leaks on abort. One session-wide owner risks retaining a terminated command's objects or releasing shell state. Global warm-boot cleanup affects unrelated owners. Shared references complicate release and abandoned mapping recovery. Bare slots are small but can alias a later object belonging to the same owner.
 
 ## Reason
 
