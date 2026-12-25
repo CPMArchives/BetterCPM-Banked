@@ -1,0 +1,92 @@
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+189444e803c704762aa363bbaaae24d32207e3a66b4f0f514f33ef08fb541bcb  PIP: 17482 bytes
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+698bdba1fb2bd7e7f2caf10f34fd450b5e2276c2106e213ad9488d23fb64ad34  build/utilities/ERA.COM
+ERA bytes: 8539
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+be488e508f16adc022fccf514ec8ace1cc54f9672b9cc0b9010f99907b838cdf  build/utilities/TYPE.COM
+TYPE bytes: 4972
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+a2b9a5b7558da42dd69825a91e064abf61b6a3d69df538164375b99dca2b7924  build/utilities/REN.COM
+REN bytes: 6629
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+67e31620f21ec2e83ff39af027a65086d65c05f9102c45d4263d225ec85709e0  build/utilities/DIR.COM
+DIR transient bytes: 11915
+26259884be933e9bc1020ec269508877933469d6fee53bbd480a520466a496e2  build/utilities/USER.COM
+USER transient bytes: 7263
+78bc48f38117e54b4e44173c9df987573fc4c9d70316fd605578316cda3c8b6d  build/utilities/CLS.COM
+CLS transient bytes: 7263
+a6b7473a2f8a70479bd75463fba6233473a73d3c1f40e8661cc67998d063dff0  build/utilities/VER.COM
+VER transient bytes: 7263
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+2d0b8571531cf17104e00825ba29460b94e23d0b0a2c4cf36ac1c38cdb0505f2  build/utilities/COPY.COM
+COPY transient bytes: 14793
+17bbe22086bce0e63fc78c0799a8673bc80fb1482c7002807f8be51dbfbd5a5c  build/utilities/MOVE.COM
+MOVE transient bytes: 7263
+NOAH.COM production phases: 18886 bytes; SHA-256 56e8db13a70866a3c77dc3e462629bff6c6320c6a68a7c90a929058bd0d66e42
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+TIME: 1919 bytes
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+ECP measured core/reply/CCP linked bytes 172 88 8695
+Traceback (most recent call last):
+  File "<LAB>/cpmsim-62-build/tree/tools/build_banked_floppies.py", line 520, in <module>
+    generate(kit,dest,row,Path(tmp))
+  File "<LAB>/cpmsim-62-build/tree/tools/build_banked_floppies.py", line 358, in generate
+    report = builder.build(2,0x8000,'A0:SUBMIT STARTUP',installable=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<LAB>/cpmsim-62-build/tree/tools/build_banked_modules.py", line 235, in build
+    report = super().build(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<LAB>/cpmsim-62-build/tree/tools/build_banked_commands.py", line 57, in build
+    report = super().build(abi, split, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<LAB>/cpmsim-62-build/tree/tools/build_banked.py", line 1144, in build
+    guard, ccp = self.system(g, ub, abi, split, linked['reader'],
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<LAB>/cpmsim-62-build/tree/tools/build_banked.py", line 879, in system
+    query = self.component('drive-query', 0x5f40, 0x6000, SLICE_TRACKS=self.format.raw_tracks,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<LAB>/cpmsim-62-build/tree/tools/build_banked.py", line 428, in component
+    self.place(name, start, limit, data)
+  File "<LAB>/cpmsim-62-build/tree/tools/build_banked.py", line 423, in place
+    self.store(name, start - 128, data, limit - start)
+  File "<LAB>/cpmsim-62-build/tree/tools/build_banked.py", line 414, in store
+    raise ValueError(f'{name} overlaps {other}')
+ValueError: drive-query overlaps ecp-test-core
+Traceback (most recent call last):
+  File "<LAB>/link.py", line 8, in <module>
+    report=link(out,kit,usb=True,linear=kind=='cpmsim')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<LAB>/source/tools/check_banked_hbios_62k.py", line 298, in link
+    subprocess.run([sys.executable, '-B', script, '800', kit, work/'800'], check=True, cwd=tree)
+  File "<Python stdlib>/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['python3', '-B', PosixPath('<LAB>/cpmsim-62-build/tree/tools/build_banked_floppies.py'), '800', PosixPath('<LAB>/inputs'), PosixPath('<LAB>/cpmsim-62-build/800')]' returned non-zero exit status 1.
