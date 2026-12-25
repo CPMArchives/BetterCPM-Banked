@@ -9,21 +9,23 @@ Record: 25 December 2026. Engineering recommendation for owner discussion. The p
 
 ## Context
 
-The approved service set includes FREEALL, RESERVE, TRANSFER, MAP and UNMAP. The trusted prototype accepts a caller-supplied owner and reuses numbered slots. A child can end while its caller survives. An active mapping excludes ordinary cleanup calls. The warm-boot distinction in EDR-0325 matters for resident state.
+The approved service set includes FREEALL, RESERVE, TRANSFER, MAP and UNMAP. The trusted prototype accepts a caller-supplied owner and reuses numbered slots. A sequential shell can be reinvoked after a command terminates. Its private state may need to survive replacement of the shell program. An active mapping excludes ordinary cleanup calls. The warm-boot distinction in EDR-0325 matters for resident state.
 
 ## Decision
 
-Propose an OS-assigned owner per invocation, with distinct longer-lived owners for task resources, resident instances and system facilities. A routine acting on behalf of the caller uses caller ownership by default. Preserve suspended owners. End only the departing invocation on a normal return or abort to its shell. Unwind all remaining owners belonging to a closed task. Release resident and system allocations on the responsible component's teardown. Invalidate all on cold reinitialization.
+Propose an OS-assigned owner per invocation, with distinct longer-lived owners for shell state where needed, resident instances and system facilities. A routine acting on behalf of the caller uses caller ownership by default. End only the departing invocation on a normal return or abort to its shell. Release resident and system allocations on the responsible component's teardown. Invalidate all on cold reinitialization.
 
-Propose exclusive ownership with controlled handoff to a live recipient. Keep task guarantees owned by the task manager. Invalidate old references on release and handoff. Consider generation-tagged handles, with wrap policy still open. Restore an abandoned mapping through a trusted recovery path before reclaiming the departing owner's active and held objects. On incomplete cleanup retain the identity and outstanding allocations for recovery. Do not reuse the identity while references remain.
+Propose exclusive ownership with controlled handoff to a live recipient. Invalidate old references on release and handoff. Consider generation-tagged handles, with wrap policy still open. Restore an abandoned mapping through a trusted recovery path before reclaiming the departing owner's active and held objects. On incomplete cleanup retain the identity and outstanding allocations for recovery. Do not reuse the identity while references remain.
+
+Scope correction on 25 December 2026. The initial proposal at 7a1c0a1f62573943ca038b8670b17831b6916caa assumed task switching. EDR-0101 and EDR-0171 already defer it. Remove task owners, task reservations, suspension, closure and task-specific tests from current Q7 requirements. The full spare pool remains available to existing clients. No new roadmap decision or approval of Q7 is implied.
 
 ## Alternatives
 
-Manual release alone leaks on abort. One owner per task simplifies bookkeeping but retains a terminated child's objects or releases its parent's. Global warm-boot cleanup affects unrelated owners. Shared references complicate release and abandoned mapping recovery. Bare slots are small but can alias a later object belonging to the same owner.
+Manual release alone leaks on abort. One session-wide owner risks retaining a terminated command's objects or releasing shell state. Global warm-boot cleanup affects unrelated owners. Shared references complicate release and abandoned mapping recovery. Bare slots are small but can alias a later object belonging to the same owner.
 
 ## Reason
 
-The OS can distinguish suspension from termination and identify which caller will resume. Tying cleanup to those events preserves suspended applications and reclaims forgotten allocations.
+Separate lifetimes allow a file manager to recover its selection on reinvocation while the editor's temporary allocations are released.
 
 ## Consequences
 
@@ -31,4 +33,6 @@ The OS needs reliable entry and exit hooks and a trusted owner context. Finalize
 
 ## Evidence
 
-See specifications/MMS-Q6-ACCESS.md, tools/studies/mmsservices/services.mac, tools/studies/mmsmap/map.mac and tools/studies/mmsspace. The isolated studies demonstrate service mechanics only. Q7 still needs nested exit, suspended task, owner reuse, stale reference, reservation, interrupted mapping and cleanup failure tests on both profiles.
+See specifications/MMS-Q6-ACCESS.md, tools/studies/mmsservices/services.mac, tools/studies/mmsmap/map.mac and tools/studies/mmsspace. The isolated studies demonstrate service mechanics only. Q7 still needs nested exit, shell reinvocation, owner reuse, stale reference, reservation, interrupted mapping and cleanup failure tests on both profiles.
+
+See the Banked roadmap at 9d3dea7fee4802bfd3d4ce8ceeb56b223d4b5eb6, docs/engineering/BANKED-1.x-ROADMAP.md, covering extended memory management, the deferred single-user task switching study and nestable interactive shells.
