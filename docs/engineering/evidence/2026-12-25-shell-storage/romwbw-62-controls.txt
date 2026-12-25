@@ -1,0 +1,340 @@
+\x00\x80Z\x00\x80Z\x00\x80Z\x00\x80Z
+
+RomWBW HBIOS v3.6.0, 2026-03-28
+
+RCBus [RCZ80_std] Z80 @ 7.372MHz
+0 MEM W/S, 1 I/O W/S, INT MODE 1, Z2 MMU
+512KB ROM, 512KB RAM, HEAP=0x285E
+ROM VERIFY: 00 00 00 00 PASS
+
+LCD: IO=0xDA NOT PRESENT
+ACIA0: IO=0x80 ACIA MODE=115200,8,N,1
+DSRTC: MODE=STD IO=0xC0 NOT PRESENT
+MD: UNITS=2 ROMDISK=384KB RAMDISK=256KB
+FD: MODE=RCWDC IO=0x50 NOT PRESENT
+IDE: IO=0x10 MODE=RC
+IDE0: ATA 8-BIT LBA BLOCKS=0x00041000 SIZE=130MB
+IDE1: NO MEDIA
+PPIDE: IO=0x20 PPI NOT PRESENT
+SD: MODE=PIO IO=0x69 DEVICES=1
+SD0: NO MEDIA
+CH0: IO=0x3E NOT PRESENT
+CH1: IO=0x3C NOT PRESENT
+FP: IO=0x00 SWITCHES=0x78
+
+Unit        Device      Type              Capacity/Mode
+----------  ----------  ----------------  --------------------
+Char 0      ACIA0:      RS-232            115200,8,N,1
+Disk 0      MD0:        RAM Disk          256KB,LBA
+Disk 1      MD1:        ROM Disk          384KB,LBA
+Disk 2      IDE0:       Hard Disk         130MB,LBA
+Disk 3      IDE1:       Hard Disk         --
+Disk 4      SD0:        SD Card           --
+
+
+RCBus [RCZ80_std] Boot Loader
+FP Switches = 0x78
+
+Boot [H=Help]: 2
+
+Booting Disk Unit 2, Slice 0, Sector 0x00000000...
+
+Volume "BETTERCPM HBIOS " [0x1000-0x1200, entry @ 0x1000]...
+6 = force 62K, Enter = auto
+62K / manual
+
+R: recovery  Enter: boot
+BetterCP/M Banked 1.1 HBIOS study
+Boot drive: A:
+
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> v_
+A0 [ROOT]> v
+A0 [ROOT]> ve_
+A0 [ROOT]> ve
+A0 [ROOT]> ver_
+A0 [ROOT]> ver
+A0 [ROOT]> ver _
+A0 [ROOT]> ver
+A0 [ROOT]> ver /_
+A0 [ROOT]> ver /
+A0 [ROOT]> ver /v_
+A0 [ROOT]> ver /v
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   RomWBW HBIOS
+
+TPA available: 62K
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> r_
+A0 [ROOT]> r
+A0 [ROOT]> rs_
+A0 [ROOT]> rs
+A0 [ROOT]> rsx_
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx _
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx l_
+A0 [ROOT]> rsx l
+A0 [ROOT]> rsx lo_
+A0 [ROOT]> rsx lo
+A0 [ROOT]> rsx loa_
+A0 [ROOT]> rsx loa
+A0 [ROOT]> rsx load_
+A0 [ROOT]> rsx load
+A0 [ROOT]> rsx load _
+A0 [ROOT]> rsx load
+A0 [ROOT]> rsx load l_
+A0 [ROOT]> rsx load l
+A0 [ROOT]> rsx load li_
+A0 [ROOT]> rsx load li
+A0 [ROOT]> rsx load lin_
+A0 [ROOT]> rsx load lin
+A0 [ROOT]> rsx load line_
+A0 [ROOT]> rsx load line
+A0 [ROOT]> rsx load line
+RSX updated
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> r_
+A0 [ROOT]> r
+A0 [ROOT]> rs_
+A0 [ROOT]> rs
+A0 [ROOT]> rsx_
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx _
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx l_
+A0 [ROOT]> rsx l
+A0 [ROOT]> rsx lo_
+A0 [ROOT]> rsx lo
+A0 [ROOT]> rsx loa_
+A0 [ROOT]> rsx loa
+A0 [ROOT]> rsx load_
+A0 [ROOT]> rsx load
+A0 [ROOT]> rsx load _
+A0 [ROOT]> rsx load
+A0 [ROOT]> rsx load f_
+A0 [ROOT]> rsx load f
+A0 [ROOT]> rsx load fr_
+A0 [ROOT]> rsx load fr
+A0 [ROOT]> rsx load fra_
+A0 [ROOT]> rsx load fra
+A0 [ROOT]> rsx load fram_
+A0 [ROOT]> rsx load fram
+A0 [ROOT]> rsx load frame_
+A0 [ROOT]> rsx load frame
+A0 [ROOT]> rsx load frame
+RSX updated
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> r_
+A0 [ROOT]> r
+A0 [ROOT]> rs_
+A0 [ROOT]> rs
+A0 [ROOT]> rsx_
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx _
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx f_
+A0 [ROOT]> rsx f
+A0 [ROOT]> rsx fr_
+A0 [ROOT]> rsx fr
+A0 [ROOT]> rsx fra_
+A0 [ROOT]> rsx fra
+A0 [ROOT]> rsx fram_
+A0 [ROOT]> rsx fram
+A0 [ROOT]> rsx frame_
+A0 [ROOT]> rsx frame
+A0 [ROOT]> rsx frame._
+A0 [ROOT]> rsx frame.
+A0 [ROOT]> rsx frame.r_
+A0 [ROOT]> rsx frame.r
+A0 [ROOT]> rsx frame.rs_
+A0 [ROOT]> rsx frame.rs
+A0 [ROOT]> rsx frame.rsx_
+A0 [ROOT]> rsx frame.rsx
+A0 [ROOT]> rsx frame.rsx _
+A0 [ROOT]> rsx frame.rsx
+A0 [ROOT]> rsx frame.rsx r_
+A0 [ROOT]> rsx frame.rsx r
+A0 [ROOT]> rsx frame.rsx r
+RSX updated
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> r_
+A0 [ROOT]> r
+A0 [ROOT]> rs_
+A0 [ROOT]> rs
+A0 [ROOT]> rsx_
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx _
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx l_
+A0 [ROOT]> rsx l
+A0 [ROOT]> rsx li_
+A0 [ROOT]> rsx li
+A0 [ROOT]> rsx lin_
+A0 [ROOT]> rsx lin
+A0 [ROOT]> rsx line_
+A0 [ROOT]> rsx line
+A0 [ROOT]> rsx line._
+A0 [ROOT]> rsx line.
+A0 [ROOT]> rsx line.r_
+A0 [ROOT]> rsx line.r
+A0 [ROOT]> rsx line.rs_
+A0 [ROOT]> rsx line.rs
+A0 [ROOT]> rsx line.rsx_
+A0 [ROOT]> rsx line.rsx
+A0 [ROOT]> rsx line.rsx _
+A0 [ROOT]> rsx line.rsx
+A0 [ROOT]> rsx line.rsx r_
+A0 [ROOT]> rsx line.rsx r
+A0 [ROOT]> rsx line.rsx r
+RSX updated
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> b_
+A0 [ROOT]> b
+A0 [ROOT]> bu_
+A0 [ROOT]> bu
+A0 [ROOT]> bus_
+A0 [ROOT]> bus
+A0 [ROOT]> busy_
+A0 [ROOT]> busy
+A0 [ROOT]> busy
+OBSERVED COPY REPLACED BUSY LINE
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> e_
+A0 [ROOT]> e
+A0 [ROOT]> em_
+A0 [ROOT]> em
+A0 [ROOT]> emp_
+A0 [ROOT]> emp
+A0 [ROOT]> empt_
+A0 [ROOT]> empt
+A0 [ROOT]> empty_
+A0 [ROOT]> empty
+A0 [ROOT]> empty
+BOTH EMPTY
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> r_
+A0 [ROOT]> r
+A0 [ROOT]> rs_
+A0 [ROOT]> rs
+A0 [ROOT]> rsx_
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx _
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx u_
+A0 [ROOT]> rsx u
+A0 [ROOT]> rsx un_
+A0 [ROOT]> rsx un
+A0 [ROOT]> rsx unl_
+A0 [ROOT]> rsx unl
+A0 [ROOT]> rsx unlo_
+A0 [ROOT]> rsx unlo
+A0 [ROOT]> rsx unloa_
+A0 [ROOT]> rsx unloa
+A0 [ROOT]> rsx unload_
+A0 [ROOT]> rsx unload
+A0 [ROOT]> rsx unload _
+A0 [ROOT]> rsx unload
+A0 [ROOT]> rsx unload x_
+A0 [ROOT]> rsx unload x
+A0 [ROOT]> rsx unload xf_
+A0 [ROOT]> rsx unload xf
+A0 [ROOT]> rsx unload xfr_
+A0 [ROOT]> rsx unload xfr
+A0 [ROOT]> rsx unload xfrm_
+A0 [ROOT]> rsx unload xfrm
+A0 [ROOT]> rsx unload xfrm
+RSX updated
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> r_
+A0 [ROOT]> r
+A0 [ROOT]> rs_
+A0 [ROOT]> rs
+A0 [ROOT]> rsx_
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx _
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx u_
+A0 [ROOT]> rsx u
+A0 [ROOT]> rsx un_
+A0 [ROOT]> rsx un
+A0 [ROOT]> rsx unl_
+A0 [ROOT]> rsx unl
+A0 [ROOT]> rsx unlo_
+A0 [ROOT]> rsx unlo
+A0 [ROOT]> rsx unloa_
+A0 [ROOT]> rsx unloa
+A0 [ROOT]> rsx unload_
+A0 [ROOT]> rsx unload
+A0 [ROOT]> rsx unload _
+A0 [ROOT]> rsx unload
+A0 [ROOT]> rsx unload x_
+A0 [ROOT]> rsx unload x
+A0 [ROOT]> rsx unload xl_
+A0 [ROOT]> rsx unload xl
+A0 [ROOT]> rsx unload xli_
+A0 [ROOT]> rsx unload xli
+A0 [ROOT]> rsx unload xlin_
+A0 [ROOT]> rsx unload xlin
+A0 [ROOT]> rsx unload xlin
+RSX updated
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> v_
+A0 [ROOT]> v
+A0 [ROOT]> ve_
+A0 [ROOT]> ve
+A0 [ROOT]> ver_
+A0 [ROOT]> ver
+A0 [ROOT]> ver _
+A0 [ROOT]> ver
+A0 [ROOT]> ver /_
+A0 [ROOT]> ver /
+A0 [ROOT]> ver /v_
+A0 [ROOT]> ver /v
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   RomWBW HBIOS
+
+TPA available: 62K
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
