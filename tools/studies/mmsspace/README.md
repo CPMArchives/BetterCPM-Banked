@@ -1,6 +1,6 @@
 # MMS storage space after MAP and UNMAP
 
-**Approved development baseline** — The owner selected the move layout on 25 December 2026. See the [Q6 storage contract](../../../specifications/MMS-Q6-ACCESS.md#approved-storage-layout).
+**Earlier storage baseline** — [Dynamic descriptors](../mmsobjects/README.md) now build on this layout. The owner selected the move layout on 25 December 2026. See the [Q6 storage contract](../../../specifications/MMS-Q6-ACCESS.md#approved-storage-layout).
 
 Isolated BetterCP/M Banked 1.1 study, 25 December 2026. All sizes are bytes. The question is how much **contiguous space for growth** can be made available in 0800h–0FFFh, and what this saves across the bank. This study compares working layouts. It establishes no maximum.
 

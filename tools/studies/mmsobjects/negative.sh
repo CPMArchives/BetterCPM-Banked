@@ -1,13 +1,11 @@
 # Run only on disposable images in a fresh sibling tree. Intentionally
 # admit one overlapping extent. The guest must catch this at check D.
 set -eu
-cp ../mmsspace/{setup.sh,compact.py} .
 unset SLOW_DMA MMS_ALIAS
 for v in cp rc;do
  bash setup.sh "$v"
  (
  cd "$v"
- python3 ../expand.py "$v"
  python3 - <<'PY'
 from pathlib import Path
 p=Path('core.mac')

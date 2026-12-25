@@ -1,8 +1,8 @@
 # Dynamic object descriptors on the 63 KiB builds
 
-[Guest results](RESULTS.md) · [Approved fixed table](../mmsspace/README.md) · [Growth and trim](growth.mac) · [Collision workload](stress.mac)
+[Guest results](RESULTS.md) · [Earlier fixed table](../mmsspace/README.md) · [Growth and trim](growth.mac) · [Collision workload](stress.mac)
 
-Isolated BetterCP/M Banked 1.1 feasibility study, 25 December 2026. The approved 32-descriptor layout remains the default. No ROM, production image, shell or exchange service was changed.
+Isolated BetterCP/M Banked 1.1 feasibility study, 25 December 2026. The owner approved dynamic descriptors as the new isolated development baseline. Run `bash setup.sh cp`, `bash setup.sh dma` or `bash setup.sh rc` in a fresh study copy to generate an individual build. No ROM, production image, shell or exchange service was changed.
 
 ## What grows
 

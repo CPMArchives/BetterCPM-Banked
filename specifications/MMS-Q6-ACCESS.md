@@ -45,16 +45,17 @@ This is an API discipline. On these Z80 configurations a program issuing raw pag
 
 ## Approved storage layout
 
-On 25 December 2026 the owner adopted the [compact descriptors and relocated data](../tools/studies/mmsspace/README.md) for ongoing MMS development. The following addresses are offsets in cpmsim bank 3 or the studied RC2014 page 60 (HBIOS bank 8Eh). They describe internal implementation state. Application code must not depend on those addresses.
+On 25 December 2026 the owner adopted the [compact descriptors and relocated data](../tools/studies/mmsspace/README.md) and subsequently approved [dynamic object descriptors](../tools/studies/mmsobjects/README.md) for ongoing MMS development. The following addresses are offsets in cpmsim bank 3 or the studied RC2014 page 60 (HBIOS bank 8Eh). They describe internal implementation state. Application code must not depend on those addresses.
 
 | Range | Use |
 |---|---|
 | 0800h–0FFFh | Service code and local state including the 128-byte STAGE at 0BA5h |
-| 1000h–1DFFh | Up to 512 seven-byte allocation extents |
-| 1E00h–1EDFh | 32 seven-byte object descriptors |
+| 1000h–1EDFh | Shared space for 544 seven-byte records. Extents grow upward and descriptors grow downward. |
 | 1EE0h–1EFFh | 32 bytes unassigned |
 | 1F00h–1F7Fh | Full 128-byte COPY scratch record |
 | 1F80h–1FFFh | 128-byte switcher shadow |
+
+Start with 32 descriptors at 1E00h–1EDFh and space for 512 extents. Reuse holes before extending. Slot i begins at 1EE0h minus 7i. Width W is the greater of 32 and the highest occupied slot. Keep at most 544 − W extents. At W = 255 the ceiling is 289. Enforce the prospective boundary on every insertion, including temporary allocations during resize. On failure restore the prior width and undo partial inserts. Trim empty trailing slots after release without changing live indices. Treat trimmed bytes as available for extents. Slot numbers are internal and confer no authority.
 
 Each object descriptor stores one owner byte, one reservation byte, a two-byte internal handle and a three-byte logical length. Preserve the private eight-byte QUERY response by explicitly clearing its last byte. Continue to serialize RESIZE and I/O because they share temporary state. The public response remains subject to Q10.
 
