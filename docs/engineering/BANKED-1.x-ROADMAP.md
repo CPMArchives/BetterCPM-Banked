@@ -4,6 +4,42 @@ Adopted 19 December 2026. These milestone assignments govern Banked development
 after [Banked 1.0](https://github.com/CPMArchives/BetterCPM/releases/tag/banked-v1.0).
 Banked development continues on `main` in [BetterCPM-Banked](https://github.com/CPMArchives/BetterCPM-Banked). The original BetterCPM repository hosts Standard.
 
+## Design principle — an integrated, composable working environment
+
+Adopted 26 December 2026. BetterCP/M Banked is intended to be an integrated
+working environment, not a collection of unrelated features. The standard
+of success is both what an individual facility does and what users can
+accomplish by combining it with other facilities. Z-System is the
+inspiration for this principle; Banked's own architecture and public
+interfaces determine its implementation.
+
+- Prefer shared, documented system services and consistent conventions to
+  incompatible, application-private implementations of the same function.
+  Use the command environment, named directories, memory management,
+  command execution, shell and terminal services where appropriate.
+- Make facilities usable independently as well as in combination. Allow
+  users and third-party applications to compose their own workflows
+  without modifying the CCP or requiring a particular menu, editor or
+  file manager.
+- Specify the ownership and lifetime of shared state, context restoration,
+  command results, cancellation, failure behavior and resource cleanup
+  across component boundaries. An absent or failed optional component
+  must not make the base environment unusable.
+- In each significant design or feasibility study, identify the relevant
+  existing services, describe how independent components can participate,
+  and assess at least one realistic combined workflow where applicable.
+  Document working combinations and qualify the relevant interactions,
+  not just each component in isolation.
+- Preserve CP/M 2.2 compatibility, the full advertised 62 and 63 KiB TPA
+  profiles, existing protection decisions and bounded resource use.
+  Integration does not justify compulsory dependencies, a particular
+  private ABI, uncontrolled resource consumption or a change to existing
+  milestone and completion decisions.
+
+The aim is to make the system useful, discoverable, customizable and
+enjoyable to explore. Users should be able to discover productive
+combinations that the original designers did not anticipate.
+
 ## Completion criteria
 
 Revised 24 December 2026. [Banked 1.1](BANKED-1.1-ACCEPTANCE.md) delivered
@@ -565,18 +601,34 @@ assignments below remain in force. Additional work has no assigned release
 number until dependencies, design, costs and acceptance evidence have been
 reviewed. Applications and optional extensions may be delivered independently.
 
-### Work already covered by existing milestones
+### Coverage of the original Z-System comparison
 
-| Capability sought in Z-System | Banked delivery |
+All 19 entries in Part Two of the released Banked 1.1 comparison
+("Where Z-System is still ahead") are in scope. The crosswalk below makes
+each explicit; the detailed requirements follow for unassigned work.
+This is a scope confirmation, not a claim that any feature has shipped.
+
+| Z-System capability | Banked delivery |
 | --- | --- |
-| Replaceable resident command packages (RCP), including runtime load and unload | 1.2 dynamic CPX 2.0 |
-| Parameterized and composable aliases (ARUNZ-style utility), with bounded nesting and cycle detection | 1.2 command environment; 1.3 scripting for compound flows |
-| Shared application and CCP environment, variables, protected definitions, location and environment stacks, and replacement CCP access | 1.2 and shared system-information services |
-| Prefix-searchable command recall and raw submitted-command history | 1.2; disk persistence is additional work below |
-| Conditional execution and programmable batch processing (FCP/ZEX-style capability), branching on queries and results, script errors and recovery | 1.3 scripting; no requirement to reproduce the Z-System package or monitor ABI |
-| Richer full-screen tools, terminal abstraction and cross-linked help | 1.5–1.8; bank-safe TCAP remains foundational |
-| Keyboard macros, remapping and optional I/O services | Independently released RSXs, subject to the required hooks and qualification |
-| More integrated application and utility ecosystem | 1.5–1.8 and independent application releases |
+| Dynamically loadable resident command packages (RCP) | 1.2 dynamic CPX 2.0 |
+| Flow command packages (FCP) | 1.3 flow control; study the need for independently loadable flow commands without committing to the Z-System package ABI |
+| Advanced parameterized aliases (ARUNZ) | 1.2 command environment |
+| Recursive and compound aliases | 1.2 bounded nesting and cycle detection; 1.3 compound flows |
+| Advanced scripting (ZEX) | 1.3 scripting, branching on queries and results, error handling and recovery |
+| Extended command processor (ECP) | Configurable extended command resolution; unassigned |
+| Automatic execution from command libraries (LX) | Executable command libraries; unassigned |
+| Installable command-error handlers | Unassigned |
+| Nestable interactive shells | Unassigned; sequential shells, not task switching |
+| Programmable file-management shells | Study alongside 1.7 file management; unassigned |
+| User-defined interactive menus | Unassigned |
+| Disk-persistent, searchable command history | 1.2 raw submitted-command history and prefix recall; disk persistence and broader search unassigned |
+| Dynamically loaded I/O packages (IOP) | Loadable console and device I/O services; investigate dynamic activation and removal; unassigned |
+| Keyboard macros | Independent optional extensions, subject to I/O hooks and qualification; unassigned |
+| Console output redirection and recording | Loadable console and device I/O services; unassigned |
+| Password-protected named directories | Directory protection; retain canonical drive/user security and one administrator authentication mechanism (not separate directory passwords); unassigned |
+| Wheel-byte privilege convention | Application-visible privilege support, with enforcement below the CCP; unassigned |
+| Shared application environment | 1.2 command environment and shared system-information services, including variables, protected definitions, location and environment stacks and replacement-CCP access |
+| Extensive ecosystem of integrated applications | 1.5–1.8 and independent application releases; richer full-screen tools, bank-safe TCAP and cross-linked HELP |
 
 ### Additional productivity capabilities — release unassigned
 
@@ -645,6 +697,7 @@ reviewed. Applications and optional extensions may be delivered independently.
 
 ### Qualification by productive workflows
 
+Apply the [integrated, composable working environment principle](#design-principle--an-integrated-composable-working-environment).
 Demonstrate more than isolated command execution. A user should be able to
 enter a named work area, invoke a parameterized command, recall and correct
 a previous command, run a conditional build script, and move among a menu,
