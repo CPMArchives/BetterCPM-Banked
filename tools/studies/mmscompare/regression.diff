@@ -1,0 +1,24 @@
+--- test.mac
++++ test.mac
+@@ -276,7 +276,7 @@
+         LD A,1
+         CALL 05606H
+         JP C,BAD
+-        LD BC,2
++        LD BC,0FF01H
+         LD A,2
+         CALL 05603H
+         JP NC,BAD
+@@ -347,6 +347,12 @@
+         LD A,3
+         CALL 05606H
+         JP C,BAD
++        LD HL,0FFFFH
++        LD A,3
++        LD BC,0
++        LD DE,0B101H
++        CALL 05609H
++        JP NC,BAD
+         LD HL,0
+         LD A,1
+         CALL 05606H

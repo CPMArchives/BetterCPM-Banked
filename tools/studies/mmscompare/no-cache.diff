@@ -1,0 +1,35 @@
+--- core.mac
++++ core.mac
+@@ -184,8 +184,7 @@
+         JR UNDO
+ OK:     LD HL,(HANDLE)
+         RET
+-MATCH:  LD (HINT+1),HL
+-        CALL FETCH
++MATCH:  CALL FETCH
+         RET C
+         PUSH HL
+         LD HL,KEY
+@@ -235,20 +234,9 @@
+ IO:     PUSH AF
+         PUSH DE
+         CALL SETUP
+-        PUSH BC
+-        PUSH HL
+-HINT:   LD HL,START
+-        CALL FETCH
+-        POP DE
+-        LD HL,(POS)
+-        JR C,MISS
+-        SBC HL,DE
+-        LD HL,(HINT+1)
+-        JR Z,SCAN
+-MISS:   LD HL,START
+-        DB 03EH
++        LD HL,START
+ LOOK:   PUSH BC
+-SCAN:   CALL MATCH
++        CALL MATCH
+         POP BC
+         JR C,BAD
+         LD DE,(SPAN)
