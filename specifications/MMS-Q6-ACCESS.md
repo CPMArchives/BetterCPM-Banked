@@ -4,7 +4,7 @@
 
 ## Disposition
 
-The owner approved adding **MAP and UNMAP** to the service interface on 25 December 2026. This revises the earlier recommendation to defer direct access. Ordinary services remain available to clients that cannot maintain the required memory layout. Mapping is an optional facility for cooperating applications on qualified platforms.
+On 25 December 2026 the owner [required MAP and UNMAP on every conforming Banked MMS platform](../docs/engineering/decisions/pending/2026-12-25-mms-mandatory-mapping.md). Applications choose whether to use the pair. READ and WRITE remain available. MAP may refuse a particular request when the range or caller layout cannot be mapped safely. This replaces the earlier proposal to make platform support optional.
 
 The owner previously selected eight-byte EXX on the NMI-free cpmsim profile, mapped LDIR on the studied RomWBW RC2014 configuration and individual qualification for other platforms. Those choices stand. Optional cpmsim DMA and the remainder of this contract are proposals for approval. The studies do not install a production MMS.
 
