@@ -1,0 +1,718 @@
+# G32 comparison
+
+Column units are bytes and guest T-states. See README for workload definitions.
+
+| Profile | Layout | Fixed | Services | First 224 | Shifted 224 | Returned | Last | Ten reads |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| cp | control | 512 | 1877 | 6126848 | 6126848 | 44900 | 44900 | 523120 |
+| cp | fast | 489 | 1986 | 2229024 | 3472016 | 20381 | 22130 | 1056470 |
+| cp | planes | 512 | 1914 | 2775024 | 2775024 | 14661 | 15312 | 220940 |
+| rc | control | 499 | 1829 | 6101984 | 6101984 | 44789 | 44789 | 510870 |
+| rc | fast | 476 | 1937 | 2204160 | 3447152 | 20270 | 22019 | 1044220 |
+| rc | planes | 499 | 1821 | 2750160 | 2750160 | 14550 | 15201 | 208690 |
+
+## cp control normal
+
+~~~
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 7989423840884bb1ddb22b15f490cdabd8850c22ffaed084eb10e1c2ad2778df
+units 65536
+size 512
+history 0xea6
+offset 0x713
+bank 1877 overlay 105 install 2168 client 408
+pages 913
+admtst
+stat mem
+big
+config /set h hosthd z80hdb
+mount h: z80hdb.dsk
+type h:readme.txt
+pip h:probe.com=a:ver.com[ov]
+dir h:probe.com
+mount h: /u
+config /save
+q5check
+mmspages
+cold
+admtst
+big
+config /set h hosthd z80hdb
+mount h: z80hdb.dsk
+type h:readme.txt
+pip h:probe.com=a:ver.com[ov]
+dir h:probe.com
+mount h: /u
+config /save
+q5check
+mmspages
+PASS boot-study-cp63
+204 29695401 0 0 ffff 0000
+201 65699928 0 0 ffff 0000
+210 229587 0 0 ffff 0000
+211 11406 0 0 ffff 0000
+202 24486280 0 0 ffff 0000
+201 534724659 0 0 ffff 0000
+232 142777 0 0 ffff 0000
+233 6126866 0 0 ffff 0000
+234 199158 0 0 ffff 0000
+235 44918 0 0 ffff 0000
+202 14866935 0 0 ffff 0000
+201 5863723 0 0 ffff 0000
+220 142731 0 0 ffff 0000
+221 1459284825 0 0 ffff 0000
+222 110655 0 0 ffff 0000
+242 24138512 0 0 ffff 0000
+243 6126866 0 0 ffff 0000
+236 90 0 0 ffff 0000
+237 6126866 0 0 ffff 0000
+238 70 0 0 ffff 0000
+239 44918 0 0 ffff 0000
+240 16913315 0 0 ffff 0000
+202 358720 0 0 ffff 0000
+204 28201312 0 0 ffff 0000
+201 65699928 0 0 ffff 0000
+210 229587 0 0 ffff 0000
+211 11406 0 0 ffff 0000
+202 24486280 0 0 ffff 0000
+201 514979184 0 0 ffff 0000
+232 142777 0 0 ffff 0000
+233 6126866 0 0 ffff 0000
+234 199158 0 0 ffff 0000
+235 44918 0 0 ffff 0000
+202 14866935 0 0 ffff 0000
+201 5835967 0 0 ffff 0000
+220 142731 0 0 ffff 0000
+221 1459284825 0 0 ffff 0000
+222 110655 0 0 ffff 0000
+242 24138512 0 0 ffff 0000
+243 6126866 0 0 ffff 0000
+236 90 0 0 ffff 0000
+237 6126866 0 0 ffff 0000
+238 70 0 0 ffff 0000
+239 44918 0 0 ffff 0000
+240 16913315 0 0 ffff 0000
+202 358720 0 0 ffff 0000
+~~~
+
+## cp control collision
+
+~~~
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 7989423840884bb1ddb22b15f490cdabd8850c22ffaed084eb10e1c2ad2778df
+units 65536
+size 512
+history 0xea6
+offset 0x713
+bank 1877 overlay 105 install 3508 client 395
+pages 366
+admtst
+stat mem
+big
+PASS boot-study-cp63
+204 29695401 0 0 ffff 0000
+201 67468987 0 0 ffff 0000
+246 24474192 0 0 ffff 0000
+247 523138 0 0 ffff 0000
+248 15226762 0 0 ffff 0000
+202 358720 0 0 ffff 0000
+~~~
+
+## cp fast normal
+
+~~~
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 7989423840884bb1ddb22b15f490cdabd8850c22ffaed084eb10e1c2ad2778df
+units 65536
+size 489
+history 0xf12
+offset 0x77f
+bank 1986 overlay 105 install 2271 client 408
+pages 853
+admtst
+stat mem
+big
+config /set h hosthd z80hdb
+mount h: z80hdb.dsk
+type h:readme.txt
+pip h:probe.com=a:ver.com[ov]
+dir h:probe.com
+mount h: /u
+config /save
+q5check
+mmspages
+cold
+admtst
+big
+config /set h hosthd z80hdb
+mount h: z80hdb.dsk
+type h:readme.txt
+pip h:probe.com=a:ver.com[ov]
+dir h:probe.com
+mount h: /u
+config /save
+q5check
+mmspages
+PASS boot-study-cp63
+204 29695447 0 0 ffff 0000
+201 65963810 0 0 ffff 0000
+210 232821 0 0 ffff 0000
+211 11379 0 0 ffff 0000
+202 24457867 0 0 ffff 0000
+201 535337465 0 0 ffff 0000
+232 142777 0 0 ffff 0000
+233 2229042 0 0 ffff 0000
+234 90243 0 0 ffff 0000
+235 20399 0 0 ffff 0000
+202 14484298 0 0 ffff 0000
+201 5688834 0 0 ffff 0000
+220 142731 0 0 ffff 0000
+221 1473547932 0 0 ffff 0000
+222 109450 0 0 ffff 0000
+242 30876979 0 0 ffff 0000
+243 3472034 0 0 ffff 0000
+236 90 0 0 ffff 0000
+237 4138348 0 0 ffff 0000
+238 70 0 0 ffff 0000
+239 22148 0 0 ffff 0000
+240 20774114 0 0 ffff 0000
+202 358720 0 0 ffff 0000
+204 28256813 0 0 ffff 0000
+201 65867252 0 0 ffff 0000
+210 232821 0 0 ffff 0000
+211 11379 0 0 ffff 0000
+202 24457867 0 0 ffff 0000
+201 521870816 0 0 ffff 0000
+232 142777 0 0 ffff 0000
+233 2229042 0 0 ffff 0000
+234 90243 0 0 ffff 0000
+235 20399 0 0 ffff 0000
+202 14484298 0 0 ffff 0000
+201 5811765 0 0 ffff 0000
+220 142731 0 0 ffff 0000
+221 1473547932 0 0 ffff 0000
+222 109450 0 0 ffff 0000
+242 30876979 0 0 ffff 0000
+243 3472034 0 0 ffff 0000
+236 90 0 0 ffff 0000
+237 4138348 0 0 ffff 0000
+238 70 0 0 ffff 0000
+239 22148 0 0 ffff 0000
+240 20774114 0 0 ffff 0000
+202 358720 0 0 ffff 0000
+~~~
+
+## cp fast collision
+
+~~~
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 7989423840884bb1ddb22b15f490cdabd8850c22ffaed084eb10e1c2ad2778df
+units 65536
+size 489
+history 0xf12
+offset 0x77f
+bank 1986 overlay 105 install 3617 client 395
+pages 366
+admtst
+stat mem
+big
+PASS boot-study-cp63
+204 29695447 0 0 ffff 0000
+201 67625420 0 0 ffff 0000
+246 24520994 0 0 ffff 0000
+247 1056488 0 0 ffff 0000
+248 14703922 0 0 ffff 0000
+202 358720 0 0 ffff 0000
+~~~
+
+## cp fast edge
+
+~~~
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 7989423840884bb1ddb22b15f490cdabd8850c22ffaed084eb10e1c2ad2778df
+units 65536
+size 489
+history 0xf12
+offset 0x77f
+bank 1986 overlay 105 install 2336 client 408
+pages 853
+admtst
+stat mem
+big
+PASS boot-study-cp63
+204 29695447 0 0 ffff 0000
+201 66002002 0 0 ffff 0000
+230 232717 0 0 ffff 0000
+231 110073 0 0 ffff 0000
+202 358720 0 0 ffff 0000
+~~~
+
+## cp planes normal
+
+~~~
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 7989423840884bb1ddb22b15f490cdabd8850c22ffaed084eb10e1c2ad2778df
+units 65536
+size 512
+history 0xe9e
+offset 0x70b
+bank 1914 overlay 105 install 2199 client 408
+pages 853
+admtst
+stat mem
+big
+config /set h hosthd z80hdb
+mount h: z80hdb.dsk
+type h:readme.txt
+pip h:probe.com=a:ver.com[ov]
+dir h:probe.com
+mount h: /u
+config /save
+q5check
+mmspages
+cold
+admtst
+big
+config /set h hosthd z80hdb
+mount h: z80hdb.dsk
+type h:readme.txt
+pip h:probe.com=a:ver.com[ov]
+dir h:probe.com
+mount h: /u
+config /save
+q5check
+mmspages
+PASS boot-study-cp63
+204 29695401 0 0 ffff 0000
+201 65903676 0 0 ffff 0000
+210 229125 0 0 ffff 0000
+211 11419 0 3 0501 0701
+202 24467773 3 669 0501 07e0
+201 538739295 0 0 ffff 0000
+232 142777 0 0 ffff 0000
+233 2775042 25648 0 0501 07e0
+234 71245 1126 6 0501 07e0
+235 14679 226 0 0501 07e0
+202 14876308 6 3 0501 0701
+201 5819762 0 0 ffff 0000
+220 142731 0 0 ffff 0000
+221 1480583700 196605 196605 0501 0701
+222 110015 43 6 0501 0702
+242 30887179 0 765 0501 07ff
+243 2775042 25648 0 0501 07e0
+236 90 0 0 ffff 0000
+237 3242088 33150 0 0501 07ff
+238 70 0 0 ffff 0000
+239 15330 257 0 0501 07ff
+240 20690453 3342 3 0501 07ff
+202 358720 0 0 ffff 0000
+204 28201929 0 0 ffff 0000
+201 65893277 0 0 ffff 0000
+210 229125 0 0 ffff 0000
+211 11419 0 3 0501 0701
+202 24467773 3 669 0501 07e0
+201 519670630 0 0 ffff 0000
+232 142777 0 0 ffff 0000
+233 2775042 25648 0 0501 07e0
+234 71245 1126 6 0501 07e0
+235 14679 226 0 0501 07e0
+202 14876308 6 3 0501 0701
+201 5811765 0 0 ffff 0000
+220 142731 0 0 ffff 0000
+221 1480583700 196605 196605 0501 0701
+222 110015 43 6 0501 0702
+242 30887179 0 765 0501 07ff
+243 2775042 25648 0 0501 07e0
+236 90 0 0 ffff 0000
+237 3242088 33150 0 0501 07ff
+238 70 0 0 ffff 0000
+239 15330 257 0 0501 07ff
+240 20690453 3342 3 0501 07ff
+202 358720 0 0 ffff 0000
+~~~
+
+## cp planes collision
+
+~~~
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 7989423840884bb1ddb22b15f490cdabd8850c22ffaed084eb10e1c2ad2778df
+units 65536
+size 512
+history 0xe9e
+offset 0x70b
+bank 1914 overlay 105 install 3545 client 395
+pages 366
+admtst
+stat mem
+big
+PASS boot-study-cp63
+204 29695401 0 0 ffff 0000
+201 67464392 0 0 ffff 0000
+246 24446424 226 672 0501 07e0
+247 220958 2260 0 0501 07e0
+248 15050281 1981 105 0501 0703
+202 358720 0 0 ffff 0000
+~~~
+
+## cp planes edge
+
+~~~
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 7989423840884bb1ddb22b15f490cdabd8850c22ffaed084eb10e1c2ad2778df
+units 65536
+size 512
+history 0xe9e
+offset 0x70b
+bank 1914 overlay 105 install 2264 client 408
+pages 853
+admtst
+stat mem
+big
+PASS boot-study-cp63
+204 29695401 0 0 ffff 0000
+201 65878033 0 0 ffff 0000
+230 229021 0 0 ffff 0000
+231 109641 47 6 0501 0701
+202 358720 0 0 ffff 0000
+~~~
+
+## rc control normal
+
+~~~
+boot-study-rc63 input 13309dcea38a807202e7bf48b5174c4ceced25d03c4d10276cc634e15ad69698 sim 4621cfa6b2c59b52d14f27cebed29792ca10ecb6675abbf85765d01c5336c4a6
+units 65536
+size 492
+history 0xebf
+bank 1829 overlay 98 install 2120 client 408
+pages 913
+admtst
+stat mem
+big
+config /set h hosthd z80hdb
+mount h: usb0:/sigm/z80hdb.dsk
+type h:readme.txt
+pip h:probe.com=a:ver.com[ov]
+dir h:probe.com
+mount h: /u
+config /save
+q5check
+mmspages
+cold
+admtst
+big
+config /set h hosthd z80hdb
+mount h: usb0:/sigm/z80hdb.dsk
+type h:readme.txt
+pip h:probe.com=a:ver.com[ov]
+dir h:probe.com
+mount h: /u
+config /save
+q5check
+mmspages
+PASS boot-study-rc63
+204 105085632 8089 999 0500 07ff
+201 191116848 0 0 ffff 0000
+210 227571 0 0 ffff 0000
+211 10785 0 0 ffff 0000
+202 24345931 0 0 ffff 0000
+201 1546196588 0 0 ffff 0000
+232 142777 0 0 ffff 0000
+233 6102002 0 0 ffff 0000
+234 198609 0 0 ffff 0000
+235 44807 0 0 ffff 0000
+202 14787140 0 0 ffff 0000
+201 23803701 0 0 ffff 0000
+220 142731 0 0 ffff 0000
+221 1388703630 0 0 ffff 0000
+222 104726 0 0 ffff 0000
+242 23999768 0 0 ffff 0000
+243 6102002 0 0 ffff 0000
+236 90 0 0 ffff 0000
+237 6102002 0 0 ffff 0000
+238 70 0 0 ffff 0000
+239 44807 0 0 ffff 0000
+240 16816416 0 0 ffff 0000
+202 358723 0 0 ffff 0000
+204 59759462 0 0 ffff 0000
+201 191280130 0 0 ffff 0000
+210 227571 0 0 ffff 0000
+211 10785 0 0 ffff 0000
+202 24345931 0 0 ffff 0000
+201 1480826870 0 0 ffff 0000
+232 142777 0 0 ffff 0000
+233 6102002 0 0 ffff 0000
+234 198609 0 0 ffff 0000
+235 44807 0 0 ffff 0000
+202 14787140 0 0 ffff 0000
+201 23802053 0 0 ffff 0000
+220 142731 0 0 ffff 0000
+221 1388703630 0 0 ffff 0000
+222 104726 0 0 ffff 0000
+242 23999768 0 0 ffff 0000
+243 6102002 0 0 ffff 0000
+236 90 0 0 ffff 0000
+237 6102002 0 0 ffff 0000
+238 70 0 0 ffff 0000
+239 44807 0 0 ffff 0000
+240 16816416 0 0 ffff 0000
+202 358723 0 0 ffff 0000
+~~~
+
+## rc control collision
+
+~~~
+boot-study-rc63 input 13309dcea38a807202e7bf48b5174c4ceced25d03c4d10276cc634e15ad69698 sim 4621cfa6b2c59b52d14f27cebed29792ca10ecb6675abbf85765d01c5336c4a6
+units 65536
+size 492
+history 0xebf
+bank 1829 overlay 98 install 3460 client 395
+pages 366
+admtst
+stat mem
+big
+PASS boot-study-rc63
+204 104717845 8089 999 0500 07ff
+201 193406312 0 0 ffff 0000
+246 24331311 0 0 ffff 0000
+247 510888 0 0 ffff 0000
+248 15136796 0 0 ffff 0000
+202 358723 0 0 ffff 0000
+~~~
+
+## rc fast normal
+
+~~~
+boot-study-rc63 input 13309dcea38a807202e7bf48b5174c4ceced25d03c4d10276cc634e15ad69698 sim 4621cfa6b2c59b52d14f27cebed29792ca10ecb6675abbf85765d01c5336c4a6
+units 65536
+size 469
+history 0xf2b
+bank 1937 overlay 98 install 2222 client 408
+pages 853
+admtst
+stat mem
+big
+config /set h hosthd z80hdb
+mount h: usb0:/sigm/z80hdb.dsk
+type h:readme.txt
+pip h:probe.com=a:ver.com[ov]
+dir h:probe.com
+mount h: /u
+config /save
+q5check
+mmspages
+cold
+admtst
+big
+config /set h hosthd z80hdb
+mount h: usb0:/sigm/z80hdb.dsk
+type h:readme.txt
+pip h:probe.com=a:ver.com[ov]
+dir h:probe.com
+mount h: /u
+config /save
+q5check
+mmspages
+PASS boot-study-rc63
+204 105484672 8089 999 0500 07ff
+201 191794851 0 0 ffff 0000
+210 230763 0 0 ffff 0000
+211 10758 0 0 ffff 0000
+202 24317626 0 0 ffff 0000
+201 1548255238 0 0 ffff 0000
+232 142777 0 0 ffff 0000
+233 2204178 0 0 ffff 0000
+234 89694 0 0 ffff 0000
+235 20288 0 0 ffff 0000
+202 14404503 0 0 ffff 0000
+201 23593436 0 0 ffff 0000
+220 142731 0 0 ffff 0000
+221 1402966737 0 0 ffff 0000
+222 103521 0 0 ffff 0000
+242 30719077 0 0 ffff 0000
+243 3447170 0 0 ffff 0000
+236 90 0 0 ffff 0000
+237 4110043 0 0 ffff 0000
+238 70 0 0 ffff 0000
+239 22037 0 0 ffff 0000
+240 20666934 0 0 ffff 0000
+202 358723 0 0 ffff 0000
+204 59630059 0 0 ffff 0000
+201 191481418 0 0 ffff 0000
+210 230763 0 0 ffff 0000
+211 10758 0 0 ffff 0000
+202 24317626 0 0 ffff 0000
+201 1484933073 0 0 ffff 0000
+232 142777 0 0 ffff 0000
+233 2204178 0 0 ffff 0000
+234 89694 0 0 ffff 0000
+235 20288 0 0 ffff 0000
+202 14404503 0 0 ffff 0000
+201 23605468 0 0 ffff 0000
+220 142731 0 0 ffff 0000
+221 1402966737 0 0 ffff 0000
+222 103521 0 0 ffff 0000
+242 30719077 0 0 ffff 0000
+243 3447170 0 0 ffff 0000
+236 90 0 0 ffff 0000
+237 4110043 0 0 ffff 0000
+238 70 0 0 ffff 0000
+239 22037 0 0 ffff 0000
+240 20666934 0 0 ffff 0000
+202 358723 0 0 ffff 0000
+~~~
+
+## rc fast collision
+
+~~~
+boot-study-rc63 input 13309dcea38a807202e7bf48b5174c4ceced25d03c4d10276cc634e15ad69698 sim 4621cfa6b2c59b52d14f27cebed29792ca10ecb6675abbf85765d01c5336c4a6
+units 65536
+size 469
+history 0xf2b
+bank 1937 overlay 98 install 3568 client 395
+pages 366
+admtst
+stat mem
+big
+PASS boot-study-rc63
+204 106123085 8089 999 0500 07ff
+201 193421053 0 0 ffff 0000
+246 24378071 0 0 ffff 0000
+247 1044238 0 0 ffff 0000
+248 14613956 0 0 ffff 0000
+202 358723 0 0 ffff 0000
+~~~
+
+## rc fast edge
+
+~~~
+boot-study-rc63 input 13309dcea38a807202e7bf48b5174c4ceced25d03c4d10276cc634e15ad69698 sim 4621cfa6b2c59b52d14f27cebed29792ca10ecb6675abbf85765d01c5336c4a6
+units 65536
+size 469
+history 0xf2b
+bank 1937 overlay 98 install 2287 client 408
+pages 853
+admtst
+stat mem
+big
+PASS boot-study-rc63
+204 99192053 8089 999 0500 07ff
+201 191270336 0 0 ffff 0000
+230 230659 0 0 ffff 0000
+231 107643 0 0 ffff 0000
+202 358723 0 0 ffff 0000
+~~~
+
+## rc planes normal
+
+~~~
+boot-study-rc63 input 13309dcea38a807202e7bf48b5174c4ceced25d03c4d10276cc634e15ad69698 sim 4621cfa6b2c59b52d14f27cebed29792ca10ecb6675abbf85765d01c5336c4a6
+units 65536
+size 492
+history 0xeb7
+bank 1821 overlay 98 install 2106 client 408
+pages 853
+admtst
+stat mem
+big
+config /set h hosthd z80hdb
+mount h: usb0:/sigm/z80hdb.dsk
+type h:readme.txt
+pip h:probe.com=a:ver.com[ov]
+dir h:probe.com
+mount h: /u
+config /save
+q5check
+mmspages
+cold
+admtst
+big
+config /set h hosthd z80hdb
+mount h: usb0:/sigm/z80hdb.dsk
+type h:readme.txt
+pip h:probe.com=a:ver.com[ov]
+dir h:probe.com
+mount h: /u
+config /save
+q5check
+mmspages
+PASS boot-study-rc63
+204 104002420 8089 999 0500 07ff
+201 193389899 0 0 ffff 0000
+210 225219 0 0 ffff 0000
+211 10798 0 3 0501 0701
+202 24327532 3 669 0501 07e0
+201 1547427683 0 0 ffff 0000
+232 142777 0 0 ffff 0000
+233 2750178 25648 0 0501 07e0
+234 70690 1126 6 0501 07e0
+235 14568 226 0 0501 07e0
+202 14796513 6 3 0501 0701
+201 23716135 0 0 ffff 0000
+220 142731 0 0 ffff 0000
+221 1410002505 196605 196605 0501 0701
+222 104083 43 6 0501 0702
+242 30729277 0 765 0501 07ff
+243 2750178 25648 0 0501 07e0
+236 90 0 0 ffff 0000
+237 3213783 33150 0 0501 07ff
+238 70 0 0 ffff 0000
+239 15219 257 0 0501 07ff
+240 20583264 3342 3 0501 07ff
+202 358723 0 0 ffff 0000
+204 59751857 0 0 ffff 0000
+201 191390149 0 0 ffff 0000
+210 225219 0 0 ffff 0000
+211 10798 0 3 0501 0701
+202 24327532 3 669 0501 07e0
+201 1481280987 0 0 ffff 0000
+232 142777 0 0 ffff 0000
+233 2750178 25648 0 0501 07e0
+234 70690 1126 6 0501 07e0
+235 14568 226 0 0501 07e0
+202 14796513 6 3 0501 0701
+201 23593436 0 0 ffff 0000
+220 142731 0 0 ffff 0000
+221 1410002505 196605 196605 0501 0701
+222 104083 43 6 0501 0702
+242 30729277 0 765 0501 07ff
+243 2750178 25648 0 0501 07e0
+236 90 0 0 ffff 0000
+237 3213783 33150 0 0501 07ff
+238 70 0 0 ffff 0000
+239 15219 257 0 0501 07ff
+240 20583264 3342 3 0501 07ff
+202 358723 0 0 ffff 0000
+~~~
+
+## rc planes collision
+
+~~~
+boot-study-rc63 input 13309dcea38a807202e7bf48b5174c4ceced25d03c4d10276cc634e15ad69698 sim 4621cfa6b2c59b52d14f27cebed29792ca10ecb6675abbf85765d01c5336c4a6
+units 65536
+size 492
+history 0xeb7
+bank 1821 overlay 98 install 3452 client 395
+pages 366
+admtst
+stat mem
+big
+PASS boot-study-rc63
+204 104093983 8089 999 0500 07ff
+201 193074232 0 0 ffff 0000
+246 24301653 226 672 0501 07e0
+247 208708 2260 0 0501 07e0
+248 14960291 1981 105 0501 0703
+202 358723 0 0 ffff 0000
+~~~
+
+## rc planes edge
+
+~~~
+boot-study-rc63 input 13309dcea38a807202e7bf48b5174c4ceced25d03c4d10276cc634e15ad69698 sim 4621cfa6b2c59b52d14f27cebed29792ca10ecb6675abbf85765d01c5336c4a6
+units 65536
+size 492
+history 0xeb7
+bank 1821 overlay 98 install 2171 client 408
+pages 853
+admtst
+stat mem
+big
+PASS boot-study-rc63
+204 108185508 8089 999 0500 07ff
+201 191211013 0 0 ffff 0000
+230 225115 0 0 ffff 0000
+231 107208 47 6 0501 0701
+202 358723 0 0 ffff 0000
+~~~
