@@ -1,0 +1,59 @@
+; Only valid with the serialized G32 service and its slot-tagged extents.
+FREEALL: LD A,(OWNER)
+        CALL VALIDID
+        RET C
+; Replace the COUNT call in the disposable overlay by LD HL,(LIMIT).
+        LD HL,KLIMIT
+        LD (KI+4),HL
+        LD A,02AH
+        LD (KI+3),A
+        CALL KI
+        LD (ENDPTR+1),HL
+        LD HL,01000H
+        LD D,H
+        LD E,L
+; Stable forward compaction. HL reads, DE writes.
+SWEEP:
+ENDPTR: LD BC,0
+        OR A
+        SBC HL,BC
+        ADD HL,BC
+        JR Z,COMMITEND
+        PUSH DE
+        LD DE,6
+        ADD HL,DE
+        LD A,(HL)
+        INC HL
+        PUSH HL
+        CALL PTR
+        LD A,(HL)
+        AND 127
+        LD HL,OWNER
+        CP (HL)
+        POP HL
+        POP DE
+        JR Z,SWEEP
+        LD BC,-7
+        ADD HL,BC
+        LD BC,7
+        LDIR
+        JR SWEEP
+COMMITEND:
+        EX DE,HL
+        LD A,022H
+        LD (KI+3),A
+        CALL KI
+        LD HL,7897
+        LD DE,-7
+        LD A,(WIDTH)
+        LD B,A
+        LD A,(OWNER)
+        LD C,A
+CLEARALL: LD A,(HL)
+        AND 127
+        CP C
+        JR NZ,KEEP
+        LD (HL),0
+KEEP:   ADD HL,DE
+        DJNZ CLEARALL
+        JP TRIM
