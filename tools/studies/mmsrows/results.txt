@@ -1,0 +1,140 @@
+direct 455
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 3517415b34e6137377e49018e70eed06d9f9ad771c8864f793b11c7f4cca3436
+units 65536
+size 512
+XSUB 510 0xc00 0xc4e 0xc5e
+bank 4096 overlay 106 install 4933 client 1556
+verified all image bytes 327680 d049dce8a819b342f48374a9aea5bb1b3f6d04947085476d080f80200711bc3b
+XSUB scripted input PASS
+verified all image bytes 327680 526bd22ec4351a795edb732bc7f03ececae331cc35d6617d652956ee76c26369
+XSUB scripted input PASS
+verified all image bytes 327680 d049dce8a819b342f48374a9aea5bb1b3f6d04947085476d080f80200711bc3b
+XSUB scripted input PASS
+verified all image bytes 327680 526bd22ec4351a795edb732bc7f03ececae331cc35d6617d652956ee76c26369
+XSUB scripted input PASS
+PASS boot-study-cp63
+cp single end exclusive 0x131e free 154
+normalized resident source sha256 d7c128b48db6705cd34fc8d33594be2d21cf9b913191fb6262d453af78faef11
+PASS cp single
+cp direct FDF reservation 512 SHA256 109413360641ed56f2156ae4adf1f90484bb302d9cba3bcb55fd213e52cca55f
+boot and guest intervals: marker T-states reads writes low high
+204 29677691 0 0 ffff 0000
+202 1121005 17423 6814 0200 1fff
+202 2858 458 33 0200 03c6
+202 2849 458 33 0200 03c6
+202 966 88 10 0200 03c6
+202 19417966 1030949 67888 0200 03c6
+202 19417966 1030949 67888 0200 03c6
+204 35271137 0 0 ffff 0000
+202 1121005 17423 6814 0200 1fff
+202 2849 458 33 0200 03c6
+202 966 88 10 0200 03c6
+202 19417966 1030949 67888 0200 03c6
+202 19417966 1030949 67888 0200 03c6
+Confirmed identical record order for distinct one- and zero-based ID lists
+PASS cp direct
+rebuild 651
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 3517415b34e6137377e49018e70eed06d9f9ad771c8864f793b11c7f4cca3436
+units 65536
+size 512
+XSUB 510 0xc00 0xc4e 0xc5e
+bank 4096 overlay 106 install 5189 client 1556
+verified all image bytes 327680 d049dce8a819b342f48374a9aea5bb1b3f6d04947085476d080f80200711bc3b
+XSUB scripted input PASS
+verified all image bytes 327680 526bd22ec4351a795edb732bc7f03ececae331cc35d6617d652956ee76c26369
+XSUB scripted input PASS
+verified all image bytes 327680 d049dce8a819b342f48374a9aea5bb1b3f6d04947085476d080f80200711bc3b
+XSUB scripted input PASS
+verified all image bytes 327680 526bd22ec4351a795edb732bc7f03ececae331cc35d6617d652956ee76c26369
+XSUB scripted input PASS
+PASS boot-study-cp63
+cp single end exclusive 0x131e free 154
+normalized resident source sha256 d7c128b48db6705cd34fc8d33594be2d21cf9b913191fb6262d453af78faef11
+PASS cp single
+cp rebuild FDF reservation 768 SHA256 406236500edd7967e46c25e40d7aac72486c76cdc6cc4bd2a7264f5ec66cf4a9
+boot and guest intervals: marker T-states reads writes low high
+204 29677691 0 0 ffff 0000
+202 1131757 17423 7070 0100 1fff
+202 5145 854 76 0100 037f
+202 5136 854 76 0100 037f
+202 966 88 10 0100 034a
+202 31162337 3331608 276580 0100 037f
+202 31162337 3331608 276580 0100 037f
+204 35257930 0 0 ffff 0000
+202 1131757 17423 7070 0100 1fff
+202 5136 854 76 0100 037f
+202 966 88 10 0100 034a
+202 31162337 3331608 276580 0100 037f
+202 31162337 3331608 276580 0100 037f
+Confirmed identical record order for distinct one- and zero-based ID lists
+PASS cp rebuild
+direct 455
+boot-study-rc63 input b432da306c56dd50de4365fa2ec1c3f1153b7871361f98a63fa64eb205957436 sim 33df4301608ba6487006a5ad117896b89fc204bcb02f964912fec23ab1929393
+units 65536
+size 492
+XSUB 510 0xc00 0xc4e 0xc5e
+bank 3903 overlay 98 install 4740 client 1556
+verified all image bytes 327680 d049dce8a819b342f48374a9aea5bb1b3f6d04947085476d080f80200711bc3b
+XSUB scripted input PASS
+verified all image bytes 327680 526bd22ec4351a795edb732bc7f03ececae331cc35d6617d652956ee76c26369
+XSUB scripted input PASS
+verified all image bytes 327680 d049dce8a819b342f48374a9aea5bb1b3f6d04947085476d080f80200711bc3b
+XSUB scripted input PASS
+verified all image bytes 327680 526bd22ec4351a795edb732bc7f03ececae331cc35d6617d652956ee76c26369
+XSUB scripted input PASS
+PASS boot-study-rc63
+rc single end exclusive 0x133f free 193
+normalized resident source sha256 c5ef48bf5977a0ba848719ec07be8d0fb07dbcbbcabc7e10f8cad9e77d55de47
+PASS rc single
+rc direct FDF reservation 512 SHA256 109413360641ed56f2156ae4adf1f90484bb302d9cba3bcb55fd213e52cca55f
+boot and guest intervals: marker T-states reads writes low high
+204 104804682 59361 4409 0200 11ff
+202 1033350 14819 6621 0200 1fff
+202 3071 458 33 0200 03c6
+202 3062 458 33 0200 03c6
+202 1170 88 10 0200 03c6
+202 78516092 1030949 67888 0200 03c6
+202 78516092 1030949 67888 0200 03c6
+204 96424132 0 0 ffff 0000
+202 1033350 14819 6621 0200 1fff
+202 3062 458 33 0200 03c6
+202 1170 88 10 0200 03c6
+202 78516092 1030949 67888 0200 03c6
+202 78516092 1030949 67888 0200 03c6
+Confirmed identical record order for distinct one- and zero-based ID lists
+PASS rc direct
+rebuild 651
+boot-study-rc63 input b432da306c56dd50de4365fa2ec1c3f1153b7871361f98a63fa64eb205957436 sim 33df4301608ba6487006a5ad117896b89fc204bcb02f964912fec23ab1929393
+units 65536
+size 492
+XSUB 510 0xc00 0xc4e 0xc5e
+bank 3903 overlay 98 install 4996 client 1556
+verified all image bytes 327680 d049dce8a819b342f48374a9aea5bb1b3f6d04947085476d080f80200711bc3b
+XSUB scripted input PASS
+verified all image bytes 327680 526bd22ec4351a795edb732bc7f03ececae331cc35d6617d652956ee76c26369
+XSUB scripted input PASS
+verified all image bytes 327680 d049dce8a819b342f48374a9aea5bb1b3f6d04947085476d080f80200711bc3b
+XSUB scripted input PASS
+verified all image bytes 327680 526bd22ec4351a795edb732bc7f03ececae331cc35d6617d652956ee76c26369
+XSUB scripted input PASS
+PASS boot-study-rc63
+rc single end exclusive 0x133f free 193
+normalized resident source sha256 c5ef48bf5977a0ba848719ec07be8d0fb07dbcbbcabc7e10f8cad9e77d55de47
+PASS rc single
+rc rebuild FDF reservation 768 SHA256 406236500edd7967e46c25e40d7aac72486c76cdc6cc4bd2a7264f5ec66cf4a9
+boot and guest intervals: marker T-states reads writes low high
+204 104943884 59361 4409 0200 11ff
+202 1044102 14819 6877 0100 1fff
+202 5364 892 76 0100 037f
+202 5355 892 76 0100 037f
+202 1170 88 10 0100 034a
+202 90325749 3428926 276580 0100 037f
+202 90325749 3428926 276580 0100 037f
+204 96418702 0 0 ffff 0000
+202 1044102 14819 6877 0100 1fff
+202 5355 892 76 0100 037f
+202 1170 88 10 0100 034a
+202 90325749 3428926 276580 0100 037f
+202 90325749 3428926 276580 0100 037f
+Confirmed identical record order for distinct one- and zero-based ID lists
+PASS rc rebuild

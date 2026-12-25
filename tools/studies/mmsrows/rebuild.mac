@@ -1,0 +1,26 @@
+        PUSH IX
+        POP HL
+        LD DE,TEMP
+        LD BC,20
+        LDIR
+        LD A,(IX-2)
+        LD (TEMP+16),A
+        XOR A
+        LD (TEMP+52),A
+        LD B,(IX+17)
+SECT:   LD A,(HL)
+        CP (IX+1)
+        JP NC,REJECT
+        SRL A
+        INC HL
+        INC HL
+        BIT 1,(IX+18)
+        JR Z,STOREID
+        SRL A
+        INC HL
+        INC HL
+STOREID: INC A
+        LD (DE),A
+        INC DE
+        DJNZ SECT
+        LD IX,TEMP
