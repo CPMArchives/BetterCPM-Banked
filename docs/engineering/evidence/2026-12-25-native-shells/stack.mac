@@ -1,0 +1,120 @@
+        ASEG
+        ORG 0
+; E = high-nibble tag, low-nibble operation: 1 push,2 verify,3 pop,4 depth.
+; Depth and 4*16 state bytes in private mutable workspace.
+; Return L=depth, FF on refusal. Each state byte is tag+offset.
+        LD HL,436
+        LD A,E
+        AND 0F0H
+        LD D,A
+        LD A,E
+        AND 0FH
+        LD E,A
+        CP 5
+        JR Z,TAKE
+        CP 6
+        JR Z,ARM
+        CP 4
+        JR Z,DEPTH
+        CP 1
+        JR Z,PUSHF
+        CP 2
+        JR Z,TOP
+        CP 3
+        JR NZ,BAD
+TOP:    LD A,(HL)
+        OR A
+        JR Z,BAD
+        DEC A
+        PUSH HL
+        INC HL
+        JR INDEX
+PUSHF:  LD A,(HL)
+        CP 4
+        JR NC,BAD
+        PUSH HL
+        INC HL
+INDEX:  OR A
+        JR Z,SELECT
+ADV:    LD BC,16
+        ADD HL,BC
+        DEC A
+        JR NZ,ADV
+SELECT: LD A,E
+        CP 1
+        JR Z,FILL
+        LD A,D
+        LD B,16
+CHECK:  CP (HL)
+        JR NZ,WRONG
+        INC A
+        INC HL
+        DJNZ CHECK
+        POP HL
+        LD A,E
+        CP 3
+        JR NZ,DEPTH
+        DEC (HL)
+        JR DEPTH
+FILL:   LD A,D
+        LD B,16
+FLOOP:  LD (HL),A
+        INC HL
+        INC A
+        DJNZ FLOOP
+        POP HL
+        INC (HL)
+DEPTH:  LD L,(HL)
+        LD H,0
+        RET
+WRONG:  POP HL
+BAD:    LD HL,255
+        RET
+; workspace[65] = pending action, 0 automatic return, FF in flight
+ARM:    LD A,(HL)
+        OR A
+        JR Z,BAD
+        LD BC,65
+        ADD HL,BC
+        LD A,D
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        LD (HL),A
+        JR DEPTH
+TAKE:   LD A,(HL)
+        OR A
+        JR Z,DEPTH
+        CP 5
+        JR NC,RESET
+        PUSH HL
+        LD BC,65
+        ADD HL,BC
+        LD A,(HL)
+        LD (HL),0
+        OR A
+        JR Z,AUTO
+        CP 10
+        JR NC,ABORT
+        CP 8
+        JR NZ,ISSUE
+        LD (HL),255
+ISSUE:  POP HL
+        LD L,A
+        LD H,0
+        RET
+AUTO:   LD (HL),255
+        POP HL
+        LD A,(HL)
+        CP 1
+        LD A,6
+        JR Z,RETURN
+        INC A
+RETURN: LD L,A
+        LD H,0
+        RET
+ABORT:  POP HL
+RESET:  LD (HL),0
+        JR DEPTH
+        END

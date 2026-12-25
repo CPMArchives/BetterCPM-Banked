@@ -1,0 +1,78 @@
+        ASEG
+        ORG 100H
+        LD A,(80H)
+        OR A
+        JP NZ,RESUME
+        LD DE,4
+        CALL INVOKE
+        LD A,L
+        CP 0
+        JP NZ,FAIL
+        LD DE,33
+        CALL INVOKE
+        LD A,L
+        CP 1
+        JP NZ,FAIL
+        LD DE,34
+        CALL INVOKE
+        LD A,L
+        CP 1
+        JP NZ,FAIL
+        LD DE,PUSHMSG
+        LD C,9
+        CALL 5
+        LD E,22
+        CALL INVOKE
+        LD A,L
+        CP 1
+        JP NZ,FAIL
+        JP 0
+RESUME:
+        LD DE,4
+        CALL INVOKE
+        LD A,L
+        CP 1
+        JP NZ,FAIL
+        LD DE,34
+        CALL INVOKE
+        LD A,L
+        CP 1
+        JP NZ,FAIL
+        LD DE,35
+        CALL INVOKE
+        LD A,L
+        CP 0
+        JP NZ,FAIL
+        LD DE,POPMSG
+        LD C,9
+        CALL 5
+        LD E,4
+        CALL INVOKE
+        LD A,L
+        OR A
+        JP Z,0
+        LD E,6
+        CALL INVOKE
+        JP 0
+INVOKE: PUSH DE
+        LD C,182
+        LD DE,REQUEST
+        CALL 5
+        POP DE
+        OR A
+        JP NZ,FAIL
+        CALL ENTER
+        OR A
+        JP NZ,FAIL
+        RET
+ENTER:  JP (HL)
+FAIL:   LD DE,FAILMSG
+        LD C,9
+        CALL 5
+        JP 0
+REQUEST: DB 1,20,0,0,'XNSH',1,0
+        DS 10,0
+FAILMSG: DB 'SHELL PROBE FAIL',13,10,'$'
+PUSHMSG: DB 'MENU PUSH depth 1',13,10,'$'
+POPMSG: DB 'MENU RESUME state verified; POP depth 0',13,10,'$'
+        END

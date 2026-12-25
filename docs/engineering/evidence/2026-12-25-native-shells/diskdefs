@@ -1,0 +1,10 @@
+diskdef bettercpm-romwbw
+ seclen 128
+ tracks 1040
+ sectrk 64
+ blocksize 4096
+ maxdir 512
+ skew 0
+ boottrk 16
+ os 2.2
+end
