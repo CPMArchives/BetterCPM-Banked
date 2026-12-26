@@ -97,8 +97,13 @@ with TemporaryDirectory() as tmp:
 
  put(b'SPAN    COM',asm('span',256)[0].ljust(64512,b'Z'))
  put(b'MMSFREE COM',asm('free',256)[0])
+ active=rc and len(sys.argv)>5 and sys.argv[5].startswith('mms')
  if rc:
-  if len(sys.argv)>5:put(b'MDTRIAL COM',asm('mdtrial',256)[0])
+  if active:
+   import mms_rc_image
+   free=mms_rc_image.build(w,root,a,put,asm,sys.argv[5])
+   print('available',hex(free),flush=True)
+  elif len(sys.argv)>5:put(b'MDTRIAL COM',asm('mdtrial',256)[0])
   put(b'MDPROBE COM',asm('mdprobe',256)[0])
   (w/'test.ide').write_bytes(a)
   cmd=[str(sim),'-b','-a','-f','-r',str(rom),'-i','test.ide']
@@ -123,14 +128,40 @@ with TemporaryDirectory() as tmp:
   t.expect(prompt,15)
   if rc and len(sys.argv)>5:
    mode=sys.argv[5]
-   assert mode in ('trial','warm','cold','release','xentry','hold')
+   assert mode in ('mms','mmsguard','mmsretired','mmsopen','mmstrace','mmsfast','mmsw','mmsc','mmsearly','mmsmarked','mmsloaded') or mode in ('trial','warm','cold','release','xentry','hold')
    def send(command,expected=None):
     t.type_command(command)
     if command.startswith('era '):
      t.expect('Erase.*Y/N');os.write(t.master,b'y')
-    if expected:t.expect(expected,30)
+    if command=='sweep':
+     while True:
+      result=t.expect(r'Sweep (passed|failed)|[0-9A-F]{6} ',40)
+      print(result,flush=True)
+      if result.startswith('Sweep'):
+       assert result=='Sweep passed'
+       break
+    elif expected:t.expect(expected,30)
     t.expect(prompt,15)
+   def reboot():
+    t.expect('Boot .*Help.*:',25)
+    time.sleep(.45)
+    os.write(t.master,b'2')
+    time.sleep(.2)
+    os.write(t.master,b'\r')
+    t.expect('Enter = auto')
+    os.write(t.master,b'\r')
    send('assign m:=md0:', 'M:=MD0:0')
+   if mode=='mmsguard':
+    send('mmsinit','MD0 assigned. MMS declined')
+    send('pip m:proof.txt=a:banked.txt')
+    send('assign m:=')
+    send('mmsinit','Directory occupied. MMS declined')
+    send('mdprobe','MD0 readable')
+    send('assign m:=md0:','M:=MD0:0')
+    send('type m:proof.txt','BetterCP/M Banked 1.1 - RomWBW HBIOS')
+    send('span','SPAN PASS')
+    print('PASS',mode,flush=True)
+    sys.exit()
    if mode=='trial':
     send('pip m:proof.txt=a:banked.txt')
     send('assign m:=')
@@ -140,6 +171,104 @@ with TemporaryDirectory() as tmp:
     send('era m:proof.txt','1 FILE ERASED')
    send('assign m:=')
    send('assign m:',r'M:=\r')
+   if mode in ('mmsearly','mmsmarked','mmsloaded'):
+    t.type_command('mmsinit')
+    reboot()
+    if mode=='mmsearly':
+     t.expect('Recovery refused',20)
+     t.expect(prompt,15)
+     send('mdprobe','MD0 unverified')
+     t.type_command('restart c')
+     reboot()
+    else:
+     t.expect('MD0 recovered',20)
+    t.expect(prompt,20)
+    send('mmsfree','MMS unavailable')
+    send('mdprobe','MD0 readable')
+    send('assign m:=md0:','M:=MD0:0')
+    send('pip m:again.txt=a:banked.txt')
+    send('type m:again.txt','BetterCP/M Banked 1.1 - RomWBW HBIOS')
+    send('span','SPAN PASS')
+    print('PASS',mode,flush=True)
+    sys.exit()
+   if active:
+    send('mmsinit','MMS active')
+    send('mmsfree',f'Free bytes {free:08X}h')
+    send('mrecover','Recovery refused')
+    send('assign m:=md0:','Assignment unchanged')
+    send('assign m:',r'M:=\r')
+    if mode in ('mmsretired','mmsopen'):
+     t.type_command('restart w')
+     reboot()
+     # The recovery guest itself reboots firmware at the selected boundary.
+     reboot()
+     if mode=='mmsretired':
+      t.expect('Recovery refused',20)
+      t.expect(prompt,20)
+      send('mdprobe','MD0 unverified')
+      t.type_command('restart c')
+      reboot()
+     t.expect(prompt,20)
+     send('mmsfree','MMS unavailable')
+     send('mdprobe','MD0 readable')
+     send('assign m:=md0:','M:=MD0:0')
+     send('pip m:again.txt=a:banked.txt')
+     send('type m:again.txt','BetterCP/M Banked 1.1 - RomWBW HBIOS')
+     send('span','SPAN PASS')
+    elif mode in ('mmsfast','mmstrace'):
+     send('sweep','Sweep passed')
+    elif mode=='mms':
+     for command,expected in [('span','SPAN PASS'),('blocks','QC PASS'),('limits','QC PASS'),('high','PHASE PASS'),
+                              ('mmsfree',f'Free bytes {free:08X}h'),('leak',None),('blocks','QC PASS'),
+                              ('abandon',None),('blocks','QC PASS'),('sweep','Sweep passed'),('mmsfree',f'Free bytes {free:08X}h')]:
+      print(command,flush=True)
+      send(command,expected)
+     for command,expected in [('submit ask','Both lines returned'),('ver','BetterCP.M Banked 1.1'),('rsx list','TPA available: 63K'),
+                              ('stat mem','TPA 64512 bytes'),('path','PATH: A0:'),
+                              ('pip temp.txt=banked.txt',None),('dir temp.txt','TEMP +TXT'),
+                              ('type temp.txt','BetterCP/M Banked 1.1 - RomWBW HBIOS'),
+                              ('era temp.txt','1 FILE ERASED'),('dir temp.txt','NO FILE'),
+                              ('mmsinit','MMS declined'),('mmsfree',f'Free bytes {free:08X}h'),
+                              ('span','SPAN PASS')]:
+      print(command,flush=True)
+      send(command,expected)
+     t.type_command('restart w')
+     reboot()
+     t.expect('MD0 recovered',20)
+     t.expect(prompt,20)
+     send('mdprobe','MD0 readable')
+     send('assign m:=md0:','M:=MD0:0')
+     send('dir m:','NO FILE')
+     assert t.data.count(b'SPAN PASS')==2 and t.data.count(b'QC PASS')==4
+     assert t.data.count(f'Free bytes {free:08X}h'.encode())==4
+     assert b'NDR  2.0' in t.data and b' FAIL' not in t.data
+     assert b'Read back [FROM BATCH]' in t.data and b'Read back [PRICE $5]' in t.data
+    else:
+     t.type_command('restart '+mode[-1])
+     reboot()
+     if mode=='mmsw':t.expect('MD0 recovered',20)
+     t.expect(prompt,20)
+     send('mmsfree','MMS unavailable')
+     send('mdprobe','MD0 readable')
+     send('assign m:=md0:','M:=MD0:0')
+     send('assign m:=')
+     if mode=='mmsc':
+      send('mmsinit','Stale marker. MMS declined')
+      send('mdprobe','MD0 readable')
+     else:
+      send('mmsinit','MMS active')
+      send('mmsfree',f'Free bytes {free:08X}h')
+      t.type_command('restart w')
+      reboot()
+      t.expect('MD0 recovered',20)
+      t.expect(prompt,20)
+      send('mdprobe','MD0 readable')
+     send('assign m:=md0:','M:=MD0:0')
+     send('pip m:again.txt=a:banked.txt')
+     send('type m:again.txt','BetterCP/M Banked 1.1 - RomWBW HBIOS')
+     send('span','SPAN PASS')
+    print('PASS',mode,flush=True)
+    sys.exit()
    if mode=='trial':
     send('mdtrial t','BLOCKED 512 R[+]W, VERIFIED 496, RESTORED')
    elif mode=='hold':
@@ -171,6 +300,10 @@ with TemporaryDirectory() as tmp:
    send('span','SPAN PASS')
    print(mode,'all 496 patterns intact', 'MD0 blocked' if closed else 'MD0 readable')
    sys.exit()
+  if not rc:
+   t.type_command('submit ask')
+   t.expect('Both lines returned',20)
+   t.expect(prompt,15)
   for command in (['span','ver','rsx list','stat mem','path','type banked.txt','pip temp.txt=banked.txt','dir temp.txt','era temp.txt','dir temp.txt']+(['assign m:=md0:','pip m:proof.txt=a:banked.txt','dir m:','mdprobe','assign m:=','assign m:','mdprobe','assign m:=md0:','dir m:','type m:proof.txt','span','mmsfree','info'] if rc else ['mmsfree','mmsinit','mmsfree','blocks','limits','high','mmsfree','leak','blocks','abandon','blocks','span','info','mmsfree'])):
    t.type_command(command)
    if command.startswith('era '):
@@ -193,6 +326,7 @@ with TemporaryDirectory() as tmp:
   assert b'MMS unavailable' in after
   print('PASS: unassigned MD0 remains accessible. No MMS claim or active RC service test.')
  else:
+  assert b'Read back [FROM BATCH]' in log and b'Read back [PRICE $5]' in log
   assert log.count(b'MMS active')==1 and log.count(b'MMS declined')==1
   assert log.count(b'QC PASS')==4 and log.count(b'PHASE PASS')==1
   free=131072-128-(57+(len(tail)+127)//128)*128

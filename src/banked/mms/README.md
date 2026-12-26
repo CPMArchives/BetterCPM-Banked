@@ -61,3 +61,51 @@ HBIOS hbios.asm SYS_RESWARM resets the heap and chains to the loader. SYS_RESCOL
 No new permanent BetterCP/M memory was allocated. The test program is transient and the modified operand already exists in HBIOS RAM. The earlier 506-byte RomWBW Phase C measurement remains an isolated result. A resident release hook and a production MMS build using this pool remain unmeasured. A 63 KiB SPAN pass does not prove a complete 512-byte integration. The normal RC build still refuses MMS.
 
 Require a reliable firmware handoff before any production activation, including recovery when an application restarts firmware directly. Bind ownership to the physical device, check all assignments, quiesce cached I/O, prevent reattachment during ownership and demonstrate rollback on interrupted transitions. Preserve directory space or provide an independently qualified reset-safe replacement. A different ROM, directory geometry or bank map requires separate qualification.
+
+## Active RCZ80_std follow-up, disposable emulator only
+
+The initial observations above describe the earlier inactive RC run. The following campaign exercises an additional opt-in build. No firmware ROM bytes or installed images change. The HBIOS working copy in RAM does change. The private bound at 80h:2D3Fh is specific to this firmware. Do not install these programs or reuse the disk edits on other images.
+
+Use the same tools and exact inputs as above. Each invocation starts a new emulator and writes its own log. The harness boots from a private IDE image, runs recovery from STARTUP.SUB and issues MMSINIT explicitly on the active path.
+
+```
+set -e
+for mode in mmsguard mmsearly mmsmarked mmsloaded mmsw mmsc mmsretired mmsopen mms
+do
+    python3 "$TOOLS/test_mms_integration.py" rc "$RC2014" "$IDE" "$ROM" "$mode"
+done
+```
+
+The harness checks factory hashes, critical offsets, overlay lengths and the fault injection target. Its private RC builder changes the disk-loaded OS, including the switcher. The 492-byte kernel, seven bytes of pre-save code and seven bytes of scratch account for 506 of the 512 bytes at 5600h. The 768-byte application gateway is a separate existing reservation. The 510-byte XSUB image moves to 0C00h. Additional code and metadata consume managed space.
+
+| RC ledger | Bytes |
+|---|---:|
+| Eight MD0 banks | 262,144 |
+| Directory excluded from allocation | 8,192 |
+| Eligible pool | 253,952 |
+| Bitmap | 256 |
+| Service reservation including marker, 68 units | 8,704 |
+| INFO free after cleanup | 244,992 |
+| MAXALLOC with room for initial metadata | 244,736 |
+
+The initial allocation sweep exposed an out-of-range extent. The bitmap initializer now reloads its pointer before marking the service reservation. GETP and PUTP check the physical range separately. The harness pins the reservation to the measured layout. Review the bounds, bitmap and independent sweep expectation together if it changes.
+
+| Mode | Observed outcome |
+|---|---|
+| mmsguard | Attached MD0 refused. Detached MD0 with a file refused. Reassignment and TYPE recovered the expected text. |
+| mmsearly | Restart after exclusion before marker creation. Recovery refused. Firmware cold restart restored access. |
+| mmsmarked, mmsloaded | Warm restart after marking or after loading before publication. Startup restored disk access with MMS inactive. |
+| mmsw | Two successive active sessions and warm firmware restarts. Recovery succeeded both times. |
+| mmsc | Cold firmware restart restored disk access. The old marker survived. A new claim declined and normal file operations succeeded. |
+| mmsretired | Restart after consuming the marker before reopening MD0. Recovery refused until cold restart. |
+| mmsopen | Restart immediately after reopening. Disk access survived and MMS was inactive. |
+
+Ordinary CP/M warm returns keep MMS installed. The recovery path requires the closed driver sequence, fresh dispatch entry, marker and all 256 directory slots erased. It invalidates the first marker byte before reopening, checks the change, then compares all directory sectors through both access paths. A mismatched post-open read attempts to close the driver again. A new claim checks for an existing marker before changing the bound. A stale marker can prevent reuse even on an empty disk. No automatic clearing of unclaimed media is authorized.
+
+### Full-system observations and remaining work
+
+The active mms run checked SPAN twice, four QC passes, the combined service guest, cleanup after a leak and an abandoned mapping, a MAXALLOC write pass and separate readback in 1 KiB chunks, and four matching INFO readings. It rejected live recovery, duplicate initialization and attempted reattachment. It ran SUBMIT ASK, VER, RSX LIST with NDR, STAT MEM, PATH and a PIP, DIR, TYPE and ERA cycle. After a firmware warm restart the recovered MD0 listed no files and 248K free. The cpmsim run also verified both XSUB answers and 122,240 bytes free after cleanup. The default RC run still leaves MD0 alone.
+
+The first STAT MEM check failed with the original factory utility. It compares 78 gateway bytes. Generate the matching BMJUMPS snapshot for the test utility as in tools/build_banked.py. The corrected run reported 64,512 bytes of TPA. Static reports are still unsuitable for pool accounting. Use the MMS INFO result.
+
+These are emulator results. Unrestricted 256 KiB reuse remains excluded. A reset into a different OS or a skipped startup may leave the driver closed. The marker is a recovery hint, not a guarantee against arbitrary bank access. Cache quiescence, hardware interrupt timing, early source-built initialization, multi-owner lifecycle, FDF coexistence, reporting and wider regression remain open. No production activation or release is authorized.

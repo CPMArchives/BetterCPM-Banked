@@ -1,0 +1,9 @@
+        ASEG
+        ORG 0100H
+        LD BC,0F001H
+        LD A,(082H)
+        CP 'C'
+        JR NZ,DO
+        INC C
+DO:     JP 0FFF0H
+        END
