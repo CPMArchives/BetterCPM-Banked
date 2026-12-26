@@ -54,6 +54,31 @@ FAT12, FAT16 and FAT32. Unmount images before using FAT.COM on that
 volume. The [browser session](website/live/README.md) uses temporary
 disks and loses changes on reload.
 
+### Changing media safely
+
+Close files on every drive using the volume, switch to a different device
+and unmount each affected image. For example, from A: use `MOUNT B: /U`
+for B:. Check `CONFIG /SHOW` before proceeding. Letters sharing a device
+are alternative bindings. Mounting one can make the other inactive.
+Use separate devices for images you need at the same time.
+
+Exit cpmsim before changing its backing files externally. On RomWBW,
+unmount every image on the host volume before using FAT.COM. Power down
+before changing the physical card. Hot swapping is unsupported. Reopen
+the image with MOUNT and reopen files from scratch. After a refused
+mount, check the active name before writing. The old image can still be
+active.
+
+On cpmsim, `MOUNT B: WORK.DSK /RO` forces read-only access. On RomWBW
+the FAT provider can refuse a file marked read-only. Keep a protected
+original and use a separate working copy.
+
+**If a disk changed unexpectedly, stop writing.** A plausible directory
+listing can coexist with stale allocation data. A new file can overwrite
+part of an existing one. Preserve a copy of the affected medium before
+attempting recovery. Check file contents and allocation ownership on a
+copy before resuming work.
+
 ## Resident extensions
 
 The Banked service manager runs extensions in a separate bank. The
