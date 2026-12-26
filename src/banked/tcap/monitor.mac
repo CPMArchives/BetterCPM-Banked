@@ -17,6 +17,9 @@ SELECT: LD DE,ANSI
         JR Z,INSTALL
         LD DE,VT52
         CALL MATCH
+        JR Z,INSTALL
+        LD DE,DECOPT
+        CALL MATCH
         JP NZ,HELP
 INSTALL:
         INCLUDE profile.inc
@@ -24,10 +27,18 @@ INSTALL:
         CALL MATCH
         LD DE,1000H
         JR Z,SEND
+        LD DE,VT52
+        CALL MATCH
         LD HL,1700H
+        LD A,1
+        JR Z,COPY
+        LD HL,1E00H
+        INC A
+COPY:   LD DE,1000H
         LD BC,0700H
         LDIR
-        LD DE,1001H
+        LD E,A
+        LD D,10H
 SEND:   LD BC,0DF0H
         CALL 5
         OR A
@@ -45,9 +56,19 @@ REPORT: LD BC,0BF0H
         LD DE,6
         ADD HL,DE
         LD A,(HL)
-        LD DE,ANSON
         CP 15
+        JR NZ,TRYVT
+        LD HL,(T2_MCON+12)
+        LD C,0
+        LD A,128
+        CALL DISPATCH
+        CP 0D7H
+        LD DE,DECON
         JR Z,SHOW
+        LD DE,ANSON
+        JR SHOW
+DISPATCH: JP (HL)
+TRYVT:
         LD DE,VTON
         CP 7
         JR Z,SHOW
@@ -72,6 +93,8 @@ NEXT:   LD A,(DE)
         DJNZ NEXT
         RET
 BASIC:  DB 6,' BASIC'
+DECOPT: DB 4,' DEC'
+DECON:  DB 'DEC console, TCAP 2.0',13,10,'$'
 ANSI:   DB 5,' ANSI'
 VT52:   DB 5,' VT52'
 ANSON:  DB 'ANSI console, TCAP 2.0',13,10,'$'
@@ -80,6 +103,6 @@ OFFMSG: DB 'Basic console',13,10,'$'
 UNBOUND: DB 'Managed console, TCAP unavailable',13,10,'$'
 WRONG:  DB 'Requires matching 63K TCAP profile',13,10,'$'
 FAIL:   DB 'Monitor request rejected',13,10,'$'
-USAGE:  DB 'MONITOR [BASIC|ANSI|VT52]',13,10,'$'
+USAGE:  DB 'MONITOR [BASIC|ANSI|DEC|VT52]',13,10,'$'
         INCLUDE tcap2.inc
         END
