@@ -1,0 +1,38 @@
+name: Publish verified cpmsim R2
+on:
+  push:
+    branches: [publication/cpmsim-13-r2]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify R2 and add it to Banked 1.3
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          file=BetterCPM-Banked-1.3-cpmsim-r2.zip
+          tag=banked-v1.3
+          endpoint=repos/CPMArchives/BetterCPM-Banked/releases/498610102
+          gh api "$endpoint" > /tmp/before.json
+          jq -e '.tag_name == "banked-v1.3" and .draft == false' /tmp/before.json
+          jq -j .body /tmp/before.json | cmp - original-notes.txt
+          echo '804336192ca3460740c0cb0ae1effaa85237a62da8e81ac191b0ccaf04225778  BetterCPM-Banked-1.3-cpmsim-r2.zip' > "$file.sha256"
+          sha256sum -c "$file.sha256"
+          unzip -q "$file" -d /tmp/test
+          (cd "/tmp/test/${file%.zip}" && test "$(wc -l < SHA256SUMS)" -eq 75 && sha256sum -c SHA256SUMS)
+          python3 tools/decisions.py release
+          gh release upload "$tag" "$file" "$file.sha256"
+          mkdir /tmp/download
+          gh release download "$tag" -p "$file" -p "$file.sha256" -D /tmp/download
+          cmp "$file.sha256" "/tmp/download/$file.sha256"
+          (cd /tmp/download && sha256sum -c "$file.sha256")
+          gh api "$endpoint" --jq '.id' | grep -Fx 498610102
+          gh api "$endpoint" | jq -j .body | cmp - original-notes.txt
+          gh api -X PATCH "$endpoint" -F body=@r2-notes.txt --silent
+          gh api "$endpoint" | jq -j .body | cmp - r2-notes.txt
