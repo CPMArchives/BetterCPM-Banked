@@ -2,6 +2,8 @@
 
 ## Choosing a disk
 
+The refreshed **cpmsim R2** kit restores `HELP ASSOC` on all three factory disks. The operating system version remains 1.3. Extract R2 into its own folder. Older working disks retain their own HELP.LBR.
+
 The updated cpmsim launcher starts new installations in **63K MMS**. This includes extended memory and selectable terminals. The original 1.3 ZIP defaults to ordinary 63K. Use `sh Start.command mms` with either launcher to select MMS explicitly.
 
 RomWBW Standalone and Slices each have an ordinary edition and a separate MMS edition. Only the 63K side of the MMS edition includes terminal selection. Leave MD0 untouched on equipment with data. Use disposable emulated media for testing. See MMS.md before activation.
