@@ -1,0 +1,41 @@
+; On a fresh service consume all nonzero IDs. No loader or service edits.
+        ASEG
+        ORG 100H
+        CALL SHLOOK
+        JR C,FAIL
+        LD BC,65535
+AGAIN:  LD A,128
+        CALL SHDO
+        JR C,FAIL
+        LD A,131
+        CALL SHDO
+        JR C,FAIL
+        DEC BC
+        LD A,B
+        OR C
+        JR NZ,AGAIN
+        LD A,128
+        CALL SHDO
+        JR NC,FAIL
+        LD A,139
+        CALL SHGET
+        CP 255
+        JR NZ,FAIL
+        LD A,140
+        CALL SHGET
+        CP 255
+        JR NZ,FAIL
+        LD A,127
+        CALL SHGET
+        OR A
+        JR NZ,FAIL
+        LD DE,OK
+        JR ENDX
+FAIL:   LD DE,NO
+ENDX:   LD C,9
+        CALL 5
+        JP 0
+OK:     DB '65535 grants, rollover refused',13,10,'$'
+NO:     DB 'Exhaustion failed',13,10,'$'
+        INCLUDE shell.inc
+        END

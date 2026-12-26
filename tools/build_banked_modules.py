@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build Stage 6 cpmsim disks without selecting any optional provider."""
 import argparse
+import os
 from functools import partial
 from pathlib import Path
 import shutil
@@ -9,6 +10,7 @@ import subprocess
 import build_banked as base
 import build_banked_integration as integration
 
+SHELLS = os.environ.get("BCPM_SHELLS") == "1"
 COLD_RECORD = base.SAVED_RECORD + 1
 PROJECTION = 0x7400  # After the private boot stack, before the log service.
 VAR_RECORD = COLD_RECORD + 1
@@ -96,6 +98,9 @@ XGRANT EQU PROJ+145''').replace('Only the NDR provider is bound in this profile.
 
 class Builder(integration.Builder):
     def assemble(self, name, origin, source=None, includes=None, **links):
+        if SHELLS and name == 'rsx-leaf':
+            import banked_shells
+            source = banked_shells.manager((base.BANK/'rsx-leaf.mac').read_text())
         if name in ('startup-log', 'stat'):
             includes = dict(includes or {})
             includes['startup-report.inc'] = (base.BANK/'startup-report.inc').read_text().replace(
@@ -178,6 +183,11 @@ class Builder(integration.Builder):
             variables = self.variables.replace(dispatch, dispatch.replace('VA_INVALID', 'V_SPECIAL'))
             includes['workspace.inc'] = includes['workspace.inc'].replace(
                 '; @var-ccp@', variables + (base.BANK/'var-loader.inc').read_text())
+        if SHELLS and name == 'ccp':
+            import banked_shells
+            banked_shells.ccp(includes)
+            self.shell_labels, checksum = super().shell(name, includes, links)
+            return self.shell_labels, checksum
         return super().shell(name, includes, links)
 
     def variable_helper(self):

@@ -1,0 +1,14 @@
+        ASEG
+        ORG 100H
+        CALL SHLOOK
+        JR C,ERROR
+        LD A,OPCODE
+        CALL SHDO
+        JP NC,0
+ERROR:  LD DE,WHY
+        LD C,9
+        CALL 5
+        JP 0
+WHY:    DB 'Shell request refused',13,10,'$'
+        INCLUDE shell.inc
+        END

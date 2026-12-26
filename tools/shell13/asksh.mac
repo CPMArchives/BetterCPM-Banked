@@ -1,0 +1,25 @@
+        ASEG
+        ORG 100H
+        LD DE,BUF
+        LD C,10
+        CALL 5
+        LD HL,(BUF+1)
+        LD A,L
+        CP 3
+        JP NZ,0
+        LD A,H
+        CP 'Y'
+        JP NZ,0
+        LD HL,(BUF+3)
+        LD DE,05345H
+        OR A
+        SBC HL,DE
+        JP NZ,0
+        LD DE,OK
+        LD C,9
+        CALL 5
+        JP 0
+OK:     DB 'XSUB record verified',13,10,'$'
+BUF:    DB 15,0
+        DS 16,0
+        END

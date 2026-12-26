@@ -1,0 +1,32 @@
+; Validate refusal before state publication, then abandon a live frame.
+        ASEG
+        ORG 100H
+        CALL SHOPEN
+        JR C,FAIL
+        JR NZ,FAIL
+        LD HL,ZERO
+        CALL SHRUN
+        JR NC,FAIL
+        LD HL,LONG
+        CALL SHRUN
+        JR NC,FAIL
+        LD HL,CTRL
+        CALL SHRUN
+        JR NC,FAIL
+        LD HL,SHTOKEN
+        INC (HL)
+        CALL SHEXIT
+        JR NC,FAIL
+        LD DE,OK
+        JR SAY
+FAIL:   LD DE,NO
+SAY:    LD C,9
+        CALL 5
+        JP 0
+ZERO:   DB 0
+LONG:   DB 126
+CTRL:   DB 3,'A',13,'B'
+OK:     DB 'Limits and stale token passed',13,10,'$'
+NO:     DB 'Probe failed',13,10,'$'
+        INCLUDE shell.inc
+        END
