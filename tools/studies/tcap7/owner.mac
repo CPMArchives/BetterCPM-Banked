@@ -1,0 +1,65 @@
+; Three COM launches exercise a foreign reservation, recovery and capacity.
+        ASEG
+        ORG 0100H
+        IF MODE EQ 2
+        LD DE,REQ
+        LD C,182
+        CALL 5
+        OR A
+        JR NZ,FAIL
+        LD HL,(REQ+12)
+        LD DE,10
+        OR A
+        SBC HL,DE
+        JR NZ,FAIL
+        LD HL,(REQ+14)
+        LD DE,0209H
+        OR A
+        SBC HL,DE
+        JR NZ,FAIL
+        LD A,(REQ+16)
+        CP 10
+        JR NZ,FAIL
+        LD DE,FULL
+        ELSE
+        LD HL,0040H
+        LD DE,TEMPLATE
+        LD B,24
+CHECK:  LD A,(DE)
+        IF MODE EQ 1
+        CP (HL)
+        JR NZ,FAIL
+        ELSE
+        LD (HL),A
+        ENDIF
+        INC HL
+        INC DE
+        DJNZ CHECK
+        IF MODE EQ 1
+        LD HL,0040H
+        LD B,24
+        XOR A
+CLEAR:  LD (HL),A
+        INC HL
+        DJNZ CLEAR
+        LD DE,SAFE
+        ELSE
+        LD DE,SETUP
+        ENDIF
+        ENDIF
+        JR SHOW
+FAIL:   LD DE,BAD
+SHOW:   LD C,9
+        CALL 5
+        JP 0
+REQ:    DB 1,20,2
+        DS 17,0
+; Last byte deliberately differs from ANSI. Every preceding byte matches.
+TEMPLATE: DB 06FH,061H,00EH,0F7H,0C3H,5,0,0
+        DB 06FH,061H,00EH,0F8H,0C3H,5,0,0
+        DB 'TC',2,8,24,80,15,3
+SETUP:  DB 'FOREIGN SET$'
+SAFE:   DB 'FOREIGN PRESERVED$'
+FULL:   DB 'TEN SERVICES$'
+BAD:    DB 'FAILED$'
+        END
