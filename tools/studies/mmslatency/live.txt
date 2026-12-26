@@ -1,0 +1,297 @@
+cpoff
+layouts [10, 6, 192, 192, 15, 22, 15, 10, 10, 11, 34, 2, 6, 14]
+case rows 280
+wide client 4602
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 9c6f855b52d310d421bcc45f7962572e91c0d956d21861a7a179e71741df8f27
+size 512
+XSUB 510 0xc00 0xc4e 0xc5e
+end before prep 0x1591 dispatch 0x4a3
+ABI addresses 0x2065 0x1527
+mix 2033 high client 333 lines
+PASS ABI boot-study-cp63
+difference from pre-wide body 488 remaining 39
+shared helper 242 max 8372608 pinned 7552 verified shared bytes 25216
+share.bin edcf79e07b9aca982465062ee3d40dbf5acf4fe183b42484fe4e881df3240a30
+wide.bin b4ec2f156243fa074ffa017f67452e6477ab41ddf4837d2de1718b88d5157764
+DISC unavailable | MMS PASS | DISC API 1.0 | MMS PASS | TICK 1.0 | 01 counter | WRAP B unaffected | MMS PASS | 02 counter | MMS PASS | 32 counter | PASS 64512 through FCFFh | Service unavailable | MMS PASS | PASS 64512 through FCFFh
+log 7604cb0060e4e6ba21c7ab3a9beec91e8eabf80de6aa420cf9df43940272f475
+trace b681292af4cf0d31aa423b05570276c262caa1eda57a12137917519368210c81
+33 rejected layout probes, body sentinel passed
+1024-byte snapshot differences [('0xfed6', 8), ('0xff4b', 4)]
+bare input snapshots matched 46
+bare mapped refusals 14 inactive refusals 4
+bare MAXALLOC T 12876 ALLOC T 8271633
+bare 47 operations T 15843045 invalid selector T 1919
+release intervals [5371, 5371]
+loaded input snapshots matched 46
+loaded mapped refusals 14 inactive refusals 4
+loaded MAXALLOC T 12876 ALLOC T 8271633
+loaded 47 operations T 15843045 invalid selector T 1919
+release intervals [5371, 5371]
+forward input snapshots matched 46
+forward mapped refusals 14 inactive refusals 4
+forward MAXALLOC T 14862 ALLOC T 8273619
+forward 47 operations T 15932415 invalid selector T 3905
+release intervals [5371, 5371]
+unloaded input snapshots matched 46
+unloaded mapped refusals 14 inactive refusals 4
+unloaded MAXALLOC T 12876 ALLOC T 8271633
+unloaded 47 operations T 15843045 invalid selector T 1919
+release intervals [5371, 5371]
+case rows 280
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest 4636ae3324cdf76839862c0751ebdc0b7ea6ea3318e0ec3d9f5f3bf7602abbe7
+operation invalid offset target count elapsed pending mask ack_count max_delay
+FILL 0 0 0 140000 7364874 1 7364874 0 0
+FILL 0 123 0 65535 3471853 1 3471853 0 0
+FILL 0 71111 0 65536 3471922 1 3471922 0 0
+FILL 0 257 0 65537 3471943 1 3471943 0 0
+FILL 0 65530 0 17 40733 1 40733 0 0
+COPY 0 7 36 131073 46526738 1 46526738 0 0
+COPY 0 36 7 131073 46007850 1 46007850 0 0
+COPY 0 0 65536 65536 7963163 1 7963163 0 0
+COPY 0 131 132 65537 23281880 1 23281880 0 0
+COPY 0 128 128 65535 7714788 1 7714788 0 0
+FILL 0 140000 0 0 16197 1 16197 0 0
+COPY 0 140000 140000 0 15588 1 15588 0 0
+FILL 1 74465 0 65536 16123 1 16123 0 0
+COPY 1 0 74465 65536 15361 1 15361 0 0
+COPY 1 74465 0 65536 13557 1 13557 0 0
+FILL 1 0 0 8388608 16123 1 16123 0 0
+COPY 1 0 128 8388608 13557 1 13557 0 0
+FILL 1 0 0 16777216 2671 0 2671 0 0
+COPY 1 0 128 16777216 2865 0 2865 0 0
+FILL 1 0 0 4294967295 2671 0 2671 0 0
+COPY 1 0 128 4294967295 2865 0 2865 0 0
+FILL 0 0 0 1048576 54986008 1 54986008 0 0
+FILL 0 65535 0 3 40439 1 40439 0 0
+FILL 0 524289 0 257 49774 1 49774 0 0
+FILL 0 1048575 0 1 28291 1 28291 0 0
+FILL 0 0 0 1048576 54986008 1 54986008 0 0
+COPY 0 0 0 1048576 123028359 1 123028359 0 0
+cpoff acknowledged 0 max delay 0 max mask 123028359
+cpirq
+layouts [10, 6, 192, 192, 15, 22, 15, 10, 10, 11, 34, 2, 6, 14]
+case rows 280
+wide client 4610
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 9c6f855b52d310d421bcc45f7962572e91c0d956d21861a7a179e71741df8f27
+size 512
+XSUB 510 0xc00 0xc4e 0xc5e
+end before prep 0x15a1 dispatch 0x4a3
+ABI addresses 0x2065 0x1537
+mix 2033 high client 333 lines
+PASS ABI boot-study-cp63
+difference from pre-wide body 504 remaining 23
+shared helper 242 max 8372608 pinned 7552 verified shared bytes 25216
+share.bin 72069362457962df03d68ab1f9b2f7a097180ca19313fed9599450f325020947
+wide.bin 3684c1dc0c2a8b8a11f7ab9715700682ef289c9552d2ca927318b1e1ced6dde7
+DISC unavailable | MMS PASS | DISC API 1.0 | MMS PASS | TICK 1.0 | 01 counter | WRAP B unaffected | MMS PASS | 02 counter | MMS PASS | 32 counter | PASS 64512 through FCFFh | Service unavailable | MMS PASS | PASS 64512 through FCFFh
+log 5cfbdbf00f8415734663f9dd4682a3662acd8428af689df5fff67fac9a6a17f6
+trace cb12dea8974039b697c0cf464d71b49d52cc0a17cba09528d2bcc0ef65950810
+33 rejected layout probes, body sentinel passed
+1024-byte snapshot differences [('0xfed6', 8), ('0xff4b', 4)]
+bare input snapshots matched 46
+bare mapped refusals 14 inactive refusals 4
+bare MAXALLOC T 12891 ALLOC T 8271648
+bare 47 operations T 15843720 invalid selector T 1919
+release intervals [5375, 5375]
+loaded input snapshots matched 46
+loaded mapped refusals 14 inactive refusals 4
+loaded MAXALLOC T 12891 ALLOC T 8271648
+loaded 47 operations T 15843720 invalid selector T 1919
+release intervals [5375, 5375]
+forward input snapshots matched 46
+forward mapped refusals 14 inactive refusals 4
+forward MAXALLOC T 14877 ALLOC T 8273634
+forward 47 operations T 15933090 invalid selector T 3905
+release intervals [5375, 5375]
+unloaded input snapshots matched 46
+unloaded mapped refusals 14 inactive refusals 4
+unloaded MAXALLOC T 12891 ALLOC T 8271648
+unloaded 47 operations T 15843720 invalid selector T 1919
+release intervals [5375, 5375]
+case rows 280
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest eca0e7533875ce7b7d3c171268688c963ce0a74096e5e86dc8a4567944c9ce0f
+operation invalid offset target count elapsed pending mask ack_count max_delay
+FILL 0 0 0 140000 7438277 0 3676 907 3715
+FILL 0 123 0 65535 3506532 0 3676 428 3710
+FILL 0 71111 0 65536 3506601 0 3676 428 3712
+FILL 0 257 0 65537 3506622 0 3676 428 3702
+FILL 0 65530 0 17 41220 0 3676 5 2713
+COPY 0 7 36 131073 46987277 0 3676 5735 3718
+COPY 0 36 7 131073 46463525 0 3676 5671 3719
+COPY 0 0 65536 65536 8041906 0 3676 981 3713
+COPY 0 131 132 65537 23512391 0 3676 2870 3718
+COPY 0 128 128 65535 7791255 0 3676 951 3720
+FILL 0 140000 0 0 16364 0 2574 1 359
+COPY 0 140000 140000 0 15755 0 2740 1 525
+FILL 1 74465 0 65536 16290 0 2574 1 359
+COPY 1 0 74465 65536 15528 0 2740 1 525
+COPY 1 74465 0 65536 13724 0 2740 1 525
+FILL 1 0 0 8388608 16290 0 2574 1 359
+COPY 1 0 128 8388608 13724 0 2740 1 525
+FILL 1 0 0 16777216 2705 0 2672 0 0
+COPY 1 0 128 16777216 2899 0 2866 0 0
+FILL 1 0 0 4294967295 2705 0 2672 0 0
+COPY 1 0 128 4294967295 2899 0 2866 0 0
+FILL 0 0 0 1048576 55534071 0 3673 6779 3717
+FILL 0 65535 0 3 40850 0 3676 4 2713
+FILL 0 524289 0 257 50341 0 3676 6 2692
+FILL 0 1048575 0 1 28618 0 3676 3 2713
+FILL 0 0 0 1048576 55534071 0 3673 6779 3717
+COPY 0 0 0 1048576 124246602 0 3676 15166 3718
+cpirq acknowledged 47148 max delay 3720 max mask 3676
+rcoff
+layouts [10, 6, 192, 192, 15, 22, 15, 10, 10, 11, 34, 2, 6, 14]
+case rows 280
+wide client 4602
+boot-study-rc63 input b432da306c56dd50de4365fa2ec1c3f1153b7871361f98a63fa64eb205957436 sim a39ca57272f87b3c3f6016e09206ac53d00cd133ef6f62f3527b6cc252785724
+size 492
+XSUB 510 0xc00 0xc4e 0xc5e
+end before prep 0x15be dispatch 0x4a3
+ABI addresses 0x206d 0x155c
+mix 2033 high client 333 lines
+PASS ABI boot-study-rc63
+difference from pre-wide body 488 remaining 66
+shared helper 250 max 8372608 pinned 7552 verified shared bytes 8832
+share.bin 99469a0969a823ad281c007f7fcbdfeb4286900993496d12d6e886a782cc16dd
+wide.bin b4ec2f156243fa074ffa017f67452e6477ab41ddf4837d2de1718b88d5157764
+DISC unavailable | MMS PASS | DISC API 1.0 | MMS PASS | TICK 1.0 | 01 counter | WRAP B unaffected | MMS PASS | 02 counter | MMS PASS | 32 counter | PASS 64512 through FCFFh | Service unavailable | MMS PASS | PASS 64512 through FCFFh
+log 0971f80beb7032be2da03abf7701afba0d3ca4afa5eb63552f277c9d5bedcf40
+trace 3d0e40138fda5c5248f08a340448a200f2e407ef97915d8c49e5248b88cb7a1b
+33 rejected layout probes, body sentinel passed
+1024-byte snapshot differences []
+bare input snapshots matched 46
+bare mapped refusals 14 inactive refusals 4
+bare MAXALLOC T 13081 ALLOC T 8116606
+bare 47 operations T 15444996 invalid selector T 2256
+release intervals [5407, 5407]
+loaded input snapshots matched 46
+loaded mapped refusals 14 inactive refusals 4
+loaded MAXALLOC T 13081 ALLOC T 8116606
+loaded 47 operations T 15444996 invalid selector T 2256
+release intervals [5407, 5407]
+forward input snapshots matched 46
+forward mapped refusals 14 inactive refusals 4
+forward MAXALLOC T 15784 ALLOC T 8119309
+forward 47 operations T 15566631 invalid selector T 4959
+release intervals [5407, 5407]
+unloaded input snapshots matched 46
+unloaded mapped refusals 14 inactive refusals 4
+unloaded MAXALLOC T 13081 ALLOC T 8116606
+unloaded 47 operations T 15444996 invalid selector T 2256
+release intervals [5407, 5407]
+case rows 280
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest 447bab190647d083c1922562d31a56b4022b5c24444cef2693241583fba05e14
+operation invalid offset target count elapsed pending mask ack_count max_delay
+FILL 0 0 0 140000 6017132 1 6017121 0 0
+FILL 0 123 0 65535 2838089 1 2838078 0 0
+FILL 0 71111 0 65536 2838158 1 2838147 0 0
+FILL 0 257 0 65537 2838179 1 2838168 0 0
+FILL 0 65530 0 17 36010 1 35999 0 0
+COPY 0 7 36 131073 38964102 1 38964091 0 0
+COPY 0 36 7 131073 38445214 1 38445203 0 0
+COPY 0 0 65536 65536 6707956 1 6707945 0 0
+COPY 0 131 132 65537 19498828 1 19498817 0 0
+COPY 0 128 128 65535 6458348 1 6458337 0 0
+FILL 0 140000 0 0 16402 1 16391 0 0
+COPY 0 140000 140000 0 15805 1 15794 0 0
+FILL 1 74465 0 65536 16328 1 16317 0 0
+COPY 1 0 74465 65536 15578 1 15567 0 0
+COPY 1 74465 0 65536 13762 1 13751 0 0
+FILL 1 0 0 8388608 16328 1 16317 0 0
+COPY 1 0 128 8388608 13762 1 13751 0 0
+FILL 1 0 0 16777216 3008 0 2997 0 0
+COPY 1 0 128 16777216 3202 0 3191 0 0
+FILL 1 0 0 4294967295 3008 0 2997 0 0
+COPY 1 0 128 4294967295 3202 0 3191 0 0
+FILL 0 0 0 1048576 44901861 1 44901850 0 0
+FILL 0 65535 0 3 35716 1 35705 0 0
+FILL 0 524289 0 257 43820 1 43809 0 0
+FILL 0 1048575 0 1 26032 1 26021 0 0
+FILL 0 0 0 1048576 44901861 1 44901850 0 0
+COPY 0 0 0 1048576 102941792 1 102941781 0 0
+rcoff acknowledged 0 max delay 0 max mask 102941781
+rcirq
+layouts [10, 6, 192, 192, 15, 22, 15, 10, 10, 11, 34, 2, 6, 14]
+case rows 280
+wide client 4610
+boot-study-rc63 input b432da306c56dd50de4365fa2ec1c3f1153b7871361f98a63fa64eb205957436 sim a39ca57272f87b3c3f6016e09206ac53d00cd133ef6f62f3527b6cc252785724
+size 492
+XSUB 510 0xc00 0xc4e 0xc5e
+end before prep 0x15ce dispatch 0x4a3
+ABI addresses 0x206d 0x156c
+mix 2033 high client 333 lines
+PASS ABI boot-study-rc63
+difference from pre-wide body 504 remaining 50
+shared helper 250 max 8372608 pinned 7552 verified shared bytes 8832
+share.bin 17bf6af1ce7d6327b71d14ca6d4310391dd611b3fe1de9c9ec05ac9983ff8130
+wide.bin 3684c1dc0c2a8b8a11f7ab9715700682ef289c9552d2ca927318b1e1ced6dde7
+DISC unavailable | MMS PASS | DISC API 1.0 | MMS PASS | TICK 1.0 | 01 counter | WRAP B unaffected | MMS PASS | 02 counter | MMS PASS | 32 counter | PASS 64512 through FCFFh | Service unavailable | MMS PASS | PASS 64512 through FCFFh
+log 0971f80beb7032be2da03abf7701afba0d3ca4afa5eb63552f277c9d5bedcf40
+trace da718afba61e4b898899a87552811d254c97c3fb1a22af04c1f70fd444d9815a
+33 rejected layout probes, body sentinel passed
+1024-byte snapshot differences []
+bare input snapshots matched 46
+bare mapped refusals 14 inactive refusals 4
+bare MAXALLOC T 13096 ALLOC T 8116621
+bare 47 operations T 15445671 invalid selector T 2256
+release intervals [5411, 5411]
+loaded input snapshots matched 46
+loaded mapped refusals 14 inactive refusals 4
+loaded MAXALLOC T 13096 ALLOC T 8116621
+loaded 47 operations T 15445671 invalid selector T 2256
+release intervals [5411, 5411]
+forward input snapshots matched 46
+forward mapped refusals 14 inactive refusals 4
+forward MAXALLOC T 15799 ALLOC T 8119324
+forward 47 operations T 15567306 invalid selector T 4959
+release intervals [5411, 5411]
+unloaded input snapshots matched 46
+unloaded mapped refusals 14 inactive refusals 4
+unloaded MAXALLOC T 13096 ALLOC T 8116621
+unloaded 47 operations T 15445671 invalid selector T 2256
+release intervals [5411, 5411]
+case rows 280
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest c3496bc1e055694f872dd24a1d345f6fc96588ebbe0f70156250c10aad2457e0
+operation invalid offset target count elapsed pending mask ack_count max_delay
+FILL 0 0 0 140000 6073539 0 2904 741 96
+FILL 0 123 0 65535 2864704 0 2904 349 98
+FILL 0 71111 0 65536 2864773 0 2904 349 95
+FILL 0 257 0 65537 2864794 0 2904 349 99
+FILL 0 65530 0 17 36405 0 2904 4 73
+COPY 0 7 36 131073 39328993 0 3070 4800 101
+COPY 0 36 7 131073 38805241 0 3070 4736 112
+COPY 0 0 65536 65536 6770823 0 3070 826 99
+COPY 0 131 132 65537 19681471 0 3070 2402 102
+COPY 0 128 128 65535 6518859 0 3070 795 97
+FILL 0 140000 0 0 16645 0 2904 2 197
+COPY 0 140000 140000 0 15972 0 3070 1 66
+FILL 1 74465 0 65536 16571 0 2904 2 123
+COPY 1 0 74465 65536 15745 0 3070 1 66
+COPY 1 74465 0 65536 13929 0 3070 1 66
+FILL 1 0 0 8388608 16571 0 2904 2 123
+COPY 1 0 128 8388608 13929 0 3070 1 66
+FILL 1 0 0 16777216 3042 0 3002 0 0
+COPY 1 0 128 16777216 3236 0 3196 0 0
+FILL 1 0 0 4294967295 3042 0 3002 0 0
+COPY 1 0 128 4294967295 3236 0 3196 0 0
+FILL 0 0 0 1048576 45322384 0 2904 5532 100
+FILL 0 65535 0 3 36111 0 2904 4 75
+FILL 0 524289 0 257 44291 0 2904 5 83
+FILL 0 1048575 0 1 26351 0 2904 3 68
+FILL 0 0 0 1048576 45322384 0 2904 5532 100
+COPY 0 0 0 1048576 103905791 0 3070 12683 121
+rcirq acknowledged 39120 max delay 197 max mask 3196
+PASS
+livecpirq PRES OK 5cfbdbf00f8415734663f9dd4682a3662acd8428af689df5fff67fac9a6a17f6
+livecpoff PRES OK 7604cb0060e4e6ba21c7ab3a9beec91e8eabf80de6aa420cf9df43940272f475
+lgcp MMS SWEEP OK 9bfe502a443c40cc9f5e8a0427ae9c827b4fd55e6329e0e96ccbe10b3d0821e4
+livercirq PRES OK 0971f80beb7032be2da03abf7701afba0d3ca4afa5eb63552f277c9d5bedcf40
+livercoff PRES OK 0971f80beb7032be2da03abf7701afba0d3ca4afa5eb63552f277c9d5bedcf40
+lgrc MMS SWEEP OK 02c34440696cc924d1686ae1dd3c44c8d877866dfeda483bef2b69a50590606f
+cp MAP boundaries OK 35cf4da8d79063408e745a1b7ee5313b480f90eb0288738df10f5237f57ef8ce
+rc MAP boundaries OK b50e3016d9997a8b1b48a246fa4290da93d301fe0fb239f486bc029f038c9bca
