@@ -1,0 +1,40 @@
+# Run from a fresh cpmsim kit with 62, 63 or mms as the argument.
+set timeout 30
+proc until {what} {
+    expect -exact $what {} -exact "Damaged or unreadable" {exit 4} timeout {
+        puts stderr "Timeout waiting for $what"
+        exit 2
+    } eof {exit 3}
+}
+if {[llength $argv] != 1 || [lindex $argv 0] ni {62 63 mms}} {error "Expected 62, 63 or mms"}
+spawn sh Start.command {*}$argv
+until "(state/[lindex $argv 0])"
+until "Enter: boot"
+send "\r"
+expect -re {BetterCP/M Banked ([^ ]+) cpmsim linear} {set version $expect_out(1,string)} timeout {exit 2} eof {exit 3}
+until "A0:PATH A0:"
+until "ROOT]>"
+after 300
+send "help prompt\r"
+until "PROMPT - Customize the command prompt"
+until {OS version}
+until "restores the startup default."
+until "Choice (< > Q):"
+send "q"
+until "ROOT]>"
+after 150
+send "prompt \$O \$V \$D\$U>\r"
+set custom "BetterCP/M Banked $version A0>"
+until $custom
+after 150
+send "ver\r"
+until "\nBetterCP/M Banked $version\r"
+until $custom
+after 150
+send "prompt\r"
+until "ROOT]>"
+after 150
+send "exit\r"
+until "System halted"
+expect eof
+puts "PASS $argv PROMPT and VER match boot $version"

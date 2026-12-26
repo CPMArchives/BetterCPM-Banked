@@ -4,6 +4,7 @@ import argparse
 from functools import partial
 from hashlib import sha256
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import struct
@@ -14,6 +15,14 @@ PD2 = 0x72f4
 BASE = 0x1e00
 SIZE = base.CCP_COUNT * 128
 OFFSET = base.CCP_RECORD * 128
+
+
+def os_version(console):
+    """Use the staged OS sign-on, including profile and release edits."""
+    versions = re.findall(r"^BANNER:\s+DB\s+'BetterCP/M Banked ([0-9][A-Za-z0-9.+-]*) ", console, re.M)
+    if len(versions) != 1:
+        raise ValueError('Expected one Banked boot version for PROMPT $V')
+    return versions[0]
 
 
 def package(code):
@@ -125,6 +134,8 @@ CCP_STKTOP EQU 070B0H
 
     def shell(self, name, includes, links):
         if name == 'ccp':
+            version = os_version((BANK / 'console.mac').read_text())
+            includes['prompt-version.inc'] = f"P_VER:  DB '{version}',0"
             source = (BANK / 'ccp.mac').read_text().replace('        INCLUDE entry.inc',
                 '        INCLUDE shell-header.inc\n        INCLUDE entry.inc')
             source = source[:source.index('CN_PROMPT:')] + """

@@ -1,0 +1,18 @@
+# PROMPT - Customize the command prompt
+
+PROMPT template changes this session. PROMPT alone restores $D$U$N>.
+Use up to 63 characters. Empty results and results over 62 characters
+use the default.
+
+$D = drive letter, $U = user number, $N = space and [name] if available.
+
+$O = OS name, $V = OS version. Try PROMPT $O $V $D$U>.
+
+$A = date, $T = time (requires a clock).
+
+$B = bold if supported, $$ = literal dollar sign.
+
+$[TAG] shows the current value of TAG at each prompt.
+
+CONFIG /PROMPT template saves the prompt for the next cold boot.
+CONFIG /PROMPT alone restores the startup default.
