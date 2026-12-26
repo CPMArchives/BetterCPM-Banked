@@ -1,0 +1,15 @@
+test_escape_preempts_queues (test_model.Contract) ... ok
+test_exhausted_ticket (test_model.Contract) ... ok
+test_failed_reload_once (test_model.Contract) ... ok
+test_identity_mismatch (test_model.Contract) ... ok
+test_lengths_and_ownership (test_model.Contract) ... ok
+test_order (test_model.Contract) ... ok
+test_pause_wake_unload (test_model.Contract) ... ok
+test_recursive_names_and_full_stack (test_model.Contract) ... ok
+test_stale_ticket (test_model.Contract) ... ok
+test_unexpected_warm_boot (test_model.Contract) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.001s
+
+OK
