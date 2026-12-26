@@ -1,0 +1,69 @@
+; Private selector 238 for this matching CCP and resolver.
+; DE=0 disable, DE=1 enable (idle only); else validated 128-byte reply packet.
+; Byte 0: 0 decline, 255 handled, 1..127 replacement command length.
+        ASEG
+        ORG 04B80H
+; No terminating byte at 0100h for a full-length 127-byte tail.
+TERM:   LD A,D
+        OR A
+        RET NZ
+        LD (DE),A
+        RET
+REPLY:  LD A,D
+        OR A
+        JR NZ,PACKET
+        LD A,E
+        CP 2
+        JR NC,BAD
+        LD A,(ECP_STATE)
+        OR A
+        JR NZ,BAD
+        LD A,E
+        LD (ECP_ENABLE),A
+        JR OK
+PACKET: LD A,(ECP_STATE)
+        CP 1
+        JR NZ,BAD
+        EX DE,HL
+        LD C,128
+        CALL GET
+        OR A
+        JR NZ,BAD
+        CALL 00500H
+        OR A
+        JR Z,DECLINE
+        CP 255
+        JR Z,HANDLED
+        CP 128
+        JR NC,BAD
+        LD B,A
+        LD HL,WINDOW+1
+VLOOP:  LD A,(HL)
+        CP 32
+        JR C,BAD
+        CP 127
+        JR NC,BAD
+        INC HL
+        DJNZ VLOOP
+        LD A,(WINDOW)
+        LD (CCP_COUNT),A
+        LD C,A
+        LD B,0
+        LD HL,WINDOW+1
+        LD DE,CCP_DATA
+        LDIR
+        LD A,2
+        JR SETSTATE
+DECLINE:LD A,5
+        JR SETSTATE
+HANDLED:LD A,4
+SETSTATE:
+        LD (ECP_STATE),A
+OK:     XOR A
+        JR RETURN
+BAD:    LD A,255
+RETURN: LD L,A
+        LD H,0
+        LD B,H
+        RET
+        END

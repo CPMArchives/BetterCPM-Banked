@@ -57,7 +57,20 @@ def main():
     parser.add_argument('kit', type=Path)
     parser.add_argument('output', type=Path)
     parser.add_argument('--rom', type=Path, help='also build dual RomWBW media')
+    parser.add_argument('--associations', action='store_true',
+                        help='include CONFIG /ASSOC and the shared transient resolver')
     args = parser.parse_args()
+    if args.associations:
+        from banked_associations import stage, verify_media
+        with TemporaryDirectory() as tmp:
+            source = stage(Path(tmp))
+            cmd = [sys.executable, '-B', source/'tools/build_banked_shells.py',
+                   args.kit.resolve(), args.output.resolve()]
+            if args.rom:
+                cmd.extend(['--rom', args.rom.resolve()])
+            subprocess.run(cmd, check=True)
+        verify_media(args.output.resolve(), bool(args.rom))
+        return
     if not __debug__:
         parser.error('build verification requires Python assertions')
     root = args.output.resolve()
