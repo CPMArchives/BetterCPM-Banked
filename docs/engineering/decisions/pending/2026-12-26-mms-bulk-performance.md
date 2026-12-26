@@ -1,0 +1,32 @@
+# Compare full-record staging and cached extent traversal for bulk operations
+
+Subject: BetterCP/M Banked COPY and FILL on cpmsim and RomWBW
+Category: Transfer performance and resource budget
+History: Experimental
+Implementation: Experimental
+Assessment: Unassessed
+Record: 26 December 2026. Owner authorized isolated comparison. Implementer recommends the full-record variant for integration review. No production choice approved.
+
+## Context
+
+The approved wide-count implementation spent time fetching completely overwritten destinations, copying between work areas and repeatedly locating physical records. Keep overlap behavior and the conditional interrupt requirement within the existing memory budgets.
+
+## Decision
+
+Compare the wide-count control, full-record staging with one prepared fill pattern, and an additional per-stream forward extent cache. Retain read-modify-write for partial records. Check against the same clients with and without synthetic interrupts. Separately force fragmentation and verify a live guard.
+
+## Alternatives
+
+The original preserves more code space. The cache was fastest on aligned MiB transfers but left six contiguous bytes on cpmsim and 33 on RomWBW. Whole-bank primitives would change backend or interrupt assumptions and were deferred. Neither trial changes the allocation unit.
+
+## Reason
+
+Full-record staging reduced interrupt-enabled aligned MiB FILL time by 56–57 percent and COPY by 42–43 percent. It leaves 72 and 99 contiguous bytes. The cache cut measured extent-link traversals but did not benefit all directions. Small fills and some misaligned copies regressed.
+
+## Consequences
+
+Both retain 512 and 499 fixed bytes and 63K TPA. The cache needs stable placement and exclusive scratch during each call. Production interrupt delivery remains unqualified. No hardware timing or general throughput guarantee follows.
+
+## Evidence
+
+See tools/studies/mmsbulkio and 2026-12-26-mms-counts-accepted. The comparison rechecks the parent w3 results, eight optimization runs and six fresh fragmented runs. See the README for the initial cache fit failure and revised placement.

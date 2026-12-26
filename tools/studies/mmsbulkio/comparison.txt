@@ -1,0 +1,35 @@
+cp off clients identical
+FILL 1 MiB 124522974 54500470 47179792 time reduction vs base % 56.23 62.11
+COPY 1 MiB 209533669 122059493 107459006 time reduction vs base % 41.75 48.72
+FILL 17 35534 38287 38625 time reduction vs base % -7.75 -8.7
+COPY right 131073 45887289 46161855 46374988 time reduction vs base % -0.6 -1.06
+COPY left 131073 45368401 45642967 43922694 time reduction vs base % -0.61 3.19
+COPY right 65536 aligned 13367673 7900537 7955880 time reduction vs base % 40.9 40.48
+cp irq clients identical
+FILL 1 MiB 125755201 55043973 47654743 time reduction vs base % 56.23 62.11
+COPY 1 MiB 211595068 123268692 108531481 time reduction vs base % 41.74 48.71
+FILL 17 35945 38698 39036 time reduction vs base % -7.66 -8.6
+COPY right 131073 46341824 46618974 46834159 time reduction vs base % -0.6 -1.06
+COPY left 131073 45818148 46095222 44358837 time reduction vs base % -0.6 3.19
+COPY right 65536 aligned 13499080 7978672 8034547 time reduction vs base % 40.89 40.48
+cp base guard 384 passed, fragmented readback 700000, link traversals 8880 max ack delay 3720 log 609c5f11a593c1667fa42e13aeb5a875918854ba28b9321918a4eb7477c8c39b
+cp fast guard 384 passed, fragmented readback 700000, link traversals 8880 max ack delay 3718 log 609c5f11a593c1667fa42e13aeb5a875918854ba28b9321918a4eb7477c8c39b
+cp cache guard 384 passed, fragmented readback 700000, link traversals 4327 max ack delay 3720 log 609c5f11a593c1667fa42e13aeb5a875918854ba28b9321918a4eb7477c8c39b
+rc off clients identical
+FILL 1 MiB 104362667 44416323 37095645 time reduction vs base % 57.44 64.46
+COPY 1 MiB 179346366 101972926 87372439 time reduction vs base % 43.14 51.28
+FILL 17 30817 33564 33902 time reduction vs base % -8.91 -10.01
+COPY right 131073 38324653 38599219 38812352 time reduction vs base % -0.72 -1.27
+COPY left 131073 37805765 38080331 36360058 time reduction vs base % -0.73 3.82
+COPY right 65536 aligned 11481170 6645330 6700673 time reduction vs base % 42.12 41.64
+rc irq clients identical
+FILL 1 MiB 105339966 44832286 37443056 time reduction vs base % 57.44 64.46
+COPY 1 MiB 181025829 102927881 88190670 time reduction vs base % 43.14 51.28
+FILL 17 31136 33959 34297 time reduction vs base % -9.07 -10.15
+COPY right 131073 38683616 38960690 39175875 time reduction vs base % -0.72 -1.27
+COPY left 131073 38159864 38436938 36700629 time reduction vs base % -0.73 3.82
+COPY right 65536 aligned 11588725 6707589 6763464 time reduction vs base % 42.12 41.64
+rc base guard 384 passed, fragmented readback 700000, link traversals 8880 max ack delay 331 log 6545d18f18da86c678581e4197443fadc664c61a4ead25f61619e830e1503abe
+rc fast guard 384 passed, fragmented readback 700000, link traversals 8880 max ack delay 131 log 6545d18f18da86c678581e4197443fadc664c61a4ead25f61619e830e1503abe
+rc cache guard 384 passed, fragmented readback 700000, link traversals 4327 max ack delay 287 log 6545d18f18da86c678581e4197443fadc664c61a4ead25f61619e830e1503abe
+PASS
