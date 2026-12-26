@@ -1,0 +1,68 @@
+; Full pool allocated. Exercise the last two records with distinct guard bytes.
+        LD HL,0FF00H
+        LD (OFFSET),HL
+        LD A,127
+        LD (OFFSET+2),A
+        LD HL,256
+        LD (LENGTH),HL
+        LD A,05AH
+        LD (VALUE),A
+        CALL FILL
+        JP C,BAD
+        LD HL,0B000H
+PAT:    LD (HL),L
+        INC L
+        JR NZ,PAT
+        LD A,05AH
+        LD (0B000H),A
+        LD (0B0FFH),A
+        LD HL,0FF01H
+        LD (OFFSET),HL
+        LD HL,254
+        LD (LENGTH),HL
+        LD HL,0B001H
+        LD (BUF),HL
+        CALL WRITE
+        JP C,BAD
+        LD HL,PHYS
+        LD DE,0C000H
+        LD BC,PEND-PHYS
+        LDIR
+        CALL 0C000H
+        JP NZ,BAD
+        LD HL,0FF00H
+        LD (OFFSET),HL
+        LD HL,256
+        LD (LENGTH),HL
+        LD HL,0B100H
+        LD (BUF),HL
+        CALL READ
+        JP C,BAD
+        LD HL,0B000H
+        LD DE,0B100H
+CHECKINV:
+        LD A,(DE)
+        CPL
+        CP (HL)
+        JP NZ,BAD
+        INC DE
+        INC L
+        JR NZ,CHECKINV
+        JR PEND
+; Independent physical oracle in test client only. Invert bytes in place.
+PHYS:   LD A,255
+        OUT (24),A
+        LD HL,07F00H
+        LD DE,0B000H
+PCMP:   LD A,(DE)
+        CP (HL)
+        JR NZ,LEAVE
+        CPL
+        LD (HL),A
+        INC DE
+        INC L
+        JR NZ,PCMP
+LEAVE:  LD A,1
+        OUT (21),A
+        RET
+PEND:

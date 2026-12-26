@@ -1,0 +1,4 @@
+PENDING: DB 0
+DRAIN:  LD A,1
+        LD (PENDING),A
+        JP TRANSFER

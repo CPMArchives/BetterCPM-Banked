@@ -1,0 +1,285 @@
+; Kernel only, DI. A owner 1..127. BC units / ordinal. HL handle.
+; DE transfer buffer. Carry on error. BC=0 requests 65536 units. COUNT returns Carry:HL.
+        ASEG
+        ORG 05600H
+        JP INIT
+        JP ALLOC
+        JP FREE
+        JP READ
+        JP WRITE
+        JP COUNT
+INIT:   LD HL,0
+        LD (LIMIT),HL
+        LD HL,02E00H
+        RET
+ENTER:
+        EXX
+        LD HL,COPY
+        LD DE,WIN
+        LD BC,CEND-COPY
+        LDIR
+        EXX
+        RET
+COPY:   OUT (PORTM),A
+        LDIR
+        JR BACK
+REV:    OUT (PORTM),A
+        LDDR
+BACK:   LD A,HOME
+        OUT (PORTM),A
+        RET
+MOVE:   OUT (24),A
+        LD BC,128
+        JR COPY+2
+CEND:
+; 22 bytes gateway and 7 scratch fit the earlier 30-byte window.
+POS EQU 0FF66H
+SPAN EQU POS+2
+KEY EQU POS+4
+WHO EQU POS+6
+; Sorted array. Carry at end, otherwise HL advances a record.
+FETCH:  LD DE,(LIMIT)
+        OR A
+        SBC HL,DE
+        ADD HL,DE
+        SCF
+        RET Z
+GO:     LD DE,POS
+SEVEN:  LD BC,7
+FWD:    LD A,META
+        CALL WIN
+        OR A
+        RET
+ERR:    SCF
+        RET
+COUNT:  CALL ENTER
+        LD HL,0
+        EXX
+        LD HL,0
+CNT:    CALL FETCH
+        JR C,TOTAL
+        EXX
+        LD DE,(SPAN)
+        SBC HL,DE
+        EXX
+        JR CNT
+TOTAL:  LD A,H
+        OR L
+        EXX
+        CP 1
+        RET
+; First free gaps in ascending order. PHASE nonzero arms rollback.
+ALLOC:  DEC A
+        CP 127
+        JR NC,ERR
+        INC A
+        LD (OWN),A
+        LD (LEFT),BC
+        CALL ENTER
+        XOR A
+        LD (PHASE),A
+RETRY:  LD HL,0
+        LD (BASE),HL
+GAP:    PUSH HL
+        CALL FETCH
+        LD HL,(POS)
+        LD DE,(BASE)
+        JR NC,NEXT
+        LD HL,0
+        OR A
+        SBC HL,DE
+        JR DIFF
+NEXT:   SBC HL,DE
+        JR Z,SKIP
+DIFF:
+        DEC HL
+        LD BC,(LEFT)
+        DEC BC
+        OR A
+        SBC HL,BC
+        INC BC
+        JR NC,FITS
+        ADD HL,BC
+        LD B,H
+        LD C,L
+FITS:   LD A,(PHASE)
+        OR A
+        JR NZ,KNOWN
+        LD (HANDLE),DE
+KNOWN:  POP HL
+        PUSH HL
+        PUSH BC
+        LD DE,(LIMIT)
+        LD A,D
+        CP CAP
+        JR NC,FAIL
+        EX DE,HL
+        OR A
+        SBC HL,DE
+        LD B,H
+        LD C,L
+        JR Z,STORE
+        ADD HL,DE
+        DEC HL
+        LD DE,7
+        EX DE,HL
+        ADD HL,DE
+        EX DE,HL
+        LD A,META
+        CALL WIN+REV-COPY
+STORE:  LD HL,(LIMIT)
+        LD BC,7
+        ADD HL,BC
+        LD (LIMIT),HL
+        POP HL
+        LD (TAKE),HL
+        LD HL,BASE
+        LD DE,POS
+        LDIR
+        POP DE
+        LD HL,POS
+        CALL SEVEN
+        LD HL,(LEFT)
+        LD BC,(SPAN)
+        SBC HL,BC
+        JR Z,OK
+        LD (LEFT),HL
+        LD A,H
+        OR L
+        LD (PHASE),A
+        PUSH DE
+SKIP:   POP HL
+        CALL FETCH
+        JR C,UNDO
+        EX DE,HL
+        LD HL,(POS)
+        LD BC,(SPAN)
+        ADD HL,BC
+        LD (BASE),HL
+; A full span encodes 65536 as zero and ADD need not carry.
+        LD A,H
+        OR L
+        EX DE,HL
+        JP NZ,GAP
+UNDO:   LD A,(PHASE)
+        OR A
+        CALL NZ,REMOVE
+        SCF
+        RET
+FAIL:   POP BC
+        POP HL
+        JR UNDO
+OK:     LD HL,(HANDLE)
+        RET
+MATCH:  CALL FETCH
+        RET C
+        LD A,(OWN)
+        LD B,A
+        LD A,(WHO)
+        XOR B
+        JR NZ,MATCH
+        PUSH HL
+        LD HL,(KEY)
+        LD DE,(HANDLE)
+        SBC HL,DE
+        POP HL
+        JR NZ,MATCH
+        RET
+SETUP:  LD (OWN),A
+        LD (HANDLE),HL
+        JP ENTER
+FREE:   CALL SETUP
+REMOVE: LD HL,0
+        CALL MATCH
+        RET C
+DELETE: LD DE,(LIMIT)
+        PUSH HL
+        EX DE,HL
+        OR A
+        SBC HL,DE
+        LD B,H
+        LD C,L
+        LD HL,0FFF9H
+        POP DE
+        ADD HL,DE
+        PUSH HL
+        ADD HL,BC
+        LD (LIMIT),HL
+        POP HL
+        EX DE,HL
+        LD A,B
+        OR C
+        JR Z,FREED
+        PUSH DE
+        CALL FWD
+        POP HL
+        CALL MATCH
+        JR NC,DELETE
+FREED:  OR A
+        RET
+READ:   OR A
+        JR IO
+WRITE:  SCF
+IO:     PUSH AF
+        PUSH DE
+        CALL SETUP
+        LD HL,0
+LOOK:   PUSH BC
+        CALL MATCH
+        POP BC
+        JR C,BAD
+        LD DE,(SPAN)
+        LD A,D
+        OR E
+        JR Z,HIT
+        PUSH HL
+        LD H,B
+        LD L,C
+        SBC HL,DE
+        EX DE,HL
+        POP HL
+        JR C,HIT
+        LD B,D
+        LD C,E
+        JR LOOK
+BAD:    POP DE
+        POP AF
+        SCF
+        RET
+HIT:    LD HL,(POS)
+        ADD HL,BC
+        POP DE
+        POP BC
+        LD A,D
+        CP 090H
+        JP C,ERR
+        LD A,E
+        ADD A,127
+        LD A,D
+        ADC A,0
+        CP 0C0H
+        JP NC,ERR
+        LD A,H
+        SRL L
+        LD H,L
+        LD L,0
+        RR L
+        BIT 0,C
+        JR Z,FROM
+        EX DE,HL
+FROM:   CALL WIN+MOVE-COPY
+        OR A
+        RET
+PHASE:  DB 0
+LIMIT:  DW 0
+LEFT:   DW 0
+BASE:   DW 0
+TAKE:   DW 0
+HANDLE: DW 0
+OWN:    DB 0
+NOXS:   LD A,255
+        LD L,A
+        LD H,0
+        LD B,H
+        RET
+        END

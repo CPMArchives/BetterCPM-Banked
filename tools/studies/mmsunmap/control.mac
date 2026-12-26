@@ -1,0 +1,27 @@
+; Exercise the original FD00h target while mapped, on disposable media.
+        LD A,206
+        OUT (115),A
+        LD BC,0EBEH
+        LD HL,DISPATCH
+        CALL 0FD00H
+        DI
+        LD A,207
+        OUT (115),A
+        LD HL,(5)
+        LD DE,0C3H
+        OR A
+        SBC HL,DE
+        JR NZ,NOTPAGE
+        LD A,(7)
+        CP 0FDH
+        JR NZ,NOTPAGE
+        LD A,208
+        OUT (115),A
+NOTPAGE:
+        LD C,16
+        CALL ENTERH
+        RET C
+        LD A,209
+        OUT (115),A
+        OR A
+        RET

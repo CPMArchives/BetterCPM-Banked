@@ -1,0 +1,72 @@
+cp resident.mac 76b1b2b75ab0ebb7c7e5be2b33b92296adc7bc4ccb24e8358c8704d88e8bca18
+cp overlay.mac cdab8f58acca746d3a21de8688fa4e6bcb4164b8db7ddcc5dd44b51ab75c9dcb
+cp fdf.bin 111e2316149008dab937f6eda15a4a022b9516e6fe26757415c88e559d7bf590
+prefix 63 temporary copy 19 service end 0x13ac gap 12
+4 KiB start / WRITE / READ in T-states including marker
+1001 788570 600335
+3FFF 788183 600335
+7FFE 788183 600335
+8FFD 517457 330569
+9001 516741 329883
+B001 516741 329883
+BFFF 516741 329883
+0100..DFFF 57088 bytes WRITE / READ 9330065 6790115
+B000..FCFF 19712 bytes WRITE / READ 2400182 1522438
+PASS cp 64512 unique bytes per direction
+rc resident.mac f6913dbb14a33bae6492241c80e78b5d18b8660bcf33d163245197216e4b273b
+rc overlay.mac 4926a098440bc95b328cbe58848ac3d69593ff61cd5c18adc11e919ffbec7865
+rc fdf.bin fdf4244181c9ee0206922c0604f844b96c777ca567efaee5cf1936be9d6282a4
+prefix 73 temporary copy 29 service end 0x13cd gap 51
+4 KiB start / WRITE / READ in T-states including marker
+1001 837629 690017
+3FFF 837242 690017
+7FFE 436334 290069
+8FFD 435297 289062
+9001 435297 289062
+B001 435297 289062
+BFFF 435297 289062
+0100..DFFF 57088 bytes WRITE / READ 8991968 7003235
+B000..FCFF 19712 bytes WRITE / READ 2018130 1331191
+PASS rc 64512 unique bytes per direction
+stride size 412
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 3517415b34e6137377e49018e70eed06d9f9ad771c8864f793b11c7f4cca3436
+size 512
+XSUB 510 0xc00 0xc4e 0xc5e
+prefix 63 bridge 19
+bank 4096 overlay 106 install 4933 client 1556
+high bytes 303
+CONFIG hook, writer, end 0x3134 84 0x3cd4
+verified all image bytes 327680 d049dce8a819b342f48374a9aea5bb1b3f6d04947085476d080f80200711bc3b
+XSUB scripted input PASS
+verified all image bytes 327680 526bd22ec4351a795edb732bc7f03ececae331cc35d6617d652956ee76c26369
+XSUB scripted input PASS
+verified all image bytes 327680 d049dce8a819b342f48374a9aea5bb1b3f6d04947085476d080f80200711bc3b
+XSUB scripted input PASS
+verified all image bytes 327680 526bd22ec4351a795edb732bc7f03ececae331cc35d6617d652956ee76c26369
+XSUB scripted input PASS
+PASS boot-study-cp63
+cp single end exclusive 0x13ac free 12
+normalized resident source sha256 501c98716f23d3636fd4b8776528d0a4d0195f8d884606cfe97511ac9305a325
+PASS cp single
+PASS coverage boot-study-cp63
+stride size 412
+boot-study-rc63 input b432da306c56dd50de4365fa2ec1c3f1153b7871361f98a63fa64eb205957436 sim 33df4301608ba6487006a5ad117896b89fc204bcb02f964912fec23ab1929393
+size 492
+XSUB 510 0xc00 0xc4e 0xc5e
+prefix 73 bridge 29
+bank 4045 overlay 98 install 4882 client 1556
+high bytes 303
+CONFIG hook, writer, end 0x3176 84 0x3e54
+verified all image bytes 327680 d049dce8a819b342f48374a9aea5bb1b3f6d04947085476d080f80200711bc3b
+XSUB scripted input PASS
+verified all image bytes 327680 526bd22ec4351a795edb732bc7f03ececae331cc35d6617d652956ee76c26369
+XSUB scripted input PASS
+verified all image bytes 327680 d049dce8a819b342f48374a9aea5bb1b3f6d04947085476d080f80200711bc3b
+XSUB scripted input PASS
+verified all image bytes 327680 526bd22ec4351a795edb732bc7f03ececae331cc35d6617d652956ee76c26369
+XSUB scripted input PASS
+PASS boot-study-rc63
+rc single end exclusive 0x13cd free 51
+normalized resident source sha256 4e9217d7cebdb449ede51316dcc5c350704ef0376335f051847fc4249d4745ed
+PASS rc single
+PASS coverage boot-study-rc63

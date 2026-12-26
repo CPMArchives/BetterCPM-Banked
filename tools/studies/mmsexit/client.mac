@@ -1,0 +1,57 @@
+; Executed by the test application, outside both mapping windows.
+        LD C,12
+        CALL ENTERH
+        JP C,HALTED
+        LD A,(DE)
+        CP 91
+        JP NZ,HALTED
+        LD HL,(0FD07H)
+        LD BC,OVERLAY
+        OR A
+        SBC HL,BC
+        JP NZ,HALTED
+        LD C,13
+        CALL ENTERH
+        JP C,HALTED
+        LD HL,(0FD07H)
+        LD BC,(0C802H)
+        OR A
+        SBC HL,BC
+        JP NZ,HALTED
+        LD C,12
+        CALL ENTERH
+        JP C,HALTED
+        LD A,2
+        LD (0AA00H),A
+        LD C,13
+        CALL ENTERH
+        JP NC,HALTED
+        LD C,11
+        CALL ENTERH
+        JP NC,HALTED
+; Destroy the old stack area and packet. No more CALLs.
+        LD HL,0AA00H
+        LD DE,0AA01H
+        LD BC,015FFH
+        LD (HL),0A7H
+        LDIR
+        LD A,(0C800H)
+        OR A
+        JR NZ,POISON
+        LD A,240
+        OUT (115),A
+        LD HL,0FD06H
+        PUSH HL
+        RET
+POISON: LD A,239
+        OUT (115),A
+        LD SP,8
+        LD BC,0FFFFH
+        LD HL,0
+        JP 0FD06H
+HALTED: DI
+        HALT
+        JR HALTED
+ENTERH: LD HL,DISPATCH
+        LD DE,0AA00H
+        JP GATE

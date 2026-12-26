@@ -1,0 +1,39 @@
+; Hook the rank compiler while HL still points at the original ID list.
+; Test unique IDs explicitly. A gap leaves the zero-filled tag invalid.
+        PUSH HL
+        LD B,(IX+55)
+        LD D,255
+        LD E,0
+NEXT:   LD A,(HL)
+        CP D
+        JR NC,MAXIMUM
+        LD D,A
+MAXIMUM:CP E
+        JR C,UNIQUE
+        LD E,A
+UNIQUE: INC HL
+        PUSH HL
+        PUSH BC
+        DEC B
+        JR Z,DONE
+SCAN:   CP (HL)
+        JR Z,DUP
+        INC HL
+        DJNZ SCAN
+DONE:   POP BC
+        POP HL
+        DJNZ NEXT
+        LD A,E
+        SUB D
+        INC A
+        CP (IX+55)
+        JR NZ,EXIT
+        LD (IY+96),D
+        LD (IY+97),0D1H
+        JR EXIT
+DUP:    POP BC
+        POP HL
+EXIT:   POP HL
+        LD DE,094A4H
+        RET
+        END

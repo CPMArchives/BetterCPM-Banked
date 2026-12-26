@@ -1,0 +1,39 @@
+REPORT: LD A,165
+        LD (0BFFFH),A
+        LD (0C400H),A
+        LD HL,0C000H
+        LD DE,0C001H
+        LD BC,1023
+        LD (HL),0
+        LDIR
+        ; @scan@
+        LD A,(0BFFFH)
+        CP 165
+        JP NZ,BAD
+        LD A,(0C400H)
+        CP 165
+        JP NZ,BAD
+        RET
+ROW:    LD A,E
+        CALL FIELD
+        LD A,D
+        CALL FIELD
+        LD A,C
+        CALL FIELD
+        LD A,B
+FIELD:  CP (HL)
+        JP NZ,BAD
+        LD (HL),0
+        INC HL
+        RET
+EMPTY:  LD HL,0C000H
+        LD BC,1024
+VACANT: LD A,(HL)
+        OR A
+        JP NZ,BAD
+        INC HL
+        DEC BC
+        LD A,B
+        OR C
+        JR NZ,VACANT
+        RET

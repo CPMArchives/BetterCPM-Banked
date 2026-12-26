@@ -1,0 +1,37 @@
+NOHIGH: LD HL,(POS)
+        LD A,(MODE)
+        CP 2
+        JR Z,REPEATB
+        JR NC,LOCAL
+        LD A,H
+        CP THRESH
+        JR NC,LOCAL
+        EXX
+        LD HL,MOVER
+        LD DE,BRIDGE
+        LD BC,ENDMOVE-MOVER
+        LDIR
+        EXX
+        LD B,C
+        LD A,(MODE)
+        OR A
+        JR Z,FROMEXT
+        LD A,APP
+        LD (BRIDGE+1),A
+        LD A,META
+        LD (BRIDGE+TOBANK-MOVER+1),A
+        CALL BRIDGE
+        JR SAVEPOS
+FROMEXT:EX DE,HL
+        CALL BRIDGE
+        JR GOTPOS
+LOCAL:  LD A,(MODE)
+        RRA
+        JR C,LOCALW
+        EX DE,HL
+        LDIR
+GOTPOS: LD (POS),DE
+        JR IOLOOP
+LOCALW: LDIR
+SAVEPOS:LD (POS),HL
+        JR STOREX

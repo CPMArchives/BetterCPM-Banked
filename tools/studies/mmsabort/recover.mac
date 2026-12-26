@@ -1,0 +1,24 @@
+; Enter through the six-byte gate via JP with HL=RECOVER and B=exit owner.
+; The fixture supplies the stack, owner, landing and stop addresses.
+RECOVER:
+        ; @system@
+        LD SP,0B000H
+        LD A,(ACTIVE)
+        DEC A
+        JP NZ,0C003H
+        LD A,(OWNER)
+        CP B
+        JP NZ,0C006H
+        CALL VALIDID
+        JP C,0C003H
+        LD HL,TEMPLATE
+        LD DE,OVERLAY
+        LD BC,GLEN
+        LDIR
+        CALL FREEALL
+        JP C,0C003H
+        XOR A
+        LD (ACTIVE),A
+        LD HL,0103H
+        PUSH HL
+        JP RESTORE

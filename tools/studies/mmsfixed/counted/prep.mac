@@ -1,0 +1,38 @@
+        LD A,H
+        LD H,L
+        LD L,0
+        SRL H
+        RR L
+        BIT 0,C
+        JR NZ,STORE
+        LD (SOURCE+1),A
+        LD A,META
+        LD (TARGET+1),A
+        LD A,24
+        LD (SOURCE+3),A
+        LD A,PORT
+        LD (TARGET+3),A
+        JR READY
+STORE:  EX DE,HL
+        LD (TARGET+1),A
+        LD A,META
+        LD (SOURCE+1),A
+        LD A,PORT
+        LD (SOURCE+3),A
+        LD A,24
+        LD (TARGET+3),A
+; Copy both pointers to the alternate set, then advance them by 64.
+; Only ordinary balanced stack operations on the original common stack.
+READY:  PUSH HL
+        PUSH DE
+        EXX
+        POP DE
+        POP HL
+        LD BC,64
+        ADD HL,BC
+        EX DE,HL
+        ADD HL,BC
+        EX DE,HL
+        EXX
+        LD A,32
+        JP BURST

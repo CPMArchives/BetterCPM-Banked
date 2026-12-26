@@ -1,0 +1,103 @@
+start 1 1
+bench 2 2
+edge 19 19
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 6950954f0a677b22f6fb8f2b3b9681e1cced1240fc28e0dca44c3a5ca545ff4f
+units 65536
+size 512
+XSUB 510 0xc00 0xc4e 0xc5e
+end before prep 0x131e dispatch 0x4a3
+history 0x53c
+offset 0xf1e
+bank 4096 overlay 106 install 4421 client 1556
+high bytes 167
+mix 1119 high client 85 lines
+drain 173
+pages 1850
+admtst
+stat mem
+big
+XSUB scripted input PASS
+mmsmix
+mmsdrain
+q5check
+big
+mmspages
+XSUB scripted input PASS
+cold
+admtst
+big
+XSUB scripted input PASS
+mmsmix
+mmsdrain
+q5check
+big
+mmspages
+XSUB scripted input PASS
+PASS boot-study-cp63
+cp single end exclusive 0x131e free 154
+normalized resident source sha256 d7c128b48db6705cd34fc8d33594be2d21cf9b913191fb6262d453af78faef11
+two recoveries and three FREEALL intervals T-states [87589, 65548, 3618698, 7165008, 1423053]
+cycle trial T rx ticks rejected 0 0 2195805 1 29 0
+cycle trial T rx ticks rejected 0 1 2198025 16 29 0
+cycle trial T rx ticks rejected 0 2 1295308 1 17 17
+cycle trial T rx ticks rejected 0 3 1286708 16 17 17
+cycle trial T rx ticks rejected 0 4 5581674 1 75 75
+cycle trial T rx ticks rejected 0 5 5573074 16 75 75
+cycle trial T rx ticks rejected 1 0 2195805 1 29 0
+cycle trial T rx ticks rejected 1 1 2198025 16 29 0
+cycle trial T rx ticks rejected 1 2 1295308 1 17 17
+cycle trial T rx ticks rejected 1 3 1286708 16 17 17
+cycle trial T rx ticks rejected 1 4 5581674 1 75 75
+cycle trial T rx ticks rejected 1 5 5573074 16 75 75
+PASS cp single
+start 1 1
+bench 2 2
+edge 19 19
+boot-study-rc63 input b432da306c56dd50de4365fa2ec1c3f1153b7871361f98a63fa64eb205957436 sim 7888906429b7356569991b0168bf982fa08f7874c90569961230d0efe4d89f1e
+units 65536
+size 492
+XSUB 510 0xc00 0xc4e 0xc5e
+end before prep 0x133f dispatch 0x4a3
+history 0x544
+bank 3903 overlay 98 install 4228 client 1556
+high bytes 167
+mix 1119 high client 85 lines
+drain 173
+pages 1835
+admtst
+stat mem
+big
+XSUB scripted input PASS
+mmsmix
+mmsdrain
+q5check
+big
+mmspages
+XSUB scripted input PASS
+cold
+admtst
+big
+XSUB scripted input PASS
+mmsmix
+mmsdrain
+q5check
+big
+mmspages
+XSUB scripted input PASS
+PASS boot-study-rc63
+rc single end exclusive 0x133f free 193
+normalized resident source sha256 c5ef48bf5977a0ba848719ec07be8d0fb07dbcbbcabc7e10f8cad9e77d55de47
+two recoveries and three FREEALL intervals T-states [86187, 61579, 3089373, 6574470, 1272503]
+cycle trial T rx ticks rejected 0 0 2196023 1 29 0
+cycle trial T rx ticks rejected 0 1 2201513 16 29 0
+cycle trial T rx ticks rejected 0 2 1151611 1 15 16
+cycle trial T rx ticks rejected 0 3 1149966 16 15 31
+cycle trial T rx ticks rejected 0 4 4947069 1 67 68
+cycle trial T rx ticks rejected 0 5 4945424 16 67 83
+cycle trial T rx ticks rejected 1 0 2196023 1 29 0
+cycle trial T rx ticks rejected 1 1 2201513 16 29 0
+cycle trial T rx ticks rejected 1 2 1151611 1 15 16
+cycle trial T rx ticks rejected 1 3 1149966 16 15 31
+cycle trial T rx ticks rejected 1 4 4947069 1 67 68
+cycle trial T rx ticks rejected 1 5 4945424 16 67 83
+PASS rc single

@@ -1,0 +1,82 @@
+; Private serialized service. WIDTH tracks the highest slot, minimum 32.
+WIDTH:  DB 32
+; A = one-based index. HL = 1EE0h - 7*A. BC and IX preserved.
+PTR:    LD E,A
+        LD D,0
+        LD H,D
+        LD L,E
+        ADD HL,HL
+        ADD HL,HL
+        ADD HL,HL
+        EX DE,HL
+        PUSH BC
+        LD BC,01EE0H
+        ADD HL,BC
+        POP BC
+        OR A
+        SBC HL,DE
+        RET
+BOUND:  LD A,(WIDTH)
+        CALL PTR
+        JP KA
+FIND:   LD A,(WIDTH)
+        LD B,A
+        LD IX,01ED9H
+        LD DE,-7
+SEARCH: LD A,(IX+0)
+        OR A
+        JR Z,FOUND
+        ADD IX,DE
+        DJNZ SEARCH
+        LD A,(WIDTH)
+        INC A
+        JP Z,ERROR
+        LD (WIDTH),A
+        LD B,1
+        CALL MAKE
+        RET NC
+        LD HL,WIDTH
+        DEC (HL)
+        SCF
+        RET
+FOUND:
+MAKE:   PUSH BC
+        CALL OBTAIN
+        POP BC
+        RET C
+        CALL COMMIT
+        LD A,(HELD)
+        LD (IX+1),A
+        LD A,(OWNER)
+        LD (IX+0),A
+        LD A,(WIDTH)
+        SUB B
+        INC A
+        OR A
+        RET
+LOCATE: OR A
+        JP Z,ERROR
+        LD E,A
+        LD A,(WIDTH)
+        CP E
+        RET C
+        LD A,E
+        CALL PTR
+        PUSH HL
+        POP IX
+        LD A,(OWNER)
+        OR A
+        JP Z,ERROR
+        CP (IX+0)
+        JP NZ,ERROR
+        RET
+TRIM:   LD A,(WIDTH)
+        CP 32
+        RET Z
+        CALL PTR
+        LD A,(HL)
+        OR A
+        RET NZ
+        LD HL,WIDTH
+        DEC (HL)
+        JR TRIM

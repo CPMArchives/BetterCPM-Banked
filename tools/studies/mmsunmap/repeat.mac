@@ -1,0 +1,37 @@
+; Cold-session stress. Exercise a real BDOS call immediately on each side.
+REPEATG:
+        XOR A
+        LD (COUNTG),A
+MOREG:  LD C,12
+        CALL 5
+        LD (VERG),HL
+        DI
+        CALL SAVEOS
+        RET C
+        LD C,15
+        CALL ENTERH
+        RET C
+        LD A,206
+        OUT (115),A
+        CALL RELEASE
+        RET C
+        LD A,207
+        OUT (115),A
+        LD C,12
+        CALL 5
+        DI
+        LD DE,(VERG)
+        OR A
+        SBC HL,DE
+        JR NZ,FAILG
+        LD HL,COUNTG
+        DEC (HL)
+        JR NZ,MOREG
+        LD A,208
+        OUT (115),A
+        OR A
+        RET
+FAILG:  SCF
+        RET
+COUNTG: DB 0
+VERG:   DW 0

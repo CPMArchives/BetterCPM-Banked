@@ -1,0 +1,39 @@
+XFER:   LD A,META
+        OUT (PORT),A
+        JP 0F40H
+; First half fits in a single 256-byte page on both sides.
+; Second half uses 16-bit increments for STAGE, low-byte for payload.
+; The final payload INC L sets Z or overflow at the record boundary.
+AGAIN:  EX AF,AF'
+BURST:
+SOURCE: OUT (24),A
+        LD C,(HL)
+        INC L
+        LD B,(HL)
+        INC L
+        EX DE,HL
+        EXX
+        LD C,(HL)
+S1:     INC L
+        LD B,(HL)
+S2:     INC L
+        EX DE,HL
+        EX AF,AF'
+TARGET: OUT (PORT),A
+        LD (HL),C
+T1:     INC HL
+        LD (HL),B
+T2:     INC HL
+        EX DE,HL
+        EXX
+        LD (HL),C
+        INC HL
+        LD (HL),B
+        INC HL
+        EX DE,HL
+TAIL:   EX AF,AF'
+STOP:   JP PO,BURST
+        LD A,META
+        OUT (PORT),A
+        OR A
+        RET

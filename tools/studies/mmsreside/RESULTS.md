@@ -1,0 +1,39 @@
+# Storage-bank service residence
+
+| Mode | Fixed slot B | Service bytes | Caller gate B | Installer B | Check client B | Live BIG runs |
+|---|---:|---:|---:|---:|---:|---:|
+| cp63 | 512 | 1445 | 92 | 3428 | 295 | 2 |
+| rc63 | 511 | 1445 | 92 | 3436 | 303 | 2 |
+
+## SHA-256 provenance and intervals
+
+Rows show marker, T-states since previous marker, watched reads and writes, lowest and highest offset in hex. Boot and console timing can vary.
+
+~~~
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim ca41e2bb179ce9308a2cf80ec96c95449ad28b747bd854390265481c6cbde797
+boot-study-cp63 console 07cf0c4adbf19e18d4deafe0b8f4de9a6d1aeb40887cc864f570c3fe7dcfe7d4
+204 29695033 0 0 ffff 0000
+201 67369482 0 0 ffff 0000
+202 42455879 1478449 570227 0800 0da4
+201 534128054 0 0 ffff 0000
+202 1037156 17102 4473 083d 0da2
+204 28191402 0 0 ffff 0000
+201 67369950 0 0 ffff 0000
+202 42455879 1478449 570227 0800 0da4
+201 514450590 0 0 ffff 0000
+202 1037156 17102 4473 083d 0da2
+
+boot-study-rc63 input 73ba8f622363af12195bad82358e63959faa0e694ffbe10df2899e507c9555dd sim e3e131c598af8d18c24ebd250907922b6d85cfb9b8b2f1bf3b569c711b902a02
+boot-study-rc63 console 63d8d6e12c21fe597b162ba5b85a2b1ec6d484867032d30868a0c6e3de7a7784
+204 87470763 15868 2117 0800 0cff
+201 193412579 0 0 ffff 0000
+202 40521712 1745957 570227 0800 0da4
+201 1588777125 0 0 ffff 0000
+202 1006731 25230 4473 083d 0da2
+204 59444356 0 0 ffff 0000
+201 193412794 0 0 ffff 0000
+202 40521712 1745957 570227 0800 0da4
+201 1523543562 0 0 ffff 0000
+202 1006731 25230 4473 083d 0da2
+
+~~~

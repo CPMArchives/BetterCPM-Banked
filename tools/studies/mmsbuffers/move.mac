@@ -1,0 +1,17 @@
+; Two load-immediates supply the page selectors. No stack use until restored.
+MOVER:  LD A,META
+        OUT (PORT),A
+        ; @dual@
+        LD A,(HL)
+        LD C,A
+        INC HL
+TOBANK: LD A,APP
+        OUT (PORT),A
+        ; @dual@
+        LD A,C
+        LD (DE),A
+        INC DE
+        DJNZ MOVER
+        ; @system@
+        JP RESTBANK
+ENDMOVE:

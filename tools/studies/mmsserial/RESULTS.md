@@ -1,0 +1,508 @@
+# Q7.6 serial trials
+
+Guest T-states exclude 18 closing marker T-states. Last QUERY is at each variant's own maximum. Bank counts include padding.
+
+| Mode | Guest | Fixed B | Bank B | ALLOC | First QUERY | Last QUERY |
+|---|---|---:|---:|---:|---:|---:|
+| F | cp | 512 | 1877 | 11353 | 9610 | 46740 |
+| F | rc | 499 | 1837 | 10732 | 9499 | 46629 |
+| G24 | cp | 512 | 1854 | 11343 | 9627 | 47073 |
+| G24 | rc | 499 | 1814 | 10722 | 9516 | 46962 |
+| G | cp | 512 | 1877 | 11388 | 9666 | 44900 |
+| G | rc | 499 | 1829 | 10767 | 9555 | 44789 |
+
+Trace columns give marker, elapsed T-states, monitored reads, writes, low and high address. Markers 211, 213 and 215 close the timed calls. Markers 221 and 222 close churn and follow-up checks. Marker 231 closes seeded exhaustion.
+
+## F cp normal
+
+~~~
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 751010d6940310142819fa88136cabf39e92eb3cb9b2bf920b49d01cc0e36049
+units 65536
+size 512
+history 0xeae
+offset 0x71b
+bank 1877 overlay 105 install 2168 client 395
+pages 436
+admtst
+stat mem
+big
+config /set h hosthd z80hdb
+mount h: z80hdb.dsk
+type h:readme.txt
+pip h:probe.com=a:ver.com[ov]
+dir h:probe.com
+mount h: /u
+config /save
+q5check
+mmspages
+cold
+admtst
+big
+config /set h hosthd z80hdb
+mount h: z80hdb.dsk
+type h:readme.txt
+pip h:probe.com=a:ver.com[ov]
+dir h:probe.com
+mount h: /u
+config /save
+q5check
+mmspages
+PASS boot-study-cp63
+204 29695401 0 0 ffff 0000
+201 65698848 0 0 ffff 0000
+210 233577 0 1877 0800 0f54
+211 11371 458 21 0800 0f1a
+202 26990194 391291 5326 0800 0f54
+201 534972527 0 0 ffff 0000
+212 142757 0 0 ffff 0000
+213 9628 402 20 085a 0f1a
+214 70 0 0 ffff 0000
+215 46758 7452 20 085a 0f1a
+202 16559964 44527 568 0800 0f54
+201 5225202 0 0 ffff 0000
+220 142731 0 0 ffff 0000
+221 1456532223 56231835 2686935 0800 0f1a
+222 189758 9537 740 0800 0f54
+202 358720 0 0 ffff 0000
+204 28247623 0 0 ffff 0000
+201 65698848 0 0 ffff 0000
+210 233577 0 1877 0800 0f54
+211 11371 458 21 0800 0f1a
+202 26990194 391291 5326 0800 0f54
+201 515921642 0 0 ffff 0000
+212 142757 0 0 ffff 0000
+213 9628 402 20 085a 0f1a
+214 70 0 0 ffff 0000
+215 46758 7452 20 085a 0f1a
+202 16559964 44527 568 0800 0f54
+201 5203530 0 0 ffff 0000
+220 142731 0 0 ffff 0000
+221 1456532223 56231835 2686935 0800 0f1a
+222 189758 9537 740 0800 0f54
+202 358720 0 0 ffff 0000
+~~~
+
+## F rc normal
+
+~~~
+boot-study-rc63 input 13309dcea38a807202e7bf48b5174c4ceced25d03c4d10276cc634e15ad69698 sim d2a5025ed914859861a6f5680974c246a428bb6d89fc1635d7c7319314c2a709
+units 65536
+size 492
+history 0xec7
+bank 1837 overlay 98 install 2128 client 395
+pages 436
+admtst
+stat mem
+big
+config /set h hosthd z80hdb
+mount h: usb0:/sigm/z80hdb.dsk
+type h:readme.txt
+pip h:probe.com=a:ver.com[ov]
+dir h:probe.com
+mount h: /u
+config /save
+q5check
+mmspages
+cold
+admtst
+big
+config /set h hosthd z80hdb
+mount h: usb0:/sigm/z80hdb.dsk
+type h:readme.txt
+pip h:probe.com=a:ver.com[ov]
+dir h:probe.com
+mount h: /u
+config /save
+q5check
+mmspages
+PASS boot-study-rc63
+204 105242654 15868 2117 0800 0cff
+201 191283988 0 0 ffff 0000
+210 231897 0 1837 0800 0f2c
+211 10750 1201 21 0800 0f2c
+202 26842429 567273 5326 0800 0f2c
+201 1547837166 0 0 ffff 0000
+212 142757 0 0 ffff 0000
+213 9517 1157 20 085a 0f2c
+214 70 0 0 ffff 0000
+215 46647 8207 20 085a 0f2c
+202 16475369 52672 568 0800 0f2c
+201 23134912 0 0 ffff 0000
+220 142731 0 0 ffff 0000
+221 1385951028 153616845 2686935 0800 0f2c
+222 180844 20418 740 0800 0f2c
+202 358723 0 0 ffff 0000
+204 59871952 0 0 ffff 0000
+201 191121558 0 0 ffff 0000
+210 231897 0 1837 0800 0f2c
+211 10750 1201 21 0800 0f2c
+202 26842429 567273 5326 0800 0f2c
+201 1480064376 0 0 ffff 0000
+212 142757 0 0 ffff 0000
+213 9517 1157 20 085a 0f2c
+214 70 0 0 ffff 0000
+215 46647 8207 20 085a 0f2c
+202 16475369 52672 568 0800 0f2c
+201 22992571 0 0 ffff 0000
+220 142731 0 0 ffff 0000
+221 1385951028 153616845 2686935 0800 0f2c
+222 180844 20418 740 0800 0f2c
+202 358723 0 0 ffff 0000
+~~~
+
+## G24 cp normal
+
+~~~
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 751010d6940310142819fa88136cabf39e92eb3cb9b2bf920b49d01cc0e36049
+units 65536
+size 512
+history 0xe98
+offset 0x704
+bank 1854 overlay 105 install 2145 client 395
+pages 364
+admtst
+stat mem
+big
+config /set h hosthd z80hdb
+mount h: z80hdb.dsk
+type h:readme.txt
+pip h:probe.com=a:ver.com[ov]
+dir h:probe.com
+mount h: /u
+config /save
+q5check
+mmspages
+cold
+admtst
+big
+config /set h hosthd z80hdb
+mount h: z80hdb.dsk
+type h:readme.txt
+pip h:probe.com=a:ver.com[ov]
+dir h:probe.com
+mount h: /u
+config /save
+q5check
+mmspages
+PASS boot-study-cp63
+204 29695401 0 0 ffff 0000
+201 65716944 0 0 ffff 0000
+210 227949 0 1854 0800 0f3d
+211 11361 458 22 0800 0f03
+202 27418474 396972 5607 0800 0f3d
+201 534781144 0 0 ffff 0000
+212 142757 0 0 ffff 0000
+213 9645 402 20 085a 0f03
+214 70 0 0 ffff 0000
+215 47091 7512 20 085a 0f03
+202 16834518 45305 573 0800 0f3d
+201 5066036 0 0 ffff 0000
+220 142731 0 0 ffff 0000
+221 1453779885 56232371 2752727 0800 0f03
+222 110435 5774 451 0800 0f3d
+202 358720 0 0 ffff 0000
+204 28211392 0 0 ffff 0000
+201 65730619 0 0 ffff 0000
+210 227949 0 1854 0800 0f3d
+211 11361 458 22 0800 0f03
+202 27418474 396972 5607 0800 0f3d
+201 515475291 0 0 ffff 0000
+212 142757 0 0 ffff 0000
+213 9645 402 20 085a 0f03
+214 70 0 0 ffff 0000
+215 47091 7512 20 085a 0f03
+202 16834518 45305 573 0800 0f3d
+201 5083694 0 0 ffff 0000
+220 142731 0 0 ffff 0000
+221 1453779885 56232371 2752727 0800 0f03
+222 110435 5774 451 0800 0f3d
+202 358720 0 0 ffff 0000
+~~~
+
+## G24 cp boundary
+
+~~~
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 751010d6940310142819fa88136cabf39e92eb3cb9b2bf920b49d01cc0e36049
+units 65536
+size 512
+history 0xe98
+offset 0x704
+bank 1854 overlay 105 install 2204 client 395
+pages 364
+admtst
+stat mem
+big
+PASS boot-study-cp63
+204 29695401 0 0 ffff 0000
+201 65935334 0 0 ffff 0000
+230 227845 0 1854 0800 0f3d
+231 109400 4615 230 0800 0f03
+202 358720 0 0 ffff 0000
+~~~
+
+## G24 rc normal
+
+~~~
+boot-study-rc63 input 13309dcea38a807202e7bf48b5174c4ceced25d03c4d10276cc634e15ad69698 sim d2a5025ed914859861a6f5680974c246a428bb6d89fc1635d7c7319314c2a709
+units 65536
+size 492
+history 0xeb1
+bank 1814 overlay 98 install 2105 client 395
+pages 364
+admtst
+stat mem
+big
+config /set h hosthd z80hdb
+mount h: usb0:/sigm/z80hdb.dsk
+type h:readme.txt
+pip h:probe.com=a:ver.com[ov]
+dir h:probe.com
+mount h: /u
+config /save
+q5check
+mmspages
+cold
+admtst
+big
+config /set h hosthd z80hdb
+mount h: usb0:/sigm/z80hdb.dsk
+type h:readme.txt
+pip h:probe.com=a:ver.com[ov]
+dir h:probe.com
+mount h: /u
+config /save
+q5check
+mmspages
+PASS boot-study-rc63
+204 104283082 15868 2117 0800 0cff
+201 192276202 0 0 ffff 0000
+210 226269 0 1814 0800 0f15
+211 10740 1201 22 0800 0f15
+202 27269473 574440 5607 0800 0f15
+201 1556617289 0 0 ffff 0000
+212 142757 0 0 ffff 0000
+213 9534 1157 20 085a 0f15
+214 70 0 0 ffff 0000
+215 46980 8267 20 085a 0f15
+202 16749233 53450 573 0800 0f15
+201 23092767 0 0 ffff 0000
+220 142731 0 0 ffff 0000
+221 1383198690 153617381 2752727 0800 0f15
+222 104506 11569 451 0800 0f15
+202 358723 0 0 ffff 0000
+204 60120171 0 0 ffff 0000
+201 191262072 0 0 ffff 0000
+210 226269 0 1814 0800 0f15
+211 10740 1201 22 0800 0f15
+202 27269473 574440 5607 0800 0f15
+201 1488702528 0 0 ffff 0000
+212 142757 0 0 ffff 0000
+213 9534 1157 20 085a 0f15
+214 70 0 0 ffff 0000
+215 46980 8267 20 085a 0f15
+202 16749233 53450 573 0800 0f15
+201 22907386 0 0 ffff 0000
+220 142731 0 0 ffff 0000
+221 1383198690 153617381 2752727 0800 0f15
+222 104506 11569 451 0800 0f15
+202 358723 0 0 ffff 0000
+~~~
+
+## G24 rc boundary
+
+~~~
+boot-study-rc63 input 13309dcea38a807202e7bf48b5174c4ceced25d03c4d10276cc634e15ad69698 sim d2a5025ed914859861a6f5680974c246a428bb6d89fc1635d7c7319314c2a709
+units 65536
+size 492
+history 0xeb1
+bank 1814 overlay 98 install 2164 client 395
+pages 364
+admtst
+stat mem
+big
+PASS boot-study-rc63
+204 105177104 15868 2117 0800 0cff
+201 191336149 0 0 ffff 0000
+230 226165 0 1814 0800 0f15
+231 106970 12782 230 0800 0f15
+202 358723 0 0 ffff 0000
+~~~
+
+## G cp normal
+
+~~~
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 751010d6940310142819fa88136cabf39e92eb3cb9b2bf920b49d01cc0e36049
+units 65536
+size 512
+history 0xea6
+offset 0x713
+bank 1877 overlay 105 install 2168 client 395
+pages 366
+admtst
+stat mem
+big
+config /set h hosthd z80hdb
+mount h: z80hdb.dsk
+type h:readme.txt
+pip h:probe.com=a:ver.com[ov]
+dir h:probe.com
+mount h: /u
+config /save
+q5check
+mmspages
+cold
+admtst
+big
+config /set h hosthd z80hdb
+mount h: z80hdb.dsk
+type h:readme.txt
+pip h:probe.com=a:ver.com[ov]
+dir h:probe.com
+mount h: /u
+config /save
+q5check
+mmspages
+PASS boot-study-cp63
+204 29695401 0 0 ffff 0000
+201 65725303 0 0 ffff 0000
+210 229587 0 1877 0800 0f54
+211 11406 466 22 0800 0f12
+202 24486280 359759 5285 0800 0f54
+201 534864595 0 0 ffff 0000
+212 142757 0 0 ffff 0000
+213 9684 409 20 085a 0f12
+214 70 0 0 ffff 0000
+215 44918 7099 20 085a 0f12
+202 14994083 42935 559 0800 0f54
+201 5045825 0 0 ffff 0000
+220 142731 0 0 ffff 0000
+221 1459284825 57215396 2752727 0800 0f12
+222 110655 5811 451 0800 0f54
+202 358720 0 0 ffff 0000
+204 28254923 0 0 ffff 0000
+201 65702736 0 0 ffff 0000
+210 229587 0 1877 0800 0f54
+211 11406 466 22 0800 0f12
+202 24486280 359759 5285 0800 0f54
+201 515186983 0 0 ffff 0000
+212 142757 0 0 ffff 0000
+213 9684 409 20 085a 0f12
+214 70 0 0 ffff 0000
+215 44918 7099 20 085a 0f12
+202 14994083 42935 559 0800 0f54
+201 5047188 0 0 ffff 0000
+220 142731 0 0 ffff 0000
+221 1459284825 57215396 2752727 0800 0f12
+222 110655 5811 451 0800 0f54
+202 358720 0 0 ffff 0000
+~~~
+
+## G cp boundary
+
+~~~
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 751010d6940310142819fa88136cabf39e92eb3cb9b2bf920b49d01cc0e36049
+units 65536
+size 512
+history 0xea6
+offset 0x713
+bank 1877 overlay 105 install 2227 client 395
+pages 366
+admtst
+stat mem
+big
+PASS boot-study-cp63
+204 29695401 0 0 ffff 0000
+201 65898000 0 0 ffff 0000
+230 229483 0 1877 0800 0f54
+231 109889 4698 230 0800 0f12
+202 358720 0 0 ffff 0000
+~~~
+
+## G rc normal
+
+~~~
+boot-study-rc63 input 13309dcea38a807202e7bf48b5174c4ceced25d03c4d10276cc634e15ad69698 sim d2a5025ed914859861a6f5680974c246a428bb6d89fc1635d7c7319314c2a709
+units 65536
+size 492
+history 0xebf
+bank 1829 overlay 98 install 2120 client 395
+pages 366
+admtst
+stat mem
+big
+config /set h hosthd z80hdb
+mount h: usb0:/sigm/z80hdb.dsk
+type h:readme.txt
+pip h:probe.com=a:ver.com[ov]
+dir h:probe.com
+mount h: /u
+config /save
+q5check
+mmspages
+cold
+admtst
+big
+config /set h hosthd z80hdb
+mount h: usb0:/sigm/z80hdb.dsk
+type h:readme.txt
+pip h:probe.com=a:ver.com[ov]
+dir h:probe.com
+mount h: /u
+config /save
+q5check
+mmspages
+PASS boot-study-rc63
+204 105015488 15868 2117 0800 0cff
+201 191118000 0 0 ffff 0000
+210 227571 0 1829 0800 0f24
+211 10785 1209 22 0800 0f24
+202 24345931 526825 5285 0800 0f24
+201 1553781656 0 0 ffff 0000
+212 142757 0 0 ffff 0000
+213 9573 1164 20 085a 0f24
+214 70 0 0 ffff 0000
+215 44807 7854 20 085a 0f24
+202 14913628 51080 559 0800 0f24
+201 22830935 0 0 ffff 0000
+220 142731 0 0 ffff 0000
+221 1388703630 154600406 2752727 0800 0f24
+222 104726 11606 451 0800 0f24
+202 358723 0 0 ffff 0000
+204 59475307 0 0 ffff 0000
+201 191388845 0 0 ffff 0000
+210 227571 0 1829 0800 0f24
+211 10785 1209 22 0800 0f24
+202 24345931 526825 5285 0800 0f24
+201 1480820574 0 0 ffff 0000
+212 142757 0 0 ffff 0000
+213 9573 1164 20 085a 0f24
+214 70 0 0 ffff 0000
+215 44807 7854 20 085a 0f24
+202 14913628 51080 559 0800 0f24
+201 22811143 0 0 ffff 0000
+220 142731 0 0 ffff 0000
+221 1388703630 154600406 2752727 0800 0f24
+222 104726 11606 451 0800 0f24
+202 358723 0 0 ffff 0000
+~~~
+
+## G rc boundary
+
+~~~
+boot-study-rc63 input 13309dcea38a807202e7bf48b5174c4ceced25d03c4d10276cc634e15ad69698 sim d2a5025ed914859861a6f5680974c246a428bb6d89fc1635d7c7319314c2a709
+units 65536
+size 492
+history 0xebf
+bank 1829 overlay 98 install 2179 client 395
+pages 366
+admtst
+stat mem
+big
+PASS boot-study-rc63
+204 104667130 15868 2117 0800 0cff
+201 191693218 0 0 ffff 0000
+230 227467 0 1829 0800 0f24
+231 107459 12865 230 0800 0f24
+202 358723 0 0 ffff 0000
+~~~
+

@@ -1,0 +1,38 @@
+; HL physical unit, C bit 0 direction. Use A and alternate A for selectors.
+XFER:   LD A,H
+        LD H,L
+        LD L,0
+        SRL H
+        RR L
+        LD B,128
+        EX AF,AF'
+        LD A,META
+        OUT (PORT),A
+        BIT 0,C
+        JR NZ,PUT
+GET:    EX AF,AF'
+        OUT (24),A
+        LD C,(HL)
+        EX AF,AF'
+        OUT (PORT),A
+        EX DE,HL
+        LD (HL),C
+        EX DE,HL
+        INC HL
+        INC DE
+        DJNZ GET
+        OR A
+        RET
+PUT:    EX DE,HL
+        LD C,(HL)
+        EX DE,HL
+        EX AF,AF'
+        OUT (24),A
+        LD (HL),C
+        EX AF,AF'
+        OUT (PORT),A
+        INC HL
+        INC DE
+        DJNZ PUT
+        OR A
+        RET

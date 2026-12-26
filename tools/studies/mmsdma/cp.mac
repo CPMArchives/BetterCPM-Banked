@@ -1,0 +1,17 @@
+; Resolver returns in bank 0. HL physical record, DE peer, C bit 0 direction.
+XFER:   LD A,L
+        OUT (32),A
+        LD A,H
+        OUT (33),A
+        LD A,E
+        OUT (34),A
+        LD A,D
+        OUT (35),A
+        LD A,C
+        AND 1
+        OUT (36),A
+        IN A,(36)
+        OR A
+        JR Z,BACK
+        SCF
+        JR BACK

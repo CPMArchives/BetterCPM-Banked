@@ -1,0 +1,172 @@
+        DI
+        LD SP,TOP
+        LD A,201
+        OUT (115),A
+        LD HL,0FD00H
+        LD DE,SNAP
+        LD BC,1024
+        LDIR
+        LD HL,0AA00H
+        LD DE,0AA01H
+        LD BC,63
+        LD (HL),0
+        LDIR
+        LD A,1
+        LD (0AA00H),A
+        INC A
+        LD (0AA07H),A
+        LD DE,0AA00H
+        LD C,0
+        CALL ENTRY
+        JP C,FAIL
+        LD HL,0AA00H
+        LD DE,PACK
+        LD BC,64
+        LDIR
+        LD HL,PACK+56
+        LD DE,PACK+48
+        LD BC,4
+        LDIR
+        LD HL,65533
+        LD (PACK+8),HL
+; Nonempty local spans that must be refused before the transfer.
+        LD IX,TESTS
+MORE:   LD L,(IX+0)
+        LD H,(IX+1)
+        LD (PACK+16),HL
+        LD L,(IX+2)
+        LD H,(IX+3)
+        LD (PACK+14),HL
+        LD A,H
+        OR L
+        JR Z,READY
+        CALL RD
+        JP NC,FAIL
+        CALL WR
+        JP NC,FAIL
+        LD DE,4
+        ADD IX,DE
+        JR MORE
+READY:  LD HL,FIRST
+        LD (PACK+16),HL
+        CALL RD
+        JP C,FAIL
+        CALL WR
+        JP C,FAIL
+        LD HL,SPAN
+        LD (PACK+14),HL
+        LD DE,PACK+1
+        LD C,2
+        CALL ENTRY
+        JP NC,FAIL
+        LD DE,08000H
+        LD C,3
+        CALL ENTRY
+        JP NC,FAIL
+        LD A,206
+        OUT (115),A
+; Fill with a different pattern for each address.
+        LD HL,FIRST
+        LD BC,SPAN
+PAINT:  LD A,L
+        RLCA
+        XOR H
+        LD (HL),A
+        INC HL
+        DEC BC
+        LD A,B
+        OR C
+        JR NZ,PAINT
+        LD A,207
+        OUT (115),A
+        CALL WR
+        JP C,FAIL
+        LD A,208
+        OUT (115),A
+        CALL VERIFY
+        LD HL,FIRST
+        LD BC,SPAN
+ERASE:  LD A,(HL)
+        CPL
+        LD (HL),A
+        INC HL
+        DEC BC
+        LD A,B
+        OR C
+        JR NZ,ERASE
+        LD A,209
+        OUT (115),A
+        CALL RD
+        JP C,FAIL
+        LD A,210
+        OUT (115),A
+        CALL VERIFY
+; Replay with a shifted object position and a different buffer and length.
+        LD HL,65534
+        LD (PACK+8),HL
+        LD HL,257
+        LD (PACK+14),HL
+        LD HL,SCRATCH
+        LD (PACK+16),HL
+        CALL RD
+        JP C,FAIL
+        LD HL,FIRST+1
+        LD DE,SCRATCH
+        LD BC,257
+        CALL COMPARE
+        LD A,211
+        OUT (115),A
+        LD A,1
+        LD (0AA00H),A
+        LD DE,0AA00H
+        LD C,11
+        CALL ENTRY
+        JP C,FAIL
+        LD HL,0FD00H
+        LD DE,SNAP
+        LD BC,1024
+        CALL COMPARE
+        LD DE,GOOD
+        JR EXIT
+VERIFY: LD HL,FIRST
+        LD BC,SPAN
+TEST:   LD A,L
+        RLCA
+        XOR H
+        CP (HL)
+        JR NZ,FAIL
+        INC HL
+        DEC BC
+        LD A,B
+        OR C
+        JR NZ,TEST
+        RET
+COMPARE:LD A,(DE)
+        CP (HL)
+        JR NZ,FAIL
+        INC DE
+        CPI
+        JP PE,COMPARE
+        RET
+RD:     LD C,2
+        JR IO
+WR:     LD C,3
+IO:     LD DE,PACK
+ENTRY:  PUSH IX
+        LD HL,DISPATCH
+        CALL GATE
+        POP IX
+        RET
+FAIL:   LD DE,BADMSG
+EXIT:   LD A,202
+        OUT (115),A
+        LD C,9
+        CALL 5
+        JP 0
+GOOD:   DB 'BUFFER PASS$'
+BADMSG: DB 'BUFFER FAIL$'
+TESTS:  DW 0,1,255,2,0FCFFH,2
+        DW 0FD00H,1,0FF80H,512
+        DW PACK,1,PACK-1,2,TOP-64,1
+        DW TOP-257,2,FIRST,0
+        END

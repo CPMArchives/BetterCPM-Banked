@@ -1,0 +1,63 @@
+; Write the 16-bit region index across a record boundary. Read only after all writes.
+        LD A,23
+        LD (OWNER),A
+        LD HL,0
+        LD (SIZE),HL
+        LD A,128
+        LD (SIZE+2),A
+        CALL ALLOC
+        JP C,BAD
+        CP 1
+        JP NZ,BAD
+        LD (OBJECT),A
+        LD HL,2
+        LD (LENGTH),HL
+        LD HL,0B000H
+        LD (BUF),HL
+        LD HL,0
+PUTALL: PUSH HL
+        LD (0B000H),HL
+        CALL POSITION
+        CALL WRITE
+        JP C,BAD
+        POP HL
+        INC HL
+        LD A,H
+        CP 2
+        JR NZ,PUTALL
+        LD HL,0
+GETALL: PUSH HL
+        CALL POSITION
+        LD HL,0FFFFH
+        LD (0B000H),HL
+        CALL READ
+        JP C,BAD
+        POP HL
+        LD DE,(0B000H)
+        OR A
+        SBC HL,DE
+        JP NZ,BAD
+        EX DE,HL
+        INC HL
+        LD A,H
+        CP 2
+        JR NZ,GETALL
+        CALL FREEALL
+        JP C,BAD
+        JR ENDPAGES
+POSITION:
+        LD A,L
+        AND 3
+        RRCA
+        RRCA
+        LD (OFFSET+1),A
+        LD A,127
+        LD (OFFSET),A
+        SRL H
+        RR L
+        SRL H
+        RR L
+        LD A,L
+        LD (OFFSET+2),A
+        RET
+ENDPAGES:

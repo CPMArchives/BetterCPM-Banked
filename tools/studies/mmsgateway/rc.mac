@@ -1,0 +1,26 @@
+; Temporarily alias the service page at 4000h for direct LDIR.
+XFER:   LD A,META
+        OUT (121),A
+        SET 6,D
+        LD A,L
+        ADD A,A
+        LD A,H
+        RLA
+        JR C,HIGH
+        OUT (118),A
+        JR MAPPED
+HIGH:   OUT (119),A
+MAPPED: LD H,L
+        RES 7,H
+        LD L,0
+        SRL H
+        RR L
+        BIT 0,C
+        JR Z,GO
+        EX DE,HL
+GO:     LD BC,128
+        LDIR
+        LD A,51
+        OUT (121),A
+        OR A
+        JR BACK

@@ -1,0 +1,17 @@
+        LD A,2
+        LD (OWNER),A
+        CALL INFO
+        JP C,BAD
+        LD HL,(AVAIL)
+        DEC HL
+        LD A,H
+        OR L
+        JP NZ,BAD
+        LD HL,60438
+        LD (0AA30H),HL
+        LD HL,65535
+        LD (0AA32H),HL
+        CALL QUERY
+        JP C,BAD
+        CALL FREE
+        JP C,BAD

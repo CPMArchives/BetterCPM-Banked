@@ -1,0 +1,78 @@
+        JP REGULAR
+        JP ABANDONM
+        JP LIMITS
+ABANDONM:
+        LD C,15
+        CALL ENTERH
+        RET C
+        LD HL,0AA00H
+        LD DE,0AA01H
+        LD BC,05FFH
+        LD (HL),0A7H
+        LDIR
+        LD SP,8
+        JP 0FD06H
+REGULAR:
+        LD C,15
+        CALL ENTERH
+        RET C
+        INC DE
+        LD A,(DE)
+        CP 1
+        JR NZ,HALTED
+        LD A,77
+        LD (DE),A
+        LD C,15
+        CALL ENTERH
+        JR NC,HALTED
+        LD A,2
+        LD (0AA00H),A
+        LD C,16
+        CALL ENTERH
+        JR NC,HALTED
+        LD A,1
+        LD (0AA00H),A
+        LD C,11
+        CALL ENTERH
+        JR NC,HALTED
+        LD C,16
+        CALL ENTERH
+        RET C
+        LD C,16
+        CALL ENTERH
+        CCF
+        RET
+HALTED: LD A,1
+        LD (0AA00H),A
+        LD C,16
+        CALL ENTERH
+        SCF
+        RET
+LIMITS: LD C,15
+        CALL ENTERH
+        JR NC,HALTED
+        LD HL,0DE00H
+        LD (0AA08H),HL
+        LD A,127
+        LD (0AA0AH),A
+        LD HL,256
+        LD (0AA0EH),HL
+        LD C,15
+        CALL ENTERH
+        RET C
+        LD HL,255
+        ADD HL,DE
+        LD (HL),89
+        LD C,16
+        JP ENTERH
+ENTERH: LD HL,0
+        ADD HL,SP
+        LD A,H
+        CP 0ADH
+        RET C
+        CP 0FDH
+        CCF
+        RET C
+        LD HL,DISPATCH
+        LD DE,0AA00H
+        JP GATE

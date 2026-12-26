@@ -1,0 +1,158 @@
+; B = slot, C = operation index, DE = common parameter block.
+DISPATCH:
+        ; @system@
+        LD A,(ACTIVE)
+        OR A
+        JP NZ,LOCKED
+        PUSH BC
+        LD HL,WINDOW
+        LD DE,SHADOW
+        LD BC,128
+        LDIR
+        LD HL,TEMPLATE
+        LD DE,OVERLAY
+        LD BC,GLEN
+        LDIR
+        LD HL,0AA00H
+        LD DE,OWNER
+        LD BC,18
+        LDIR
+        POP BC
+        LD A,C
+        CP 12
+        JR Z,OPEN
+        JR NC,INVALID
+        ADD A,A
+        LD E,A
+        LD D,0
+        LD HL,JUMPS
+        ADD HL,DE
+        LD E,(HL)
+        INC HL
+        LD D,(HL)
+        EX DE,HL
+        LD A,B
+        CALL INVOKE
+        JR C,RESTORE
+        PUSH AF
+        LD HL,AVAIL
+        LD DE,0AA12H
+        LD BC,4
+        LDIR
+        POP AF
+        JR RESTORE
+INVALID: SCF
+RESTORE: PUSH AF
+        LD HL,SHADOW
+        LD DE,WINDOW
+        LD BC,128
+        LDIR
+        ; @app@
+        POP AF
+        LD B,A
+        POP HL
+        LD A,APP
+        JP GATE+3
+INVOKE: JP (HL)
+JUMPS:  DW ALLOC,FREE,READ,WRITE,FILL,COPY,QCALL,RESIZE,RESERVE,TRANSFER,INFO,FREEALL
+QCALL:  CALL QUERY
+        RET C
+        PUSH IX
+        POP HL
+        LD DE,0AA16H
+        PUSH DE
+        LD BC,8
+        LDIR
+        POP IX
+        OR A
+        RET
+; Return address is the application continuation itself. Stack gate has
+; already checked the caller SP. Refuse a low continuation.
+OPEN:   POP HL
+        PUSH HL
+        LD A,H
+        CP 090H
+        JR C,INVALID
+        CP 0FDH
+        JR NC,INVALID
+        LD A,(OBJECT)
+        CALL ACCESS
+        JR C,INVALID
+        LD IY,OFFSET
+        CALL BOUNDS
+        JR C,INVALID
+        LD HL,(LENGTH)
+        LD A,H
+        OR L
+        JR Z,INVALID
+        LD HL,(OFFSET)
+        LD A,L
+        AND 127
+        LD (DELTA),A
+        LD A,(OFFSET+2)
+        ADD HL,HL
+        RLA
+        LD C,H
+        LD B,A
+        ; Borrow the installed transfer gateway. POP DE instead of POP BC
+        ; and branch with zero displacement to BACK, leaving BC from the resolver intact.
+        LD A,0D1H
+        LD (POST),A
+        XOR A
+        LD (POST+2),A
+        CALL ARGS
+        CALL KR
+        JP C,INVALID
+        PUSH HL
+        LD A,(DELTA)
+        LD E,A
+        LD D,0
+        LD HL,(LENGTH)
+        DEC HL
+        ADD HL,DE
+        JR C,TOOBIG
+        EX DE,HL
+        LD H,B
+        LD L,C
+        OR A
+        SBC HL,DE
+        JR C,TOOBIG
+        POP HL
+; @select@
+        LD A,0C9H
+        LD (POST+2),A
+        LD A,L
+; @mask@
+        LD H,A
+        LD A,(DELTA)
+        LD L,A
+        SRL H
+        JR NC,EVEN
+        SET 7,L
+EVEN:   EX DE,HL
+        LD BC,(LENGTH)
+        LD A,1
+        LD (ACTIVE),A
+        OR A
+        JR APPLY
+TOOBIG: POP HL
+        JP INVALID
+LOCKED: LD A,C
+        CP 13
+        JR NZ,BUSY
+        LD A,(DE)
+        LD HL,OWNER
+        CP (HL)
+        JR NZ,BUSY
+        XOR A
+        LD (ACTIVE),A
+        JP RESTORE
+BUSY:   SCF
+APPLY:  ; @restore@
+        LD A,0
+SELECTOR EQU $-1
+        JP POST
+ACTIVE: DB 0
+
+SHADOW: DS 128
+TEMPLATE:

@@ -1,0 +1,57 @@
+        JP BEGINH
+STOPH:  JP HALTED
+; Test interception of fail-stop. Only the deliberate mismatch may retry.
+        LD A,(0AC01H)
+        DEC A
+        JP NZ,HALTED
+        LD (0AC01H),A
+        LD A,239
+        OUT (115),A
+        LD SP,8
+        JP ESCAPE
+HALTED: DI
+        HALT
+        JR HALTED
+BEGINH: CALL BODY
+; Normal return from the callback without UNMAP falls through here.
+ESCAPE: LD B,1
+        LD HL,RECOVER
+        JP GATE
+BODY:   LD C,12
+        CALL ENTERH
+        JP C,STOPH
+        LD A,(DE)
+        CP 91
+        JP NZ,STOPH
+        LD A,92
+        LD (DE),A
+        LD C,13
+        CALL ENTERH
+        JP C,STOPH
+        LD C,12
+        CALL ENTERH
+        JP C,STOPH
+        LD A,(DE)
+        CP 92
+        JP NZ,STOPH
+        LD A,2
+        LD (0AA00H),A
+        LD C,13
+        CALL ENTERH
+        JP NC,STOPH
+        LD C,11
+        CALL ENTERH
+        JP NC,STOPH
+        LD A,240
+        OUT (115),A
+        LD A,(0AC00H)
+        OR A
+        RET Z
+        LD (0AC01H),A
+        LD SP,8
+        LD B,2
+        LD HL,RECOVER
+        JP GATE
+ENTERH: LD HL,DISPATCH
+        LD DE,0AA00H
+        JP GATE

@@ -1,0 +1,30 @@
+; Borrowed switcher workspace, saved and restored by the dispatcher.
+KA:     PUSH AF
+        CALL HOME
+        POP AF
+        CALL 05603H
+        JR BACK
+KF:     PUSH AF
+        CALL HOME
+        POP AF
+        CALL 05606H
+        JR BACK
+KI:     CALL HOME
+        CALL 0560FH
+        JR BACK
+KW:     SCF
+        JR UNIT
+KR:     OR A
+UNIT:   PUSH AF
+        PUSH AF
+        CALL HOME
+        POP AF
+        CALL 05609H
+        POP BC
+        JR NC,XFER
+BACK:   LD A,META
+        OUT (PORT),A
+        RET
+HOME:   LD A,SYSTEM
+        OUT (PORT),A
+        RET

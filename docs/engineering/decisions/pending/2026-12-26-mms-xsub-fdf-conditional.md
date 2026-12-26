@@ -1,0 +1,32 @@
+# Conditionally retain Bank 0 XSUB and storage-bank FDF pending qualification
+
+Subject: BetterCP/M Banked 1.1 cpmsim and RC2014 RomWBW
+Category: Storage and memory placement
+History: Accepted
+Implementation: Experimental
+Assessment: Unassessed
+Record: 26 December 2026. Project owner conditionally accepted the recommended architecture pending qualification. Production approval remains open.
+
+## Context
+
+XSUB and the optional FDF service competed for the same Bank 0 region after MMS took the original XSUB slot. EDR-0255 calls for preserving XSUB.
+
+## Decision
+
+The owner conditionally accepted keeping XSUB in Bank 0, moving FDF to the storage bank, retaining all fifteen MMS services, limiting fixed MMS usage to 512 bytes and preserving the 63 KiB TPA. This establishes the direction for qualification. Exact addresses and the private test adapter remain experimental.
+
+## Alternatives
+
+Overlaying XSUB and FDF risks a conflict during scripted disk access. A dedicated bank would consume additional capacity. Sharing existing drive tables remains an option to investigate.
+
+## Reason
+
+The recommendation drew on the successful coexistence tests on both expanded emulator profiles. The owner gave no additional rationale.
+
+## Consequences
+
+Before production adoption, qualify storage-bank ownership across boot and recovery, resolve drive-table capacity beyond the four test entries, and verify the live mounted-volume BIOS path and physical hardware. No particular table-sharing design has been selected.
+
+## Evidence
+
+See tools/studies/mmsfdf at 178395194ba108efa525a68f355daf64cd2459fa and the preceding 2026-12-26-mms-xsub-fdf experiment. The mapper ran inside a pending XSUB script against a file-backed MMF055 image. Those tests do not establish production BIOS integration.

@@ -1,0 +1,13 @@
+        LD A,L
+        ADD A,A
+        LD A,H
+        RLA
+        PUSH AF
+        LD A,118
+        JR NC,LOWPAGE
+        INC A
+LOWPAGE: LD (POST+1),A
+        POP AF
+        LD (SELECTOR),A
+        LD A,0D3H
+        LD (POST),A

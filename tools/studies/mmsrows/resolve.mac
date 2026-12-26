@@ -1,0 +1,82 @@
+FD_QUERY:
+        LD HL,04644H
+        RET
+FD_MAP: PUSH HL
+        PUSH DE
+        PUSH IX
+        POP HL
+        LD A,H
+        OR A
+        JP NZ,REJECT
+        LD A,L
+        CP 16
+        JP NC,REJECT
+        LD C,A
+        ADD A,A
+        ADD A,A
+        LD L,A
+        LD H,078H
+        LD A,(HL)
+        CP 16
+        JP NC,REJECT
+        INC L
+        LD E,(HL)
+        INC L
+        LD D,(HL)
+        LD H,C
+        LD L,0
+        SRL H
+        RR L
+        LD BC,03100H
+        ADD HL,BC
+        OR A
+        SBC HL,DE
+        JP NZ,REJECT
+        LD HL,16
+        ADD HL,DE
+        PUSH HL
+        POP IX
+; Only the two known one-based uniform fixture formats.
+        LD HL,GEOM
+        CALL CHECK
+        JR Z,VALID
+        LD HL,GEOM+14
+        CALL CHECK
+        JP NZ,REJECT
+        JR VALID
+CHECK:  PUSH IX
+        POP DE
+        EX DE,HL
+        LD BC,-16
+        ADD HL,BC
+        LD B,8
+        CALL CMPROW
+        RET NZ
+        LD BC,6
+        ADD HL,BC
+        LD A,(DE)
+        CP (HL)
+        RET NZ
+        INC DE
+        LD BC,3
+        ADD HL,BC
+        LD A,(DE)
+        CP (HL)
+        RET NZ
+        INC DE
+        LD BC,15
+        ADD HL,BC
+        LD B,4
+CMPROW: LD A,(DE)
+        CP (HL)
+        RET NZ
+        INC DE
+        INC HL
+        DJNZ CMPROW
+        RET
+GEOM:   DB 'MMF055  ',40,32,80,16,1,0C4H
+        DB 'MMI008  ',80,40,160,10,2,0C0H
+REJECT: POP DE
+        POP HL
+        JP FD_BAD
+VALID:

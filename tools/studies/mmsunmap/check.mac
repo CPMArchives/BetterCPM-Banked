@@ -1,0 +1,58 @@
+; Snapshot the entire common region and the original page zero in high TPA.
+SAVEOS: LD A,(5)
+        CP 0C3H
+        JR NZ,NOOS
+        LD HL,(6)
+        LD DE,0FD00H
+        OR A
+        SBC HL,DE
+        JR NZ,NOOS
+        LD HL,(0FD01H)
+        LD DE,EXPECTED
+        OR A
+        SBC HL,DE
+        JR NZ,NOOS
+        LD HL,0FD00H
+        LD DE,0C800H
+        LD BC,1024
+        LDIR
+        OR A
+        RET
+NOOS:   SCF
+        RET
+DIRECT: LD BC,0EBEH
+ROUTE:  LD HL,DISPATCH
+        JP 0FD00H
+RELEASE:
+        LD HL,(5)
+        LD DE,(0CB05H)
+        OR A
+        SBC HL,DE
+        JR NZ,CHANGED
+        LD A,(7)
+        CP 0FDH
+        JR Z,NOOS
+CHANGED:
+        LD HL,(0FD01H)
+        LD DE,GATE
+        OR A
+        SBC HL,DE
+        JR NZ,NOOS
+        LD (0CC00H),SP
+        CALL DIRECT
+        RET C
+        LD HL,(0CC00H)
+        OR A
+        SBC HL,SP
+        JR NZ,NOOS
+        LD HL,0FD00H
+        LD DE,0C800H
+        LD BC,1024
+VERIFY: LD A,(DE)
+        CP (HL)
+        JR NZ,NOOS
+        INC DE
+        CPI
+        JP PE,VERIFY
+        OR A
+        RET

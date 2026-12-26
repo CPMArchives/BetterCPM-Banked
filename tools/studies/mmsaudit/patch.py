@@ -1,0 +1,25 @@
+from pathlib import Path
+watch=Path('watch.c').read_text()
+d=Path('runtime/cpmsim/srcsim')
+f=d/'simmem.h'
+s=f.read_text().replace('extern BYTE *memory','extern void audit(unsigned,unsigned);\nextern BYTE *memory')
+s=s.replace('*(memory[selbnk] + addr) = data;', '{if(selbnk==3)audit(addr,1); *(memory[selbnk] + addr) = data;}').replace('*(memory[selbnk] + addr);','(selbnk==3 ? (audit(addr,0),0) : 0) + *(memory[selbnk] + addr);')
+f.write_text(s)
+f=d/'simio.c'
+f.write_text(f.read_text().replace('static void upper_out',watch+'\nstatic void signal_out(BYTE data){mark(data,T);}\nstatic void upper_out').replace('[ 24] = upper_out,','[ 24] = upper_out, [115] = signal_out,'))
+f=Path('build-usb.sh')
+f.write_text(f.read_text().replace('f.write_text(s)\nPY',"""s=s.replace('static Z80Context cpu_z80;', 'static Z80Context cpu_z80;\\nstatic unsigned long long total;\\n'+"""+repr(watch)+""")
+s=s.replace('return ramrom[(bankreg[bank] << 14) + addr];','if(bankreg[bank]==60)audit(addr,0); return ramrom[(bankreg[bank] << 14) + addr];')
+s=s.replace('ramrom[(bankreg[bank] << 14) + addr] = val;', 'if(bankreg[bank]==60)audit(addr,1); ramrom[(bankreg[bank] << 14) + addr] = val;')
+s=s.replace('if (bank512 && (addr & 0xfe) == 118)', 'if((addr & 255)==115){mark(val,total+cpu_z80.tstates);return;} if (bank512 && (addr & 0xfe) == 118)')
+s=s.replace('Z80ExecuteTStates(&cpu_z80, tstates);','total+=Z80ExecuteTStates(&cpu_z80, tstates);')
+f.write_text(s)
+PY"""))
+f=d/'simio.c'
+f.write_text(f.read_text()+'\nvoid init_marker(void){mark(204,T);}\n')
+f=Path('runtime/z80core/simz80.c')
+f.write_text(f.read_text().replace('T += (*op_sim[memrdr(PC++)])();','if(PC==0x5600 && selbnk==0){extern void init_marker(void);init_marker();}\n        T += (*op_sim[memrdr(PC++)])();'))
+f=Path('build-usb.sh')
+f.write_text(f.read_text().replace('f.write_text(s)\nPY',"""s=s.replace('uint8_t r = do_mem_read(addr, 0);','uint8_t r = do_mem_read(addr, 0); if(cpu_z80.M1 && addr==0x5600 && bankreg[1]==51)mark(204,total+cpu_z80.tstates);')
+f.write_text(s)
+PY"""))

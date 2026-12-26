@@ -1,0 +1,80 @@
+--- core.mac
++++ core.mac
+@@ -78,15 +78,14 @@
+         PUSH BC
+         CALL ENTER
+         XOR A
+-        SCF
+-        EX AF,AF'
++        LD (PHASE),A
+ RETRY:  LD HL,0
+         LD (BASE),HL
+         LD H,16
+ GAP:    PUSH HL
+         CALL FETCH
+-        LD DE,(BASE)
+         LD HL,(POS)
++        LD DE,(BASE)
+         JR NC,NEXT
+         LD HL,0
+         OR A
+@@ -105,17 +104,14 @@
+         SBC HL,BC
+         INC BC
+         JR NC,FITS
+-        EX AF,AF'
+-        JR C,SMALL
+-        EX AF,AF'
+         ADD HL,BC
+         LD B,H
+         LD C,L
+-FITS:   EX AF,AF'
++FITS:   LD A,(PHASE)
++        OR A
+         JR NZ,KNOWN
+-FIRST:  LD (HANDLE),DE
+-KNOWN:  EX AF,AF'
+-        POP HL
++        LD (HANDLE),DE
++KNOWN:  POP HL
+         PUSH HL
+         PUSH BC
+         LD DE,(LIMIT)
+@@ -153,10 +149,10 @@
+         SBC HL,BC
+         JR Z,OK
+         PUSH HL
+-        XOR A
+-        INC A
++        LD A,H
++        OR L
++        LD (PHASE),A
+         PUSH DE
+-SMALL:  EX AF,AF'
+ SKIP:   POP HL
+         CALL FETCH
+         JR C,UNDO
+@@ -170,12 +166,9 @@
+         OR L
+         EX DE,HL
+         JP NZ,GAP
+-UNDO:   EX AF,AF'
+-        JR NC,ENDTRY
+-        XOR A
+-        EX AF,AF'
+-        JP RETRY
+-ENDTRY: POP HL
++UNDO:   LD A,(PHASE)
++        OR A
++        POP HL
+         CALL NZ,REMOVE
+         SCF
+         RET
+@@ -290,6 +283,7 @@
+         JR Z,FROM
+         EX DE,HL
+ FROM:   JP WIN+MOVE-COPY
++PHASE:  DB 0
+ LIMIT:  DW 0
+ BASE:   DW 0
+ TAKE:   DW 0
