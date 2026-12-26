@@ -4,6 +4,8 @@
         CALL TR_BEGIN
         OR A
         JP NZ,PLAIN
+        LD A,(TR_ID)
+        LD (ROOTID),A
         LD HL,HOME
         CALL LIST
 MAIN:   CALL KEY
@@ -12,34 +14,75 @@ MAIN:   CALL KEY
         CP 27
         JP Z,DONE
         CP 'F'
+        JR Z,FILEBOX
+        CP 'V'
+        JR Z,VIEWBOX
+        CP 'H'
+        JR Z,KEYBOX
+        CP 'T'
         JR NZ,MAIN
-        LD BC,0204H
-        LD DE,061CH
+        LD BC,0112H
+        LD DE,071AH
         CALL OPEN
-        LD HL,FILES
+        LD HL,TOOLS
         CALL LIST
 MENU:   CALL KEY
         CP 'Q'
-        JR Z,EXITMENU
+        JP Z,EXITMENU
         CP 27
         JR Z,BACK
         CP 'H'
+        JR Z,KEYBOX
+        CP 'D'
+        JR Z,VIEWBOX
+        CP 'A'
+        JR Z,ABOUTBOX
+        CP 'S'
+        JR Z,STATUS
+        CP 13
         JR NZ,MENU
-        LD BC,0512H
-        LD DE,051EH
+STATUS: LD HL,SYSTEM
+        JR SHOW
+FILEBOX: LD HL,SAMPLE
+        JR SHOW
+VIEWBOX: LD HL,DETAIL
+        JR SHOW
+KEYBOX: LD HL,HELP
+        JR SHOW
+ABOUTBOX: LD HL,ABOUT
+SHOW:   PUSH HL
+        LD BC,0712H
+        LD DE,0A2CH
         CALL OPEN
-        LD HL,HELP
+        POP HL
         CALL LIST
 DIALOG: CALL KEY
         CP 'Q'
         JR Z,EXITALL
+        CP 'D'
+        JR NZ,DISMISS
+        LD HL,DETAIL
+        CALL LIST
+        JR DIALOG
+DISMISS: CP 13
+        JR Z,RETURN
+        CP 'O'
+        JR Z,RETURN
         CP 27
         JR NZ,DIALOG
-        CALL CLOSE
-        JR MENU
+RETURN: CALL CLOSE
+        LD A,(ROOTID)
+        LD HL,TR_ID
+        CP (HL)
+        JP Z,MAIN
+        JP MENU
 BACK:   CALL CLOSE
-        JR MAIN
+        JP MAIN
 EXITALL: CALL CLOSE
+        LD A,(ROOTID)
+        LD HL,TR_ID
+        CP (HL)
+        JR Z,DONE
 EXITMENU: CALL CLOSE
 DONE:   CALL TR_END
         LD BC,1700H
@@ -103,26 +146,95 @@ PRINT:  LD C,9
         JP 0
 ERR:    DB 'Terminal unavailable',13,10,'$'
 INFO:   DB 'TDEMO needs MONITOR ANSI or VT52. Basic console unchanged.',13,10,'$'
-HOME:   DB 0,2,1,' BetterCP/M Banked   /   Terminal desk ',0
-        DB 1,2,0,'[F] File     [Q] Quit',0
-        DB 3,4,1,'A0   DIRECTORY                    RECORDS',0
-        DB 4,4,0,'-----------------------------------------',0
-        DB 5,4,0,'MONITOR.COM                            58',0
-        DB 6,4,0,'README.TXT                             12',0
-        DB 7,4,0,'STARTUP.SUB                             1',0
-        DB 10,4,0,'Sample listing. Open File and press H for help.',0
-        DB 22,2,1,' Ready   |   F opens File   |   Q exits ',0,255
-FILES:  DB 0,0,1,'+ File --------------------+',0
-        DB 1,0,0,'|                          |',0
-        DB 2,0,0,'|  H    Help               |',0
-        DB 3,0,0,'|  Esc  Close              |',0
-        DB 4,0,0,'|  Q    Quit               |',0
-        DB 5,0,1,'+--------------------------+',0,255
-HELP:   DB 0,0,1,'+ Terminal help -------------+',0
-        DB 1,0,0,'|  Esc restores one layer.   |',0
-        DB 2,0,0,'|  Q closes every layer.     |',0
-        DB 3,0,0,'|  Try Esc twice.            |',0
-        DB 4,0,1,'+----------------------------+',0,255
+ROOTID: DB 0
+HOME:   DB 0,0,1,'  File    View    Tools    Help                              BetterCP/M Banked  ',0
+        DB 1,0,0,'--------------------------------------------------------------------------------',0
+        DB 3,2,0,'DIRECTORY   A0',0
+        DB 5,0,1,'  BUILD.SUB       ',0
+        DB 7,2,0,'MAIN.ASM',0
+        DB 9,2,0,'MAIN.COM',0
+        DB 11,2,0,'README.TXT',0
+        DB 13,2,0,'SYSTEM.NDR',0
+        DB 2,18,0,'|',0
+        DB 3,18,0,'|',0
+        DB 4,18,0,'|',0
+        DB 5,18,0,'|',0
+        DB 6,18,0,'|',0
+        DB 7,18,0,'|',0
+        DB 8,18,0,'|',0
+        DB 9,18,0,'|',0
+        DB 10,18,0,'|',0
+        DB 11,18,0,'|',0
+        DB 12,18,0,'|',0
+        DB 13,18,0,'|',0
+        DB 14,18,0,'|',0
+        DB 15,18,0,'|',0
+        DB 16,18,0,'|',0
+        DB 17,18,0,'|',0
+        DB 18,18,0,'|',0
+        DB 19,18,0,'|',0
+        DB 20,18,0,'|',0
+        DB 21,18,0,'|',0
+        DB 22,18,0,'|',0
+        DB 23,0,1,'  T Tools    H Help    Esc Back    Q Quit                              TPA 63K  ',0,255
+TOOLS:  DB 0,0,0,'+------------------------+',0
+        DB 1,0,0,'|                        |',0
+        DB 1,1,1,'  System status   Enter ',0
+        DB 2,0,0,'|  Display details     D |',0
+        DB 3,0,0,'|  Help                H |',0
+        DB 4,0,0,'|  About               A |',0
+        DB 5,0,0,'|                        |',0
+        DB 6,0,0,'+------------------------+',0,255
+SYSTEM: DB 0,0,1,'             System information             ',0
+        DB 1,0,0,'|                                          |',0
+        DB 2,0,0,'|  Available TPA: 63 KiB                   |',0
+        DB 3,0,0,'|                                          |',0
+        DB 4,0,0,'|  Window service: active                  |',0
+        DB 5,0,0,'|                                          |',0
+        DB 6,0,0,'|                                          |',0
+        DB 7,0,0,'|          [ OK ]    [ Details ]           |',0
+        DB 8,0,0,'|                                          |',0
+        DB 9,0,0,'+------------------------------------------+',0,255
+DETAIL: DB 0,0,1,'              Display details               ',0
+        DB 1,0,0,'|                                          |',0
+        DB 2,0,0,'|  Terminal: TCAP 2.0                      |',0
+        DB 3,0,0,'|                                          |',0
+        DB 4,0,0,'|  Screen: 80 columns by 24 rows           |',0
+        DB 5,0,0,'|                                          |',0
+        DB 6,0,0,'|  Popup layers: 2                         |',0
+        DB 7,0,0,'|                  [ OK ]                  |',0
+        DB 8,0,0,'|                                          |',0
+        DB 9,0,0,'+------------------------------------------+',0,255
+SAMPLE: DB 0,0,1,'              File information              ',0
+        DB 1,0,0,'|                                          |',0
+        DB 2,0,0,'|  File: BUILD.SUB                         |',0
+        DB 3,0,0,'|                                          |',0
+        DB 4,0,0,'|  Drive A, user 0                         |',0
+        DB 5,0,0,'|                                          |',0
+        DB 6,0,0,'|  Sample directory only                   |',0
+        DB 7,0,0,'|                  [ OK ]                  |',0
+        DB 8,0,0,'|                                          |',0
+        DB 9,0,0,'+------------------------------------------+',0,255
+HELP:   DB 0,0,1,'               Keyboard help                ',0
+        DB 1,0,0,'|                                          |',0
+        DB 2,0,0,'|  F  File information     V  Display      |',0
+        DB 3,0,0,'|                                          |',0
+        DB 4,0,0,'|  T  Tools menu           Q  Quit         |',0
+        DB 5,0,0,'|                                          |',0
+        DB 6,0,0,'|  Esc  Back one level                     |',0
+        DB 7,0,0,'|                  [ OK ]                  |',0
+        DB 8,0,0,'|                                          |',0
+        DB 9,0,0,'+------------------------------------------+',0,255
+ABOUT:  DB 0,0,1,'                   About                    ',0
+        DB 1,0,0,'|                                          |',0
+        DB 2,0,0,'|  BetterCP/M Banked                       |',0
+        DB 3,0,0,'|                                          |',0
+        DB 4,0,0,'|  TCAP 2.0 window demonstration           |',0
+        DB 5,0,0,'|                                          |',0
+        DB 6,0,0,'|                                          |',0
+        DB 7,0,0,'|                  [ OK ]                  |',0
+        DB 8,0,0,'|                                          |',0
+        DB 9,0,0,'+------------------------------------------+',0,255
         INCLUDE tcap2.inc
         INCLUDE regions.inc
         END
