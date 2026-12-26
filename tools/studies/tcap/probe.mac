@@ -1,0 +1,87 @@
+        ASEG
+        ORG 100H
+        LD A,(3)
+        CALL HEX
+        LD DE,CTRL
+        LD C,182
+        CALL 5
+        CALL HEX
+        LD DE,T2_LOOK
+        LD C,182
+        CALL 5
+        CALL HEX
+        LD DE,T2_MCON
+        LD C,182
+        CALL 5
+        CALL HEX
+        CALL T2_OPEN
+        CALL HEX
+        LD DE,MSG
+        LD C,9
+        CALL 5
+        LD HL,BYTES
+LOOP:   LD E,(HL)
+        LD A,E
+        OR A
+        JR Z,BIOS
+        PUSH HL
+        LD C,2
+        CALL 5
+        POP HL
+        INC HL
+        JR LOOP
+BIOS:   LD HL,DATA
+MORE:   LD C,(HL)
+        LD A,C
+        OR A
+        JR Z,DONE
+        PUSH HL
+        LD HL,(1)
+        LD DE,9
+        ADD HL,DE
+        CALL VEC
+        POP HL
+        INC HL
+        JR MORE
+DONE:   LD DE,KEY
+        LD C,9
+        CALL 5
+        LD B,3
+INPUT:  PUSH BC
+WAIT:   LD E,255
+        LD C,6
+        CALL 5
+        OR A
+        JR Z,WAIT
+        CALL HEX
+        POP BC
+        DJNZ INPUT
+        LD DE,FIN
+        LD C,9
+        CALL 5
+        JP 0
+VEC:    JP (HL)
+HEX:    PUSH AF
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL DIG
+        POP AF
+DIG:    AND 15
+        ADD A,90H
+        DAA
+        ADC A,40H
+        DAA
+        LD E,A
+        LD C,2
+        JP 5
+CTRL:   DB 1,20,0,0,'NDR ',2,0,0,0
+        DS 8,0
+MSG:    DB ' Q1:',27,'[5;10H',27,'[7mA',27,'[0m','$'
+BYTES:  DB 27,'[6;11HB',27,'[K',0
+DATA:   DB 27,'[7;12HC',27,'Y',40,44,'D',27,'=',41,45,'E',0
+KEY:    DB 'KEY?','$'
+FIN:    DB ' ENDQ1',13,10,'$'
+        INCLUDE tcap2.inc
+        END
