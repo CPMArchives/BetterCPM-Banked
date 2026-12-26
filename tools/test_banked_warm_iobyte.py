@@ -83,7 +83,7 @@ def run(sim, image, rom, tpa):
                 term.expect('Enter = auto', 60)
                 os.write(term.master, b'6' if tpa == 62 else b'\r')
                 term.expect(f'{tpa}K /', 30)
-            term.expect(prompt, 60)
+            term.expect(prompt, 240 if rom else 60)
             for name in ['DIRECT', 'ZERO', 'SETIO', 'SELECTX', 'OBSERVE',
                          'SILENT', 'OBSERVE']:
                 term.type_command(name)

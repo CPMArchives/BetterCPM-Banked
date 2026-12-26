@@ -1,0 +1,51 @@
+b'' b''
+b'DIR FRED.DAT' b'A0: NO FILE\r\n---- 7144K FREE ----\r\n'
+b'DIR A_B.TXT' b'A0:\r\nA_B      TXT  4K\r\n---- 1 FILE, 4K TOTAL, 7144K FREE ----\r\n'
+b'TYPE A_B.TXT' b'HELLO_1\r\n'
+b'TYPE NOEND.TXT' b'HELLO_2\r\n'
+b'DIR P*.COM' b'A0:\r\nP00      COM   4K : P01      COM   4K : P02      COM   4K : P03      COM   4K\r\nP04      COM   4K : P05      COM   4K : P10      COM   4'
+b'VER' b'BetterCP/M Banked 1.2\r\n'
+b'TYPE FRED.DAT' b'NO FILE\r\n'
+b'ECHO KEEP_ME' b'KEEP_ME\r\n'
+b'\x0b' b'KEEP_ME\r\n'
+b'ECHO BAD\x18ECHO GOOD' b'GOOD\r\n'
+b'ECHO ABX\x08C' b'ABC\r\n'
+b'ECHO AC\x1cB' b'ABC\r\n'
+b'ECHO ABXC\x1c\x1c\x07' b'ABC\r\n'
+b'FOO_BAD' b'?\r\n'
+b'P00' b''
+b'P01' b'X\r\n'
+b'P02' b'X\r\n'
+b'P03' b'\r\nX\r\n'
+b'P04' b'X\r\n\r\n'
+b'P05' b'X\r\r\n'
+b'P10' b''
+b'P11' b'X\r\n'
+b'P12' b'X\r\n'
+b'P13' b'\r\nX\r\n'
+b'P14' b'X\r\n\r\n'
+b'P15' b'X\r\r\n'
+b'REN NEW_.TXT=A_B.TXT' b'A0:\r\n   A_B.TXT -> NEW_.TXT success\r\n1 FILE RENAMED\r\n'
+b'TYPE NEW_.TXT' b'HELLO_1\r\n'
+b'ERA NEW_.TXT' b'A0:NEW_.TXT - Erase? Y/N Y\r\n1 FILE ERASED, 4K FREED\r\n'
+b'DIR NEW_.TXT' b'A0: NO FILE\r\n---- 7148K FREE ----\r\n'
+PASS warm boot and prompt change
+
+Warm returns
+DIRECT PASS
+ZERO PASS
+SETIO PASS
+SELECTX PASS
+OBSERVE PASS
+SILENT PASS
+OBSERVE PASS
+
+JavaScript renderer
+["\r",["PATH: A0:[ROOT]","A0 [ROOT]> A0:INFO","Banked 1.2   A0: system   TYPE A0:BANKED.TXT for disk layout","Try BIG, STAT MEM /PAUSE or RSX LIST.","A0 [ROOT]>"]," "]
+["DIR FRED.DAT\r",["Try BIG, STAT MEM /PAUSE or RSX LIST.","A0 [ROOT]> DIR FRED.DAT","A0: NO FILE","---- 7200K FREE ----","A0 [ROOT]>"]," "]
+["TYPE FRED.DAT\r",["A0: NO FILE","---- 7200K FREE ----","A0 [ROOT]> TYPE FRED.DAT","NO FILE","A0 [ROOT]>"]," "]
+["VER\r",["A0 [ROOT]> TYPE FRED.DAT","NO FILE","A0 [ROOT]> VER","BetterCP/M Banked 1.2","A0 [ROOT]>"]," "]
+["A_B",["A0 [ROOT]> TYPE FRED.DAT","NO FILE","A0 [ROOT]> VER","BetterCP/M Banked 1.2","A0 [ROOT]> A_B"]," "]
+["\b",["A0 [ROOT]> TYPE FRED.DAT","NO FILE","A0 [ROOT]> VER","BetterCP/M Banked 1.2","A0 [ROOT]> A_"]," "]
+["\u0018",["A0 [ROOT]> TYPE FRED.DAT","NO FILE","A0 [ROOT]> VER","BetterCP/M Banked 1.2","A0 [ROOT]>"]," "]
+PASS banked

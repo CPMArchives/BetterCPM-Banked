@@ -117,7 +117,8 @@ function rtc80(command) {
  return [bcd(now.getSeconds()),bcd(now.getMinutes()),bcd(now.getHours()),days&255,(days>>8)&255][command] ?? 0;
 }
 function Machine(images,emit){
- const mem=new Uint8Array(12*65536),ports=new Uint8Array(256),queue=[],geo=images.map(()=>new Uint8Array([77,0,26,0,128,0,0,0,0,0,0,0,0]));
+ // The 1.2 MMS boot path selects bank 15. Keep the configured limit on port 20.
+ const mem=new Uint8Array(16*65536),ports=new Uint8Array(256),queue=[],geo=images.map(()=>new Uint8Array([77,0,26,0,128,0,0,0,0,0,0,0,0]));
  mem.set(images[0].subarray(0,128));ports[20]=1;
  let split=65536,base=0,reads=0,writes=0,sw=0,count=0,idle=0;
  function read(a){a&=65535;return mem[a<split?base+a:a]}
@@ -184,7 +185,7 @@ function Machine(images,emit){
  function output(p,v){ports[p]=v;
  switch(p){case 1:idle=0;emit(v);break;case 13:ports[14]=disk(v);break;
  case 19:if(geo[ports[10]])geo[ports[10]][ports[18]]=v;break;
- case 21:if(v>=ports[20]||v>=12)throw Error('Bank '+v);base=v*65536;sw++;break;
+ case 21:if(v>=ports[20]||v>=mem.length/65536)throw Error('Bank '+v);base=v*65536;sw++;break;
  case 163:linear(v);break;
  case 22:split=v*256;break}
  }

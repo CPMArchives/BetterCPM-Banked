@@ -32,7 +32,8 @@ with TemporaryDirectory() as tmp:
    t.expect('Boot .*Help.*:',20);time.sleep(.45);os.write(t.master,b'2');time.sleep(.2);os.write(t.master,b'\r')
    t.expect('Enter = auto');os.write(t.master,b'6' if mode=='fallback' else b'\r')
   if no_start:prompt=r'A0>  \rA0> '
-  t.expect(prompt,15)
+  # RC2014 emulation may spend more than 20 seconds on cold startup.
+  t.expect(prompt,180 if rc else 15)
   if mode in ('extensions','mmsextensions'):
    assert rc==(mode=='mmsextensions')
    def check(line,result):
@@ -79,7 +80,7 @@ with TemporaryDirectory() as tmp:
                           ('max62','62 KiB COM passed'),('big','FILE WILL NOT FIT'),
                           ('assign m:=md0:', 'M:=MD0:0'),('dir m:','NO FILE')]:
     t.type_command(line)
-    t.expect(expected,25)
+    t.expect(expected,120 if line in ('max62','big') else 25)
     t.expect(prompt)
    print('PASS fallback')
    sys.exit()
@@ -95,7 +96,7 @@ with TemporaryDirectory() as tmp:
   if boot_test:
    def command(line,result):
     t.type_command(line)
-    t.expect(result,35)
+    t.expect(result,120 if rc and line == 'big' else 35)
     t.expect(prompt,20)
    if rc:
     command('assign m:=md0:','M:=MD0:0')
@@ -107,7 +108,7 @@ with TemporaryDirectory() as tmp:
    t.type_command('cold')
    if rc:t.expect('MD0 recovered',30)
    else:t.expect('MMS active',30)
-   t.expect(prompt,20)
+   t.expect(prompt,180 if rc else 20)
    if rc:
     command('mmsfree','MMS unavailable')
     command('assign m:=md0:','M:=MD0:0')
