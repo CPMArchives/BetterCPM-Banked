@@ -626,7 +626,7 @@ This is a scope confirmation, not a claim that any feature has shipped.
 | Keyboard macros | Independent optional extensions, subject to I/O hooks and qualification; unassigned |
 | Console output redirection and recording | Loadable console and device I/O services; unassigned |
 | Password-protected named directories | Directory protection; retain canonical drive/user security and one administrator authentication mechanism (not separate directory passwords); unassigned |
-| Wheel-byte privilege convention | Application-visible privilege support, with enforcement below the CCP; unassigned |
+| Wheel-byte privilege convention | Support the application-visible wheel byte and privilege query as part of the existing protection/authentication architecture, with enforcement below the CCP; unassigned |
 | Shared application environment | 1.2 command environment and shared system-information services, including variables, protected definitions, location and environment stacks and replacement-CCP access |
 | Extensive ecosystem of integrated applications | 1.5–1.8 and independent application releases; richer full-screen tools, bank-safe TCAP and cross-linked HELP |
 
@@ -705,16 +705,61 @@ This is a scope confirmation, not a claim that any feature has shipped.
   re-entry, cancellation, draining and cleanup. Distinguish redirection
   from pipelines, which remain a separate syntax and execution question.
   Do not claim general device hooks from the current leaf RSX interface.
-- **Directory protection and privilege convention.** Evaluate the Banked
-  equivalent of Z-System's password-protected directories and wheel-byte
-  convention. Retain the accepted canonical drive/user security policy
-  independent of NDR (EDR-0367), whole-drive and user-range protection
-  (EDR-0368), one administrator authentication mechanism rather than
-  unique DU passwords (EDR-0369), and below-CCP enforcement (EDR-0370).
-  Define application-visible privilege queries and safe denial where
-  useful; do not treat a mutable compatibility flag, directory name or
-  command-shell restriction as security enforcement. Individual directory
-  passwords would require explicit reconsideration of EDR-0369.
+- **Directory protection and privilege convention.** Retain the accepted
+  canonical drive/user security policy independent of NDR (EDR-0367),
+  whole-drive and user-range protection (EDR-0368), one administrator
+  authentication mechanism rather than unique DU passwords (EDR-0369),
+  and below-CCP enforcement (EDR-0370). On 26 December 2026 the owner
+  approved absorbing the useful wheel functionality into that architecture
+  while explicitly retaining support for the wheel byte itself. Provide an
+  application-visible wheel byte with the conventional zero (ordinary) and
+  nonzero (privileged) meaning, reflecting authenticated privilege state,
+  alongside a documented native privilege query for cooperating programs.
+  Do not create a separate administrator credential or treat changing a
+  compatibility byte as authorization. Study how the byte is exposed,
+  synchronized and updated, and how legacy wheel-aware programs and the
+  WHEEL utility can participate; exact layout, discovery, write semantics
+  and Z-System binary compatibility remain to be determined. The byte is
+  a convention for cooperative applications, not the enforcement boundary.
+  Individual directory passwords would require explicit reconsideration
+  of EDR-0369.
+
+### Security and protection — broader design study (release unassigned)
+
+The wheel-byte discussion identifies a need to examine the overall Banked
+security model, not just command-level privilege conventions. Extend the
+existing protection architecture rather than introduce a second privilege
+mechanism. Scope the study before any implementation decision:
+
+- Define supported use cases and realistic assurances: single-user
+  protection against accidental changes, shared/local consoles, dedicated
+  applications and RCP/M caller versus administrator operation.
+- Review the existing canonical drive/user policy, administrator
+  authentication, application-visible status and management interfaces
+  as a single coherent design. Distinguish a convenience restriction
+  from enforcement and document the limitations of CP/M-compatible
+  applications and the available hardware.
+- Consider privilege lifetime and restoration across scripts, nested
+  shells, ECP and associations, warm/cold restart and remote-session
+  boundaries, including safe administrative recovery. Review interactions
+  with named directories, volume management, CONFIG, optional extensions
+  and shared services; avoid accidental privilege changes.
+- Evaluate practical protection of system/configuration files, user data
+  and administrator settings, ordinary operation and safe denial, and
+  relevant diagnostic feedback. Determine what is worth protecting and
+  what cannot reasonably be guaranteed, rather than promising general
+  process isolation or adversarial security.
+- Compare approaches, compatibility, performance, memory costs and
+  operational usability. Account for the accepted principle of
+  proportional risk and overhead (EDR-0846). Preserve full advertised TPA
+  and existing completion/milestone decisions; quantify any proposed
+  core change before seeking approval. Define qualification on supported
+  profiles, including ordinary and administrator workflows and recovery.
+
+This is an approved topic for design exploration, not a new release gate,
+an authorization to change the core, or a commitment to particular
+authentication, access-control or isolation mechanisms. No new security
+claims are implied by naming the study.
 
 ### Qualification by productive workflows
 
