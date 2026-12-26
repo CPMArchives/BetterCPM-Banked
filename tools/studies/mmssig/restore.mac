@@ -1,0 +1,12 @@
+        ASEG
+        ORG 0F603H
+        LD A,(0F412H)
+        OUT (07AH),A
+        LD HL,04342H
+        LD (0BFF8H),HL
+        LD HL,04250H
+        LD (0BFFAH),HL
+        LD A,62
+        OUT (07AH),A
+        JP 0FBDCH
+        END
