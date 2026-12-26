@@ -25,6 +25,8 @@ TR_BEGIN:
         LD A,(TR_SERIAL)
         CP 255
         JP Z,TR_BUSY
+        CALL TR_QUERY
+        LD (TR_GRAPH),A
         LD A,6
         CALL T2_EMIT
         OR A
@@ -82,6 +84,10 @@ TR_OWNER:
         LD A,(TR_FLAGS)
         CP (HL)
         JR NZ,TR_REFUSE
+        CALL TR_QUERY
+        LD HL,TR_GRAPH
+        CP (HL)
+        JR NZ,TR_REFUSE
         XOR A
         JR TR_RETURN
 TR_REFUSE:
@@ -93,6 +99,24 @@ TR_RETURN:
         POP BC
         LD IX,(TR_FRAME)
         RET
+; Only the Banked paired adapter can opt in. A query never prints.
+TR_QUERY:
+        LD HL,(T2_MCON+12)
+        LD DE,0048H
+        OR A
+        SBC HL,DE
+        JR NZ,TR_ASCII
+        LD C,0
+        CALL TR_GLYPH
+        CP 0D7H
+        RET Z
+TR_ASCII:
+        XOR A
+        RET
+TR_GLYPH:
+        LD HL,(T2_MCON+12)
+        LD A,128
+        JP (HL)
 TR_DENY: LD A,4
         OR A
         RET
@@ -230,7 +254,7 @@ TR_PAINT:
         JR NZ,TR_ROW
         JP TR_PLACE
 
-; A=owner B,C=relative row,col DE=text L=count H=0 plain or 1 strong.
+; A=owner B,C=relative row,col DE=text L=count H=0 plain, 1 strong, 2 border.
 ; Clip on the right before reading input. Control and high bytes become '?'.
 TR_WRITE:
         CALL TR_OWNER
@@ -242,7 +266,7 @@ TR_WRITE:
         CP (IX+3)
         JP NC,TR_BAD
         LD A,H
-        CP 2
+        CP 3
         JP NC,TR_BAD
         LD A,L
         OR A
@@ -270,7 +294,35 @@ TR_CLIP:
         LD A,(TR_COUNT)
         LD B,A
 TR_TEXT:
+        LD A,(TR_STYLE)
+        CP 1
         LD A,(DE)
+        JR NZ,TR_PLAIN
+        ; Only style 2 interprets these printable stroke tokens.
+        PUSH HL
+        LD HL,TR_MARKS
+        LD C,1
+TR_MATCH:
+        CP (HL)
+        JR Z,TR_FOUND
+        INC HL
+        INC C
+        BIT 3,C
+        JR Z,TR_MATCH
+        CP (HL)
+        JR Z,TR_FOUND
+        LD C,A
+        CP 32
+        JR C,TR_REPLACE
+        CP 127
+        JR C,TR_FOUND
+TR_REPLACE:
+        LD C,'?'
+TR_FOUND:
+        POP HL
+        LD A,C
+        JR TR_STORE
+TR_PLAIN:
         CP 32
         JR C,TR_SUB
         CP 127
@@ -280,6 +332,7 @@ TR_PRINT:
         LD C,A
         LD A,(TR_STYLE)
         OR C
+TR_STORE:
         LD (HL),A
         INC DE
         INC HL
@@ -365,9 +418,28 @@ TR_BYTE:
         PUSH HL
         LD A,(HL)
         AND 127
+        CP 32
+        JR NC,TR_CHAR
+        LD C,A
+        LD A,(TR_GRAPH)
+        OR A
+        JR Z,TR_FALLBACK
+        CALL TR_GLYPH
+        OR A
+        JR Z,TR_NEXT
+        POP HL
+        POP BC
+        RET
+TR_FALLBACK:
+        LD HL,TR_SUBST-1
+        LD B,0
+        ADD HL,BC
+        LD A,(HL)
+TR_CHAR:
         LD E,A
         LD C,2
         CALL 5
+TR_NEXT:
         POP HL
         POP BC
         INC HL
@@ -460,6 +532,9 @@ TR_END:
         LD A,7
         JP T2_EMIT
 
+TR_MARKS: DB '-|{}<>^~'
+TR_SUBST: DB '-|++++++'
+TR_GRAPH: DB 0
 TR_FLAGS: DB 0
 TR_ID: DB 0
 TR_SERIAL: DB 0
