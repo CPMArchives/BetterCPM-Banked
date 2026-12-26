@@ -1,0 +1,176 @@
+BIOS 2-24 guards preserved 230 of 230, incoming A unchanged 0
+real SECTRAN guards preserved 12 of 12, translated table and eight unsupported returns passed
+cp e0m bytes after parent record 217
+snapshot checks 27 mismatches 0 I differences 0
+cp e0m T 383429141 sha256 66428ce5e3d1767d59900ef8ca3c6cdec9a24d05346ad1f48b9881a1e4ad0cb3
+ gap 640 FILL COPY 16 16 overruns 0 peak T 35948
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 70575
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 37255
+BIOS 2-24 guards preserved 230 of 230, incoming A unchanged 0
+real SECTRAN guards preserved 12 of 12, translated table and eight unsupported returns passed
+cp e02 bytes after parent record 217
+snapshot checks 27 mismatches 0 I differences 0
+cp e02 T 383429141 sha256 66428ce5e3d1767d59900ef8ca3c6cdec9a24d05346ad1f48b9881a1e4ad0cb3
+ gap 640 FILL COPY 16 16 overruns 0 peak T 35948
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 70575
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 37255
+BIOS 2-24 guards preserved 230 of 230, incoming A unchanged 0
+real SECTRAN guards preserved 12 of 12, translated table and eight unsupported returns passed
+cp e0r bytes after parent record 217
+snapshot checks 27 mismatches 0 I differences 0
+cp e0r T 383429141 sha256 66428ce5e3d1767d59900ef8ca3c6cdec9a24d05346ad1f48b9881a1e4ad0cb3
+ gap 640 FILL COPY 16 16 overruns 0 peak T 35948
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 70575
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 37255
+BIOS 2-24 guards preserved 230 of 230, incoming A unchanged 0
+real SECTRAN guards preserved 12 of 12, translated table and eight unsupported returns passed
+cp e0b bytes after parent record 217
+snapshot checks 27 mismatches 0 I differences 0
+cp e0b T 383429141 sha256 66428ce5e3d1767d59900ef8ca3c6cdec9a24d05346ad1f48b9881a1e4ad0cb3
+ gap 640 FILL COPY 16 16 overruns 0 peak T 35948
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 70575
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 37255
+BIOS 2-24 guards preserved 230 of 230, incoming A unchanged 0
+real SECTRAN guards preserved 12 of 12, translated table and eight unsupported returns passed
+cp e0s bytes after parent record 217
+snapshot checks 27 mismatches 0 I differences 0
+cp e0s T 383429141 sha256 66428ce5e3d1767d59900ef8ca3c6cdec9a24d05346ad1f48b9881a1e4ad0cb3
+ gap 640 FILL COPY 16 16 overruns 0 peak T 35948
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 70575
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 37255
+BIOS 2-24 guards preserved 230 of 230, incoming A unchanged 0
+real SECTRAN guards preserved 12 of 12, translated table and eight unsupported returns passed
+cp e0a bytes after parent record 217
+snapshot checks 27 mismatches 0 I differences 0
+cp e0a T 383429141 sha256 66428ce5e3d1767d59900ef8ca3c6cdec9a24d05346ad1f48b9881a1e4ad0cb3
+ gap 640 FILL COPY 16 16 overruns 0 peak T 35948
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 70575
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 37255
+BIOS 2-24 guards preserved 230 of 230, incoming A unchanged 0
+real SECTRAN guards preserved 12 of 12, translated table and eight unsupported returns passed
+cp e0u bytes after parent record 217
+snapshot checks 27 mismatches 0 I differences 0
+cp e0u T 383411051 sha256 1a63c29d5edc816d4a67c5fe523620480b88394b754413017f851a8cea09b202
+BIOS 2-24 guards preserved 230 of 230, incoming A unchanged 0
+real SECTRAN guards preserved 12 of 12, translated table and eight unsupported returns passed
+cp e0p bytes after parent record 217
+snapshot checks 27 mismatches 0 I differences 0
+cp e0p T 383429141 sha256 66428ce5e3d1767d59900ef8ca3c6cdec9a24d05346ad1f48b9881a1e4ad0cb3
+ gap 640 FILL COPY 16 16 overruns 0 peak T 35948
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 70575
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 37255
+e0m first IM2 enabled sample 389 first read [65, 489] min enabled validation SP 0x20f9
+caller guards unchanged / changed 27 0
+paired system interrupts 14 all restored page 62
+switch 9dde792dcb0b62299c1e08e80c0e312375581ddbc55f08329a72158810420727
+BIOS 2-24 guards preserved 230 of 230, incoming A unchanged 0
+real SECTRAN guards preserved 12 of 12, translated table and eight unsupported returns passed
+rc e0m bytes after parent record 92
+snapshot checks 27 mismatches 0 I differences 0
+rc e0m T 317648452 sha256 1f9a04c9c3cffa1a854db7d5b54cc804f5e80496b9ea3fbf3d0349560d94b054
+ gap 640 FILL COPY 16 16 overruns 0 peak T 418
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 418
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 418
+e02 first IM2 enabled sample 389 first read [65, 489] min enabled validation SP 0x20f9
+caller guards unchanged / changed 27 0
+paired system interrupts 14 all restored page 62
+switch 9dde792dcb0b62299c1e08e80c0e312375581ddbc55f08329a72158810420727
+BIOS 2-24 guards preserved 230 of 230, incoming A unchanged 0
+real SECTRAN guards preserved 12 of 12, translated table and eight unsupported returns passed
+rc e02 bytes after parent record 92
+snapshot checks 27 mismatches 0 I differences 0
+rc e02 T 317646265 sha256 c1066029f2f357e3ba6f26f199d015f8a37bb2cd24ea33d6dc7f7216615a249d
+ gap 640 FILL COPY 16 16 overruns 0 peak T 418
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 418
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 418
+e0r first IM2 enabled sample 389 first read [65, 489] min enabled validation SP 0x20f9
+caller guards unchanged / changed 27 0
+paired system interrupts 14 all restored page 62
+switch 9dde792dcb0b62299c1e08e80c0e312375581ddbc55f08329a72158810420727
+BIOS 2-24 guards preserved 230 of 230, incoming A unchanged 0
+real SECTRAN guards preserved 12 of 12, translated table and eight unsupported returns passed
+rc e0r bytes after parent record 92
+snapshot checks 27 mismatches 0 I differences 0
+rc e0r T 317646265 sha256 c1066029f2f357e3ba6f26f199d015f8a37bb2cd24ea33d6dc7f7216615a249d
+ gap 640 FILL COPY 16 16 overruns 0 peak T 418
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 418
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 418
+e0b first IM2 enabled sample 389 first read [65, 489] min enabled validation SP 0x20f9
+paired system interrupts 2 all restored page 62
+switch 9dde792dcb0b62299c1e08e80c0e312375581ddbc55f08329a72158810420727
+BIOS 2-24 guards preserved 230 of 230, incoming A unchanged 0
+real SECTRAN guards preserved 12 of 12, translated table and eight unsupported returns passed
+rc e0b bytes after parent record 92
+snapshot checks 29 mismatches 0 I differences 0
+rc e0b T 317623649 sha256 368649334b699a3a7bbd781ea2adc6cb0ff741a3d9da1875cf3644ed1fd73d6a
+e0s first IM2 enabled sample 389 first read [65, 489] min enabled validation SP 0x20f9
+caller guards unchanged / changed 27 0
+paired system interrupts 107 all restored page 62
+switch 9dde792dcb0b62299c1e08e80c0e312375581ddbc55f08329a72158810420727
+BIOS 2-24 guards preserved 230 of 230, incoming A unchanged 0
+real SECTRAN guards preserved 12 of 12, translated table and eight unsupported returns passed
+rc e0s bytes after parent record 92
+snapshot checks 27 mismatches 0 I differences 0
+rc e0s T 317658235 sha256 29b1fe553d8e978fa11c4b00e9959850373033fb6acfc050352d8fba33eea502
+27 staggered bursts, 135/135
+e0a first IM2 enabled sample 389 first read [65, 2017] min enabled validation SP 0x20f9
+caller guards unchanged / changed 27 0
+switch 9dde792dcb0b62299c1e08e80c0e312375581ddbc55f08329a72158810420727
+BIOS 2-24 guards preserved 230 of 230, incoming A unchanged 0
+real SECTRAN guards preserved 12 of 12, translated table and eight unsupported returns passed
+rc e0a bytes after parent record 92
+snapshot checks 27 mismatches 0 I differences 0
+rc e0a T 317645825 sha256 4585e327950c3d08a68c8337975d57532c355cb7a43a7d1d3a41850889093e4d
+ gap 640 FILL COPY 16 16 overruns 0 peak T 136
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 136
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 136
+switch 9dde792dcb0b62299c1e08e80c0e312375581ddbc55f08329a72158810420727
+BIOS 2-24 guards preserved 230 of 230, incoming A unchanged 0
+real SECTRAN guards preserved 12 of 12, translated table and eight unsupported returns passed
+rc e0u bytes after parent record 92
+snapshot checks 27 mismatches 0 I differences 0
+rc e0u T 317618195 sha256 8a55e5bbca143a9cb8583cb9090da8081383809a6b9a0dac0898d45e0dd90474
+e0p first IM2 enabled sample 389 first read [65, 2189] min enabled validation SP 0x20f9
+caller guards unchanged / changed 27 0
+paired system interrupts 0 all restored page 62
+switch 9dde792dcb0b62299c1e08e80c0e312375581ddbc55f08329a72158810420727
+BIOS 2-24 guards preserved 230 of 230, incoming A unchanged 0
+real SECTRAN guards preserved 12 of 12, translated table and eight unsupported returns passed
+rc e0p bytes after parent record 92
+snapshot checks 27 mismatches 0 I differences 0
+rc e0p T 317645495 sha256 1baba31e57355b2469bf8132be9c34457c58a3196ae004af3de11dfb27936a85
+ gap 640 FILL COPY 16 16 overruns 0 peak T 185
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 185
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 185
+16 boots passed routing checks.
+e0m MMS entries 1036 ordinary before/after install 170 173 T 20/37
+e0m low page writes to API 2 fixed 506 hook 24 banked 92
+system interrupts on low page 64 2 min observed bank-zero SP 0x6ff4
+e0m 27 handoffs 205 T, through delay 209 T, immediate interrupts 0
+e02 MMS entries 1036 ordinary before/after install 170 173 T 10/10
+e02 low page writes to API 2 fixed 506 hook 24 banked 92
+system interrupts on low page 64 2 min observed bank-zero SP 0x6ff4
+e02 27 handoffs 205 T, through delay 209 T, immediate interrupts 0
+e0r MMS entries 1036 ordinary before/after install 339 181 T 10/10
+e0r low page writes to API 2 fixed 506 hook 24 banked 92
+system interrupts on low page 64 2 min observed bank-zero SP 0x6ff4
+e0r 27 handoffs 205 T, through delay 209 T, immediate interrupts 0
+e0b MMS entries 1038 ordinary before/after install 170 175 T 10/10
+e0b low page writes to API 2 fixed 506 hook 24 banked 92
+system interrupts on low page 64 0 min observed bank-zero SP 0x6ffa
+e0b 29 handoffs 205 T, through delay 209 T, immediate interrupts 0
+e0s MMS entries 1036 ordinary before/after install 170 173 T 10/10
+e0s low page writes to API 2 fixed 506 hook 24 banked 92
+system interrupts on low page 64 14 min observed bank-zero SP 0x6ff4
+e0s 27 handoffs 205 T, through delay 209 T, immediate interrupts 14
+e0a MMS entries 1036 ordinary before/after install 170 173 T 10/10
+e0a low page writes to API 2 fixed 506 hook 24 banked 92
+system interrupts on low page 64 6 min observed bank-zero SP 0x6ffa
+e0a 27 handoffs 205 T, through delay 209 T, immediate interrupts 0
+e0u MMS entries 1036 ordinary before/after install 170 173 T 10/10
+e0u low page writes to API 2 fixed 506 hook 24 banked 92
+e0u 27 A3 requests stayed disabled
+e0p MMS entries 1036 ordinary before/after install 170 173 T 10/10
+e0p low page writes to API 2 fixed 506 hook 24 banked 92
+system interrupts on low page 64 0 min observed bank-zero SP 0x6ffa
+e0p 27 handoffs 205 T, through delay 209 T, immediate interrupts 6

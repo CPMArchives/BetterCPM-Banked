@@ -1,0 +1,32 @@
+# Conditionally accept activation on the validation stack
+
+Subject: BetterCP/M Banked 1.1 RCZ80_std MMS
+Category: Interrupt timing
+History: Accepted
+Implementation: Experimental
+Assessment: Unassessed
+Record: 26 December 2026. Owner conditionally accepted the pre-validation design and commissioned an earlier switcher study.
+
+## Context
+
+Waiting for full request validation delayed reception. Activating before a known stack was available raised caller integrity concerns.
+
+## Decision
+
+Keep activation after acquiring the validation stack and before full parsing as the conditional baseline. Preserve rejection cleanup and the 22-byte stack.
+
+## Alternatives
+
+Later activation lost more input. Earlier switcher service remains an experiment.
+
+## Reason
+
+The baseline halved the observed fast-burst loss and kept the tested caller guards intact.
+
+## Consequences
+
+Two characters per fastest burst were already missing before MMS entry. A full allowance interrupt left no validation stack margin. Reentrancy and broader request placement remain open.
+
+## Evidence
+
+See 2026-12-26-mms-early-bridge and tools/studies/mmsirqentry. The paired test in tools/studies/mmsirqswitch reproduced 28/32 at the fastest rate.

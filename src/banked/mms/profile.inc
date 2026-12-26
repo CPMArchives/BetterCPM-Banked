@@ -1,0 +1,21 @@
+; Shared disk directory. Refuse before platform I/O on the other layout.
+        LD HL,(6)
+        LD DE,0FD00H
+        OR A
+        SBC HL,DE
+        JP NZ,DECLINE
+        LD HL,(0FD01H)
+        LD DE,PLATFORM
+        OR A
+        SBC HL,DE
+        JP NZ,DECLINE
+        LD HL,(0FFF8H)
+        LD DE,04342H
+        OR A
+        SBC HL,DE
+        JP NZ,DECLINE
+        LD HL,(0FFFAH)
+        LD DE,04250H
+        OR A
+        SBC HL,DE
+        JP NZ,DECLINE

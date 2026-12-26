@@ -1,0 +1,15 @@
+MOVER:  LD A,APP
+        OUT (PORT),A
+        ; @dual@
+        LDIR
+        ; @system@
+        JP RESTBANK
+ENDMOVE:
+INSTALLM:
+        EXX
+        LD HL,MOVER
+        LD DE,BRIDGE
+        LD BC,ENDMOVE-MOVER
+        LDIR
+        EXX
+        RET

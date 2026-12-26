@@ -1,0 +1,223 @@
+; Banked Phase B state. Private supervisor entries run only on a trusted OS stack.
+STATUS: DB 255
+IFFOLD: DB 0
+DETAIL: DB 0
+REPORT: DW 0
+; Slots 1..127, owner 1 is the launch context created at installation.
+LIVING: DB 0,1
+        DS 126,0
+HIGHEST:DS 128,0
+; 32 simultaneous edges. Each triple is sender, grant, recipient.
+EDGES:  DS 96,0
+; A = requested live context. No public selector targets these handlers.
+SELECTX:CALL LIVEIN
+        RET C
+        LD (SESSIONX),A
+        RET
+LIVEIN: DEC A
+        CP 127
+        JP NC,NOID
+        INC A
+        LD L,A
+        LD H,0
+        LD DE,LIVING
+        ADD HL,DE
+        BIT 0,(HL)
+        RET NZ
+NOID:   SCF
+        RET
+CREATE: LD HL,LIVING+1
+        LD B,127
+NEWID:  BIT 0,(HL)
+        JR Z,ASSIGN
+        INC HL
+        DJNZ NEWID
+        SCF
+        RET
+ASSIGN: INC (HL)
+        LD A,128
+        SUB B
+        RET
+; Grant to live A in current context. Return one-byte grant in A.
+GRANTX: CALL LIVEIN
+        RET C
+        LD C,A
+        LD A,(SESSIONX)
+        CP C
+        JR Z,NOID
+        LD HL,EDGES
+        LD DE,3
+        LD B,32
+EGNEXT: LD A,(HL)
+        OR A
+        JR Z,EGFREE
+        ADD HL,DE
+        DJNZ EGNEXT
+        JR NOID
+EGFREE: EX DE,HL
+        LD A,(SESSIONX)
+        LD L,A
+        LD H,0
+        PUSH DE
+        LD DE,HIGHEST
+        ADD HL,DE
+        POP DE
+        INC (HL)
+        JR NZ,ISSUED
+        DEC (HL)
+        JR NOID
+ISSUED: LD (DE),A
+        INC DE
+        LD A,(HL)
+        LD (DE),A
+        INC DE
+        EX DE,HL
+        LD (HL),C
+        OR A
+        RET
+; Retire after cleanup. Keep sender high-water marks for surviving senders.
+REVOKE: CALL LIVEIN
+        RET C
+        LD C,A
+        LD A,(SESSIONX)
+        CP C
+        JR Z,NOID
+        LD (HL),0
+        LD DE,128
+        ADD HL,DE
+        LD (HL),0
+        LD HL,EDGES
+        LD B,32
+RVLOOP: LD A,(HL)
+        CP C
+        JR Z,RVCUT
+        INC HL
+        INC HL
+        LD A,(HL)
+        DEC HL
+        DEC HL
+        CP C
+        JR NZ,RVNEXT
+RVCUT:  LD (HL),0
+RVNEXT: INC HL
+        INC HL
+        INC HL
+        DJNZ RVLOOP
+        OR A
+        RET
+BIND:   LD A,6
+        LD (STATUS),A
+        LD HL,EDGES
+        LD B,32
+EGSCAN: LD A,(SESSIONX)
+        CP (HL)
+        INC HL
+        JR NZ,EGBAD
+        LD A,(NEWHO)
+        CP (HL)
+        JR Z,EGYES
+EGBAD:  INC HL
+        INC HL
+        DJNZ EGSCAN
+        SCF
+        RET
+EGYES:  INC HL
+        LD A,(HL)
+        CALL LIVEIN
+        RET C
+        LD (NEWHO),A
+        RET
+; Add an extent total to the correct 6-byte half of one 12-byte row.
+ROWADD: PUSH BC
+        LD A,(IY+0)
+        AND 127
+        LD L,A
+        LD H,0
+        ADD HL,HL
+        LD D,H
+        LD E,L
+        ADD HL,HL
+        ADD HL,DE
+        ADD HL,HL
+        BIT 7,(IY+0)
+        JR Z,ROWADDR
+        LD DE,6
+        ADD HL,DE
+ROWADDR:LD DE,(REPORT)
+        ADD HL,DE
+        INC (HL)
+        JR NZ,ROWNO
+        INC HL
+        INC (HL)
+        DEC HL
+ROWNO:  INC HL
+        INC HL
+        POP BC
+        LD A,B
+        SRL A
+        RR C
+        LD B,A
+        LD A,0
+        RRA
+        ADD A,(HL)
+        LD (HL),A
+        INC HL
+        LD A,C
+        ADC A,(HL)
+        LD (HL),A
+        INC HL
+        LD A,B
+        ADC A,(HL)
+        LD (HL),A
+        OR A
+        RET
+REPT:   LD HL,(REPORT)
+        LD D,H
+        LD E,L
+        INC DE
+        LD BC,1535
+        LD (HL),0
+        LDIR
+        JP OWNERS
+; Validate four-byte form and disjoint 1536-byte output.
+DETAILX:LD A,3
+        LD (STATUS),A
+        LD HL,(BASEX+1)
+        LD DE,0FCFDH
+        OR A
+        SBC HL,DE
+        JP NC,DETAILEND
+        LD HL,(BASEX+1)
+        INC HL
+        INC HL
+        LD E,(HL)
+        INC HL
+        LD D,(HL)
+        LD A,D
+        CP 090H
+        RET C
+        LD (REPORT),DE
+        LD HL,0F700H
+        OR A
+        SBC HL,DE
+        RET C
+        LD HL,(BASEX+1)
+        OR A
+        SBC HL,DE
+        JR C,RBELOW
+        LD A,H
+        CP 6
+        RET C
+        JR ROKAY
+RBELOW: LD DE,4
+        DEC DE
+        ADD HL,DE
+        JP C,DETAILEND
+ROKAY:  LD A,1
+        LD (DETAIL),A
+        LD DE,(BASEX+1)
+        LD C,10
+        OR A
+        RET
+DETAILEND:SCF
+        RET

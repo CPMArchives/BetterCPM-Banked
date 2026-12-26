@@ -2,6 +2,13 @@
 
 This is the build entry point supporting all four manuals. It covers 1.1 reconstruction, native development and documentation builds, and preserves separate instructions for the locked 1.0 and 1.0.1 Source downloads. Original prose is CC BY 4.0; original reusable code examples are GPL-2.0-or-later. See [licensing](LICENSING.md).
 
+## Optional Banked MMS development profile
+
+See [source integration and verification](../src/banked/mms/README.md) for the
+63 KiB cpmsim and RomWBW builds using `tools/build_banked_tpa.py --mms`.
+The option is available in the development tree. Existing release archives
+retain their original instructions.
+
 ## 1.1 source and reconstruction
 
 Use `BetterCPM-1.1-Source.zip`, its SOURCE-IDENTITY.json and SOURCE-FILES.json.

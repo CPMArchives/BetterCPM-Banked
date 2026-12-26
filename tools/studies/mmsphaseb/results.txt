@@ -1,0 +1,53 @@
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim c5d6cc1a5c8ac4862efcfc7ba10502faf5a26be008467be8b3a4ded0bef7fd39
+size 512
+XSUB 510 0xc00 0xc4e 0xc5e
+end before prep 0x155f dispatch 0x4a3
+irq banked size 217 end 0x1ee0
+pinned 8576
+linked minimum 1237 actual tail 1237 body hash 7cf2841f1b8d81204d4b58d140c850271e4a536ad83541f05dcade010c1e45c9
+bank 4608 overlay 106 install 7145 client 1556
+PASS ABI boot-study-cp63
+free.bin 343 cfd2628448047aba782e6717e7689448479c99db5eed877ca9bf0f67db249cc4
+phase.bin 1238 dfaddb6661fe0bff2c7012995bdd1df69eb34534fd7bfc84af06a7a947fb6969
+resident.mac 50382 33bb22d74819f9b8da5e2f59479191b1c8419a9cd24d9ba993926fdc4afe4261
+boot-study-cp63.log 5440 13c774a8326720ea20b7d23a0bc1f56c8e1f8e994dfc99bcc1f7d773e80d80fc
+NO SLOT
+MMS unavailable
+MMS PASS
+Free bytes 007FBE80h
+PHASE PASS
+RSX updated
+01 counter
+PHASE PASS
+PASS 64512 through FCFFh
+RSX updated
+PHASE PASS
+PASS 64512 through FCFFh
+
+boot-study-rc63 input b432da306c56dd50de4365fa2ec1c3f1153b7871361f98a63fa64eb205957436 sim ad13fd34859cf0ecfa5466e0bf8cfea28dddcdef1666dd2d137b3642887bd201
+size 492
+XSUB 510 0xc00 0xc4e 0xc5e
+with pre-save and scratch 506
+end before prep 0x15aa dispatch 0x4a3
+irq banked size 109 end 0x1e74
+pinned 8576
+linked minimum 1268 actual tail 1268 body hash f507cac38b46bdcfe546219c12519590d4e6bca02fc78d212001648dc0741b70
+bank 4522 overlay 98 install 6978 client 1556
+PASS ABI boot-study-rc63
+free.bin 343 cfd2628448047aba782e6717e7689448479c99db5eed877ca9bf0f67db249cc4
+phase.bin 1238 2dfe1aa1e5bdbaf0862840265dab45c6c20b99a7569889dab471761748e537cf
+resident.mac 50792 0def11f2c5679405f66816c82195b5711dd8d3f2190e393b4744cf8f901fa704
+boot-study-rc63.log 6385 99bcf85cdfda80506afabbdaf5a4e9619c4d1597e71abe18563c1a963944aae9
+NO SLOT
+MMS unavailable
+MMS PASS
+Free bytes 007FBE80h
+PHASE PASS
+RSX updated
+01 counter
+PHASE PASS
+PASS 64512 through FCFFh
+RSX updated
+PHASE PASS
+PASS 64512 through FCFFh
+

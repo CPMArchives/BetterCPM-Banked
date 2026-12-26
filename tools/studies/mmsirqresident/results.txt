@@ -1,0 +1,53 @@
+cp kp2 bytes after parent record 217
+snapshot checks 27 mismatches 0 I differences 0
+cp kp2 T 383429141 sha256 66428ce5e3d1767d59900ef8ca3c6cdec9a24d05346ad1f48b9881a1e4ad0cb3
+ gap 640 FILL COPY 16 16 overruns 0 peak T 35948
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 70575
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 37255
+cp kp3 bytes after parent record 217
+snapshot checks 27 mismatches 0 I differences 0
+cp kp3 T 383429141 sha256 66428ce5e3d1767d59900ef8ca3c6cdec9a24d05346ad1f48b9881a1e4ad0cb3
+ gap 640 FILL COPY 16 16 overruns 0 peak T 35948
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 70575
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 37255
+cp kn2 bytes after parent record 217
+snapshot checks 27 mismatches 0 I differences 0
+cp kn2 T 383429141 sha256 66428ce5e3d1767d59900ef8ca3c6cdec9a24d05346ad1f48b9881a1e4ad0cb3
+ gap 640 FILL COPY 16 16 overruns 0 peak T 35948
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 70575
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 37255
+cp kn3 bytes after parent record 217
+snapshot checks 27 mismatches 0 I differences 0
+cp kn3 T 383429141 sha256 66428ce5e3d1767d59900ef8ca3c6cdec9a24d05346ad1f48b9881a1e4ad0cb3
+ gap 640 FILL COPY 16 16 overruns 0 peak T 35948
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 70575
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 37255
+selector capture 2..24 and native 86h PASS, switch 0ee12cb1779283063290156586fac16190e6383e734a02cd3565c1b3d4518ac7
+rc kp2 bytes after parent record 44
+snapshot checks 27 mismatches 0 I differences 0
+rc kp2 T 317635233 sha256 8aa49b769a9456787d02c4231e1c5076539cf78eebcfebce86993998cf264aa4
+ gap 640 FILL COPY 16 16 overruns 0 peak T 124
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 124
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 122
+selector capture 2..24 and native 86h PASS, switch 0ee12cb1779283063290156586fac16190e6383e734a02cd3565c1b3d4518ac7
+rc kp3 bytes after parent record 44
+snapshot checks 27 mismatches 0 I differences 0
+rc kp3 T 317633705 sha256 b96c9df1cb94484f648918583292507be4398e55812fca3eccb9411df63291d3
+ gap 640 FILL COPY 12 12 overruns 8 peak T 610
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 3179
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 3179
+selector capture 2..24 and native 86h PASS, switch 47f41dec87aac42a074dbcd52f9479cfe9e9c216c8d6af156aa8e9eb2a211f13
+rc kn2 bytes after parent record 112
+snapshot checks 27 mismatches 0 I differences 0
+rc kn2 T 317652688 sha256 91f7239c7360da0e5460e4c3997d74de3b6baaee8f07b8566a3c48643a99a3a8
+ gap 640 FILL COPY 16 16 overruns 0 peak T 116
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 112
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 108
+selector capture 2..24 and native 86h PASS, switch 47f41dec87aac42a074dbcd52f9479cfe9e9c216c8d6af156aa8e9eb2a211f13
+rc kn3 bytes after parent record 112
+snapshot checks 27 mismatches 0 I differences 0
+rc kn3 T 317650361 sha256 e2d9956ed588aa7b201606b8affab8e994e1aadecb61fde80c40d6c4e7917499
+ gap 640 FILL COPY 10 9 overruns 13 peak T 546
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 4567
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 4567
+8 boots passed placement checks. Inspect overruns separately.

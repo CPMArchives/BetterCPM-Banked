@@ -1,0 +1,22 @@
+; Exit via BDOS only after restoring the ordinary view.
+PASSQ:  LD DE,GOODQ
+        JR PRINTQ
+FAILQ:  LD DE,BADQ
+PRINTQ: LD SP,0F000H
+        LD C,9
+        CALL 5
+        JP 0
+GOODQ:  DB 'QC PASS$'
+BADQ:   DB 'QC FAIL '
+STEP:   DB 'A$'
+ADV:    LD HL,STEP
+        INC (HL)
+        RET
+OK:     CALL API
+        OR A
+        JP NZ,FAILQ
+        RET
+API:    LD C,190
+        CALL 5
+        RET
+        END

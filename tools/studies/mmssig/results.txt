@@ -1,0 +1,145 @@
+out cp22 original 86ac7cb1bdd6bac05fe6299b50f94cb26a047022ce00135fbecf7bbc5d3303d2 client b18aff89e963e542d672043c7b0add11af95ac82a89268cb23ed09747e518dc8 sim 4cbd1af62ed70df036eb103f47c377f2ebcae3f2c2cba80177f90c7130a82301 PASS cp22 skipped twice
+out cp3 original 598af02b496eaf5a7119b26876a53038df08589ea118863f3bf1e0a06942fb44 client b18aff89e963e542d672043c7b0add11af95ac82a89268cb23ed09747e518dc8 sim 4cbd1af62ed70df036eb103f47c377f2ebcae3f2c2cba80177f90c7130a82301 PASS cp3 skipped twice
+out cpstd original cdfd13bfc7987592afc533d94f8ee07e4806623630c533e4783256835a5c1d46 client b18aff89e963e542d672043c7b0add11af95ac82a89268cb23ed09747e518dc8 sim 826329c7406364b74d9a3ff2744c6b4a47f47df8d9349dfd7dbb8ea7365e412f PASS cpstd skipped twice
+out rc22 original 24dbbb069ec98f5d7f7329f2cb191ee4cd16cceccd321e787f561d5191553040 client b18aff89e963e542d672043c7b0add11af95ac82a89268cb23ed09747e518dc8 sim b524cb4076f2b4beaf9e0cc3a5d8833e704a19b9c41b262a6cc163f740ee4b41 PASS rc22 skipped twice
+out rc3 original 02da6ba7fac504a5a85ac6c912c33a57ebf6703f5b8568dcaf9f10562b0d49b7 client b18aff89e963e542d672043c7b0add11af95ac82a89268cb23ed09747e518dc8 sim b524cb4076f2b4beaf9e0cc3a5d8833e704a19b9c41b262a6cc163f740ee4b41 PASS rc3 skipped twice
+out rcstd original d80f36fb639825fea75bc91fe1e089f4597f83cd38b94aeb73dff723deb69527 client b18aff89e963e542d672043c7b0add11af95ac82a89268cb23ed09747e518dc8 sim 738183c966eec5a0a54c59f401665abfc0f619370a72212f28bddb70f22f11ca PASS rcstd skipped twice
+rc rcstd original d80f36fb639825fea75bc91fe1e089f4597f83cd38b94aeb73dff723deb69527 client b18aff89e963e542d672043c7b0add11af95ac82a89268cb23ed09747e518dc8 sim b524cb4076f2b4beaf9e0cc3a5d8833e704a19b9c41b262a6cc163f740ee4b41 PASS rcstd skipped twice
+detect.bin b18aff89e963e542d672043c7b0add11af95ac82a89268cb23ed09747e518dc8
+query.bin 4dd432fa8ed249ae477416292e26705e5f0d3862bd353abd24a1e56676bc2fea
+cp
+A B HL DE hex by case 12,180 zero/key/two near misses/FFFF,183,181,25
+factory 220000220000 000000000000 000000004d53 000000004d52 000000004c53 00000000ffff 000000004d53 010000010000 000000000000
+published 220000220000 000000000000 00a54d4d0100 000000004d52 000000004c53 00000000ffff 000000004d53 010000010000 000000000000
+b'BetterCP/M Banked 1.1   cpmsim\n\nTPA available: 63K'
+sig0 [b'skipped', b'skipped', b'skipped', b'skipped', b'skipped', b'skipped', b'skipped', b'skipped']
+Same source as strict Function 180 kernel and installer, four BIG passes
+sig1 [b'skipped', b'unavailable', b'skipped', b'API 1.0', b'skipped', b'API 1.0', b'skipped', b'unavailable', b'skipped', b'API 1.0', b'skipped', b'API 1.0']
+cp single end exclusive 0x13a9 free 527
+normalized resident source sha256 c1874119f9114f0cb296bb120d7446f26361ea6ddedd58e86d852779cc05951c
+two recoveries and three FREEALL intervals T-states [87392, 64367, 3446120, 6996539, 1377245]
+cycle trial T rx ticks rejected 0 0 2195805 1 29 0
+cycle trial T rx ticks rejected 0 1 2198025 16 29 0
+cycle trial T rx ticks rejected 0 2 1247297 1 16 16
+cycle trial T rx ticks rejected 0 3 1239515 16 16 16
+cycle trial T rx ticks rejected 0 4 5371149 1 72 72
+cycle trial T rx ticks rejected 0 5 5363367 16 72 72
+cycle trial T rx ticks rejected 1 0 2195805 1 29 0
+cycle trial T rx ticks rejected 1 1 2198025 16 29 0
+cycle trial T rx ticks rejected 1 2 1247297 1 16 16
+cycle trial T rx ticks rejected 1 3 1239515 16 16 16
+cycle trial T rx ticks rejected 1 4 5371149 1 72 72
+cycle trial T rx ticks rejected 1 5 5363367 16 72 72
+PASS cp single
+rc
+A B HL DE hex by case 12,180 zero/key/two near misses/FFFF,183,181,25
+factory 220000220000 000000000000 000000004d53 000000004d52 000000004c53 00000000ffff 000000004d53 010000010000 000000000000
+published 220000220000 000000000000 00a54d4d0100 000000004d52 000000004c53 00000000ffff 000000004d53 010000010000 000000000000
+b'BetterCP/M Banked 1.1   RomWBW HBIOS\n\nTPA available: 63K'
+sig0 [b'skipped', b'skipped', b'skipped', b'skipped', b'skipped', b'skipped', b'skipped', b'skipped']
+Same source as strict Function 180 kernel and installer, four BIG passes
+sig1 [b'skipped', b'unavailable', b'skipped', b'API 1.0', b'skipped', b'API 1.0', b'skipped', b'unavailable', b'skipped', b'API 1.0', b'skipped', b'API 1.0']
+rc single end exclusive 0x13d6 free 554
+normalized resident source sha256 9594718a69e4430874d1b855b87471a8ee131b4f1b6407660f428daf3cfc8768
+two recoveries and three FREEALL intervals T-states [85990, 60398, 2916795, 6406001, 1226695]
+cycle trial T rx ticks rejected 0 0 2196023 1 29 0
+cycle trial T rx ticks rejected 0 1 2201513 16 29 0
+cycle trial T rx ticks rejected 0 2 1103600 1 14 15
+cycle trial T rx ticks rejected 0 3 1102773 16 14 30
+cycle trial T rx ticks rejected 0 4 4736544 1 64 65
+cycle trial T rx ticks rejected 0 5 4735717 16 64 80
+cycle trial T rx ticks rejected 1 0 2196023 1 29 0
+cycle trial T rx ticks rejected 1 1 2201513 16 29 0
+cycle trial T rx ticks rejected 1 2 1103600 1 14 15
+cycle trial T rx ticks rejected 1 3 1102773 16 14 30
+cycle trial T rx ticks rejected 1 4 4736544 1 64 65
+cycle trial T rx ticks rejected 1 5 4735717 16 64 80
+PASS rc single
+cp PASS live corruption, restoration, cold reload, reinstall, BIG, edges [b'unavailable', b'API 1.0', b'skipped', b'API 1.0', b'skipped', b'API 1.0', b'skipped', b'API 1.0', b'skipped', b'API 1.0', b'skipped', b'unavailable', b'API 1.0']
+cp
+old
+guard 323 b18aff89e963e542d672043c7b0add11af95ac82a89268cb23ed09747e518dc8
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 3517415b34e6137377e49018e70eed06d9f9ad771c8864f793b11c7f4cca3436
+size 512
+XSUB 510 0xc00 0xc4e 0xc5e
+PASS extra boot-study-cp63
+cp
+log
+guard 323 b18aff89e963e542d672043c7b0add11af95ac82a89268cb23ed09747e518dc8
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 3517415b34e6137377e49018e70eed06d9f9ad771c8864f793b11c7f4cca3436
+size 512
+XSUB 510 0xc00 0xc4e 0xc5e
+verified all image bytes 327680 d049dce8a819b342f48374a9aea5bb1b3f6d04947085476d080f80200711bc3b
+XSUB scripted input PASS
+verified all image bytes 327680 526bd22ec4351a795edb732bc7f03ececae331cc35d6617d652956ee76c26369
+XSUB scripted input PASS
+verified all image bytes 327680 d049dce8a819b342f48374a9aea5bb1b3f6d04947085476d080f80200711bc3b
+XSUB scripted input PASS
+verified all image bytes 327680 526bd22ec4351a795edb732bc7f03ececae331cc35d6617d652956ee76c26369
+XSUB scripted input PASS
+PASS boot-study-cp63
+cp
+fault
+guard 323 b18aff89e963e542d672043c7b0add11af95ac82a89268cb23ed09747e518dc8
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 3517415b34e6137377e49018e70eed06d9f9ad771c8864f793b11c7f4cca3436
+size 512
+XSUB 510 0xc00 0xc4e 0xc5e
+PASS fault boot-study-cp63
+rc PASS live corruption, restoration, cold reload, reinstall, BIG, edges [b'unavailable', b'API 1.0', b'skipped', b'API 1.0', b'skipped', b'API 1.0', b'skipped', b'API 1.0', b'skipped', b'API 1.0', b'skipped', b'unavailable', b'API 1.0']
+rc
+old
+guard 323 b18aff89e963e542d672043c7b0add11af95ac82a89268cb23ed09747e518dc8
+boot-study-rc63 input b432da306c56dd50de4365fa2ec1c3f1153b7871361f98a63fa64eb205957436 sim 33df4301608ba6487006a5ad117896b89fc204bcb02f964912fec23ab1929393
+size 492
+XSUB 510 0xc00 0xc4e 0xc5e
+PASS extra boot-study-rc63
+rc
+log
+guard 323 b18aff89e963e542d672043c7b0add11af95ac82a89268cb23ed09747e518dc8
+boot-study-rc63 input b432da306c56dd50de4365fa2ec1c3f1153b7871361f98a63fa64eb205957436 sim 33df4301608ba6487006a5ad117896b89fc204bcb02f964912fec23ab1929393
+size 492
+XSUB 510 0xc00 0xc4e 0xc5e
+verified all image bytes 327680 d049dce8a819b342f48374a9aea5bb1b3f6d04947085476d080f80200711bc3b
+XSUB scripted input PASS
+verified all image bytes 327680 526bd22ec4351a795edb732bc7f03ececae331cc35d6617d652956ee76c26369
+XSUB scripted input PASS
+verified all image bytes 327680 d049dce8a819b342f48374a9aea5bb1b3f6d04947085476d080f80200711bc3b
+XSUB scripted input PASS
+verified all image bytes 327680 526bd22ec4351a795edb732bc7f03ececae331cc35d6617d652956ee76c26369
+XSUB scripted input PASS
+PASS boot-study-rc63
+RC without refresh FAILED to restore damaged marker via COLD [b'unavailable', b'API 1.0', b'skipped', b'API 1.0', b'skipped', b'API 1.0', b'skipped', b'API 1.0', b'skipped', b'API 1.0', b'skipped', b'skipped']
+rc
+fault
+guard 323 b18aff89e963e542d672043c7b0add11af95ac82a89268cb23ed09747e518dc8
+boot-study-rc63 input b432da306c56dd50de4365fa2ec1c3f1153b7871361f98a63fa64eb205957436 sim 33df4301608ba6487006a5ad117896b89fc204bcb02f964912fec23ab1929393
+size 492
+XSUB 510 0xc00 0xc4e 0xc5e
+PASS fault boot-study-rc63
+RC full regression with cold refresh
+detect.bin b18aff89e963e542d672043c7b0add11af95ac82a89268cb23ed09747e518dc8
+query.bin 4dd432fa8ed249ae477416292e26705e5f0d3862bd353abd24a1e56676bc2fea
+rc
+A B HL DE hex by case 12,180 zero/key/two near misses/FFFF,183,181,25
+factory 220000220000 000000000000 000000004d53 000000004d52 000000004c53 00000000ffff 000000004d53 010000010000 000000000000
+published 220000220000 000000000000 00a54d4d0100 000000004d52 000000004c53 00000000ffff 000000004d53 010000010000 000000000000
+b'BetterCP/M Banked 1.1   RomWBW HBIOS\n\nTPA available: 63K'
+sig0 [b'skipped', b'skipped', b'skipped', b'skipped', b'skipped', b'skipped', b'skipped', b'skipped']
+Same source as strict Function 180 kernel and installer, four BIG passes
+sig4 [b'skipped', b'unavailable', b'skipped', b'API 1.0', b'skipped', b'API 1.0', b'skipped', b'unavailable', b'skipped', b'API 1.0', b'skipped', b'API 1.0']
+rc single end exclusive 0x13d6 free 554
+normalized resident source sha256 9594718a69e4430874d1b855b87471a8ee131b4f1b6407660f428daf3cfc8768
+two recoveries and three FREEALL intervals T-states [85990, 60398, 2916795, 6406001, 1226695]
+cycle trial T rx ticks rejected 0 0 2196023 1 29 0
+cycle trial T rx ticks rejected 0 1 2201513 16 29 0
+cycle trial T rx ticks rejected 0 2 1103600 1 14 15
+cycle trial T rx ticks rejected 0 3 1102773 16 14 30
+cycle trial T rx ticks rejected 0 4 4736544 1 64 65
+cycle trial T rx ticks rejected 0 5 4735717 16 64 80
+cycle trial T rx ticks rejected 1 0 2196023 1 29 0
+cycle trial T rx ticks rejected 1 1 2201513 16 29 0
+cycle trial T rx ticks rejected 1 2 1103600 1 14 15
+cycle trial T rx ticks rejected 1 3 1102773 16 14 30
+cycle trial T rx ticks rejected 1 4 4736544 1 64 65
+cycle trial T rx ticks rejected 1 5 4735717 16 64 80
+PASS rc single

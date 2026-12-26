@@ -1,0 +1,52 @@
+BIOS 2-24 guards preserved 230 of 230, incoming A unchanged 0
+real SECTRAN guards preserved 12 of 12, translated table and eight unsupported returns passed
+cp jb0 bytes after parent record 217
+snapshot checks 27 mismatches 0 I differences 0
+cp jb0 T 383429141 sha256 66428ce5e3d1767d59900ef8ca3c6cdec9a24d05346ad1f48b9881a1e4ad0cb3
+ gap 640 FILL COPY 16 16 overruns 0 peak T 35948
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 70575
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 37255
+BIOS 2-24 guards preserved 230 of 230, incoming A unchanged 0
+real SECTRAN guards preserved 12 of 12, translated table and eight unsupported returns passed
+cp jb2 bytes after parent record 217
+snapshot checks 27 mismatches 0 I differences 0
+cp jb2 T 383429141 sha256 66428ce5e3d1767d59900ef8ca3c6cdec9a24d05346ad1f48b9881a1e4ad0cb3
+ gap 640 FILL COPY 16 16 overruns 0 peak T 35948
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 70575
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 37255
+BIOS 2-24 guards preserved 230 of 230, incoming A unchanged 0
+real SECTRAN guards preserved 12 of 12, translated table and eight unsupported returns passed
+cp jb3 bytes after parent record 217
+snapshot checks 27 mismatches 0 I differences 0
+cp jb3 T 383429141 sha256 66428ce5e3d1767d59900ef8ca3c6cdec9a24d05346ad1f48b9881a1e4ad0cb3
+ gap 640 FILL COPY 16 16 overruns 0 peak T 35948
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 70575
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 37255
+switch 0ee12cb1779283063290156586fac16190e6383e734a02cd3565c1b3d4518ac7
+BIOS 2-24 guards preserved 0 of 230, incoming A unchanged 230
+real SECTRAN guards preserved 0 of 12, translated table and eight unsupported returns passed
+rc jb0 bytes after parent record 44
+snapshot checks 27 mismatches 0 I differences 0
+rc jb0 T 317635233 sha256 8aa49b769a9456787d02c4231e1c5076539cf78eebcfebce86993998cf264aa4
+ gap 640 FILL COPY 16 16 overruns 0 peak T 124
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 124
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 122
+switch 9dde792dcb0b62299c1e08e80c0e312375581ddbc55f08329a72158810420727
+BIOS 2-24 guards preserved 230 of 230, incoming A unchanged 0
+real SECTRAN guards preserved 12 of 12, translated table and eight unsupported returns passed
+rc jb2 bytes after parent record 44
+snapshot checks 27 mismatches 0 I differences 0
+rc jb2 T 317634081 sha256 b7daedf0f84f583836f8a501148c5d137e383b7c5f15dcc9392ef0c01a55ae96
+ gap 640 FILL COPY 16 16 overruns 0 peak T 116
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 109
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 112
+switch 9dde792dcb0b62299c1e08e80c0e312375581ddbc55f08329a72158810420727
+BIOS 2-24 guards preserved 230 of 230, incoming A unchanged 0
+real SECTRAN guards preserved 12 of 12, translated table and eight unsupported returns passed
+rc jb3 bytes after parent record 44
+snapshot checks 27 mismatches 0 I differences 0
+rc jb3 T 317632649 sha256 50b8afd7f92d86fb6ada43583070e2c21cbaeb5710947c3bca0c4248fcc8dce6
+ gap 640 FILL COPY 12 12 overruns 8 peak T 598
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 3167
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 3167
+6 boots passed routing checks including the expected Option C guard changes. Inspect overruns separately.

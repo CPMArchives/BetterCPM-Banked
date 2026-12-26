@@ -1,0 +1,256 @@
+Layout preserved
+cp 257 placements, adjacent bytes and overlap checks PASS
+service space 13A9-15B7, 527 bytes, gain 527
+pefull monitored accesses 43523860 gap hits 0 1F00h scratch hits 1515310 1EE0h hits [0]
+pesweep monitored accesses 2393035 gap hits 0 1F00h scratch hits 12308 1EE0h hits [0]
+576 IRQ acknowledgments, maximum delay 3682 maximum sampled mask 3676
+All 18 READ/WRITE times equal to packet baseline
+FREEALL 243 packet baseline 3618406 current 3621990 change 0.099%
+FREEALL 245 packet baseline 7164716 current 7192450 change 0.387%
+FREEALL 247 packet baseline 1422761 current 1427143 change 0.308%
+Bank 0 listing afbdf6363303cfe41c9fe384b8238e30be615384f618f8724a45afeee5e6214f
+rc 257 placements, adjacent bytes and overlap checks PASS
+service space 13D6-15FF, 554 bytes, gain 527
+pefull monitored accesses 45473842 gap hits 0 1F00h scratch hits 1515310 1EE0h hits [0]
+pesweep monitored accesses 2827934 gap hits 0 1F00h scratch hits 12308 1EE0h hits [0]
+576 IRQ acknowledgments, maximum delay 102 maximum sampled mask 126
+All 18 READ/WRITE times equal to packet baseline
+FREEALL 243 packet baseline 3089081 current 3092665 change 0.116%
+FREEALL 245 packet baseline 6574178 current 6601912 change 0.422%
+FREEALL 247 packet baseline 1272211 current 1276593 change 0.344%
+Bank 0 listing db2a3f2066295a1b4e139bbbc3e87a71a3e7a1b0b4ff3efd2e6c185a8dca3a7d
+cp resident.mac 9f2a388efb169a5790c9e3f4df75f4b9634e6d2da0476799489188316f92dea7
+cp overlay.mac 09353cb400a6a2f9b7085e8d4a1101eb196df2fed133d9206f01bd67e5dd55bf
+cp fdf.bin 24d63354fa4408928f87b0072a2fa13d70c8038a8ce7bae8d044f8b4bf36c2b7
+prefix 99 temporary copy 9 service end 0x13a9 gap 527
+4 KiB start / WRITE / READ in T-states including marker
+1001 615035 428516
+3FFF 614648 428516
+7FFE 614648 428516
+8FFD 516535 329699
+9001 516092 329234
+B001 516092 329234
+BFFF 516092 329234
+0100..DFFF 57088 bytes WRITE / READ 7782831 5257805
+B000..FCFF 19712 bytes WRITE / READ 2398819 1521075
+PASS cp 64512 unique bytes per direction
+rc resident.mac 9dd235aca94fe552b2f0d710fa02d3683ca868400ecaed4db535a20bf23bc2c8
+rc overlay.mac 4926a098440bc95b328cbe58848ac3d69593ff61cd5c18adc11e919ffbec7865
+rc fdf.bin 9aff073a3b5fab0ffdff0facdcff17adce45872e776c9f32f0b6207c919c6212
+prefix 94 temporary copy 16 service end 0x13d6 gap 554
+4 KiB start / WRITE / READ in T-states including marker
+1001 539531 393635
+3FFF 539144 393635
+7FFE 435271 289058
+8FFD 434648 288413
+9001 434648 288413
+B001 434648 288413
+BFFF 434648 288413
+0100..DFFF 57088 bytes WRITE / READ 6629015 4653542
+B000..FCFF 19712 bytes WRITE / READ 2016767 1329828
+PASS rc 64512 unique bytes per direction
+Layout fallback
+cp 257 placements, adjacent bytes and overlap checks PASS
+service space 13A1-14B7, 279 bytes, gain 279
+pcfull1 monitored accesses 43523860 gap hits 0 1F00h scratch hits 0 1EE0h hits unmeasured
+pcsweep1 monitored accesses 2393035 gap hits 0 1F00h scratch hits 0 1EE0h hits unmeasured
+576 IRQ acknowledgments, maximum delay 3682 maximum sampled mask 3676
+All 18 READ/WRITE times equal to packet baseline
+FREEALL 243 packet baseline 3618406 current 3621990 change 0.099%
+FREEALL 245 packet baseline 7164716 current 7192450 change 0.387%
+FREEALL 247 packet baseline 1422761 current 1427143 change 0.308%
+Bank 0 listing 508cd40fee57c749267d626f301040c59f84d7328519cc1e4ca409922e617105
+rc 257 placements, adjacent bytes and overlap checks PASS
+service space 13CE-14FF, 306 bytes, gain 279
+pcfull1 monitored accesses 45473842 gap hits 0 1F00h scratch hits 0 1EE0h hits unmeasured
+pcsweep1 monitored accesses 2827934 gap hits 0 1F00h scratch hits 0 1EE0h hits unmeasured
+576 IRQ acknowledgments, maximum delay 99 maximum sampled mask 126
+All 18 READ/WRITE times equal to packet baseline
+FREEALL 243 packet baseline 3089081 current 3092665 change 0.116%
+FREEALL 245 packet baseline 6574178 current 6601912 change 0.422%
+FREEALL 247 packet baseline 1272211 current 1276593 change 0.344%
+Bank 0 listing dece22782afda0906cdd76dbc40ab68458fc0e190435a6f30ce34e9da47c8fde
+cp resident.mac 9da8ef4926c7228b3cd150bd2b6b6423766f8abe12506f89438e445e6c6e7960
+cp overlay.mac 6ea4829cf23e01179ec93270f6946438e9f0208cda8f3221881667859d72770e
+cp fdf.bin 24d63354fa4408928f87b0072a2fa13d70c8038a8ce7bae8d044f8b4bf36c2b7
+prefix 99 temporary copy 9 service end 0x13a1 gap 279
+4 KiB start / WRITE / READ in T-states including marker
+1001 615035 428516
+3FFF 614648 428516
+7FFE 614648 428516
+8FFD 516535 329699
+9001 516092 329234
+B001 516092 329234
+BFFF 516092 329234
+0100..DFFF 57088 bytes WRITE / READ 7782831 5257805
+B000..FCFF 19712 bytes WRITE / READ 2398819 1521075
+PASS cp 64512 unique bytes per direction
+rc resident.mac 028855a7d29b63da70ba50063ec79017006ea383f76c950fdf24a57f04d0ea83
+rc overlay.mac 4926a098440bc95b328cbe58848ac3d69593ff61cd5c18adc11e919ffbec7865
+rc fdf.bin 9aff073a3b5fab0ffdff0facdcff17adce45872e776c9f32f0b6207c919c6212
+prefix 94 temporary copy 16 service end 0x13ce gap 306
+4 KiB start / WRITE / READ in T-states including marker
+1001 539531 393635
+3FFF 539144 393635
+7FFE 435271 289058
+8FFD 434648 288413
+9001 434648 288413
+B001 434648 288413
+BFFF 434648 288413
+0100..DFFF 57088 bytes WRITE / READ 6629015 4653542
+B000..FCFF 19712 bytes WRITE / READ 2016767 1329828
+PASS rc 64512 unique bytes per direction
+Layout maximum
+cp 257 placements, adjacent bytes and overlap checks PASS
+service space 13A1-15B7, 535 bytes, gain 535
+pcfull2 monitored accesses 43523860 gap hits 0 1F00h scratch hits 1515310 1EE0h hits unmeasured
+pcsweep2 monitored accesses 2393035 gap hits 0 1F00h scratch hits 12308 1EE0h hits unmeasured
+576 IRQ acknowledgments, maximum delay 3682 maximum sampled mask 3676
+All 18 READ/WRITE times equal to packet baseline
+FREEALL 243 packet baseline 3618406 current 3621990 change 0.099%
+FREEALL 245 packet baseline 7164716 current 7192450 change 0.387%
+FREEALL 247 packet baseline 1422761 current 1427143 change 0.308%
+Bank 0 listing 4a7eb37250fe5d9c6a29d9f578f3f4f07b0bdcd325bd9f2a891768313608b55e
+rc 257 placements, adjacent bytes and overlap checks PASS
+service space 13CE-15FF, 562 bytes, gain 535
+pcfull2 monitored accesses 45473842 gap hits 0 1F00h scratch hits 1515310 1EE0h hits unmeasured
+pcsweep2 monitored accesses 2827934 gap hits 0 1F00h scratch hits 12308 1EE0h hits unmeasured
+576 IRQ acknowledgments, maximum delay 99 maximum sampled mask 126
+All 18 READ/WRITE times equal to packet baseline
+FREEALL 243 packet baseline 3089081 current 3092665 change 0.116%
+FREEALL 245 packet baseline 6574178 current 6601912 change 0.422%
+FREEALL 247 packet baseline 1272211 current 1276593 change 0.344%
+Bank 0 listing 1c57f29b2cba15db605e6c6561be018729bf13befc4387c61f25b255b8ff8ebe
+cp resident.mac 0e63d348444a722b8a9e2163f409cf6846b961f985845a6794929638007ac48a
+cp overlay.mac 09353cb400a6a2f9b7085e8d4a1101eb196df2fed133d9206f01bd67e5dd55bf
+cp fdf.bin 24d63354fa4408928f87b0072a2fa13d70c8038a8ce7bae8d044f8b4bf36c2b7
+prefix 99 temporary copy 9 service end 0x13a1 gap 535
+4 KiB start / WRITE / READ in T-states including marker
+1001 615035 428516
+3FFF 614648 428516
+7FFE 614648 428516
+8FFD 516535 329699
+9001 516092 329234
+B001 516092 329234
+BFFF 516092 329234
+0100..DFFF 57088 bytes WRITE / READ 7782831 5257805
+B000..FCFF 19712 bytes WRITE / READ 2398819 1521075
+PASS cp 64512 unique bytes per direction
+rc resident.mac 0f258a1f3d480561530e1ce8fceee915217cc2597065fc77e327357d64b307ee
+rc overlay.mac 4926a098440bc95b328cbe58848ac3d69593ff61cd5c18adc11e919ffbec7865
+rc fdf.bin 9aff073a3b5fab0ffdff0facdcff17adce45872e776c9f32f0b6207c919c6212
+prefix 94 temporary copy 16 service end 0x13ce gap 562
+4 KiB start / WRITE / READ in T-states including marker
+1001 539531 393635
+3FFF 539144 393635
+7FFE 435271 289058
+8FFD 434648 288413
+9001 434648 288413
+B001 434648 288413
+BFFF 434648 288413
+0100..DFFF 57088 bytes WRITE / READ 6629015 4653542
+B000..FCFF 19712 bytes WRITE / READ 2016767 1329828
+PASS rc 64512 unique bytes per direction
+pefull cp
+stride size 412
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 46209a7055635ff1dee4fa6e0503b202fc480e4aa135ccc2d8da2487c7d4d2d5
+size 512
+XSUB 510 0xc00 0xc4e 0xc5e
+bank 4608 overlay 106 install 5435 client 1556
+verified all image bytes 327680 d049dce8a819b342f48374a9aea5bb1b3f6d04947085476d080f80200711bc3b
+XSUB scripted input PASS
+verified all image bytes 327680 526bd22ec4351a795edb732bc7f03ececae331cc35d6617d652956ee76c26369
+XSUB scripted input PASS
+verified all image bytes 327680 d049dce8a819b342f48374a9aea5bb1b3f6d04947085476d080f80200711bc3b
+XSUB scripted input PASS
+verified all image bytes 327680 526bd22ec4351a795edb732bc7f03ececae331cc35d6617d652956ee76c26369
+XSUB scripted input PASS
+PASS boot-study-cp63
+cp single end exclusive 0x13a9 free 527
+PASS cp single
+pefull rc
+stride size 412
+boot-study-rc63 input b432da306c56dd50de4365fa2ec1c3f1153b7871361f98a63fa64eb205957436 sim 0ef6a736618bd15de14c5d6fa4e053ed51a8c914a067125c952612c26a8e051b
+size 492
+XSUB 510 0xc00 0xc4e 0xc5e
+bank 4054 overlay 98 install 4881 client 1556
+verified all image bytes 327680 d049dce8a819b342f48374a9aea5bb1b3f6d04947085476d080f80200711bc3b
+XSUB scripted input PASS
+verified all image bytes 327680 526bd22ec4351a795edb732bc7f03ececae331cc35d6617d652956ee76c26369
+XSUB scripted input PASS
+verified all image bytes 327680 d049dce8a819b342f48374a9aea5bb1b3f6d04947085476d080f80200711bc3b
+XSUB scripted input PASS
+verified all image bytes 327680 526bd22ec4351a795edb732bc7f03ececae331cc35d6617d652956ee76c26369
+XSUB scripted input PASS
+PASS boot-study-rc63
+Post-check run separately after wrapper edit
+rc single end exclusive 0x13d6 free 554
+PASS rc single
+pcfull1 cp
+stride size 412
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim cbc0c566aca9a5206d9d70d1f49f98badbe8c5634d80a75a8ae5a30d91c4bce4
+size 512
+XSUB 510 0xc00 0xc4e 0xc5e
+bank 4352 overlay 106 install 5189 client 1556
+verified all image bytes 327680 d049dce8a819b342f48374a9aea5bb1b3f6d04947085476d080f80200711bc3b
+XSUB scripted input PASS
+verified all image bytes 327680 526bd22ec4351a795edb732bc7f03ececae331cc35d6617d652956ee76c26369
+XSUB scripted input PASS
+verified all image bytes 327680 d049dce8a819b342f48374a9aea5bb1b3f6d04947085476d080f80200711bc3b
+XSUB scripted input PASS
+verified all image bytes 327680 526bd22ec4351a795edb732bc7f03ececae331cc35d6617d652956ee76c26369
+XSUB scripted input PASS
+PASS boot-study-cp63
+cp single end exclusive 0x13a1 free 279
+PASS cp single
+pcfull1 rc
+stride size 412
+boot-study-rc63 input b432da306c56dd50de4365fa2ec1c3f1153b7871361f98a63fa64eb205957436 sim 5e8f28a278a4d50d37074c18b20fec2bb21fc9defcb743be00a473bc8184a3e7
+size 492
+XSUB 510 0xc00 0xc4e 0xc5e
+bank 4046 overlay 98 install 4883 client 1556
+verified all image bytes 327680 d049dce8a819b342f48374a9aea5bb1b3f6d04947085476d080f80200711bc3b
+XSUB scripted input PASS
+verified all image bytes 327680 526bd22ec4351a795edb732bc7f03ececae331cc35d6617d652956ee76c26369
+XSUB scripted input PASS
+verified all image bytes 327680 d049dce8a819b342f48374a9aea5bb1b3f6d04947085476d080f80200711bc3b
+XSUB scripted input PASS
+verified all image bytes 327680 526bd22ec4351a795edb732bc7f03ececae331cc35d6617d652956ee76c26369
+XSUB scripted input PASS
+PASS boot-study-rc63
+rc single end exclusive 0x13ce free 306
+PASS rc single
+pcfull2 cp
+stride size 412
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim cbc0c566aca9a5206d9d70d1f49f98badbe8c5634d80a75a8ae5a30d91c4bce4
+size 512
+XSUB 510 0xc00 0xc4e 0xc5e
+bank 4608 overlay 106 install 5445 client 1556
+verified all image bytes 327680 d049dce8a819b342f48374a9aea5bb1b3f6d04947085476d080f80200711bc3b
+XSUB scripted input PASS
+verified all image bytes 327680 526bd22ec4351a795edb732bc7f03ececae331cc35d6617d652956ee76c26369
+XSUB scripted input PASS
+verified all image bytes 327680 d049dce8a819b342f48374a9aea5bb1b3f6d04947085476d080f80200711bc3b
+XSUB scripted input PASS
+verified all image bytes 327680 526bd22ec4351a795edb732bc7f03ececae331cc35d6617d652956ee76c26369
+XSUB scripted input PASS
+PASS boot-study-cp63
+cp single end exclusive 0x13a1 free 535
+PASS cp single
+pcfull2 rc
+stride size 412
+boot-study-rc63 input b432da306c56dd50de4365fa2ec1c3f1153b7871361f98a63fa64eb205957436 sim 5e8f28a278a4d50d37074c18b20fec2bb21fc9defcb743be00a473bc8184a3e7
+size 492
+XSUB 510 0xc00 0xc4e 0xc5e
+bank 4046 overlay 98 install 4883 client 1556
+verified all image bytes 327680 d049dce8a819b342f48374a9aea5bb1b3f6d04947085476d080f80200711bc3b
+XSUB scripted input PASS
+verified all image bytes 327680 526bd22ec4351a795edb732bc7f03ececae331cc35d6617d652956ee76c26369
+XSUB scripted input PASS
+verified all image bytes 327680 d049dce8a819b342f48374a9aea5bb1b3f6d04947085476d080f80200711bc3b
+XSUB scripted input PASS
+verified all image bytes 327680 526bd22ec4351a795edb732bc7f03ececae331cc35d6617d652956ee76c26369
+XSUB scripted input PASS
+PASS boot-study-rc63
+rc single end exclusive 0x13ce free 562
+PASS rc single

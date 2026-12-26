@@ -1,0 +1,32 @@
+# Exercise a stateful RSX across MMS calls and full-size transients
+
+Subject: BetterCP/M Banked 1.1 Phase D on cpmsim and RCZ80_std
+Category: Regression testing
+History: Experimental
+Implementation: Experimental
+Assessment: Unassessed
+Record: 26 December 2026. Implementer extension of the authorized system regression campaign under EDR-0861.
+
+## Context
+
+The initial 26 cases listed the resident NDR. Listing cannot verify service entry, retained state or removal after MMS calls.
+
+## Decision
+
+Add two cycles with the SDK TICK provider and its real Function 182 client to each active profile. Check counters before and after MMS requests and maximum and oversized COM operations. Require absence after unloading and a fresh count on reload.
+
+## Alternatives
+
+An additional RSX LIST check cannot detect incorrect service state. A synthetic routing fixture would omit the live CCP, RSX utility and transient return path.
+
+## Reason
+
+The public sample provides an independent observation of extension lifetime across foreground MMS cleanup without changing either resident implementation.
+
+## Consequences
+
+The two new test images include the sample and a BIOS vector probe. The clean images are unchanged. The tests cover one stateful provider and do not establish compatibility with every RSX or interrupt source.
+
+## Evidence
+
+See extensions and mmsextensions in tools/test_mms_integration.py and the recorded case outcomes in src/banked/mms/phase-d-results.txt.

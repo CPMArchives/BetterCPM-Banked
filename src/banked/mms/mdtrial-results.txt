@@ -1,0 +1,101 @@
+RCZ80_std / HBIOS 3.6.0 / phase D disposable emulator tests
+Selected guest lines in execution order. Hashes refer to complete local terminal captures.
+
+trial  3b041724099dad2b1b4243aa72a0bb852ce106f048a870c178332a4f3d55370a
+  ROM VERIFY: 00 00 00 00 PASS
+  Boot drive: A:
+  M:=MD0:0
+  M:=
+  DIRECTORY IN USE
+  M:=MD0:0
+  BetterCP/M Banked 1.1 - RomWBW HBIOS
+  1 FILE ERASED, 2K FREED
+  M:=
+  M:=
+  496 PATTERNS OK
+  BLOCKED 512 R+W, VERIFIED 496, RESTORED
+  BOUND EIGHT
+  256 EMPTY ENTRIES
+  ALL PATTERNS SURVIVED
+  MD0 readable via HBIOS. MMS refused.
+  M:=MD0:0
+  BetterCP/M Banked 1.1 - RomWBW HBIOS
+  SPAN PASS
+
+hold  fbe41fbb2417dd7a7180b3bd62d8248fc821d7df53abfdf64959d3ff375e3a82
+  ROM VERIFY: 00 00 00 00 PASS
+  Boot drive: A:
+  M:=MD0:0
+  M:=
+  M:=
+  496 PATTERNS OK
+  SPAN PASS
+  MMU split 8000h   TPA 64512 bytes (63 KiB)
+  BetterCP/M Banked 1.1 - RomWBW HBIOS
+  BOUND ZERO, READ ERR_IO
+  256 EMPTY ENTRIES
+  ALL PATTERNS SURVIVED
+  MD0 unverified. MMS refused.
+  SPAN PASS
+
+warm  922f1b7a522669cfe6b5e8fa88f1f66557f0432df388f6ca434687a54aa48832
+  ROM VERIFY: 00 00 00 00 PASS
+  Boot drive: A:
+  M:=MD0:0
+  M:=
+  M:=
+  496 PATTERNS OK
+  Boot drive: A:
+  BOUND ZERO, READ ERR_IO
+  256 EMPTY ENTRIES
+  ALL PATTERNS SURVIVED
+  MD0 unverified. MMS refused.
+  SPAN PASS
+
+release  412cbd98629099f87705ffafd00706f6e9736a1da027acef920ff2f16da7c0d5
+  ROM VERIFY: 00 00 00 00 PASS
+  Boot drive: A:
+  M:=MD0:0
+  M:=
+  M:=
+  496 PATTERNS OK
+  Boot drive: A:
+  BOUND EIGHT
+  256 EMPTY ENTRIES
+  ALL PATTERNS SURVIVED
+  MD0 readable via HBIOS. MMS refused.
+  M:=MD0:0
+  BetterCP/M Banked 1.1 - RomWBW HBIOS
+  SPAN PASS
+
+cold  8aea4df93fe78fe15d9117dab17cf0b3f0abc0e3425b0970ca053a227787123b
+  ROM VERIFY: 00 00 00 00 PASS
+  Boot drive: A:
+  M:=MD0:0
+  M:=
+  M:=
+  496 PATTERNS OK
+  ROM VERIFY: 00 00 00 00 PASS
+  Boot drive: A:
+  BOUND EIGHT
+  256 EMPTY ENTRIES
+  ALL PATTERNS SURVIVED
+  MD0 readable via HBIOS. MMS refused.
+  M:=MD0:0
+  BetterCP/M Banked 1.1 - RomWBW HBIOS
+  SPAN PASS
+
+xentry  9399eaea087fe09c7e675a5934a56284a9f5f37a0762bb65874e2a988f871768
+  ROM VERIFY: 00 00 00 00 PASS
+  Boot drive: A:
+  M:=MD0:0
+  M:=
+  M:=
+  496 PATTERNS OK
+  ROM VERIFY: 00 00 00 00 PASS
+  Boot drive: A:
+  BOUND EIGHT
+  DIRECTORY IN USE
+  M:=MD0:0
+  POOLTEST TMP  0K
+  SPAN PASS

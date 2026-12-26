@@ -1,0 +1,174 @@
+        ASEG
+        ORG 100H
+        DI
+        LD SP,0B000H
+        LD A,I
+        LD (OLDI),A
+        LD HL,0F000H
+        LD DE,0F001H
+        LD BC,256
+        LD (HL),0F1H
+        LDIR
+        LD HL,ISR
+        LD DE,0F1F1H
+        LD BC,ISRSTOP-ISR
+        LDIR
+        LD A,0F0H
+        LD I,A
+        IM 2
+        LD A,1
+        LD (0B820H),A
+        LD HL,TABLE
+NEXT:   LD DE,OP
+        LD BC,15
+        LDIR
+        LD (CUR),HL
+        LD A,(OP)
+        CP 255
+        JP Z,PASS
+        CP 254
+        JR NZ,ORD
+        LD HL,KEY
+        LD DE,ALTKEY
+        LD B,4
+SWITCH: LD A,(DE)
+        LD C,(HL)
+        LD (HL),A
+        LD A,C
+        LD (DE),A
+        INC HL
+        INC DE
+        DJNZ SWITCH
+        JP MORE
+ORD:
+        LD (0A201H),A
+        OR A
+        JR NZ,OBJ
+        LD HL,NUM
+        LD DE,0A202H
+        CALL FOUR
+        LD A,10
+        CALL ASK
+        LD HL,0A206H
+        LD DE,KEY
+        CALL FOUR
+        JP MORE
+OBJ:    LD HL,KEY
+        LD DE,0A202H
+        CALL FOUR
+        LD A,(OP)
+        CP 1
+        JR NZ,DATAOP
+        LD A,6
+        CALL ASK
+        JP MORE
+DATAOP: CP 5
+        JR NZ,SOURCE
+        LD HL,KEY
+        CALL FOUR
+SOURCE: LD HL,SRC
+        CALL FOUR
+        LD A,(OP)
+        CP 2
+        JR NZ,BULK
+        LD HL,(NUM)
+        LD (0A20AH),HL
+        LD HL,05000H
+        LD (0A20CH),HL
+        LD A,192
+        CALL ASK
+        LD HL,05000H
+        LD BC,(NUM)
+        LD A,(VAL)
+        LD D,A
+CHECK:  LD A,(HL)
+        CP D
+        JP NZ,FAIL
+        INC HL
+        DEC BC
+        LD A,B
+        OR C
+        JR NZ,CHECK
+        JR MORE
+BULK:   CP 5
+        JR NZ,SETUP
+        LD HL,DST
+        CALL FOUR
+SETUP:  LD HL,NUM
+        CALL FOUR
+        LD A,(OP)
+        CP 5
+        LD A,22
+        JR Z,BOTH
+        LD A,(VAL)
+        LD (DE),A
+        LD A,15
+BOTH:   LD (0A200H),A
+        LD A,(OP)
+        ADD A,A
+        ADD A,175
+        LD (MARK),A
+        OUT (115),A
+        CALL ENTER
+        PUSH AF
+@DRAIN
+        LD A,(MARK)
+        INC A
+        OUT (115),A
+        POP AF
+        CALL STATUS
+MORE:   LD HL,(CUR)
+        JP NEXT
+FOUR:   LD BC,4
+        LDIR
+        RET
+ASK:    LD (0A200H),A
+        CALL ENTER
+STATUS: OR A
+        JR Z,VALID
+        LD A,(ERRORX)
+        OR A
+        RET NZ
+        JR FAIL
+VALID:  LD A,(ERRORX)
+        OR A
+        RET Z
+        JR FAIL
+ENTER:  LD DE,0A200H
+        LD C,190
+        CALL 5
+        DI
+        RET
+ISR:    PUSH AF
+        LD A,188
+        OUT (115),A
+        POP AF
+        EI
+        RETI
+ISRSTOP:
+FAIL:   LD DE,BAD
+        JR EXIT
+PASS:   LD DE,GOOD
+EXIT:   DI
+        IM 1
+        LD A,(OLDI)
+        LD I,A
+        LD C,9
+        CALL 5
+        JP 0
+GOOD:   DB 'MMS WIDE PASS$'
+BAD:    DB 'MMS WIDE FAIL$'
+OLDI:   DB 0
+MARK:   DB 0
+CUR:    DW 0
+KEY:    DS 4
+ALTKEY: DS 4
+OP:     DB 0
+ERRORX: DB 0
+VAL:    DB 0
+SRC:    DS 4
+DST:    DS 4
+NUM:    DS 4
+TABLE:
+@TABLE
+        END

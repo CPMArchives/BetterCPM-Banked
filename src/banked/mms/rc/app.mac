@@ -1,0 +1,169 @@
+        ASEG
+        ORG 0FD00H
+        JP V0
+        JP V1
+        JP V2
+        JP V3
+        JP V4
+        JP V5
+        JP V6
+        JP V7
+        JP V8
+        JP V9
+        JP V10
+        JP V11
+        JP V12
+        JP V13
+        JP V14
+        JP V15
+        JP V16
+        JP V17
+        JP V18
+        JP V19
+        JP V20
+        JP V21
+        JP V22
+        JP V23
+        JP V24
+        JP V25
+S0:     EXX
+        LD B,128
+        JR INPAGE
+        NOP
+        NOP
+S1:     EXX
+        LD B,129
+        JR INPAGE
+        NOP
+        NOP
+S2:     EXX
+        LD B,130
+        JR INPAGE
+        NOP
+        NOP
+S3:     EXX
+        LD B,131
+        JR INPAGE
+        NOP
+        NOP
+S4:     EXX
+        LD B,132
+        JR INPAGE
+        NOP
+        NOP
+S5:     EXX
+        LD B,133
+        JR INPAGE
+        NOP
+        NOP
+S6:     JP VIA6
+FROM6:  LD B,134
+        JR INPAGE
+S7:     EXX
+        LD B,135
+        JR INPAGE
+INPAGE: EX AF,AF'
+        LD A,I
+        DI
+        LD A,63
+        OUT (07BH),A
+        DS 0FD92H-$
+        EX AF,AF'
+        RET
+        DS 0FD96H-$
+        EX AF,AF'
+        JP 0
+        DS 0FD9AH-$
+V0: EXX
+        LD B,255
+        JR INPAGE
+V1: EXX
+        LD B,0
+        JR INPAGE
+V2: EXX
+        LD B,1
+        JR INPAGE
+V3:    LD A,2
+        JR BIOS
+V4:    LD A,3
+        JR BIOS
+V5:    LD A,4
+        JR BIOS
+V6:    LD A,5
+        JR BIOS
+V7:    LD A,6
+        JR BIOS
+V8:    LD A,7
+        JR BIOS
+        DS 0FDC3H-$
+; The low byte of the queue pointer is the immediate operand at FDC6h.
+INPUT:  PUSH AF
+        PUSH HL
+        LD HL,0FE01H
+        IN A,(081H)
+        LD (HL),A
+        LD A,L
+        CP 17
+        JR Z,FULL
+        INC A
+        LD (0FDC6H),A
+FULL:   POP HL
+        POP AF
+        EI
+        RETI
+V9:    LD A,8
+        JR BIOS
+V10:    LD A,9
+        JR BIOS
+V11:    LD A,10
+        JR BIOS
+V12:    LD A,11
+        JR BIOS
+V13:    LD A,12
+        JR BIOS
+V14:    LD A,13
+        JR BIOS
+V15:    LD A,14
+        JR BIOS
+V16:    LD A,15
+        JR BIOS
+V17:    LD A,16
+        JR BIOS
+VIA6:   EXX
+        JP FROM6
+        DS 0FE12H-$,0
+; Unsupported selectors all take the existing BIOS rejection path.
+V18:
+V19:
+V20:
+V21:
+V22:
+V23:
+V24:
+V25:    LD A,17
+        JR BIOS
+BIOS:   EXX
+        LD B,A
+        JP INPAGE
+        LD A,B
+        RET Z
+        EI
+        RET
+        DS 0FE21H-$
+QUERY:  DB 'BDCF',7,16,16,64
+        DW 0,0,0,0
+PUBLICD:DS 128
+PUBLICB:DS 16
+PUBLICP:DS 15
+PUBLICA:DS 256
+        DS 0FFF0H-$
+        EXX
+        LD B,254
+        JP INPAGE
+; FAT 1.1 and 1.2 probe the legacy and current HBIOS signature pointers.
+; The firmware page remains hidden until the FFF0h gateway runs.
+IDENT:  DB 057H,0A8H
+        DS 0FFF8H-$,0
+        DB 'BCPB'
+        DW IDENT,IDENT
+        END

@@ -1,0 +1,141 @@
+cpD
+layouts [10, 6, 192, 192, 15, 22, 15, 10, 10, 11, 29, 2, 6, 14]
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 3517415b34e6137377e49018e70eed06d9f9ad771c8864f793b11c7f4cca3436
+size 512
+XSUB 510 0xc00 0xc4e 0xc5e
+end before prep 0x1587 dispatch 0x4a3
+ABI addresses 0x1376 0x151d
+mix 1917 high client 304 lines
+PASS ABI boot-study-cp63
+service bytes added 478 remaining 49
+DISC unavailable | MMS PASS | DISC API 1.0 | MMS PASS | TICK 1.0 | 01 counter | WRAP B unaffected | MMS PASS | 02 counter | MMS PASS | 31 counter | PASS 64512 through FCFFh | Service unavailable | MMS PASS | PASS 64512 through FCFFh
+log 2a7896080bcbc6d3ac0fac23deedc15d62d3878d76259223cf06b2ece761a02a
+trace e40d878be2027c84ea8885695d95f0cbe484994a212e62d32dca935f1554c0fc
+33 rejected layout probes, body sentinel passed
+1024-byte snapshot differences [('0xfed6', 8), ('0xff0b', 8), ('0xff4b', 8), ('0xff4c', 8)]
+bare mapped refusals 14 inactive refusals 4
+bare 47 operations T 15896163 invalid selector T 1975
+release intervals [3239, 3239]
+loaded mapped refusals 14 inactive refusals 4
+loaded 47 operations T 15896163 invalid selector T 1975
+release intervals [3239, 3239]
+forward mapped refusals 14 inactive refusals 4
+forward 47 operations T 15985533 invalid selector T 3961
+release intervals [3239, 3239]
+unloaded mapped refusals 14 inactive refusals 4
+unloaded 47 operations T 15896163 invalid selector T 1975
+release intervals [3239, 3239]
+cpB
+layouts [64, 64, 192, 192, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64]
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 3517415b34e6137377e49018e70eed06d9f9ad771c8864f793b11c7f4cca3436
+size 512
+XSUB 510 0xc00 0xc4e 0xc5e
+end before prep 0x1587 dispatch 0x4a3
+ABI addresses 0x1376 0x151d
+mix 1917 high client 304 lines
+PASS ABI boot-study-cp63
+service bytes added 478 remaining 49
+DISC unavailable | MMS PASS | DISC API 1.0 | MMS PASS | TICK 1.0 | 01 counter | WRAP B unaffected | MMS PASS | 02 counter | MMS PASS | 31 counter | PASS 64512 through FCFFh | Service unavailable | MMS PASS | PASS 64512 through FCFFh
+log 2a7896080bcbc6d3ac0fac23deedc15d62d3878d76259223cf06b2ece761a02a
+trace e91a66231e083ac0632a852ec8303f91901fe20f2a18d774cf61466cefe60677
+33 rejected layout probes, body sentinel passed
+1024-byte snapshot differences [('0xfed6', 8), ('0xff0b', 8), ('0xff4b', 8), ('0xff4c', 8)]
+bare mapped refusals 14 inactive refusals 4
+bare 47 operations T 15896163 invalid selector T 1975
+release intervals [3239, 3239]
+loaded mapped refusals 14 inactive refusals 4
+loaded 47 operations T 15896163 invalid selector T 1975
+release intervals [3239, 3239]
+forward mapped refusals 14 inactive refusals 4
+forward 47 operations T 15985533 invalid selector T 3961
+release intervals [3239, 3239]
+unloaded mapped refusals 14 inactive refusals 4
+unloaded 47 operations T 15896163 invalid selector T 1975
+release intervals [3239, 3239]
+cp D and B match on all timed service intervals
+ALLOC 3 8285317
+FREE 3 6260439
+READ 12 417729
+WRITE 2 75353
+FILL 2 50406
+COPY 4 338264
+QUERY 6 131672
+RESIZE 4 191749
+RESERVE 1 20468
+TRANSFER 1 12336
+INFO 1 12102
+FREEALL 1 33203
+MAXALLOC 1 11445
+MAP 4 49202
+UNMAP 2 6478
+rcD
+layouts [10, 6, 192, 192, 15, 22, 15, 10, 10, 11, 29, 2, 6, 14]
+boot-study-rc63 input b432da306c56dd50de4365fa2ec1c3f1153b7871361f98a63fa64eb205957436 sim 33df4301608ba6487006a5ad117896b89fc204bcb02f964912fec23ab1929393
+size 492
+XSUB 510 0xc00 0xc4e 0xc5e
+end before prep 0x15b4 dispatch 0x4a3
+ABI addresses 0x13ab 0x1552
+mix 1917 high client 304 lines
+PASS ABI boot-study-rc63
+service bytes added 478 remaining 76
+DISC unavailable | MMS PASS | DISC API 1.0 | MMS PASS | TICK 1.0 | 01 counter | WRAP B unaffected | MMS PASS | 02 counter | MMS PASS | 31 counter | PASS 64512 through FCFFh | Service unavailable | MMS PASS | PASS 64512 through FCFFh
+log 9ec2be979c0638a26a782a5cce3906f67eefa3372e01280903bd2d7a00c08697
+trace 98723bf2bfe28cf546481ec701d0923b704f0618f4e144a386c534f7cf9b4751
+33 rejected layout probes, body sentinel passed
+1024-byte snapshot differences []
+bare mapped refusals 14 inactive refusals 4
+bare 47 operations T 15491812 invalid selector T 2330
+release intervals [3275, 3275]
+loaded mapped refusals 14 inactive refusals 4
+loaded 47 operations T 15491812 invalid selector T 2330
+release intervals [3275, 3275]
+forward mapped refusals 14 inactive refusals 4
+forward 47 operations T 15613447 invalid selector T 5033
+release intervals [3275, 3275]
+unloaded mapped refusals 14 inactive refusals 4
+unloaded 47 operations T 15491812 invalid selector T 2330
+release intervals [3275, 3275]
+rcB
+layouts [64, 64, 192, 192, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64]
+boot-study-rc63 input b432da306c56dd50de4365fa2ec1c3f1153b7871361f98a63fa64eb205957436 sim 33df4301608ba6487006a5ad117896b89fc204bcb02f964912fec23ab1929393
+size 492
+XSUB 510 0xc00 0xc4e 0xc5e
+end before prep 0x15b4 dispatch 0x4a3
+ABI addresses 0x13ab 0x1552
+mix 1917 high client 304 lines
+PASS ABI boot-study-rc63
+service bytes added 478 remaining 76
+DISC unavailable | MMS PASS | DISC API 1.0 | MMS PASS | TICK 1.0 | 01 counter | WRAP B unaffected | MMS PASS | 02 counter | MMS PASS | 31 counter | PASS 64512 through FCFFh | Service unavailable | MMS PASS | PASS 64512 through FCFFh
+log 9ec2be979c0638a26a782a5cce3906f67eefa3372e01280903bd2d7a00c08697
+trace 86d3a864ae9c54700c0341b244acc3f073e1dc687a0be12a2db383a992da581b
+33 rejected layout probes, body sentinel passed
+1024-byte snapshot differences []
+bare mapped refusals 14 inactive refusals 4
+bare 47 operations T 15491812 invalid selector T 2330
+release intervals [3275, 3275]
+loaded mapped refusals 14 inactive refusals 4
+loaded 47 operations T 15491812 invalid selector T 2330
+release intervals [3275, 3275]
+forward mapped refusals 14 inactive refusals 4
+forward 47 operations T 15613447 invalid selector T 5033
+release intervals [3275, 3275]
+unloaded mapped refusals 14 inactive refusals 4
+unloaded 47 operations T 15491812 invalid selector T 2330
+release intervals [3275, 3275]
+rc D and B match on all timed service intervals
+ALLOC 3 8130700
+FREE 3 6100894
+READ 12 394903
+WRITE 2 68911
+FILL 2 45894
+COPY 4 296095
+QUERY 6 132905
+RESIZE 4 174180
+RESERVE 1 20673
+TRANSFER 1 12541
+INFO 1 12307
+FREEALL 1 33408
+MAXALLOC 1 11650
+MAP 4 50201
+UNMAP 2 6550
+PASS

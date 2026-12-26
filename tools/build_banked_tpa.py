@@ -24,7 +24,7 @@ STOCK = 'd05ce96c8d36dcf3b599a6c36c2b698c56198a7d54708f2d64e856b4f6bbd5cb'
 STOCK_CRC = 0x20A7
 
 
-def stage(work, name):
+def stage(work, name, *, mms=False):
     """Apply only the target's layout changes in a fresh private build tree."""
     tree = work / name
     profile = PROFILES / name
@@ -34,6 +34,9 @@ def stage(work, name):
         shutil.copytree(profile/folder, tree/folder, dirs_exist_ok=True)
     subprocess.run(['git', 'apply', '--whitespace=nowarn', '-'], cwd=tree,
                    input=(profile/'layout.patch').read_bytes(), check=True)
+    if mms:
+        from banked_mms import stage_sources
+        stage_sources(tree, rc=name == 'rc2014')
     return tree/'tools'
 
 
@@ -139,8 +142,8 @@ def boot_media(output):
             package.write(output/name, name)
 
 
-def build_romwbw(w, kit, output, firmware=None):
-    tools = stage(w, 'rc2014')
+def build_romwbw(w, kit, output, firmware=None, *, mms=False):
+    tools = stage(w, 'rc2014', mms=mms)
     portable = w/'portable.ide'
     (w/'baseline').mkdir()
     build(w/'baseline', kit, portable, w/'62.json')
@@ -167,7 +170,11 @@ def main():
     parser.add_argument('output', type=Path)
     parser.add_argument('--rom', type=Path, help='stock RCZ80_std.rom for the dual disk')
     parser.add_argument('--linear', action='store_true', help='build linear cpmsim disk')
+    parser.add_argument('--mms', action='store_true',
+                        help='link MMS into 63K profiles, leaving MD0 unclaimed')
     args = parser.parse_args()
+    if args.mms and not __debug__:
+        parser.error('MMS source checks require Python assertions')
     if not (args.linear or args.rom):
         parser.error('select --linear and/or --rom')
     kit, output = args.kit.resolve(), args.output.resolve()
@@ -175,11 +182,11 @@ def main():
     with TemporaryDirectory() as tmp:
         w = Path(tmp)
         if args.linear:
-            tools = stage(w, 'linear')
+            tools = stage(w, 'linear', mms=args.mms)
             subprocess.run([sys.executable, '-B', tools/'build_banked_linear.py',
                             kit, output/'disks/drivea.dsk'], check=True)
         if args.rom:
-            build_romwbw(w, kit, output, args.rom.read_bytes())
+            build_romwbw(w, kit, output, args.rom.read_bytes(), mms=args.mms)
 
 
 if __name__ == '__main__':

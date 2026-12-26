@@ -1,0 +1,37 @@
+cp jp2 banked region 217 plus prefix 8 and body 22
+snapshot checks 27 mismatches 0 I differences 0
+cp jp2 T 383429141 sha256 66428ce5e3d1767d59900ef8ca3c6cdec9a24d05346ad1f48b9881a1e4ad0cb3
+ gap 640 FILL COPY 16 16 overruns 0 peak T 35948
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 70575
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 37255
+cp jn2 banked region 217 plus prefix 8 and body 22
+snapshot checks 27 mismatches 27 I differences 0
+cp jn2 T 383429141 sha256 66428ce5e3d1767d59900ef8ca3c6cdec9a24d05346ad1f48b9881a1e4ad0cb3
+ gap 640 FILL COPY 16 16 overruns 0 peak T 35948
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 70575
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 37255
+cp je2 banked region 217 plus prefix 8 and body 22
+snapshot checks 27 mismatches 0 I differences 0
+cp je2 T 383429141 sha256 66428ce5e3d1767d59900ef8ca3c6cdec9a24d05346ad1f48b9881a1e4ad0cb3
+ gap 640 FILL COPY 16 16 overruns 0 peak T 35948
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 70575
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 37255
+rc jp2 banked region 205 plus prefix 8 and body 22
+snapshot checks 27 mismatches 0 I differences 0
+rc jp2 T 317722141 sha256 e2b02207e036d60e42a1b4ede4d0a6ffd76ed87573caa82d90bca83c14c0d3fe
+ gap 640 FILL COPY 16 16 overruns 0 peak T 127
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 130
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 126
+rc jn2 banked region 205 plus prefix 8 and body 22
+snapshot checks 27 mismatches 27 I differences 0
+rc jn2 T 317722141 sha256 e2b02207e036d60e42a1b4ede4d0a6ffd76ed87573caa82d90bca83c14c0d3fe
+ gap 640 FILL COPY 16 16 overruns 0 peak T 127
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 130
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 126
+rc je2 banked region 205 plus prefix 8 and body 22
+snapshot checks 27 mismatches 0 I differences 0
+rc je2 T 317716777 sha256 18d571621b8db2ba0c7d5d246dc0ba5ab8fb940734cbb70913405d253dfd028c
+ gap 640 FILL COPY 7 7 overruns 18 peak T 515
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 6263
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 6263
+PASS placement checks across 6 boots including 2 deliberate mismatch controls. See losses above.
