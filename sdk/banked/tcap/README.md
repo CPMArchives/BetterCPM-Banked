@@ -1,0 +1,29 @@
+# Banked TCAP region client
+
+Run `MONITOR ANSI` or `MONITOR VT52`, then `TDEMO`. Press **F** for File, **H** for Help and **Esc** twice to uncover the menu and then the sample directory. **Q** exits from any level. The listing is illustrative. The demo does not modify files. On BASIC it prints a message and leaves the display alone.
+
+The Z80 example includes [tcap2.inc](../../../src/utilities/common/tcap2.inc) and [regions.inc](regions.inc). Place both files on the assembler include path. The library is synchronous, single-client and non-reentrant. It uses ordinary BDOS output for text. Keep unrelated console output and input echo out of the drawing interval.
+
+## Calling convention
+
+Check **A** after every call. Zero indicates success. Read the byte at TR_ID for the active token after a successful begin, push or pop. Pass the token in A to the other drawing routines. Keep each layer's own token with its event handler. Callers should save registers they need across library calls.
+
+| Routine | Additional inputs | Effect |
+| --- | --- | --- |
+| TR_BEGIN | None | Discover a paired provider, require 24 × 80, initialize normal rendition, clear the screen and create a full-screen root |
+| TR_VIEW | B,C top and left, D,E height and width | Restrict root drawing and scrolling to a screen rectangle without erasing it |
+| TR_WRITE | B,C relative row and column, DE text, L byte count, H style | Write at most the visible remainder of the row and leave the cursor at the start of the span |
+| TR_SCROLL | None | Scroll the active rectangle up one row, blank the bottom row and preserve the cursor |
+| TR_PUSH | B,C absolute top and left, D,E height and width | Save and clear a popup, up to eight rows by 32 columns, and give it focus |
+| TR_POP | None | Restore the covered cells and the previous layer's cursor and focus |
+| TR_END | None, no token required | End the entire session, leave normal rendition and retire all tokens |
+
+All coordinates are zero-based. Only the top frame can draw. Only the root can change the viewport. A popup may straddle a viewport edge but must fit on the screen. Two popups can overlap. A zero-length write at a valid location has no effect. Supply a readable source for every visible byte, separate from the library's mutable storage. Bytes outside 20h–7Eh become question marks. A dollar sign prints literally. Style 0 is plain. Style 1 uses strong rendition if advertised, otherwise plain.
+
+Status 1 indicates unavailable or refused access. Status 3 indicates invalid coordinates, style or dimensions. Status 4 indicates a stale or covered token, illegal stack operation or capacity refusal. The root and every successful push consume one of 255 tokens. Popping never recycles one. Restart the client after exhaustion. On an output failure stop drawing and reacquire a fresh screen. The model cannot recover arbitrary external changes.
+
+## Ownership and cost
+
+TR_BEGIN takes over a blank screen. TR_END does not reconstruct what preceded TR_BEGIN. Pop all frames first if their restoration matters. Only the cooperative calls honor viewport and focus rules. They do not intercept direct writes or preserve state between programs.
+
+The assembled library uses 788 bytes of instructions, 33 bytes of metadata, 1,920 bytes for cells and 512 bytes for saved regions. The shared helper adds 159 bytes. The demo totals 4,459 bytes before CP/M record padding. All storage belongs to the transient.
