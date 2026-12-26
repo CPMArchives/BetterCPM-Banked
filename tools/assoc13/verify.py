@@ -116,21 +116,30 @@ def verify(platform,k):
     # Check the linked layout and the actual decoder call in the disk image.
     parts = meta['components']
     system = parts['system']
-    assert system['address'] + system['size'] <= 0x508, key
-    for name, address, end in (('assoc-decode',0x508,0x530), ('qdispatch',0x530,0x540),
-                               ('ecp-watch',0x580,0x600), ('shell-reader',0x11b8,0x1200),
+    assert system['address'] + system['size'] <= 0x540, key
+    for name, address, end in (('assoc-decode',0x1798,0x17c0), ('qdispatch',0x5e8,0x600),
+                               ('ecp-watch',0x580,0x5e8), ('ecp-observe',0x7c4,0x7e2), ('shell-reader',0x11b8,0x1200),
+                               ('ecp-deny',0x7e2,0x7f3), ('ecp-charge',0x41eb,0x4200),
+                               ('ecp-messages',0x5861,0x5880), ('path-bridge',0x1b00,0x1c00),
                                ('shell-overlay',0x1c00,0x1e00), ('assoc-overlay',0x3700,0x3900)):
         part = parts[name]
         assert part['address'] == address and 0 < part['size'] <= end-address, (key,name)
+    # Static gaps in these regions become live after MMS installation.
+    for name in ('ecp-observe','ecp-deny','ecp-charge','ecp-messages','assoc-decode','qdispatch'):
+        row = parts[name]
+        start = row['address']
+        for lo, hi in ((0x12f4,0x1300), (0x13e8,0x1400), (0x1718,0x1798)):
+            assert start >= hi or start + row['size'] <= lo, (key,name)
     reply = parts['ecp-reply']
     start = 32768 + reply['offset']
     code = (build/'disk.img').read_bytes()[start:start+reply['size']]
-    assert digest(code) == reply['sha256'] and code.count(bytes.fromhex('cd0805')) == 1, key
+    assert digest(code) == reply['sha256'] and code.count(bytes.fromhex('cd9817')) == 1, key
     return dict(profile=key,commands=log.count('RUN '),tpa=meta['common']-256,
         boot=digest((build/'disk.img').read_bytes()),initial=digest(before),final=digest(after),
         second=digest(b),serial=digest(raw),registry=digest(cfg),config=digest((w/'config.com').read_bytes()),
         resolver=digest((w/'ecp.com').read_bytes()),components={n:r for n,r in meta['components'].items()
-        if n in ('mms-fixed','common','shell-reader','shell-overlay','assoc-overlay','assoc-decode','astub','qdispatch','ecp-watch')})
+        if n in ('mms-fixed','common','shell-reader','shell-overlay','assoc-overlay','assoc-decode','astub','qdispatch','ecp-watch','ecp-observe','ecp-charge',
+                 'ecp-deny','ecp-messages','system','launch','path-bridge')})
 if __name__=='__main__':
     results=[]
     for p in ('cpmsim','romwbw'):

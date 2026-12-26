@@ -1,0 +1,14 @@
+        ASEG
+        ORG 041EBH
+CHARGE: LD A,(LEFT)
+        OR A
+        JP Z,EMPTY
+        DEC A
+        LD (LEFT),A
+        INC (HL)
+KEEP:   LD A,B
+        DEC A
+        LD (EXPECTED),A
+        LD A,B
+        RET
+        END

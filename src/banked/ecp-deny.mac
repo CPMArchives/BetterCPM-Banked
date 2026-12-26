@@ -1,0 +1,10 @@
+        ASEG
+        ORG 007E2H
+DENY:   LD DE,DEPTH
+        JR REPORT
+EMPTY:  LD DE,BUDGET
+REPORT: LD C,9
+        CALL 5
+        POP HL
+        JP 01FB8H
+        END

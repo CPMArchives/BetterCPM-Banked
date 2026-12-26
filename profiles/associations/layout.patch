@@ -54,7 +54,7 @@
  PUBTAIL:
 -        CP 41
 -        JP C,FSBDOS
-+        JP 0530H
++        JP 05E8H
 +        NOP
 +        NOP
          CP 181
@@ -160,7 +160,7 @@
 
  CS_OPEN:                                ; process open SUBMIT stream
 -        LD      A,(LY_FCB+15)
-+        CALL 01BA8H
++        CALL 007C4H
          OR      A
          JR      Z,CS_DROP
          DEC     A
@@ -233,12 +233,12 @@
 
 --- a/tools/build_banked.py
 +++ b/tools/build_banked.py
-@@ -778,16 +778,39 @@
+@@ -778,16 +778,42 @@
          dispatch = self.component('ndr-dispatch', 0x1303, 0x1400,
                                    absolute('        INCLUDE ndr-dispatch.inc', 0x1303),
                                    NDRCALL=0x1203, **links)
 -        self.component('path-bridge', 0x1b00, 0x1c00, BRIDGE=0x1b00, PATHADDR=ub['COM_PATH'],
-+        self.component('path-bridge', 0x1b00, 0x1ba8, BRIDGE=0x1b00, PATHADDR=ub['COM_PATH'],
++        self.component('path-bridge', 0x1b00, 0x1c00, BRIDGE=0x1b00, PATHADDR=ub['COM_PATH'],
                         **select(g, 'GET PUT WINDOW'))
          batch = self.component('batchinput', 0x5600, batch_limit, BASE=0x5600, **select(ub, 'UB_DMA UB_ENTRY'),
                                 **select(g, 'WARM GET WINDOW'))
@@ -270,7 +270,10 @@
 +            raise ValueError('File adapter overlaps ECP accounting')
 +        self.component('ecp-watch', 0x580, 0x600, EXPECTED=context['EXPECTED'],
 +                       **select(ub, 'FUNC ACTIVE UB_USERNO UB_DRIVE'))
-+        self.component('ecp-observe', 0x1ba8, 0x1c00, **select(context, 'EXPECTED LEFT LEVEL'))
++        msg = self.component('ecp-messages', 0x5861, 0x5880)
++        deny = self.component('ecp-deny', 0x7e2, 0x7f3, **select(msg, 'BUDGET DEPTH'))
++        charge = self.component('ecp-charge', 0x41eb, 0x4200, **select(context, 'EXPECTED LEFT'), **select(deny, 'EMPTY'))
++        self.component('ecp-observe', 0x7c4, 0x7e2, **select(context, 'EXPECTED LEVEL'), **select(charge, 'CHARGE KEEP'), **select(deny, 'DENY'))
          guard = g['BOUND'] + (256 if abi == 1 else 0)
          if guard + 32 > 0x10000:
              raise ValueError('application entry stack exceeds common memory')
@@ -294,7 +297,7 @@
 +        slot = 0x3700
 +        self.component('astub', 0x4900, 0x496d, ECP_STATE=self.cancel_state,
 +                       CHECK=reader['CRC16'], POS=position((slot-128)//128))
-+        self.component('assoc-decode', 0x0508, 0x0530, WINDOW=g['WINDOW'])
++        self.component('assoc-decode', 0x1798, 0x17c0, WINDOW=g['WINDOW'])
 +        code, _ = self.assemble('assoc', 0x1c00, LY_FCB=links['LY_FCB'], FAIL=links['FAIL'])
 +        if len(code) > 510:
 +            raise ValueError('Association overlay overflow')
@@ -305,7 +308,7 @@
 +            raise ValueError('ECP dispatch entry moved')
 +        route = bytes([0xfe, 238, 0xca]) + struct.pack('<H', context['APIENTRY'])
 +        route += bytes([0xfe, 41, 0xda]) + struct.pack('<H', ub['FSBDOS'])
-+        self.place('qdispatch', 0x530, 0x540, route + jump(adapter['PUBTAIL']+5))
++        self.place('qdispatch', 0x5e8, 0x600, route + jump(adapter['PUBTAIL']+5))
          if self.monitor:
              init = self.terminal(bios, reader, split)
              links['STARTMON'] = init['START']

@@ -28,6 +28,8 @@ def main():
     parser.add_argument('dri', type=Path)
     parser.add_argument('work', type=Path)
     parser.add_argument('--build-only', action='store_true')
+    parser.add_argument('--tcap', action='store_true',
+                        help='link the 1.3 display implementation into 63K test images')
     args = parser.parse_args()
     if not __debug__ or hashlib.sha256(args.dri.read_bytes()).hexdigest()!=DRI:
         parser.error('enable assertions and supply the unmodified DRI SUBMIT.COM')
@@ -37,7 +39,14 @@ def main():
     control = work/'control'
     work.mkdir()
     control.mkdir()
-    stage(work/'source')
+    if args.tcap:
+        initial = stage(work/'associations')
+        subprocess.run([sys.executable, '-B', '-c',
+                        'from build_banked_tcap import prepare; from pathlib import Path; '
+                        'import sys; prepare(Path(sys.argv[1]))', work/'source'],
+                       cwd=initial/'tools', check=True)
+    else:
+        stage(work/'source')
     for folder in ('src','tools','metadata','sdk/banked','third_party/ted',
                    'third_party/z80pack/patches','profiles/tpa63','docs/user','specifications'):
         shutil.copytree(ROOT/folder, control/'source'/folder, symlinks=True)

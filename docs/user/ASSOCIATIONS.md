@@ -1,6 +1,6 @@
 # Opening files from the Banked command prompt
 
-The optional association build includes CONFIG and ECP.COM on A0. Start with `CONFIG /ASSOC` to list the saved mappings. A new installation has an empty list. Use `HELP ASSOC` for a short reference.
+Banked 1.3 includes CONFIG and ECP.COM on A0. Start with `CONFIG /ASSOC` to list the saved mappings. A new installation has an empty list. Use `HELP ASSOC` for a short reference.
 
 ## Register a handler
 
