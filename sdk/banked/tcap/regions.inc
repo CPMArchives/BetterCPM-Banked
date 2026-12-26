@@ -119,11 +119,11 @@ TR_PUSH:
         JP Z,TR_BUSY
         LD A,D
         DEC A
-        CP 8
+        CP 10
         JP NC,TR_BAD
         LD A,E
         DEC A
-        CP 32
+        CP 48
         JP NC,TR_BAD
         LD A,D
         ADD A,B
@@ -184,6 +184,7 @@ TR_RECT:
         LD A,L
         CP TR_LAST & 255
         JR NZ,TR_FIRST
+        INC D
         INC D
 TR_FIRST:
         LD B,(IX+0)
@@ -473,5 +474,5 @@ TR_ROOT: DB 0,0,24,80,0,0,0
         DS 7,0
 TR_LAST: DS 7,0
 TR_CELLS: DS 1920,0
-TR_SAVE: DS 512,0
+TR_SAVE: DS 1024,0
 TR_LIMIT:
