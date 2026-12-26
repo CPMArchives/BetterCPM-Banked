@@ -1,0 +1,7 @@
+ansi desk/menu/help/back/restore bytes 5015 2774 2595 1282 1373
+vt52 desk/menu/help/back/restore bytes 4412 4098 3775 1872 2035
+PASS all 1920 cells, rendition, cursor, clipping and plain fallback
+ansi desk/menu/help/back/restore bytes 5015 2774 2595 1282 1373
+vt52 desk/menu/help/back/restore bytes 4412 4098 3775 1872 2035
+PASS all 1920 cells, rendition, cursor, clipping and plain fallback
+PASS matching text across platforms
