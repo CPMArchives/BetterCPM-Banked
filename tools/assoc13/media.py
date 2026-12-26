@@ -21,7 +21,11 @@ parser.add_argument('platform', choices=['cpmsim', 'romwbw'])
 parser.add_argument('k', type=int, choices=[62,63])
 parser.add_argument('--session', action='store_true')
 parser.add_argument('--dri', type=Path, help='Original DRI SUBMIT for session checks')
+parser.add_argument('--display', action='store_true',
+                    help='exercise the combined MMS and DEC build on disposable 63K media')
 args = parser.parse_args()
+if args.display and args.k != 63:
+    parser.error('the selectable display needs the 63K MMS profile')
 if not __debug__:
     parser.error('enable assertions')
 rom = args.platform == 'romwbw'
@@ -98,8 +102,14 @@ else:
     sim=env/'Banked-linear/cpmsim'
     command=[str(sim)]
 t=Terminal(sim,w,command=command)
-timeout=600 if rom else 12
+timeout=240 if rom else 30
+def visible(start=0):
+    return re.sub(rb'\x1b\[[0-9;?]*[A-Za-z]',b'',t.data[start:]) if args.display else t.data[start:]
 def prompt(du):
+    if args.display:
+        assert du in ('A0', 'A4')
+        t.expect(du+r' [^\r\n>]*>  (?: |\r)?'+du+r' [^\r\n>]*> ',timeout)
+        return
     t.expect(r'\r'+du+r'[^\r\n]*>  \r'+du+r'[^\r\n]*> ',timeout)
 def test(cmd,*markers,du='A0'):
     print(cmd,flush=True)
@@ -141,7 +151,7 @@ def session():
     start=len(t.data)
     with damaged():
         test('ver /v','SH IO')
-    assert b'TPA available:' not in t.data[start:]
+    assert b'TPA available:' not in visible(start)
     test('wake','Shell request refused')
     print('Pending failure',flush=True)
     t.type_command('launch.go;waitio;edge.bin;echo STRAY')
@@ -154,7 +164,7 @@ def session():
         prompt('A0')
     test('ver /v',f'TPA available: {k}K')
     for marker in (b'> STRAY',b'Push 2',b'Pop ',b'64512',b'KiB COM passed'):
-        assert marker not in t.data[start:]
+        assert marker not in visible(start)
     test('rsx unload shll','RSX updated')
     test('rsx load shell','RSX updated')
     start=len(t.data)
@@ -163,7 +173,7 @@ def session():
     test('launch.go;echo TYPED;echo SECOND','Push 1','> TYPED','> SECOND','Push 2','Push 3',
          'PASS 64512 through FCFFh' if k==63 else '62 KiB COM passed',
          'Pop 32','Pop 22','Pop 12')
-    assert t.data.count(b'SH IO')>=2 and b'NEST FAILED' not in t.data
+    assert visible().count(b'SH IO') == 3 and b'NEST FAILED' not in visible()
 
 try:
     if rom:
@@ -177,6 +187,14 @@ try:
         t.expect('63K / qualified RCZ80' if k==63 else '62K / manual',timeout)
     prompt('A0')
     test('ver /v',f'TPA available: {k}K')
+    if args.display:
+        if rom:
+            test('assign m:=md0:', 'M:=MD0:0')
+            test('assign m:=', 'M:=')
+            test('mmsinit', 'MMS active')
+        free = 'Free bytes ' + ('0003BD00h' if rom else '0001DD80h')
+        test('mmsfree', free)
+        test('monitor dec', 'DEC console, TCAP 2.0')
     test('config /help','/ASSOC')
     test('config /show','A:')
     test('rsx load shell','RSX updated')
@@ -191,6 +209,11 @@ try:
              'Pop 3','Pop 2','Pop 1',du='A4')
         test('a0:')
     test('rsx unload shll','RSX updated')
+    if args.display:
+        test('monitor', 'DEC')
+        test('monitor basic', 'Basic console')
+        test('mmsfree', free)
+
     print('PASS',args.platform,k)
 finally:
     t.close()

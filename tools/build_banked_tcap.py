@@ -111,6 +111,8 @@ def link(tree, rc, edit):
         CALL SEND'''),
         # Keep the current warm-return IOBYTE logic in its 512-byte slot.
         ('launch.mac','NEXTREC: JP CL_NEXT','NEXTREC EQU CL_NEXT'),
+        ('launch.mac','JP NC,BADFILE','JR NC,BADFILE'),
+        ('launch.mac','SBC HL,DE\n        JP NZ,BADFILE','SBC HL,DE\n        JR NZ,BADFILE'),
         ('launch.mac','JP NEXTREC','JR CL_NEXT'),
         ('launch.mac','JP COPYREC','JR COPYREC'),
         ('launch.mac','JP LOADED','JR LOADED'),

@@ -1,5 +1,5 @@
         ASEG
-        ORG 00508H
+        ORG 01798H
         XOR A
         LD (04BF0H),A
         LD A,(WINDOW)

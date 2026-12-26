@@ -20,9 +20,13 @@ The shell reader records the identity of the transient before the launch stub re
 
 | Protected range | Purpose |
 |---|---|
-| 0508h–052Fh | Association reply decoder |
-| 0530h–053Ch | Private selector dispatch |
+| 1798h–17BFh | Association reply decoder |
+| 05E8h–05F4h | Private selector dispatch |
 | 0580h–05E7h | Successful queue mutation observer |
+| 07C4h–07E1h | Queue admission |
+| 07E2h–07F2h | Refusal and return |
+| 41EBh–41FDh | Session charge |
+| 5861h–587Fh | Queue diagnostics |
 | 11B8h–11FFh | 72-byte shell reader |
 | 1C00h–1DFFh | Sequential shell or association overlay |
 | 4900h–496Ch | Launch stub with six bytes spare |
@@ -33,8 +37,7 @@ The shell reader records the identity of the transient before the launch stub re
 | 4BF0h–4BF3h | Mode, drive, user and ownership |
 | 4ED0h–4EF9h | Shell session accounting and recovery |
 
-The integrated 1.2 warm-return code ends at 0506h in the largest tested layout.
-Keep the decoder below the selector at 0530h. The decoder uses all 40 bytes.
+The combined display profile needs the path bridge through 1BFCh and system code up to the 0540h boundary. The decoder follows the two 64-byte prompt buffers. Do not allocate the live MMS warm stub at 12F4h or the dispatch at 13E8h. Activation writes both after static linking.
 Run the layout checks again when changing the system or the reply format.
 
 Activation of the optional association profile adds a disk lookup for otherwise unresolved commands. No change to the fixed MMS code or common program boundary is needed. The implementation assumes sequential command execution. The hybrid ECP allowance belongs to the shell session. A helper failure cancels pending work. Successful A0 queue mutations invalidate the predicted record count, including replacement by an unmodified SUBMIT. Concurrent task switching requires separate integration.

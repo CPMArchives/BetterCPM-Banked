@@ -29,7 +29,7 @@ PACKET: LD A,(ECP_STATE)
         CALL GET
         OR A
         JR NZ,BAD
-        CALL 00508H
+        CALL 01798H
         OR A
         JR Z,DECLINE
         CP 255

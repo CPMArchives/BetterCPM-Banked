@@ -30,7 +30,7 @@ def verify(data, banked):
         if not command:
             expected = b''
         elif command == b'VER':
-            expected = (b'BetterCP/M Banked 1.2' if banked else b'BetterCP/M 1.4.2') + b'\r\n'
+            expected = (b'BetterCP/M Banked 1.3' if banked else b'BetterCP/M 1.4.2') + b'\r\n'
         elif banked:
             expected = rb'A0: NO FILE\r\n---- [0-9]+K FREE ----\r\n'
             if re.fullmatch(expected, report):

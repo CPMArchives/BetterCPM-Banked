@@ -12,6 +12,11 @@ def stage(target):
                    'third_party/z80pack/patches', 'profiles/tpa63', 'docs/user', 'specifications'):
         shutil.copytree(ROOT/folder, target/folder, symlinks=True,
                         ignore=shutil.ignore_patterns('__pycache__'))
+    # These live ranges are filled after loading the static image.
+    prompt = (target/'src/banked/prompt.inc').read_text()
+    if not all(item in prompt for item in ('P_FMT EQU 01718H', 'P_LINE EQU 01758H',
+                                            'CP (P_LINE AND 255)+63')):
+        raise ValueError('Recheck the prompt buffers before placing the decoder at 1798h')
     patch = (PROFILE/'layout.patch').read_bytes()
     subprocess.run(['git', 'apply', '--whitespace=error', '-'], cwd=target,
                    input=patch, check=True)

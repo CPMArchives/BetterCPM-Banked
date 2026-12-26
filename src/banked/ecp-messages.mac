@@ -1,0 +1,5 @@
+        ASEG
+        ORG 05861H
+DEPTH:  DB 'Observer depth$'
+BUDGET: DB 'Observer budget$'
+        END
