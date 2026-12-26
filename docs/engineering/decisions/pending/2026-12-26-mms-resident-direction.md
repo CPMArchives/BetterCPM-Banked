@@ -1,0 +1,32 @@
+# Retain three interrupt placement alternatives during compatibility qualification
+
+Subject: BetterCP/M Banked 1.1 interrupt routing on RomWBW
+Category: Engineering direction
+History: Accepted
+Implementation: Experimental
+Assessment: Unassessed
+Record: 26 December 2026. Owner concurred with the comparative engineering direction and requested investigation of the extra BIOS stack word.
+
+## Context
+
+Option C reduced observed input loss but added a transient two-byte write to the caller stack.
+
+## Decision
+
+Retain A as the conditional fallback, B as the compatibility alternative and C as the preferred experimental direction. Investigate elimination of the extra word while keeping the handler and queue resident. This is not production approval.
+
+## Alternatives
+
+The installed overlay A incurred installation delays. The resident handler B avoided the extra BIOS stack word but still borrowed queue space. C placed both in common memory while changing the BIOS call path.
+
+## Reason
+
+At the fastest early spacing C received 24 of 32 characters, B received 19 and A received 14. All preserved the tested memory limits.
+
+## Consequences
+
+Retain all three as comparisons during stack and input qualification. Early character loss, physical hardware and integration remain open.
+
+## Evidence
+
+See 2026-12-26-mms-common-receiver and tools/studies/mmsirqresident at d85adb6aac5759f9bc8abdd6602045d501787559.
