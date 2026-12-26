@@ -46,7 +46,7 @@ CHOSEN: LD (WANT),HL
         LD A,(TESTMODE)
         CP 2
         JR Z,UNDO
-        CALL IMAGE+1519
+        CALL IMAGE+1644
         OR A
         JR NZ,UNDO
         POP DE
