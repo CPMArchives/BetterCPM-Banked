@@ -7,6 +7,13 @@ The 63 KiB profile gives programs **64,512 bytes**. A 62 KiB profile
 provides 63,488 bytes. Both support sixteen logical drives, A: through P:,
 and 32 user areas per drive.
 
+> [!IMPORTANT]
+> **Deliberate departure from CP/M 2.2 in the development build.**
+> After a file is deleted, stock CP/M can recreate a later extent when a
+> program retries a random write through a stale file control block.
+> BetterCP/M returns `03h` and refuses the repeated extent switch, keeping
+> the file deleted. [See the compatibility decision and recovery guidance](docs/user/CPM22-STALE-FCB.md).
+
 ## Choose one package
 
 | Package | Use it to | Instructions |
