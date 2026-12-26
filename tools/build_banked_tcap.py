@@ -42,8 +42,10 @@ def prepare(w):
         n='rc' if rc else 'cp'
         folder=w/'src/rsx/compact'
         defs=dict(IMAGE=org,D_ENTRY=org+12)
-        for kind,renderer,key in [('ansi','ansi-host','ACRC'),('vt52','host','VCRC')]:
-            s=(folder/(kind+'.mac')).read_text().replace('BASE EQU 08000H',f'BASE EQU {org}')
+        for kind,renderer,key in [('ansi','ansi-host','ACRC'),('vt52','host','VCRC'),
+                                  ('dec','ansi-host','DCRC')]:
+            source='ansi' if kind=='dec' else kind
+            s=(folder/(source+'.mac')).read_text().replace('BASE EQU 08000H',f'BASE EQU {org}')
             s=s[:s.index('D_RAW:')]+'D_RAW:  JP 0645H\n'+s[s.index('D_CURSOR:'):]
             s=s.replace('        INCLUDE display-renderer.inc',(folder/(renderer+'.inc')).read_text())
             s=s.replace('OUT (1),A','CALL 07800H')
@@ -53,9 +55,9 @@ def prepare(w):
             def jump(addr):
                 return b'\xc3'+addr.to_bytes(2,'little')
             shim=b''.join(jump(l[k]) for k in ('D_TCAP','D_RESET','D_ACTIVATE'))
-            flags,style=(15,2) if kind=='ansi' else (7,0)
+            flags,style=(15,2) if source=='ansi' else (7,0)
             assert data[l['D_DESC']-org:l['D_DESC']-org+8]==bytes([84,67,2,8,24,80,flags,style])
-            args=dict(BASE=org,TCALL=l['D_TCAP'],FLAGS=flags,STYLE=style,PLATFORM=32 if rc else 2)
+            args=dict(GRAPH=int(kind=='dec'),HSTR=l.get('H_STR',0),PUTC=l.get('A_PUTC',0),BASE=org,TCALL=l['D_TCAP'],FLAGS=flags,STYLE=style,PLATFORM=32 if rc else 2)
             extra=assemble(w,'z80asm',n+kind+'direct',''.join(f'{k} EQU {v}\n' for k,v in args.items())+(here/'direct.mac').read_text(),org+1536)[0]
             image=((data.ljust(1513,b'\0')+shim).ljust(1536,b'\0')+extra).ljust(1792,b'\0')
             assert len(image)==1792
@@ -67,7 +69,7 @@ def prepare(w):
         platform=0xfd9a if rc else 0xfe90
         front=assemble(w,'z80asm',n+'monitor',f'PLATFORM EQU {platform}\n'+cli,256)[0]
         assert len(front)<=0xf00
-        command=front.ljust(0xf00,b'\0')+(w/(n+'ansi.dat')).read_bytes()+(w/(n+'vt52.dat')).read_bytes()
+        command=front.ljust(0xf00,b'\0')+(w/(n+'ansi.dat')).read_bytes()+(w/(n+'vt52.dat')).read_bytes()+(w/(n+'dec.dat')).read_bytes()
         (bank/(n+'monitor.com')).write_bytes(command)
         switch=(bank/'monitor-switch.mac').read_text().split('        IF HASANSI EQ 1')[0]+(here/'tail.inc').read_text()
         switch=switch.replace('JP WARMTEST','JP WARMTEST\n        JP STATUS')
@@ -101,10 +103,18 @@ def link(tree, rc, edit):
         ('launch.mac','        LD BC,255\n        LDIR', '''        LD BC,255
         LDIR
         ; Cold CCP installation only. Application RAM may power up nonzero.
-        LD HL,040H
-        LD DE,040H
-        LD BC,24
+        ; LDIR has left HL=00FFh, DE=0100h, BC=0000h.
+        LD L,040H
+        LD E,L
+        DEC D
+        LD C,24
         CALL SEND'''),
+        # Keep the current warm-return IOBYTE logic in its 512-byte slot.
+        ('launch.mac','NEXTREC: JP CL_NEXT','NEXTREC EQU CL_NEXT'),
+        ('launch.mac','JP NEXTREC','JR CL_NEXT'),
+        ('launch.mac','JP COPYREC','JR COPYREC'),
+        ('launch.mac','JP LOADED','JR LOADED'),
+        ('launch.mac','JP CL_NEXT','JR CL_NEXT'),
         ('path-bridge.mac','        END\n',path_part+'IOERR: POP BC\n        RET\n        END\n'),
         ('recovery-return.mac','        END\n','        DS 058C0H-$,0\n'+return_part),
         ('verify.mac','        END\n',(here/'names.inc').read_text()),
@@ -135,7 +145,7 @@ ORDINARY:
         OR A
         JR NZ,REGULAR
         POP HL
-        JP NOACCESS
+        JR NOACCESS
 REGULAR:'''),
         ('system.mac','        CP 182','''        CP 0F7H
         JR C,OTHERBD
