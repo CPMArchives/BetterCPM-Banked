@@ -9,10 +9,9 @@ FILEEND:
 ; earlier extent through the same directory entry.
 UB_PUBLISH:                             ; publish FCB range without changing caller
         PUSH    BC
-        LD      DE,(UB_ITFCB)
-        CALL    UB_OPENCORE
+        CALL    UB_OPENSCAN
         POP     BC
-        JP      C,UB_BAD
+        RET     C
         CALL    PUBSPAN
         PUSH    HL
         PUSH    IX
