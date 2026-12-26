@@ -1,6 +1,6 @@
 # BetterCP/M Banked 1.3
 
-Open files by extension with CONFIG associations and return through three levels of nested shells. Run `sh Start.command mms` in the cpmsim kit for memory beyond the 63K TPA and the TCAP window demo. See the [qualification results](docs/engineering/evidence/2026-12-27-banked-13/README.md).
+Open files by extension with CONFIG associations and return through three levels of nested shells. New cpmsim installations start with 63K MMS, giving programs extended memory and access to the TCAP window demo. See the [qualification results](docs/engineering/evidence/2026-12-27-banked-13/README.md).
 
 [Try It Live!](https://cpmarchives.github.io/BetterCPM-Banked/) · [Release guide](docs/releases/BANKED-1.3.md) · [Downloads and checksums](https://github.com/CPMArchives/BetterCPM-Banked/releases/tag/banked-v1.3)
 
@@ -42,13 +42,22 @@ Downloads. With the original folder name, paste this into Terminal
 from any directory to verify the contents and start Banked.
 
 ```sh
-(cd "$HOME/Downloads/BetterCPM-Banked-1.3-cpmsim" && shasum -a 256 -c SHA256SUMS && sh Start.command 63)
+(cd "$HOME/Downloads/BetterCPM-Banked-1.3-cpmsim" && shasum -a 256 -c SHA256SUMS && sh Start.command mms)
 ```
 
-The launcher builds the simulator on first use. Press Return to boot
-or R for recovery. Change the final argument to 62 to use the fallback.
-Each profile keeps its own working disk. Use `EXIT` before backing up
-the working files. Keep earlier floppy kits separate and follow the
+Press Return to boot. The updated launcher builds cpmsim on first use and
+prints the selected profile and working folder. A fresh kit starts in **63K MMS**
+with the BASIC console. Run `MONITOR ANSI` and then `TDEMO` in an 80 × 24 ANSI terminal.
+
+For subsequent launches, run `sh Start.command` in the updated kit folder.
+The original 1.3 ZIP defaults to ordinary 63K, so keep the explicit `mms`
+argument with that download.
+
+On an existing installation the updated launcher keeps ordinary 63K if
+`state/63` already exists when it first runs. Choose `sh Start.command mms`,
+`sh Start.command 63` or `sh Start.command 62` for one session. Each has
+its own disk and images. Use `EXIT` before backing up the whole `state`
+folder. Keep earlier kits separate and follow the
 [transfer instructions](docs/releases/BANKED-1.3.md#cpmsim-on-macos).
 
 ## First checks
