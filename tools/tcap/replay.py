@@ -42,21 +42,21 @@ def replay(folder, mode, frames=None):
         assert all(cells) and style==0
         frames[action] = bytes(cells),row,col,style
         if action in ('menu','help'):
-            top,left,height,width = (2,4,6,28) if action=='menu' else (5,18,5,30)
+            top,left,height,width = (1,18,7,26) if action=='menu' else (7,18,10,44)
             before = frames['desk' if action=='menu' else 'menu'][0]
             for i,value in enumerate(cells):
                 r,c = divmod(i,80)
                 if not (top<=r<top+height and left<=c<left+width):
                     assert value==before[i], (action,r,c)
-            assert bool(cells[top*80+left]&128)==(mode=='ansi')
+            assert bool(cells[top*80+left+(81 if action=="menu" else 0)]&128)==(mode=='ansi')
     assert frames['desk']==frames['restore']
     assert frames['menu']==frames['back']
-    assert frames['desk'][1:3]==(22,2)
-    assert frames['menu'][1:3]==(7,4)
-    assert frames['help'][1:3]==(9,18)
+    assert frames['desk'][1:3]==(23,0)
+    assert frames['menu'][1:3]==(7,18)
+    assert frames['help'][1:3]==(16,18)
     text = {k:bytes(x&127 for x in v[0]) for k,v in frames.items()}
-    assert b'A0   DIRECTORY' in text['desk']
-    assert b'+ File ' in text['menu'] and b'Terminal help' in text['help']
+    assert b'DIRECTORY   A0' in text['desk']
+    assert b'System status' in text['menu'] and b'System information' in text['help']
     print(mode,'desk/menu/help/back/restore bytes',*sizes)
     return text
 
