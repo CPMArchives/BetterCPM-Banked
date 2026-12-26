@@ -124,7 +124,7 @@ class Trial:
     def exercise(self, exchange):
         p = console.prompt(0)
         exchange(b'', (TITLE+'\r\n'+HINT+'\r\n').encode()+console.prompt() if self.split else
-                 b'\r\nA0> \rA0> _ \rA0> ')
+                 b'\r\nA0> \rA0>  \rA0> ')
         exchange(b'B0:\r', b' \r\n'+p)
 
         def run(cmd, status):
@@ -184,7 +184,7 @@ class Demo:
         line('random', 'Random I/O passed\r\n')
         check(ed.inventory(self.drive.read_bytes(), self.fmt) == self.before, 'temporary file leak')
         line('big', '62 KiB COM passed\r\n')
-        exchange(b'\x0b\x0b\r', b'\rB31> random_ \rB31> random\rB31> random \r\nRandom I/O passed\r\n'+p)
+        exchange(b'\x0b\x0b\r', b'\rB31> random \rB31> random\rB31> random \r\nRandom I/O passed\r\n'+p)
         line('path', path+'\r\n')
         line('who', 'From B1, user 31\r\n')
         line('stat mem', named.change(named.expected_map(self.split, self.abi),

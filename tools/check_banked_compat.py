@@ -17,7 +17,7 @@ from check_banked_calls import check, digest
 PROGRAMS = dict(BDOSTEST=56, BIOSTEST=5, CCPTEST=12, CONSTEST=10, CPUTEST=2,
                 DIRTEST=49, DISKTEST=7, ECOTEST=1, ENTRYTST=25, ERRTEST=5,
                 FILETEST=28, RANDTEST=39)
-PROMPT = b'\r\nB0> \rB0> _ \rB0> '
+PROMPT = b'\r\nB0> \rB0>  \rB0> '
 
 
 class Session:
@@ -38,7 +38,7 @@ class Session:
     def exercise(self, exchange):
         exchange(b'', recovery.HINT)
         exchange(b'R', recovery.MENU)
-        exchange(b'M', b'\r\nB31> \rB31> _ \rB31> ')
+        exchange(b'M', b'\r\nB31> \rB31>  \rB31> ')
         exchange(b'b0:\r', PROMPT)
         if self.program == 'CONSTEST':
             # Answer only when both the emitted bytes and the reported

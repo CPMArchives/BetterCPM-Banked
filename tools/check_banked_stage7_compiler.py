@@ -22,7 +22,7 @@ class Session:
 
     def exercise(self, x):
         row = test.commands.ROW if self.ansi else bytes
-        prompt = row(b'B31> _ ')+row(b'B31> ') if self.ansi else test.commands.prompt()
+        prompt = row(b'B31>  ')+row(b'B31> ') if self.ansi else test.commands.prompt()
         x(b'', test.recovery.HINT)
         x(b'\r', prompt)
         if self.build:

@@ -20,7 +20,7 @@ from test_romwbw_system import Terminal
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT/'tools/fixtures/hbios103'
-PROMPT = r'\rA0 \[ROOT\]> _ \rA0 \[ROOT\]> '
+PROMPT = r'\rA0 \[ROOT\]>  \rA0 \[ROOT\]> '
 
 
 def digest(f):
@@ -752,11 +752,11 @@ def test(work, host, raw, rc=None, rom=None, count=3):
                 term.expect('Startup skipped')
                 term.expect('Using installed drive defaults')
                 term.expect('Checks passed')
-                term.expect(r'\rA0> _ \rA0> ')
+                term.expect(r'\rA0>  \rA0> ')
                 check(b'Named-directory set loaded' not in term.data, 'minimal ran startup')
                 type_line('big')
                 term.expect('62 KiB COM passed')
-                term.expect(r'\rA0> _ \rA0> ')
+                term.expect(r'\rA0>  \rA0> ')
                 passed.append([cycle, 'recovery M', 'minimal boot and 62 KiB COM passed'])
                 continue
             term.expect('BetterCP/M Banked 1.0.3 HBIOS study')

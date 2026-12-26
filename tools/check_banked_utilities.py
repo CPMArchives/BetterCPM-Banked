@@ -99,7 +99,7 @@ def run(kit, image, simulator, work):
     steps = []
     def prompt(mark):
         b = mark.encode()+b'> '
-        return ROW(b+b'_ ')+ROW(b) if ansi else b'\r'+b+b'_ \r'+b
+        return ROW(b+b'_ ')+ROW(b) if ansi else b'\r'+b+b' \r'+b
     def send(keys, expect='', end='H0'):
         raw = keys if isinstance(keys,bytes) else (keys+'\r').encode()
         os.write(master,raw)

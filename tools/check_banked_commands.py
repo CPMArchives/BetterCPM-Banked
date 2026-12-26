@@ -20,7 +20,7 @@ ROW = recovery.AnsiConsole.row
 
 
 def prompt(text=b'B31> '):
-    return b'\r\n' + text + b'\r' + text + b'_ \r' + text
+    return b'\r\n' + text + b'\r' + text + b' \r' + text
 
 
 class Default:
@@ -58,12 +58,12 @@ class Default:
         line(b'prompt')
         if self.tick:
             # Stop at the first complete visible cursor, before the final replay.
-            result = x(b'prompt $A $T>\r', b'\r\n', b'> _ \r')
-            stamp = re.search(rb'(\d\d-\d\d-\d\d \d\d:\d\d:\d\d> )_ \r$', result)
+            result = x(b'prompt $A $T>\r', b'\r\n', b'>  \r')
+            stamp = re.search(rb'(\d\d-\d\d-\d\d \d\d:\d\d:\d\d> ) \r$', result)
             check(stamp, 'RTC prompt')
             time.sleep(1.05)
-            result = x(b'\x0b\r', b'prompt $A $T>', b'> _ \r')
-            check(stamp[1]+b'prompt $A $T>' in result and not result.endswith(stamp[1]+b'_ \r'),
+            result = x(b'\x0b\r', b'prompt $A $T>', b'>  \r')
+            check(stamp[1]+b'prompt $A $T>' in result and not result.endswith(stamp[1]+b' \r'),
                   'clock changed during history redraw or failed to advance')
             line(b'prompt')
         line(b'config /prompt first', contains=b'Prompt saved')
@@ -102,7 +102,7 @@ class Script:
 
 class Ansi:
     def exercise(self, x):
-        plain = ROW(b'B31> _ ') + ROW(b'B31> ')
+        plain = ROW(b'B31>  ') + ROW(b'B31> ')
         x(b'', HINT)
         x(b'\r', plain)
         start = b'\x1b[24;1H'

@@ -26,12 +26,12 @@ with TemporaryDirectory() as tmp:
   assert actual==expected_image
   print('FDF verified',len(actual),hashlib.sha256(actual).hexdigest(),flush=True)
  t=Terminal(sim,w,command=cmd)
- prompt=r'ROOT\]> _ \rA0 \[ROOT\]> '
+ prompt=r'ROOT\]>  \rA0 \[ROOT\]> '
  try:
   if rc:
    t.expect('Boot .*Help.*:',20);time.sleep(.45);os.write(t.master,b'2');time.sleep(.2);os.write(t.master,b'\r')
    t.expect('Enter = auto');os.write(t.master,b'6' if mode=='fallback' else b'\r')
-  if no_start:prompt=r'A0> _ \rA0> '
+  if no_start:prompt=r'A0>  \rA0> '
   t.expect(prompt,15)
   if mode in ('extensions','mmsextensions'):
    assert rc==(mode=='mmsextensions')

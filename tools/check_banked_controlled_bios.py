@@ -15,7 +15,7 @@ class Controlled(suite.Session):
     def exercise(self, x):
         x(b'', suite.recovery.HINT)
         x(b'R', suite.recovery.MENU)
-        x(b'M', b'\r\nB31> \rB31> _ \rB31> ')
+        x(b'M', b'\r\nB31> \rB31>  \rB31> ')
         self.run_cases(x)
 
     cases = (468, 469, 424, 425, 426, 427, 431, 432, 433, 449, 450, 453, 454, 456, 458)

@@ -37,7 +37,7 @@ class Session:
 
     def exercise(self, x):
         row = test.commands.ROW if self.ansi else bytes
-        prompt = row(b'B31> _ ') + row(b'B31> ') if self.ansi else test.commands.prompt()
+        prompt = row(b'B31>  ') + row(b'B31> ') if self.ansi else test.commands.prompt()
 
         def cmd(text, *expected):
             reply = x(text + b'\r', prompt)
@@ -89,7 +89,7 @@ class Session:
             cmd(b'var spec=B0:DIR.COM')
             cmd(b'd %spec%', b'DIR      COM')
             cmd(b'echo %D%', b'DIR')
-            tagged = row(b'DIR> _ ') + row(b'DIR> ') if self.ansi else test.commands.prompt(b'DIR> ')
+            tagged = row(b'DIR>  ') + row(b'DIR> ') if self.ansi else test.commands.prompt(b'DIR> ')
             x(b'prompt $[D]>\r', tagged)
             x(b'prompt\r', prompt)
             cmd(b'alias say=ECHO File')

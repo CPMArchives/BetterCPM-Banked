@@ -222,7 +222,7 @@ def trial(work, args, source, simulator, case):
         class Prime:
             def exercise(self, x):
                 x(b'', recovery.HINT)
-                mark = commands.ROW(b'B31> _ ') + commands.ROW(b'B31> ') if ansi else commands.prompt()
+                mark = commands.ROW(b'B31>  ') + commands.ROW(b'B31> ') if ansi else commands.prompt()
                 x(b'\r', mark)
                 x(b'exit\r', b'System halted', b'System halted')
 

@@ -96,7 +96,7 @@ class CopyTrial(DiskTrial):
             # Fill the TPA, then walk back past BIG and execute DUMP with Return alone.
             exchange(b'big\r', b' \r\n62 KiB COM passed\r\n'+prompt)
             for command in (b'big', dump):
-                exchange(b'\x0b', b'\rB0> '+command+b'_ \rB0> '+command)
+                exchange(b'\x0b', b'\rB0> '+command+b' \rB0> '+command)
             exchange(b'\r', b'\rB0> '+dump+b' \r\n'+rows+b'\r\n'+prompt)
         check(self.drive.read_bytes() == self.image, 'reading SAVED.DAT changed the disk')
 

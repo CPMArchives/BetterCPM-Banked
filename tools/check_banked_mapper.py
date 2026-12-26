@@ -128,7 +128,7 @@ class Automatic:
             recovery.exercise_ccp(exchange, True)
             return
         row = recovery.AnsiConsole.row
-        prompt = row(b'B31> _ ') + row(b'B31> ')
+        prompt = row(b'B31>  ') + row(b'B31> ')
         check(exchange(b'\r', prompt).startswith(row(installation.BANNER.splitlines()[0])),
               'automatic ANSI boot')
         for command, result in ((b'big', b'62 KiB COM passed'), (b'b0:xl', b'FILE WILL NOT FIT'),
@@ -158,7 +158,7 @@ class Submit:
         exchange(b'', recovery.HINT)
         if self.ansi:
             row = recovery.AnsiConsole.row
-            prompt = row(b'B31> _ ') + row(b'B31> ')
+            prompt = row(b'B31>  ') + row(b'B31> ')
         else:
             row = bytes
             prompt = reference.console.prompt()

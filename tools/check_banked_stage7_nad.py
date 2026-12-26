@@ -18,7 +18,7 @@ from test_z80pack_sysgen_install import session
 def exercise(args, disks, key, name, stop=False):
     stock = key == 'stock'
     ansi = key.startswith('ansi')
-    ready = b'B>' if stock else (ROW(b'B31> _ ')+ROW(b'B31> ') if ansi else prompt())
+    ready = b'B>' if stock else (ROW(b'B31>  ')+ROW(b'B31> ') if ansi else prompt())
     commands = [(b'B:\r' if stock else b'\r', ready, 5)]
 
     def enter(value, plain, styled=None):

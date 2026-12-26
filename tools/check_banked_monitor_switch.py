@@ -21,7 +21,7 @@ class Switch:
 
     def exercise(self, x):
         plain = test.commands.prompt()
-        ansi = row(b'B31> _ ')+row(b'B31> ')
+        ansi = row(b'B31>  ')+row(b'B31> ')
         start = b'\x1b[24;1H'
         bold = start+b'\x1b[0;7m'+row(b'B31> ')[len(start):]+b'\x1b[0m'
         styled = bold+b'_\x1b[24;7H \x1b[24;8H'+bold

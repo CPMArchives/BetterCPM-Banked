@@ -159,7 +159,7 @@ class Session:
     def exercise(self, exchange):
         def prompt(label):
             m = label.encode()+b'> '
-            return b'\r\n'+m+b'\r'+m+b'_ \r'+m
+            return b'\r\n'+m+b'\r'+m+b' \r'+m
 
         def line(command, reply='', label='B31 [ARCHIVES]'):
             exchange(command.encode()+b'\r', b' \r\n'+reply.encode()+prompt(label))
@@ -200,7 +200,7 @@ class Session:
             line('check c', 'Probe OK\r\n')
         line('tools:', '', 'B0 [TOOLS]')
         line('big', passed, 'B0 [TOOLS]')
-        exchange(b'\x0b\r', b'\rB0 [TOOLS]> big_ \rB0 [TOOLS]> big\rB0 [TOOLS]> big \r\n'+
+        exchange(b'\x0b\r', b'\rB0 [TOOLS]> big \rB0 [TOOLS]> big\rB0 [TOOLS]> big \r\n'+
                  passed.encode()+prompt('B0 [TOOLS]'))
         line('ndr /del tools', update, 'B0')
         line('archives:')

@@ -89,8 +89,8 @@ class Session:
 
     def exercise(self, exchange):
         row = self.row
-        prompt = (row(b'B31> _ ') + row(b'B31> ') if self.menu == recovery.ANSI_MENU
-                  else b'\r\nB31> \rB31> _ \rB31> ')
+        prompt = (row(b'B31>  ') + row(b'B31> ') if self.menu == recovery.ANSI_MENU
+                  else b'\r\nB31> \rB31>  \rB31> ')
 
         def line(command, expected):
             result = exchange(command + b'\r', prompt)

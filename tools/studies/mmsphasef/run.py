@@ -95,7 +95,7 @@ def run(case):
         cmd=[str(simulator)]
         if rc:cmd+=['-b','-a','-f','-r',str(rom),'-i',disk.name]
         t=Terminal(simulator,w,command=cmd)
-        prompt=r'ROOT\]> _ \rA0 \[ROOT\]> '
+        prompt=r'ROOT\]>  \rA0 \[ROOT\]> '
         transcript=[]
         def send(line):
             start=len(t.data)
