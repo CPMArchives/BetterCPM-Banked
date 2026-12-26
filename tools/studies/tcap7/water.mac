@@ -1,0 +1,20 @@
+        ASEG
+        ORG START
+        LD HL,06F00H
+        LD B,0
+        CALL DEPTH
+        PUSH BC
+        LD HL,06D2EH
+        LD B,64
+        CALL DEPTH
+        POP HL
+        LD L,B
+        XOR A
+        RET
+DEPTH:  LD A,(HL)
+        CP 05AH
+        RET NZ
+        INC HL
+        DJNZ DEPTH
+        RET
+        END

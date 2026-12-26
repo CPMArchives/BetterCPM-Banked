@@ -1,0 +1,99 @@
+; In the checked private image. No common memory growth.
+        ASEG
+        ORG BASE+1536
+        LD A,C
+        CP 0F9H
+        IF VT EQ 1
+        JP Z,BASE+800
+        ELSE
+        JR NZ,ABI
+        LD A,255
+        RET
+        ENDIF
+ABI:    LD C,H
+        CP 0F8H
+        LD A,L
+        JP Z,BASE+12
+        OR A
+        JP NZ,TCALL
+        LD HL,0050H
+        RET
+        DS BASE+1568-$,0
+; Copy these 24 bytes into the transient OS area only on explicit installation.
+        LD L,A
+        LD H,C
+        LD C,0F7H
+        JP 5
+        NOP
+        LD L,A
+        LD H,C
+        LD C,0F8H
+        JP 5
+        NOP
+        DB 'TC',2,8,24,80,FLAGS,STYLE
+        DS BASE+1600-$,0
+DESC:   DW 07408H,DESC+8
+        DB 2,0
+        DW 8
+        DB 'TCAP',2,0
+        DW 040H-DESC,0
+        DB 'MCON',1,0
+        DW 048H-DESC,PLATFORM
+        DS BASE+1628-$,0
+        LD DE,BASE+1568
+        LD B,24
+NEXTT:  LD A,(DE)
+        CP (HL)
+        RET NZ
+        INC HL
+        INC DE
+        DJNZ NEXTT
+        RET
+        DS BASE+1644-$,0
+; Only a vacant span or an exact known published template may be replaced.
+; Validate before activation. No ordinary launch writes these addresses.
+        LD HL,040H
+        LD C,24
+        CALL 01BADH
+        OR A
+        RET NZ
+        LD HL,(01BB3H)
+        LD B,24
+EMPTY:  OR (HL)
+        INC HL
+        DJNZ EMPTY
+        OR A
+        JR Z,ACCEPT
+        LD HL,(01BB3H)
+        LD DE,BASE+1568
+        LD B,22
+MATCH:  LD A,(DE)
+        CP (HL)
+        JR NZ,BUSY
+        INC DE
+        INC HL
+        DJNZ MATCH
+        LD E,(HL)
+        INC HL
+        LD D,(HL)
+        LD HL,020FH
+        OR A
+        SBC HL,DE
+        JR Z,ACCEPT
+        LD HL,7
+        OR A
+        SBC HL,DE
+        JR NZ,BUSY
+ACCEPT: CALL BASE+1519
+        OR A
+        RET NZ
+        LD HL,BASE+1568
+        LD DE,(01BB3H)
+        LD BC,24
+        LDIR
+        LD HL,040H
+        LD C,24
+        JP 01BB0H
+BUSY:   LD A,255
+        RET
+        END
