@@ -876,6 +876,9 @@ class Builder:
                                      'warm-validate.inc': validate, 'invalid-live.inc': lost,
                                      'final-dispatch.inc': dispatch_tail},
                            **({'NDRFAIL': NDR_FAIL, 'WARMKIT': WARM_KIT} if self.recovery else {}), **links)
+        if getattr(self, 'shell_labels', None):
+            import banked_shells
+            banked_shells.link(self, k, g, reader)
         ccp_checks = {'ccp-check.inc': '        JP NZ,FAIL',
                       'ccp-crc.inc': "        LD A,'Q'\n        JP FINISH"}
         cold = k['START']

@@ -483,6 +483,13 @@ Provide nested IF–THEN–ELSE, compound conditions, string and numeric compari
 command results, parameterized system queries, error handling and explicit
 environment preservation and restoration.
 
+**[Optional nested shells](../user/SHELLS.md).** The evaluation profile
+uses one RSX for up to three sequential shells. A menu can run a file
+selector, return to it after a full-TPA command and resume the menu on
+exit. Preserve queued commands, expose pause and wake, and recover to
+ordinary input after an abandoned return. The SDK examples are separate
+from the full-screen file manager study.
+
 **Optional support for program return codes.** Consider CP/M Plus BDOS
 Function 108 for 1.3 if enough bundled utilities can report meaningful
 results to scripts. This is not a release requirement. Distinguish failures
@@ -669,7 +676,7 @@ This is a scope confirmation, not a claim that any feature has shipped.
 | Extended command processor (ECP) | Configurable extended command resolution; unassigned |
 | Automatic execution from command libraries (LX) | Executable command libraries; unassigned |
 | Installable command-error handlers | Unassigned |
-| Nestable interactive shells | Unassigned; sequential shells, not task switching |
+| Nestable interactive shells | 1.3 optional sequential shells with three levels |
 | Programmable file-management shells | Study alongside 1.7 file management; unassigned |
 | User-defined interactive menus | Unassigned |
 | Disk-persistent, searchable command history | 1.2 raw submitted-command history and prefix recall; disk persistence and broader search unassigned |

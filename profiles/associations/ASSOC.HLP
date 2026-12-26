@@ -1,0 +1,9 @@
+CONFIG /ASSOC lists your A0:ASSOC.CFG file associations.
+CONFIG /ASSOC TXT C EDIT opens a TXT file with A0:EDIT.COM.
+CONFIG /ASSOC TXT 0 disables that mapping. Use 1 to enable or - to remove.
+B keeps the drive and passes a drive-qualified name in the target user.
+C switches to the file's drive and user and passes a local name.
+S passes a drive and stem for a SUBMIT-compatible script processor.
+CONFIG /ASSOC SUB S SUBMIT registers the bundled command.
+Native programs have priority. Scripts follow the command PATH.
+Documents are local unless qualified. Use a suffix to resolve ambiguity.

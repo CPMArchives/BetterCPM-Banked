@@ -1,0 +1,23 @@
+        ASEG
+        ORG 00508H
+        XOR A
+        LD (04BF0H),A
+        LD A,(WINDOW)
+        CP 255
+        RET Z
+        BIT 7,A
+        RET Z
+        AND 127
+        CP 124
+        JR NC,BAD
+        OR A
+        JR Z,BAD
+        LD (WINDOW),A
+        LD HL,WINDOW+124
+        LD DE,04BF0H
+        LD BC,3
+        LDIR
+        RET
+BAD:    LD A,128
+        RET
+        END

@@ -1,0 +1,157 @@
+; Display the first nine ordinary names in the current DU. Run a command
+; with the selected filename. The last selection is marked after return.
+        ASEG
+        ORG 100H
+        CALL SHOPEN
+        JP C,FAILED
+        LD A,'1'
+        LD (LIMIT),A
+        LD IX,TABLE
+        LD C,17
+SEARCH: LD DE,PATTERN
+        CALL 5
+        CP 4
+        JR NC,ASK
+        RRCA
+        RRCA
+        RRCA
+        ADD A,128
+        LD L,A
+        LD H,0
+        INC HL
+        LD A,(HL)
+        CP 20H
+        JR C,NEXT
+        LD A,(LIMIT)
+        LD B,A
+        LD A,(SHSTATE)
+        CP B
+        LD A,' '
+        JR NZ,UNMARK
+        LD A,'*'
+UNMARK: CALL PUT
+        LD A,B
+        CALL PUT
+        LD A,' '
+        CALL PUT
+        LD B,8
+        CALL PART
+        LD A,(HL)
+        AND 127
+        CP 32
+        JR Z,ENDNM
+        LD A,'.'
+        CALL ADDCHR
+        LD B,3
+        CALL PART
+ENDNM:  XOR A
+        LD (IX+0),A
+        INC IX
+        LD A,13
+        CALL PUT
+        LD A,10
+        CALL PUT
+        LD HL,LIMIT
+        INC (HL)
+        LD A,(HL)
+        CP '9'+1
+        JR Z,ASK
+NEXT:   LD C,18
+        JR SEARCH
+ASK:    LD DE,MESSAGE
+        LD C,9
+        CALL 5
+        LD C,1
+        CALL 5
+        AND 05FH
+        CP 'P'
+        JP Z,SHPAUSE
+        CP 'X'
+        JP Z,SHEXIT
+        OR 32
+        CP '1'
+        JR C,ASK
+        LD B,A
+        LD A,(LIMIT)
+        CP B
+        JR C,ASK
+        JR Z,ASK
+        LD A,B
+        LD (SHSTATE),A
+        LD DE,WHAT
+        LD C,9
+        CALL 5
+        LD DE,INPUT
+        LD C,10
+        CALL 5
+        LD A,(COUNT)
+        OR A
+        JR Z,ASK
+        LD E,A
+        LD D,0
+        LD HL,DATA
+        ADD HL,DE
+        LD (HL),32
+        INC HL
+        EX DE,HL
+        LD HL,TABLE
+        LD A,(SHSTATE)
+        SUB '1'
+        JR Z,COPY
+        LD B,A
+        XOR A
+SKIP:   CP (HL)
+        INC HL
+        JR NZ,SKIP
+        DJNZ SKIP
+COPY:   LD A,(HL)
+        OR A
+        JR Z,GO
+        LD (DE),A
+        INC DE
+        INC HL
+        JR COPY
+GO:     EX DE,HL
+        LD DE,DATA
+        OR A
+        SBC HL,DE
+        LD A,L
+        LD (COUNT),A
+        LD HL,COUNT
+        CALL SHRUN
+        JP ASK
+PART:   LD A,(HL)
+        INC HL
+        AND 127
+        CP 32
+        CALL NZ,ADDCHR
+        DJNZ PART
+        RET
+ADDCHR: LD (IX+0),A
+        INC IX
+PUT:    PUSH IX
+        PUSH HL
+        PUSH BC
+        LD E,A
+        LD C,2
+        CALL 5
+        POP BC
+        POP HL
+        POP IX
+        RET
+FAILED: LD DE,ERROR
+        LD C,9
+        CALL 5
+        JP 0
+PATTERN: DB 0,'???????????'
+        DS 24,0
+TABLE:  DS 117,0
+LIMIT:  DB 0
+INPUT:  DB 110
+COUNT:  DB 0
+DATA:   DS 128,0
+MESSAGE: DB 'Files (number, P pause, X exit) $'
+WHAT:   DB 13,10,'Command before filename: $'
+ERROR:  DB 'Shell unavailable or depth limit',13,10,'$'
+        INCLUDE shell.inc
+        END

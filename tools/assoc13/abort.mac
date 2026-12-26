@@ -1,0 +1,13 @@
+        ASEG
+        ORG 100H
+        LD DE,MSG
+        LD C,9
+        CALL 5
+        LD DE,LINE
+        LD C,10
+        CALL 5
+        JP 0
+MSG:    DB 'ABORT NOW$'
+LINE:   DB 20
+        DS 22,0
+        END
