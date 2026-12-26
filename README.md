@@ -1,6 +1,6 @@
 # BetterCP/M Banked 1.3
 
-Open files by extension with CONFIG associations and return through three levels of nested shells. Run `sh Start.command mms` in the current cpmsim download for extended memory and the TCAP window demo. See the [qualification results](docs/engineering/evidence/2026-12-27-banked-13/README.md).
+Open files by extension with CONFIG associations and return through three levels of nested shells. Fresh cpmsim R2 installations start in 63K MMS with extended memory and selectable terminals. See the [qualification results](docs/engineering/evidence/2026-12-27-banked-13/README.md).
 
 [Try It Live!](https://cpmarchives.github.io/BetterCPM-Banked/) · [Release guide](docs/releases/BANKED-1.3.md) · [Downloads and checksums](https://github.com/CPMArchives/BetterCPM-Banked/releases/tag/banked-v1.3)
 
@@ -20,13 +20,13 @@ and 32 user areas per drive.
 
 | Package | Use it to | Instructions |
 | --- | --- | --- |
-| [cpmsim](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3/BetterCPM-Banked-1.3-cpmsim.zip) | Run Banked in Terminal on macOS | [Mac setup](#start-on-macos) |
+| [cpmsim R2](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3/BetterCPM-Banked-1.3-cpmsim-r2.zip) | Run Banked in Terminal on macOS | [Mac setup](#start-on-macos) |
 | [Slices](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3/BetterCPM-Banked-1.3-Slices.zip) | Add Banked to a standard RomWBW HD1K or HD512 Combo image | [Offline installer and native upgrades](docs/user/INSTALL-SLICES.md) |
 | [Standalone](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3/BetterCPM-Banked-1.3-Standalone.zip) | Boot a dedicated spare device with sixteen HD512 slices | [Whole-device installation](docs/user/INSTALL-ROMWBW.md) |
 
 For developers, download the [SDK](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3/BetterCPM-Banked-1.3-SDK.zip). Use the [Slices MMS](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3/BetterCPM-Banked-1.3-Slices-MMS.zip) and [Standalone MMS](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3/BetterCPM-Banked-1.3-Standalone-MMS.zip) variants only on disposable RomWBW emulator media. Activating MMS destroys MD0 contents.
 
-Check your ZIP against [SHA256SUMS](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3/SHA256SUMS).
+Verify cpmsim R2 with its [SHA-256 checksum](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3/BetterCPM-Banked-1.3-cpmsim-r2.zip.sha256). For the original six kits, use [SHA256SUMS](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3/SHA256SUMS).
 The GitHub source archives omit the ready-to-run kits.
 
 Both RomWBW packages require working firmware. Testing used an emulated
@@ -37,24 +37,20 @@ an individual slice as a whole disk.
 
 ## Start on macOS
 
-Install Python 3 and Apple Command Line Tools. Extract cpmsim into
+Install Python 3 and Apple Command Line Tools. Extract cpmsim R2 into
 Downloads. With the original folder name, paste this into Terminal
 from any directory to verify the contents and start Banked.
 
 ```sh
-(cd "$HOME/Downloads/BetterCPM-Banked-1.3-cpmsim" && shasum -a 256 -c SHA256SUMS && sh Start.command mms)
+(cd "$HOME/Downloads/BetterCPM-Banked-1.3-cpmsim-r2" && shasum -a 256 -c SHA256SUMS && sh Start.command)
 ```
 
 Press Return to boot. The console starts in BASIC. Run `MONITOR ANSI` and
 then `TDEMO` in an 80 × 24 ANSI terminal.
 
-**Current 1.3 download.** Keep the `mms` argument on subsequent launches.
-Without it the original ZIP selects ordinary 63K. Use the included
-[ASSOCIATIONS.md](docs/user/ASSOCIATIONS.md) if `HELP ASSOC` reports
-unreadable help data. The topic fix and new default are in the source
-tree and await publication in the refreshed cpmsim kit.
+**R2 restores `HELP ASSOC` on all three factory disks.** Older working disks retain their own help library. See [ASSOCIATIONS.md](docs/user/ASSOCIATIONS.md) if the topic is unreadable.
 
-**Updated launcher.** Fresh installations default to 63K MMS. On an existing installation the updated launcher keeps ordinary 63K if
+**Profile selection.** On an existing installation the updated launcher keeps ordinary 63K if
 `state/63` already exists when it first runs. Choose `sh Start.command mms`,
 `sh Start.command 63` or `sh Start.command 62` for one session. Each has
 its own disk and images. Use `EXIT` before backing up the whole `state`
