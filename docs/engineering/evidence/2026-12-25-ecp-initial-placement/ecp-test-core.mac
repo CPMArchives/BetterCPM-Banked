@@ -1,0 +1,80 @@
+; Isolated proof: fixed A0:ECP.COM, opt-in, no persistent extra command buffer.
+        ASEG
+        ORG 05F34H
+        JP MISS
+        JP RESUME
+        JP TERM
+MISS:   LD A,(ECP_ENABLE)
+        OR A
+        JP Z,CCP_LFAIL
+        LD A,(ECP_STATE)
+        OR A
+        JP NZ,CCP_LFAIL
+        LD A,(CCP_QLEN)
+        OR A
+        JP NZ,CCP_LFAIL
+        LD A,(LY_PATH)
+        CP PATHMAX+1
+        JP NC,CCP_LFAIL
+        CALL CCP_LURST
+        LD HL,EFILENAME
+        LD DE,CCP_FCB
+        LD BC,12
+        LDIR
+        LD B,24
+        XOR A
+FCLEAR: LD (DE),A
+        INC DE
+        DJNZ FCLEAR
+        LD A,1
+        LD (CCP_LUACT),A
+        LD E,0
+        LD C,32
+        CALL 5
+        CALL CCP_LOP
+        JP Z,CCP_LFAIL
+        LD A,(CCP_FCB+15)
+        OR A
+        JP Z,CCP_LFAIL
+        LD A,1
+        LD (ECP_STATE),A
+        XOR A
+        LD (CCP_CMDLEN),A
+        LD HL,CCP_RAW
+        LD DE,CCP_DATA
+        LD BC,127
+        LDIR
+        JP CCP_LEOF
+; Invoked before normal command acquisition, not after a queued command.
+RESUME: LD A,(ECP_STATE)
+        OR A
+        JP Z,CCP_SNAPSHOT
+        CP 2
+        JR Z,REWRITE
+        CP 1
+        JR Z,UNRESOLVED
+        CP 5
+        JR Z,UNRESOLVED
+        XOR A
+        LD (ECP_STATE),A
+        JP CCP_SNAPSHOT
+REWRITE:LD A,3
+        LD (ECP_STATE),A
+        POP HL
+        CALL CCP_SNAPSHOT
+        JP CCP_DISPATCH
+UNRESOLVED:
+        XOR A
+        LD (ECP_STATE),A
+        POP HL
+        JP MP02
+; No terminating byte at 0100h for a full-length 127-byte tail.
+TERM:   LD A,D
+        OR A
+        RET NZ
+        LD (DE),A
+        RET
+EFILENAME: DB 1,'ECP     COM'
+ECP_STATE: DB 0
+ECP_ENABLE: DB 0
+        END

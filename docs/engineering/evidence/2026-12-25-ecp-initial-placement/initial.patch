@@ -1,0 +1,90 @@
+diff --git a/src/banked/public-bdos.mac b/src/banked/public-bdos.mac
+index dd29e03..00ca6e6 100644
+--- a/src/banked/public-bdos.mac
++++ b/src/banked/public-bdos.mac
+@@ -91,6 +91,8 @@ PUBDMA: CALL FSBDOS
+ PUBTAIL:
+         CP 41
+         JP C,FSBDOS
++        CP 238
++        JP Z,06D95H
+         CP 181
+         JP Z,DRIVEQUERY
+         LD C,38
+diff --git a/src/ccp/ccp.mac b/src/ccp/ccp.mac
+index d5f6dd5..c3ee89d 100644
+--- a/src/ccp/ccp.mac
++++ b/src/ccp/ccp.mac
+@@ -99,7 +99,7 @@ LG_REBOUND:
+ ; -------------------------------------------------------------------------------
+ 
+ CCP_LOOP:                               ; prompt for and dispatch next command
+-        CALL CCP_SNAPSHOT
++        CALL ECP_RESUME
+         LD      A,5
+         CALL    LY_BIOS+66              ; resident-command returns bypass warm boot
+         LD      DE,CCP_PROMPT
+@@ -1675,8 +1675,7 @@ CCP_MTZERO:                             ; clear default FCB area
+         JR      Z,CCP_MTCR
+         LDIR
+ CCP_MTCR:
+-        XOR     A
+-        LD      (DE),A
++        CALL ECP_TERM
+         POP     BC
+         POP     HL
+         CALL    CCP_PSKIP
+@@ -2971,7 +2970,7 @@ CCP_LNFOUND:
+         ADD     A,C
+         LD      (CCP_CMDLEN),A
+         CALL    CCP_LOPEN
+-        JP      Z,CCP_LFAIL
++        JP      Z,ECP_MISS
+         INC     A                       ; FF = configured location unavailable
+         LD      DE,CCP_NODRV
+         JP      Z,CCP_LREPORT
+diff --git a/tools/build_banked.py b/tools/build_banked.py
+index 5513c61..6c98f08 100644
+--- a/tools/build_banked.py
++++ b/tools/build_banked.py
+@@ -784,10 +784,19 @@ class Builder:
+                                **select(g, 'WARM GET WINDOW'))
+         return dispatch, batch
+ 
++    def ecp_build(self, g):
++        links = select(self.ecp_symbols, 'CCP_LFAIL CCP_LURST CCP_LOP CCP_FCB CCP_LUACT CCP_QLEN CCP_CMDLEN CCP_RAW CCP_DATA CCP_LEOF CCP_SNAPSHOT CCP_DISPATCH MP02 LY_PATH PATHMAX CCP_COUNT')
++        core, ecp = self.assemble('ecp-test-core', 0x5f34, **links)
++        self.place('ecp-test-core', 0x5f34, 0x6000, core)
++        reply, _ = self.assemble('ecp-test-reply', 0x6d95, **select(ecp, 'ECP_STATE ECP_ENABLE'), **select(links, 'CCP_COUNT CCP_DATA'), **select(g, 'GET WINDOW'))
++        self.place('ecp-test-reply', 0x6d95, 0x6df4, reply)
++        print('ECP measured core/reply/CCP linked bytes', len(core), len(reply), self.used, flush=True)
++
+     def system(self, g, ub, abi, split, reader, install_id, bios, mapper):
+         dispatch, batch = self.services(g, ub, abi, 0x5800 if install_id else 0x5900)
+         ccp, checksum = self.ccp()
+         worker = self.worker()
++        self.ecp_build(g)
+         guard = g['BOUND'] + (256 if abi == 1 else 0)
+         if guard + 32 > 0x10000:
+             raise ValueError('application entry stack exceeds common memory')
+diff --git a/tools/build_banked_commands.py b/tools/build_banked_commands.py
+index aa7f58c..85e2094 100644
+--- a/tools/build_banked_commands.py
++++ b/tools/build_banked_commands.py
+@@ -108,7 +108,7 @@ class Builder(base.Builder):
+         return super().ccp()
+ 
+     def link_ccp(self, includes):
+-        links = dict(CCPBASE=BASE, BCSTDISK=base.position(base.STARTUP), RAWREAD=0x1180, SKIPCMD=base.SKIP_CMD)
++        links = dict(CCPBASE=BASE, BCSTDISK=base.position(base.STARTUP), RAWREAD=0x1180, SKIPCMD=base.SKIP_CMD, ECP_MISS=0x5f34, ECP_RESUME=0x5f37, ECP_TERM=0x5f3a)
+         includes['layout.inc'] = includes['layout.inc'].replace('EQU     LY_SYS-12', f'EQU     {PD2}')
+         entry = includes['entry.inc'].replace('        CALL    CPX_INITIALIZE', '        CALL P_COLD')
+         entry = entry.replace('        CALL    CCP_RESTART', '        CALL    CPX_INITIALIZE\n        CALL    CCP_RESTART')
+@@ -137,6 +137,7 @@ CCP_STKTOP EQU 070B0H
+         code, labels = super().assemble(name, BASE, source, includes, **links)
+         if name == 'ccp' and (labels['LY_PD2'] != PD2 or labels['CCP_STKTOP'] > PD2-579):
+             raise ValueError('private CCP stack overlaps session data')
++        self.ecp_symbols = dict(labels)
+         self.used = len(code)
+         self.stack, self.top = labels['CCP_STACK'], labels['CCP_STKTOP']
+         image = package(code)

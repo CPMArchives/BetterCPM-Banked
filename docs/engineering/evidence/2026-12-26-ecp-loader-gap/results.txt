@@ -1,0 +1,800 @@
+cpmsim62 TPA 63488 common unchanged 1194 2d95ea2c946c6af267d7e60137b0fae2762fb9351887315e6d0978aabb5d803e
+ecp-test-core 0x4991 172 a5299d724adde22bb1f01787f47b08b953a017ee4a289a8291c0a5bd13f015ae
+ecp-test-reply 0x4a60 107 1a3ec6285311d5067afcd53bdf4b960b4ccf49816b3c23db27981e489bb98352
+control 6ec462b355211e7f0c541871f289435dfb4b2db13a1dfdae800b017ffa714212 trial 786f47fb24b345abe01f25e0aa6245a5f609e9b823db87153e99b795af5009bb
+txt raw SHA256 2961a4b2063dc03aaa009956e7247fc0e79017132e7ab46f02276fd50dedfd1e
+BetterCP/M Banked 1.1 cpmsim linear
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   cpmsim
+TPA available: 62K
+A0 [ROOT]> listdoc ECPDOC.TXT
+?
+A0 [ROOT]> on
+CONTROL OK
+A0 [ROOT]> listdoc EcpDoc.TxT
+RESOLVER>listdoc EcpDoc.TxT
+DOCUMENT PASS
+A0 [ROOT]> runmax
+RESOLVER>runmax
+62 KiB COM passed
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   cpmsim
+TPA available: 62K
+A0 [ROOT]> type ecpdoc.txt
+DOCUMENT PASS
+A0 [ROOT]> .listdoc
+?
+A0 [ROOT]> :listdoc
+?
+A0 [ROOT]> a0:listdoc
+?
+A0 [ROOT]> 0:listdoc
+?
+A0 [ROOT]> a32:listdoc
+?
+A0 [ROOT]> q:fake
+?
+A0 [ROOT]> bad.name
+?
+A0 [ROOT]> toolongxx
+?
+A0 [ROOT]> empty
+EMPTY PROGRAM
+A0 [ROOT]> over
+FILE WILL NOT FIT
+A0 [ROOT]> broken
+READ ERROR
+A0 [ROOT]> trydma
+RESOLVER>trydma
+DMA PASS
+A0 [ROOT]> submit badsub
+A0 [ROOT]> DECLINE
+RESOLVER>DECLINE
+?
+A0 [ROOT]> decline;echo NOTEXPECTED
+RESOLVER>decline
+?
+A0 [ROOT]> path p0:
+PATH: P0:
+A0 [ROOT]> nosuch
+DRIVE UNAVAILABLE
+A0 [ROOT]> a0:path /default
+PATH: $$: | A0:[ROOT]
+A0 [ROOT]> decline
+RESOLVER>decline
+?
+A0 [ROOT]> noreply
+RESOLVER>noreply
+?
+A0 [ROOT]> xlate
+RESOLVER>xlate
+?
+A0 [ROOT]> malform
+RESOLVER>malform
+REJECTED
+?
+A0 [ROOT]> invalid
+RESOLVER>invalid
+REJECTED
+?
+A0 [ROOT]> span
+RESOLVER>span
+REJECTED
+?
+A0 [ROOT]> handled;echo AFTEROK
+RESOLVER>handled
+A0 [ROOT]> AFTEROK
+A0 [ROOT]> listdoc ecpdoc.txt;echo QDONE
+RESOLVER>listdoc ecpdoc.txt
+DOCUMENT PASS
+A0 [ROOT]> QDONE
+A0 [ROOT]> submit ecptest
+A0 [ROOT]> LISTDOC ECPDOC.TXT
+RESOLVER>LISTDOC ECPDOC.TXT
+DOCUMENT PASS
+A0 [ROOT]> ECHO BATCHDONE
+BATCHDONE
+A0 [ROOT]> handled AbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbZ
+RESOLVER>handled AbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbZ
+A0 [ROOT]> wide
+RESOLVER>wide
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZ
+A0 [ROOT]> runmax
+RESOLVER>runmax
+62 KiB COM passed
+A0 [ROOT]> a1:
+A1> runmax
+RESOLVER>runmax
+62 KiB COM passed
+A1> a0:
+A0 [ROOT]> off
+CONTROL OK
+A0 [ROOT]> runmax
+?
+A0 [ROOT]> on
+CONTROL OK
+A0 [ROOT]> cold
+R: recovery  Enter: boot
+BetterCP/M Banked 1.1 cpmsim linear
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> runmax
+?
+A0 [ROOT]> on
+CONTROL OK
+A0 [ROOT]> ren saved.com=ecp.com
+A0:
+   ECP.COM -> SAVED.COM success
+1 FILE RENAMED
+A0 [ROOT]> runmax
+?
+A0 [ROOT]> ren ecp.com=empty.com
+A0:
+   EMPTY.COM -> ECP.COM success
+1 FILE RENAMED
+A0 [ROOT]> ecp
+EMPTY PROGRAM
+A0 [ROOT]> runmax
+?
+A0 [ROOT]> cold
+R: recovery  Enter: boot
+BetterCP/M Banked 1.1 cpmsim linear
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> runmax
+?
+A0 [ROOT]>
+PASS
+history raw SHA256 59cc8d3a4c19bcc8031abb823a9fe0ae29345ad0ba0b72af8099282a391278a4
+BetterCP/M Banked 1.1 cpmsim linear
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   cpmsim
+TPA available: 62K
+A0 [ROOT]> listdoc ECPDOC.TXT
+?
+A0 [ROOT]> on
+CONTROL OK
+A0 [ROOT]> listdoc EcpDoc.TxT
+RESOLVER>listdoc EcpDoc.TxT
+DOCUMENT PASS
+A0 [ROOT]> listdoc EcpDoc.TxT
+RESOLVER>listdoc EcpDoc.TxT
+DOCUMENT PASS
+A0 [ROOT]> var doc=EcpDoc.TxT
+A0 [ROOT]> listdoc %doc%
+RESOLVER>listdoc EcpDoc.TxT
+DOCUMENT PASS
+A0 [ROOT]>
+PASS
+cpmsim63 TPA 64512 common unchanged 719 6e54189019649ed0716f6ee915d5cb736f994a22f6e889fbb1feff8de2a1b9cc
+ecp-test-core 0x4991 172 a5299d724adde22bb1f01787f47b08b953a017ee4a289a8291c0a5bd13f015ae
+ecp-test-reply 0x4a60 107 2e39fab0e551b6cdbacb7c6eec7b6d260f2b2dc07d5bd09c9c38262c9c64f699
+control 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 trial dd153f6879e9a903cd38c574a2b4de020d79dfcf8e414ef59d2cd38fb517a0e0
+txt raw SHA256 e7ed8594d96417c69dc73f054253043a937669d1b142eed82fc1e00b8db4586f
+BetterCP/M Banked 1.1 cpmsim linear
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   cpmsim
+TPA available: 63K
+A0 [ROOT]> listdoc ECPDOC.TXT
+?
+A0 [ROOT]> on
+CONTROL OK
+A0 [ROOT]> listdoc EcpDoc.TxT
+RESOLVER>listdoc EcpDoc.TxT
+DOCUMENT PASS
+A0 [ROOT]> runmax
+RESOLVER>runmax
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   cpmsim
+TPA available: 63K
+A0 [ROOT]> type ecpdoc.txt
+DOCUMENT PASS
+A0 [ROOT]> .listdoc
+?
+A0 [ROOT]> :listdoc
+?
+A0 [ROOT]> a0:listdoc
+?
+A0 [ROOT]> 0:listdoc
+?
+A0 [ROOT]> a32:listdoc
+?
+A0 [ROOT]> q:fake
+?
+A0 [ROOT]> bad.name
+?
+A0 [ROOT]> toolongxx
+?
+A0 [ROOT]> empty
+EMPTY PROGRAM
+A0 [ROOT]> over
+FILE WILL NOT FIT
+A0 [ROOT]> broken
+READ ERROR
+A0 [ROOT]> trydma
+RESOLVER>trydma
+DMA PASS
+A0 [ROOT]> submit badsub
+A0 [ROOT]> DECLINE
+RESOLVER>DECLINE
+?
+A0 [ROOT]> decline;echo NOTEXPECTED
+RESOLVER>decline
+?
+A0 [ROOT]> path p0:
+PATH: P0:
+A0 [ROOT]> nosuch
+DRIVE UNAVAILABLE
+A0 [ROOT]> a0:path /default
+PATH: $$: | A0:[ROOT]
+A0 [ROOT]> decline
+RESOLVER>decline
+?
+A0 [ROOT]> noreply
+RESOLVER>noreply
+?
+A0 [ROOT]> xlate
+RESOLVER>xlate
+?
+A0 [ROOT]> malform
+RESOLVER>malform
+REJECTED
+?
+A0 [ROOT]> invalid
+RESOLVER>invalid
+REJECTED
+?
+A0 [ROOT]> span
+RESOLVER>span
+REJECTED
+?
+A0 [ROOT]> handled;echo AFTEROK
+RESOLVER>handled
+A0 [ROOT]> AFTEROK
+A0 [ROOT]> listdoc ecpdoc.txt;echo QDONE
+RESOLVER>listdoc ecpdoc.txt
+DOCUMENT PASS
+A0 [ROOT]> QDONE
+A0 [ROOT]> submit ecptest
+A0 [ROOT]> LISTDOC ECPDOC.TXT
+RESOLVER>LISTDOC ECPDOC.TXT
+DOCUMENT PASS
+A0 [ROOT]> ECHO BATCHDONE
+BATCHDONE
+A0 [ROOT]> handled AbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbZ
+RESOLVER>handled AbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbZ
+A0 [ROOT]> wide
+RESOLVER>wide
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZ
+A0 [ROOT]> runmax
+RESOLVER>runmax
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+A0 [ROOT]> a1:
+A1> runmax
+RESOLVER>runmax
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+A1> a0:
+A0 [ROOT]> off
+CONTROL OK
+A0 [ROOT]> runmax
+?
+A0 [ROOT]> on
+CONTROL OK
+A0 [ROOT]> cold
+R: recovery  Enter: boot
+BetterCP/M Banked 1.1 cpmsim linear
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> runmax
+?
+A0 [ROOT]> on
+CONTROL OK
+A0 [ROOT]> ren saved.com=ecp.com
+A0:
+   ECP.COM -> SAVED.COM success
+1 FILE RENAMED
+A0 [ROOT]> runmax
+?
+A0 [ROOT]> ren ecp.com=empty.com
+A0:
+   EMPTY.COM -> ECP.COM success
+1 FILE RENAMED
+A0 [ROOT]> ecp
+EMPTY PROGRAM
+A0 [ROOT]> runmax
+?
+A0 [ROOT]> cold
+R: recovery  Enter: boot
+BetterCP/M Banked 1.1 cpmsim linear
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> runmax
+?
+A0 [ROOT]>
+PASS
+history raw SHA256 ffcf6ce64a262174599678e0ae6f970b7b3301dd720d33e5fd8aab9386ca52cb
+BetterCP/M Banked 1.1 cpmsim linear
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   cpmsim
+TPA available: 63K
+A0 [ROOT]> listdoc ECPDOC.TXT
+?
+A0 [ROOT]> on
+CONTROL OK
+A0 [ROOT]> listdoc EcpDoc.TxT
+RESOLVER>listdoc EcpDoc.TxT
+DOCUMENT PASS
+A0 [ROOT]> listdoc EcpDoc.TxT
+RESOLVER>listdoc EcpDoc.TxT
+DOCUMENT PASS
+A0 [ROOT]> var doc=EcpDoc.TxT
+A0 [ROOT]> listdoc %doc%
+RESOLVER>listdoc EcpDoc.TxT
+DOCUMENT PASS
+A0 [ROOT]>
+PASS
+romwbw62 TPA 63488 common unchanged 1194 2d95ea2c946c6af267d7e60137b0fae2762fb9351887315e6d0978aabb5d803e
+ecp-test-core 0x4991 172 a5299d724adde22bb1f01787f47b08b953a017ee4a289a8291c0a5bd13f015ae
+ecp-test-reply 0x4a60 107 1a3ec6285311d5067afcd53bdf4b960b4ccf49816b3c23db27981e489bb98352
+control 67cfac5aa2e58eedb4b142585d00f6887f9b3cf84eda8c269949d97596cc49c7 trial a7513291590bdd786d845422b03f47dc74c4be00cdc5c41bde1d4aa1a8bcdcc6
+txt raw SHA256 3efd6a78a10cbeed45909451c696e0a16585eb29aacf8ac609fa1132ce79c2dd
+BetterCP/M Banked 1.1 HBIOS study
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   RomWBW HBIOS
+TPA available: 62K
+A0 [ROOT]> listdoc ECPDOC.TXT
+?
+A0 [ROOT]> on
+CONTROL OK
+A0 [ROOT]> listdoc EcpDoc.TxT
+RESOLVER>listdoc EcpDoc.TxT
+DOCUMENT PASS
+A0 [ROOT]> runmax
+RESOLVER>runmax
+62 KiB COM passed
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   RomWBW HBIOS
+TPA available: 62K
+A0 [ROOT]> type ecpdoc.txt
+DOCUMENT PASS
+A0 [ROOT]> .listdoc
+?
+A0 [ROOT]> :listdoc
+?
+A0 [ROOT]> a0:listdoc
+?
+A0 [ROOT]> 0:listdoc
+?
+A0 [ROOT]> a32:listdoc
+?
+A0 [ROOT]> q:fake
+?
+A0 [ROOT]> bad.name
+?
+A0 [ROOT]> toolongxx
+?
+A0 [ROOT]> empty
+EMPTY PROGRAM
+A0 [ROOT]> over
+FILE WILL NOT FIT
+A0 [ROOT]> broken
+READ ERROR
+A0 [ROOT]> trydma
+RESOLVER>trydma
+DMA PASS
+A0 [ROOT]> submit badsub
+A0 [ROOT]> DECLINE
+RESOLVER>DECLINE
+?
+A0 [ROOT]> decline;echo NOTEXPECTED
+RESOLVER>decline
+?
+A0 [ROOT]> path p0:
+PATH: P0:
+A0 [ROOT]> nosuch
+DRIVE UNAVAILABLE
+A0 [ROOT]> a0:path /default
+PATH: $$: | A0:[ROOT]
+A0 [ROOT]> decline
+RESOLVER>decline
+?
+A0 [ROOT]> noreply
+RESOLVER>noreply
+?
+A0 [ROOT]> xlate
+RESOLVER>xlate
+?
+A0 [ROOT]> malform
+RESOLVER>malform
+REJECTED
+?
+A0 [ROOT]> invalid
+RESOLVER>invalid
+REJECTED
+?
+A0 [ROOT]> span
+RESOLVER>span
+REJECTED
+?
+A0 [ROOT]> handled;echo AFTEROK
+RESOLVER>handled
+A0 [ROOT]> AFTEROK
+A0 [ROOT]> listdoc ecpdoc.txt;echo QDONE
+RESOLVER>listdoc ecpdoc.txt
+DOCUMENT PASS
+A0 [ROOT]> QDONE
+A0 [ROOT]> submit ecptest
+A0 [ROOT]> LISTDOC ECPDOC.TXT
+RESOLVER>LISTDOC ECPDOC.TXT
+DOCUMENT PASS
+A0 [ROOT]> ECHO BATCHDONE
+BATCHDONE
+A0 [ROOT]> handled AbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbZ
+RESOLVER>handled AbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbZ
+A0 [ROOT]> wide
+RESOLVER>wide
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZ
+A0 [ROOT]> runmax
+RESOLVER>runmax
+62 KiB COM passed
+A0 [ROOT]> a1:
+A1> runmax
+RESOLVER>runmax
+62 KiB COM passed
+A1> a0:
+A0 [ROOT]> off
+CONTROL OK
+A0 [ROOT]> runmax
+?
+A0 [ROOT]> on
+CONTROL OK
+A0 [ROOT]> cold
+R: recovery  Enter: boot
+BetterCP/M Banked 1.1 HBIOS study
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> runmax
+?
+A0 [ROOT]> on
+CONTROL OK
+A0 [ROOT]> ren saved.com=ecp.com
+A0:
+   ECP.COM -> SAVED.COM success
+1 FILE RENAMED
+A0 [ROOT]> runmax
+?
+A0 [ROOT]> ren ecp.com=empty.com
+A0:
+   EMPTY.COM -> ECP.COM success
+1 FILE RENAMED
+A0 [ROOT]> ecp
+EMPTY PROGRAM
+A0 [ROOT]> runmax
+?
+A0 [ROOT]> cold
+R: recovery  Enter: boot
+BetterCP/M Banked 1.1 HBIOS study
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> runmax
+?
+A0 [ROOT]>
+PASS
+history raw SHA256 68b9831c05cfe2d97fcbd4dc5e061989c240f025c93cc5a7756775ed648bc74a
+BetterCP/M Banked 1.1 HBIOS study
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   RomWBW HBIOS
+TPA available: 62K
+A0 [ROOT]> listdoc ECPDOC.TXT
+?
+A0 [ROOT]> on
+CONTROL OK
+A0 [ROOT]> listdoc EcpDoc.TxT
+RESOLVER>listdoc EcpDoc.TxT
+DOCUMENT PASS
+A0 [ROOT]> listdoc EcpDoc.TxT
+RESOLVER>listdoc EcpDoc.TxT
+DOCUMENT PASS
+A0 [ROOT]> var doc=EcpDoc.TxT
+A0 [ROOT]> listdoc %doc%
+RESOLVER>listdoc EcpDoc.TxT
+DOCUMENT PASS
+A0 [ROOT]> path p0:
+PATH: P0:
+A0 [ROOT]> nosuch
+RESOLVER>nosuch
+?
+A0 [ROOT]>
+PASS
+romwbw63 TPA 64512 common unchanged 1186 bfbbd135cf3f8001114c4670e77f7b91377c86169c062360f35c85023327faf4
+ecp-test-core 0x4991 172 a5299d724adde22bb1f01787f47b08b953a017ee4a289a8291c0a5bd13f015ae
+ecp-test-reply 0x4a60 107 70a4c3831dfe4df19d73125b362fbe931310a069599a39b223d0fd51eb8b0712
+control 2ec96cdfb3924e514b303949d7417facda7465faccbd5c4740760f514d76f26d trial 8e8d8ece8e2f7043a70a90c781efe94d129c477804944ff97e95946424bf160a
+txt raw SHA256 e14fe228fa203e58b57a78fed42cb1b189b42495be7a66ab6b91e1aa2c86d222
+BetterCP/M Banked 1.1 HBIOS study
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   RomWBW HBIOS
+TPA available: 63K
+A0 [ROOT]> listdoc ECPDOC.TXT
+?
+A0 [ROOT]> on
+CONTROL OK
+A0 [ROOT]> listdoc EcpDoc.TxT
+RESOLVER>listdoc EcpDoc.TxT
+DOCUMENT PASS
+A0 [ROOT]> runmax
+RESOLVER>runmax
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   RomWBW HBIOS
+TPA available: 63K
+A0 [ROOT]> type ecpdoc.txt
+DOCUMENT PASS
+A0 [ROOT]> .listdoc
+?
+A0 [ROOT]> :listdoc
+?
+A0 [ROOT]> a0:listdoc
+?
+A0 [ROOT]> 0:listdoc
+?
+A0 [ROOT]> a32:listdoc
+?
+A0 [ROOT]> q:fake
+?
+A0 [ROOT]> bad.name
+?
+A0 [ROOT]> toolongxx
+?
+A0 [ROOT]> empty
+EMPTY PROGRAM
+A0 [ROOT]> over
+FILE WILL NOT FIT
+A0 [ROOT]> broken
+READ ERROR
+A0 [ROOT]> trydma
+RESOLVER>trydma
+DMA PASS
+A0 [ROOT]> submit badsub
+A0 [ROOT]> DECLINE
+RESOLVER>DECLINE
+?
+A0 [ROOT]> decline;echo NOTEXPECTED
+RESOLVER>decline
+?
+A0 [ROOT]> path p0:
+PATH: P0:
+A0 [ROOT]> nosuch
+DRIVE UNAVAILABLE
+A0 [ROOT]> a0:path /default
+PATH: $$: | A0:[ROOT]
+A0 [ROOT]> decline
+RESOLVER>decline
+?
+A0 [ROOT]> noreply
+RESOLVER>noreply
+?
+A0 [ROOT]> xlate
+RESOLVER>xlate
+?
+A0 [ROOT]> malform
+RESOLVER>malform
+REJECTED
+?
+A0 [ROOT]> invalid
+RESOLVER>invalid
+REJECTED
+?
+A0 [ROOT]> span
+RESOLVER>span
+REJECTED
+?
+A0 [ROOT]> handled;echo AFTEROK
+RESOLVER>handled
+A0 [ROOT]> AFTEROK
+A0 [ROOT]> listdoc ecpdoc.txt;echo QDONE
+RESOLVER>listdoc ecpdoc.txt
+DOCUMENT PASS
+A0 [ROOT]> QDONE
+A0 [ROOT]> submit ecptest
+A0 [ROOT]> LISTDOC ECPDOC.TXT
+RESOLVER>LISTDOC ECPDOC.TXT
+DOCUMENT PASS
+A0 [ROOT]> ECHO BATCHDONE
+BATCHDONE
+A0 [ROOT]> handled AbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbZ
+RESOLVER>handled AbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbZ
+A0 [ROOT]> wide
+RESOLVER>wide
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZ
+A0 [ROOT]> runmax
+RESOLVER>runmax
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+A0 [ROOT]> a1:
+A1> runmax
+RESOLVER>runmax
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+A1> a0:
+A0 [ROOT]> off
+CONTROL OK
+A0 [ROOT]> runmax
+?
+A0 [ROOT]> on
+CONTROL OK
+A0 [ROOT]> cold
+R: recovery  Enter: boot
+BetterCP/M Banked 1.1 HBIOS study
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> runmax
+?
+A0 [ROOT]> on
+CONTROL OK
+A0 [ROOT]> ren saved.com=ecp.com
+A0:
+   ECP.COM -> SAVED.COM success
+1 FILE RENAMED
+A0 [ROOT]> runmax
+?
+A0 [ROOT]> ren ecp.com=empty.com
+A0:
+   EMPTY.COM -> ECP.COM success
+1 FILE RENAMED
+A0 [ROOT]> ecp
+EMPTY PROGRAM
+A0 [ROOT]> runmax
+?
+A0 [ROOT]> cold
+R: recovery  Enter: boot
+BetterCP/M Banked 1.1 HBIOS study
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> runmax
+?
+A0 [ROOT]>
+PASS
+history raw SHA256 ee5504e5c78202dbf7ecd02b65dd9a096152b9a8cc9415f669ec013a26c8362d
+BetterCP/M Banked 1.1 HBIOS study
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   RomWBW HBIOS
+TPA available: 63K
+A0 [ROOT]> listdoc ECPDOC.TXT
+?
+A0 [ROOT]> on
+CONTROL OK
+A0 [ROOT]> listdoc EcpDoc.TxT
+RESOLVER>listdoc EcpDoc.TxT
+DOCUMENT PASS
+A0 [ROOT]> listdoc EcpDoc.TxT
+RESOLVER>listdoc EcpDoc.TxT
+DOCUMENT PASS
+A0 [ROOT]> var doc=EcpDoc.TxT
+A0 [ROOT]> listdoc %doc%
+RESOLVER>listdoc EcpDoc.TxT
+DOCUMENT PASS
+A0 [ROOT]> path p0:
+PATH: P0:
+A0 [ROOT]> nosuch
+RESOLVER>nosuch
+?
+A0 [ROOT]>
+PASS

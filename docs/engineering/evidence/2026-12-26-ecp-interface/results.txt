@@ -1,0 +1,592 @@
+cpmsim62 TPA 63488
+. linked disk before shell fixtures 9311c8e0dfc613348acf22bb6669e4f3afd92cdabc37e01175de6e7132272379 console 705
+BetterCP/M Banked 1.1 cpmsim linear
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> on
+A0 [ROOT]> beta
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]> combo;echo QUEUED
+HIT!
+LEFT;ECHO RIGHT
+A0 [ROOT]> QUEUED
+A0 [ROOT]> var doc=ECHO EXPANDED
+A0 [ROOT]> delta
+HIT!
+EXPANDED
+A0 [ROOT]> alias renameit=ECHO ALIASED
+A0 [ROOT]> enter
+HIT!
+ALIASED
+A0 [ROOT]> submit stop
+A0 [ROOT]> ABORTME
+HIT!
+SHOULDSTOP
+A0 [ROOT]> gogo
+HIT!
+A0 [ROOT]> BETA
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]> ECHO ENDSTREAM
+ENDSTREAM
+A0 [ROOT]> beta
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]>
+
+policy linked disk before shell fixtures 489ca135e8b623a79d0c5c0552da3034c47e00576057db5d8e9ce2dc1bdc7c89 console 705
+BetterCP/M Banked 1.1 cpmsim linear
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> on
+A0 [ROOT]> beta
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]> combo;echo QUEUED
+HIT!
+LEFT;ECHO RIGHT
+A0 [ROOT]> QUEUED
+A0 [ROOT]> var doc=ECHO EXPANDED
+A0 [ROOT]> delta
+HIT!
+?
+A0 [ROOT]> alias renameit=ECHO ALIASED
+A0 [ROOT]> enter
+HIT!
+?
+A0 [ROOT]> submit stop
+A0 [ROOT]> ABORTME
+HIT!
+A0 [ROOT]> gogo
+HIT!
+A0 [ROOT]> BETA
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]> ECHO ENDSTREAM
+ENDSTREAM
+A0 [ROOT]> beta
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]>
+
+Regression SHA256 37b5a99827ba1bf7b905ac314025cd58e4892c1823a982e8d7d59c0e2eb35b24
+BetterCP/M Banked 1.1 cpmsim linear
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   cpmsim
+TPA available: 62K
+A0 [ROOT]> listdoc ECPDOC.TXT
+?
+A0 [ROOT]> on
+CONTROL OK
+A0 [ROOT]> listdoc EcpDoc.TxT
+RESOLVER>listdoc EcpDoc.TxT
+DOCUMENT PASS
+A0 [ROOT]> rsx load one
+RSX updated
+A0 [ROOT]> menu
+MENU SAVED 1 LINE 8
+A0 [ROOT]> FILES SAVED 2 LINE 7
+A0 [ROOT]> VIEW SAVED 3 LINE 8
+A0 [ROOT]> COPY REFUSED
+TOOLS SAVED 4 LINE 125
+A0 [ROOT]> RESOLVER>runmax
+62 KiB COM passed
+A0 [ROOT]> Ab7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xZ
+A0 [ROOT]> TOOLS VERIFIED 36 POP 3
+A0 [ROOT]> VIEW VERIFIED 36 POP 2
+A0 [ROOT]> FILES VERIFIED 36 POP 1
+A0 [ROOT]> MENU VERIFIED 36 POP 0
+A0 [ROOT]> rsx unload xone
+RSX updated
+A0 [ROOT]> submit ecptest
+A0 [ROOT]> LISTDOC ECPDOC.TXT
+RESOLVER>LISTDOC ECPDOC.TXT
+DOCUMENT PASS
+A0 [ROOT]> ECHO BATCHDONE
+BATCHDONE
+A0 [ROOT]> xlate
+RESOLVER>xlate
+?
+A0 [ROOT]> wide
+RESOLVER>wide
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZ
+A0 [ROOT]> runmax
+RESOLVER>runmax
+62 KiB COM passed
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   cpmsim
+TPA available: 62K
+A0 [ROOT]>
+PASS
+cpmsim63 TPA 64512
+. linked disk before shell fixtures 2e59656a8fa6cc7af6c55bd9460cbdf2e530bc2cae56d5613ee1ed3c6eb7deaf console 705
+BetterCP/M Banked 1.1 cpmsim linear
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> on
+A0 [ROOT]> beta
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]> combo;echo QUEUED
+HIT!
+LEFT;ECHO RIGHT
+A0 [ROOT]> QUEUED
+A0 [ROOT]> var doc=ECHO EXPANDED
+A0 [ROOT]> delta
+HIT!
+EXPANDED
+A0 [ROOT]> alias renameit=ECHO ALIASED
+A0 [ROOT]> enter
+HIT!
+ALIASED
+A0 [ROOT]> submit stop
+A0 [ROOT]> ABORTME
+HIT!
+SHOULDSTOP
+A0 [ROOT]> gogo
+HIT!
+A0 [ROOT]> BETA
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]> ECHO ENDSTREAM
+ENDSTREAM
+A0 [ROOT]> beta
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]>
+
+policy linked disk before shell fixtures 61c3c044215077e9f2f50aa24670aba0796106802aadfc7f05d118e50b520159 console 705
+BetterCP/M Banked 1.1 cpmsim linear
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> on
+A0 [ROOT]> beta
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]> combo;echo QUEUED
+HIT!
+LEFT;ECHO RIGHT
+A0 [ROOT]> QUEUED
+A0 [ROOT]> var doc=ECHO EXPANDED
+A0 [ROOT]> delta
+HIT!
+?
+A0 [ROOT]> alias renameit=ECHO ALIASED
+A0 [ROOT]> enter
+HIT!
+?
+A0 [ROOT]> submit stop
+A0 [ROOT]> ABORTME
+HIT!
+A0 [ROOT]> gogo
+HIT!
+A0 [ROOT]> BETA
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]> ECHO ENDSTREAM
+ENDSTREAM
+A0 [ROOT]> beta
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]>
+
+Regression SHA256 1aa94033fc6de0d9a91c3227de8e25ed2d3dbb8e61a902a24c19bb004e622694
+BetterCP/M Banked 1.1 cpmsim linear
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   cpmsim
+TPA available: 63K
+A0 [ROOT]> listdoc ECPDOC.TXT
+?
+A0 [ROOT]> on
+CONTROL OK
+A0 [ROOT]> listdoc EcpDoc.TxT
+RESOLVER>listdoc EcpDoc.TxT
+DOCUMENT PASS
+A0 [ROOT]> rsx load one
+RSX updated
+A0 [ROOT]> menu
+MENU SAVED 1 LINE 8
+A0 [ROOT]> FILES SAVED 2 LINE 7
+A0 [ROOT]> VIEW SAVED 3 LINE 8
+A0 [ROOT]> COPY REFUSED
+TOOLS SAVED 4 LINE 125
+A0 [ROOT]> RESOLVER>runmax
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+A0 [ROOT]> Ab7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xZ
+A0 [ROOT]> TOOLS VERIFIED 36 POP 3
+A0 [ROOT]> VIEW VERIFIED 36 POP 2
+A0 [ROOT]> FILES VERIFIED 36 POP 1
+A0 [ROOT]> MENU VERIFIED 36 POP 0
+A0 [ROOT]> rsx unload xone
+RSX updated
+A0 [ROOT]> submit ecptest
+A0 [ROOT]> LISTDOC ECPDOC.TXT
+RESOLVER>LISTDOC ECPDOC.TXT
+DOCUMENT PASS
+A0 [ROOT]> ECHO BATCHDONE
+BATCHDONE
+A0 [ROOT]> xlate
+RESOLVER>xlate
+?
+A0 [ROOT]> wide
+RESOLVER>wide
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZ
+A0 [ROOT]> runmax
+RESOLVER>runmax
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   cpmsim
+TPA available: 63K
+A0 [ROOT]>
+PASS
+romwbw62 TPA 63488
+. linked disk before shell fixtures 737dfec8f356e5c2466761786d04e70120d311988f90ea20e51df9e04f08cc13 console 705
+BetterCP/M Banked 1.1 HBIOS study
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> on
+A0 [ROOT]> beta
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]> combo;echo QUEUED
+HIT!
+LEFT;ECHO RIGHT
+A0 [ROOT]> QUEUED
+A0 [ROOT]> var doc=ECHO EXPANDED
+A0 [ROOT]> delta
+HIT!
+EXPANDED
+A0 [ROOT]> alias renameit=ECHO ALIASED
+A0 [ROOT]> enter
+HIT!
+ALIASED
+A0 [ROOT]> submit stop
+A0 [ROOT]> ABORTME
+HIT!
+SHOULDSTOP
+A0 [ROOT]> gogo
+HIT!
+A0 [ROOT]> BETA
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]> ECHO ENDSTREAM
+ENDSTREAM
+A0 [ROOT]> beta
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]>
+
+policy linked disk before shell fixtures 9a386d3e84b47c410ef028e4ded870db79a335f678462eebc670506cc67bce91 console 705
+BetterCP/M Banked 1.1 HBIOS study
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> on
+A0 [ROOT]> beta
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]> combo;echo QUEUED
+HIT!
+LEFT;ECHO RIGHT
+A0 [ROOT]> QUEUED
+A0 [ROOT]> var doc=ECHO EXPANDED
+A0 [ROOT]> delta
+HIT!
+?
+A0 [ROOT]> alias renameit=ECHO ALIASED
+A0 [ROOT]> enter
+HIT!
+?
+A0 [ROOT]> submit stop
+A0 [ROOT]> ABORTME
+HIT!
+A0 [ROOT]> gogo
+HIT!
+A0 [ROOT]> BETA
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]> ECHO ENDSTREAM
+ENDSTREAM
+A0 [ROOT]> beta
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]>
+
+Regression SHA256 97e936e432d76f112c4a5fed30489e27fe611438c27cb554c06365da6a5cce3a
+BetterCP/M Banked 1.1 HBIOS study
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   RomWBW HBIOS
+TPA available: 62K
+A0 [ROOT]> listdoc ECPDOC.TXT
+?
+A0 [ROOT]> on
+CONTROL OK
+A0 [ROOT]> listdoc EcpDoc.TxT
+RESOLVER>listdoc EcpDoc.TxT
+DOCUMENT PASS
+A0 [ROOT]> rsx load one
+RSX updated
+A0 [ROOT]> menu
+MENU SAVED 1 LINE 8
+A0 [ROOT]> FILES SAVED 2 LINE 7
+A0 [ROOT]> VIEW SAVED 3 LINE 8
+A0 [ROOT]> COPY REFUSED
+TOOLS SAVED 4 LINE 125
+A0 [ROOT]> RESOLVER>runmax
+62 KiB COM passed
+A0 [ROOT]> Ab7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xZ
+A0 [ROOT]> TOOLS VERIFIED 36 POP 3
+A0 [ROOT]> VIEW VERIFIED 36 POP 2
+A0 [ROOT]> FILES VERIFIED 36 POP 1
+A0 [ROOT]> MENU VERIFIED 36 POP 0
+A0 [ROOT]> rsx unload xone
+RSX updated
+A0 [ROOT]> submit ecptest
+A0 [ROOT]> LISTDOC ECPDOC.TXT
+RESOLVER>LISTDOC ECPDOC.TXT
+DOCUMENT PASS
+A0 [ROOT]> ECHO BATCHDONE
+BATCHDONE
+A0 [ROOT]> xlate
+RESOLVER>xlate
+?
+A0 [ROOT]> wide
+RESOLVER>wide
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZ
+A0 [ROOT]> runmax
+RESOLVER>runmax
+62 KiB COM passed
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   RomWBW HBIOS
+TPA available: 62K
+A0 [ROOT]>
+PASS
+romwbw63 TPA 64512
+. linked disk before shell fixtures 1d7060e4a1f7ca12a86f7828795157e5f17fd49eb17c5764da36200c0863be10 console 705
+BetterCP/M Banked 1.1 HBIOS study
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> on
+A0 [ROOT]> beta
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]> combo;echo QUEUED
+HIT!
+LEFT;ECHO RIGHT
+A0 [ROOT]> QUEUED
+A0 [ROOT]> var doc=ECHO EXPANDED
+A0 [ROOT]> delta
+HIT!
+EXPANDED
+A0 [ROOT]> alias renameit=ECHO ALIASED
+A0 [ROOT]> enter
+HIT!
+ALIASED
+A0 [ROOT]> submit stop
+A0 [ROOT]> ABORTME
+HIT!
+SHOULDSTOP
+A0 [ROOT]> gogo
+HIT!
+A0 [ROOT]> BETA
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]> ECHO ENDSTREAM
+ENDSTREAM
+A0 [ROOT]> beta
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]>
+
+policy linked disk before shell fixtures 46aaea50ed22957c65022a8693c91575840621e1ae5915d83f1dedcf25de1000 console 705
+BetterCP/M Banked 1.1 HBIOS study
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> on
+A0 [ROOT]> beta
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]> combo;echo QUEUED
+HIT!
+LEFT;ECHO RIGHT
+A0 [ROOT]> QUEUED
+A0 [ROOT]> var doc=ECHO EXPANDED
+A0 [ROOT]> delta
+HIT!
+?
+A0 [ROOT]> alias renameit=ECHO ALIASED
+A0 [ROOT]> enter
+HIT!
+?
+A0 [ROOT]> submit stop
+A0 [ROOT]> ABORTME
+HIT!
+A0 [ROOT]> gogo
+HIT!
+A0 [ROOT]> BETA
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]> ECHO ENDSTREAM
+ENDSTREAM
+A0 [ROOT]> beta
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]>
+
+Regression SHA256 4fe3a14c82ede25471f41428fe9c231ed638161fa4bd4e0abd54ebcff2c5c5b7
+BetterCP/M Banked 1.1 HBIOS study
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   RomWBW HBIOS
+TPA available: 63K
+A0 [ROOT]> listdoc ECPDOC.TXT
+?
+A0 [ROOT]> on
+CONTROL OK
+A0 [ROOT]> listdoc EcpDoc.TxT
+RESOLVER>listdoc EcpDoc.TxT
+DOCUMENT PASS
+A0 [ROOT]> rsx load one
+RSX updated
+A0 [ROOT]> menu
+MENU SAVED 1 LINE 8
+A0 [ROOT]> FILES SAVED 2 LINE 7
+A0 [ROOT]> VIEW SAVED 3 LINE 8
+A0 [ROOT]> COPY REFUSED
+TOOLS SAVED 4 LINE 125
+A0 [ROOT]> RESOLVER>runmax
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+A0 [ROOT]> Ab7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xZ
+A0 [ROOT]> TOOLS VERIFIED 36 POP 3
+A0 [ROOT]> VIEW VERIFIED 36 POP 2
+A0 [ROOT]> FILES VERIFIED 36 POP 1
+A0 [ROOT]> MENU VERIFIED 36 POP 0
+A0 [ROOT]> rsx unload xone
+RSX updated
+A0 [ROOT]> submit ecptest
+A0 [ROOT]> LISTDOC ECPDOC.TXT
+RESOLVER>LISTDOC ECPDOC.TXT
+DOCUMENT PASS
+A0 [ROOT]> ECHO BATCHDONE
+BATCHDONE
+A0 [ROOT]> xlate
+RESOLVER>xlate
+?
+A0 [ROOT]> wide
+RESOLVER>wide
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZ
+A0 [ROOT]> runmax
+RESOLVER>runmax
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   RomWBW HBIOS
+TPA available: 63K
+A0 [ROOT]>
+PASS
