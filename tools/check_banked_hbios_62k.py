@@ -293,7 +293,7 @@ PINLAST:""")
         for path in (base, tree/'src/banked/info-variables.mac', tree/'src/banked/console.mac',
                      tree/'src/banked/config-show.mac', tree/'src/banked/config-menu.inc',
                      tools/'banked_cli.py'):
-            path.write_text(path.read_text().replace('1.0.3','1.1'))
+            path.write_text(path.read_text().replace('1.0.3','1.2'))
     shutil.copyfile(kit/'disks/layout.json', work/'layout.json')
     subprocess.run([sys.executable, '-B', script, '800', kit, work/'800'], check=True, cwd=tree)
     report = json.loads((tree/'report.json').read_text())
