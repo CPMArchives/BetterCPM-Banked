@@ -41,6 +41,18 @@ VERIFY: LD A,(DE)
         INC HL
         INC DE
         DJNZ VERIFY
+        LD BC,0
+        LD DE,0B01H
+        LD A,(TR_ID)
+        CALL TR_PUSH
+        CP 3
+        JP NZ,FAIL
+        LD BC,0
+        LD DE,0131H
+        LD A,(TR_ID)
+        CALL TR_PUSH
+        CP 3
+        JP NZ,FAIL
         LD BC,0FF00H
         LD DE,0206H
         LD A,(TR_ID)
@@ -48,7 +60,7 @@ VERIFY: LD A,(DE)
         CP 3
         JP NZ,FAIL
         LD BC,030AH
-        LD DE,0306H
+        LD DE,0A30H
         LD A,(TR_ID)
         CALL TR_PUSH
         OR A
@@ -60,13 +72,13 @@ VERIFY: LD A,(DE)
         LD A,(TR_ID)
         LD (OLD),A
         LD BC,040BH
-        LD DE,0306H
+        LD DE,0A30H
         CALL TR_PUSH
         OR A
         JP NZ,FAIL
         LD A,(TR_ID)
         LD BC,040BH
-        LD DE,0306H
+        LD DE,0A30H
         CALL TR_PUSH
         CP 4
         JP NZ,FAIL
