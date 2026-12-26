@@ -6,10 +6,15 @@ Use the MONITOR.COM supplied on a matching TCAP profile disk. Boot starts in BAS
 | --- | --- |
 | MONITOR | Show the selected console and availability of TCAP |
 | MONITOR ANSI | Interpret ANSI sequences and provide TCAP 2.0 with reverse video |
+| MONITOR DEC | Use the ANSI personality with DEC Special Graphics for window borders |
 | MONITOR VT52 | Interpret VT52 sequences and provide TCAP 2.0 without reverse video |
 | MONITOR BASIC | Return to basic console output and withdraw terminal services |
 
-The personality describes what the **application sends**. Both profiles render an 80-column, 24-row screen on an ANSI-capable host terminal. Select CRT routing before changing the console. Use BASIC for plain output. Selection lasts across ordinary program returns. A cold restart restores BASIC.
+The personality describes what the **application sends**. All three profiles render an 80-column, 24-row screen on an ANSI-capable host terminal. Select CRT routing before changing the console. Use BASIC for plain output. Selection lasts across ordinary program returns. A cold restart restores BASIC.
+
+Use `MONITOR DEC` only on hosts supporting DEC Special Graphics in G0 with ASCII restored by ESC ( B. This is an explicit selection. The system does not probe the host. If borders appear as letters, use `MONITOR ANSI`. Both ANSI and VT52 use ASCII borders.
+
+Run `TDEMO`, press **T**, then **Enter**. Use **D** for details, **Esc** to uncover each layer and **Q** to exit. The [client example](../../sdk/banked/tcap/README.md) includes a [captured preview](../engineering/evidence/2026-12-26-tcap-regions/help.svg).
 
 The 62K fallback retains BASIC. On the dual RomWBW disk, requesting a managed personality there reports that the matching 63K profile is required. The original 62K cpmsim disk has its own monitor utility.
 
