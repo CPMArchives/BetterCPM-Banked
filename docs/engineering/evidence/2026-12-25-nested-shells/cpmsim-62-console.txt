@@ -1,0 +1,245 @@
+
+#######  #####    ###            #####    ###   #     #
+     #  #     #  #   #          #     #    #    ##   ##
+    #   #     # #     #         #          #    # # # #
+   #     #####  #     #  #####   #####     #    #  #  #
+  #     #     # #     #               #    #    #     #
+ #      #     #  #   #          #     #    #    #     #
+#######  #####    ###            #####    ###   #     #
+
+Release 1.39, Copyright (C) 1987-2025 by Udo Munk and others
+
+CPU speed is unlimited, CPU executes undocumented instructions
+
+
+Booting...
+
+
+
+
+R: recovery  Enter: boot
+BetterCP/M Banked 1.1 cpmsim linear
+Boot drive: A:
+
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+
+A0 [ROOT]> 
+A0 [ROOT]> _ 
+A0 [ROOT]> 
+A0 [ROOT]> v_ 
+A0 [ROOT]> v
+A0 [ROOT]> ve_ 
+A0 [ROOT]> ve
+A0 [ROOT]> ver_ 
+A0 [ROOT]> ver
+A0 [ROOT]> ver _ 
+A0 [ROOT]> ver 
+A0 [ROOT]> ver /_ 
+A0 [ROOT]> ver /
+A0 [ROOT]> ver /v_ 
+A0 [ROOT]> ver /v
+A0 [ROOT]> ver /v 
+BetterCP/M Banked 1.1   cpmsim
+
+TPA available: 62K
+
+A0 [ROOT]> 
+A0 [ROOT]> _ 
+A0 [ROOT]> 
+A0 [ROOT]> r_ 
+A0 [ROOT]> r
+A0 [ROOT]> rs_ 
+A0 [ROOT]> rs
+A0 [ROOT]> rsx_ 
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx _ 
+A0 [ROOT]> rsx 
+A0 [ROOT]> rsx l_ 
+A0 [ROOT]> rsx l
+A0 [ROOT]> rsx lo_ 
+A0 [ROOT]> rsx lo
+A0 [ROOT]> rsx loa_ 
+A0 [ROOT]> rsx loa
+A0 [ROOT]> rsx load_ 
+A0 [ROOT]> rsx load
+A0 [ROOT]> rsx load _ 
+A0 [ROOT]> rsx load 
+A0 [ROOT]> rsx load s_ 
+A0 [ROOT]> rsx load s
+A0 [ROOT]> rsx load sh_ 
+A0 [ROOT]> rsx load sh
+A0 [ROOT]> rsx load shs_ 
+A0 [ROOT]> rsx load shs
+A0 [ROOT]> rsx load shst_ 
+A0 [ROOT]> rsx load shst
+A0 [ROOT]> rsx load shsta_ 
+A0 [ROOT]> rsx load shsta
+A0 [ROOT]> rsx load shstac_ 
+A0 [ROOT]> rsx load shstac
+A0 [ROOT]> rsx load shstack_ 
+A0 [ROOT]> rsx load shstack
+A0 [ROOT]> rsx load shstack 
+RSX updated
+
+A0 [ROOT]> 
+A0 [ROOT]> _ 
+A0 [ROOT]> 
+A0 [ROOT]> r_ 
+A0 [ROOT]> r
+A0 [ROOT]> rs_ 
+A0 [ROOT]> rs
+A0 [ROOT]> rsx_ 
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx _ 
+A0 [ROOT]> rsx 
+A0 [ROOT]> rsx l_ 
+A0 [ROOT]> rsx l
+A0 [ROOT]> rsx li_ 
+A0 [ROOT]> rsx li
+A0 [ROOT]> rsx lis_ 
+A0 [ROOT]> rsx lis
+A0 [ROOT]> rsx list_ 
+A0 [ROOT]> rsx list
+A0 [ROOT]> rsx list 
+NDR  2.0
+XSHL 1.0
+
+TPA available: 62K
+
+A0 [ROOT]> 
+A0 [ROOT]> _ 
+A0 [ROOT]> 
+A0 [ROOT]> g_ 
+A0 [ROOT]> g
+A0 [ROOT]> gu_ 
+A0 [ROOT]> gu
+A0 [ROOT]> gua_ 
+A0 [ROOT]> gua
+A0 [ROOT]> guar_ 
+A0 [ROOT]> guar
+A0 [ROOT]> guard_ 
+A0 [ROOT]> guard
+A0 [ROOT]> guard 
+GUARD PASS four frames overflow underflow wrong owner
+
+A0 [ROOT]> 
+A0 [ROOT]> _ 
+A0 [ROOT]> 
+A0 [ROOT]> m_ 
+A0 [ROOT]> m
+A0 [ROOT]> me_ 
+A0 [ROOT]> me
+A0 [ROOT]> men_ 
+A0 [ROOT]> men
+A0 [ROOT]> menu_ 
+A0 [ROOT]> menu
+A0 [ROOT]> menu 
+MENU PUSH depth 1
+
+A0 [ROOT]> FILES
+FILES PUSH depth 2
+
+A0 [ROOT]> BIG
+62 KiB COM passed
+
+A0 [ROOT]> FILES R
+FILES RESUME state verified; POP depth 1
+
+A0 [ROOT]> MENU R
+MENU RESUME state verified; POP depth 0
+
+A0 [ROOT]> 
+A0 [ROOT]> _ 
+A0 [ROOT]> 
+A0 [ROOT]> g_ 
+A0 [ROOT]> g
+A0 [ROOT]> gu_ 
+A0 [ROOT]> gu
+A0 [ROOT]> gua_ 
+A0 [ROOT]> gua
+A0 [ROOT]> guar_ 
+A0 [ROOT]> guar
+A0 [ROOT]> guard_ 
+A0 [ROOT]> guard
+A0 [ROOT]> guard 
+GUARD PASS four frames overflow underflow wrong owner
+
+A0 [ROOT]> 
+A0 [ROOT]> _ 
+A0 [ROOT]> 
+A0 [ROOT]> v_ 
+A0 [ROOT]> v
+A0 [ROOT]> ve_ 
+A0 [ROOT]> ve
+A0 [ROOT]> ver_ 
+A0 [ROOT]> ver
+A0 [ROOT]> ver _ 
+A0 [ROOT]> ver 
+A0 [ROOT]> ver /_ 
+A0 [ROOT]> ver /
+A0 [ROOT]> ver /v_ 
+A0 [ROOT]> ver /v
+A0 [ROOT]> ver /v 
+BetterCP/M Banked 1.1   cpmsim
+
+TPA available: 62K
+
+A0 [ROOT]> 
+A0 [ROOT]> _ 
+A0 [ROOT]> 
+A0 [ROOT]> r_ 
+A0 [ROOT]> r
+A0 [ROOT]> rs_ 
+A0 [ROOT]> rs
+A0 [ROOT]> rsx_ 
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx _ 
+A0 [ROOT]> rsx 
+A0 [ROOT]> rsx u_ 
+A0 [ROOT]> rsx u
+A0 [ROOT]> rsx un_ 
+A0 [ROOT]> rsx un
+A0 [ROOT]> rsx unl_ 
+A0 [ROOT]> rsx unl
+A0 [ROOT]> rsx unlo_ 
+A0 [ROOT]> rsx unlo
+A0 [ROOT]> rsx unloa_ 
+A0 [ROOT]> rsx unloa
+A0 [ROOT]> rsx unload_ 
+A0 [ROOT]> rsx unload
+A0 [ROOT]> rsx unload _ 
+A0 [ROOT]> rsx unload 
+A0 [ROOT]> rsx unload x_ 
+A0 [ROOT]> rsx unload x
+A0 [ROOT]> rsx unload xs_ 
+A0 [ROOT]> rsx unload xs
+A0 [ROOT]> rsx unload xsh_ 
+A0 [ROOT]> rsx unload xsh
+A0 [ROOT]> rsx unload xshl_ 
+A0 [ROOT]> rsx unload xshl
+A0 [ROOT]> rsx unload xshl 
+RSX updated
+
+A0 [ROOT]> 
+A0 [ROOT]> _ 
+A0 [ROOT]> 
+A0 [ROOT]> b_ 
+A0 [ROOT]> b
+A0 [ROOT]> bi_ 
+A0 [ROOT]> bi
+A0 [ROOT]> big_ 
+A0 [ROOT]> big
+A0 [ROOT]> big 
+62 KiB COM passed
+
+A0 [ROOT]> 
+A0 [ROOT]> _ 
+A0 [ROOT]> 
