@@ -42,19 +42,30 @@ combinations that the original designers did not anticipate.
 
 ## Completion criteria
 
-Revised 24 December 2026. [Banked 1.1](BANKED-1.1-ACCEPTANCE.md) delivered
+Revised 26 December 2026. [Banked 1.1](BANKED-1.1-ACCEPTANCE.md) delivered
 virtual storage, RomWBW integration and the 63 KiB TPA. It brought much of
-the original 1.4 storage work forward. The remaining milestones retain
-their numbers. Assess the architecture and the distribution separately.
+the original 1.4 storage work forward. Assess completion in three stages.
+These milestones preserve the release numbers and allow parallel development.
+Adopting the criteria does not declare any stage complete.
 
-### Architectural completion
+### 1. Core architectural completion
 
-The 1.x architecture is complete when the six projects below and their
-essential supporting services pass their demonstrations and the
+Complete this stage when MMS is integrated, the essential resource-management
+interfaces are documented and usable by independent programs, and the memory
+and banking arrangements are stable on supported profiles. Demonstrate the
+MMS row below and the [MMS integration requirements](#system-services-without-a-release-number),
+including ownership, cleanup, safe refusal and working batch input. Verify the
+memory budgets and the [release checks](#requirements-for-every-release) on
+the advertised 62 and 63 KiB profiles. An isolated prototype alone cannot
+establish completion.
+
+### 2. Operating-environment architectural completion
+
+Complete this stage when the core is complete and the five remaining projects
+and their essential supporting services pass their demonstrations and the
 [release checks](#requirements-for-every-release) on supported profiles.
-Document the interfaces so another program or command processor can use
-them. The order expresses engineering priority. It assigns no new release
-numbers.
+Document the interfaces so another program or command processor can use them.
+The table retains the engineering priority across both architectural stages.
 
 | Priority | Project | Evidence of completion | Milestone |
 | --- | --- | --- | --- |
@@ -72,9 +83,9 @@ Qualify those capabilities with the projects that depend on them. Broader
 terminal coverage, recovery enhancements, hardware-aware FDF filtering,
 additional FAT operations and new media formats can proceed separately.
 
-### Distribution completion
+### 3. Distribution completion
 
-The 1.x distribution is complete when the architecture is complete and
+Complete this stage when the operating environment is complete and
 the planned applications, utilities, documentation and installation media
 work together in the shipped kits. Verify the 1.5–1.8 demonstrations from
 the installed media, including BetterDE/BUG, TED, HELP, file management,
@@ -82,11 +93,33 @@ archives, backup and diagnostics. Check manuals, examples and HELP against
 the shipped commands on each supported profile.
 
 Applications and utilities may ship independently as they become ready.
-The architecture can be declared complete while work on 1.5–1.8 continues.
+Work on 1.5–1.8 can continue after both architectural milestones.
 New [optional extensions](BANKED-EXTENSION-IDEAS.md), additional platform
-ports and feasibility studies do not hold up either decision. See the
+ports and feasibility studies do not hold up any of the three decisions. See the
 [Z-System productivity programme](#z-system-productivity-programme--approved-roadmap-scope)
 for additional approved roadmap scope without new release assignments.
+
+## Core stability policy
+
+Adopted 26 December 2026. Once the core reaches its completion milestone,
+develop new capabilities through existing public services, the CCP, a CPX,
+an RSX or a transient application wherever practical.
+
+For any proposed addition to the BIOS, BDOS, resident storage subsystem or
+bank switcher, explain in the engineering decision record what users need,
+which of those alternatives were considered and why they cannot reasonably
+meet the requirement. If core support is necessary, identify the smallest
+shared change that solves the problem and document its compatibility,
+memory cost and effect on supported TPA profiles.
+
+For example, a command processor can choose when to request an automatic
+mount. Protecting an active volume across all callers may require enforcement
+in the resident storage subsystem. Keep command policy in the caller and
+justify any new storage operation separately.
+
+Continue defect correction, maintenance and compatibility work. The policy
+allows justified interface changes when existing services are insufficient.
+It gives no project an automatic exemption from the release checks.
 
 ## 1.1 — Virtual storage, RomWBW integration and 63 KiB TPA
 
@@ -265,8 +298,9 @@ batch output uninterrupted. Document the switch in both `STAT /HELP` and
 
 ## System services without a release number
 
-MMS and the shared system-information interface are required for
-architectural completion. The supporting work below extends the storage
+MMS integration is required for core completion. The shared system-information
+interface is required for operating-environment completion.
+The supporting work below extends the storage
 reporting and recovery facilities shipped in 1.1.
 
 **MMS integration.** Identify a safe memory pool on each supported
@@ -594,9 +628,9 @@ full advertised 62 or 63 KiB TPA with optional facilities active. Evaluate
 user benefit, usability and measured costs on each supported platform.
 
 This programme adds the identified productivity capabilities to the roadmap.
-It does not renumber releases, change the six-project architectural
-completion order, move the MMS work, or make every additional facility a
-gate for architectural or distribution completion. Existing milestone
+It preserves release numbering, the six-project priority order and the
+placement of MMS. Additional facilities do not automatically become
+requirements for any of the three completion milestones. Existing milestone
 assignments below remain in force. Additional work has no assigned release
 number until dependencies, design, costs and acceptance evidence have been
 reviewed. Applications and optional extensions may be delivered independently.
