@@ -1555,7 +1555,10 @@ UB_RDCUR:                               ; rdcur
         CP      (IX+15)
         JR      NC,UB_REOF
         CALL    UB_RECMAP
-        JR      C,UB_RBAD
+  ; RECMAP returns Z on success or an unallocated block. NZ with carry
+  ; means an invalid index or block. Keep failures distinct from EOF.
+        JP      NZ,UB_BAD
+        JR      C,UB_REOF
         LD      BC,(UB_DMA)
         CALL    BIO_SETDMA
         CALL    UB_IOREAD
@@ -2001,17 +2004,17 @@ UB_RBIX:                                ; rbix
         JR      NZ,UB_RMBAD
         LD      A,L
         LD      (UB_RBNO),A
+        LD      C,A                     ; retain index while testing DSM width
         PUSH    IX
         POP     HL
-        LD      DE,16
+        LD      DE,16                   ; D stays zero for either index width
         ADD     HL,DE
         LD      A,(UB_DSM+1)
         OR      A
-        LD      A,(UB_RBNO)
+        LD      A,C
         JR      Z,UB_RGET8
         ADD     A,A
         LD      E,A
-        LD      D,0
         ADD     HL,DE
         LD      E,(HL)
         INC     HL
@@ -2020,7 +2023,6 @@ UB_RBIX:                                ; rbix
 
 UB_RGET8:                               ; rget8
         LD      E,A
-        LD      D,0
         ADD     HL,DE
         LD      E,(HL)                 ; D remains zero from the byte-index setup
 
@@ -2053,6 +2055,7 @@ UB_RMREM:                               ; rmrem
         ADD     HL,DE
         JP      UB_POSITION
 
+        DS      2,0                     ; preserve resident state offsets
 UB_RMBAD:                               ; rmbad
         SCF
         RET
