@@ -2,7 +2,7 @@
 
 ## Choosing a disk
 
-The cpmsim kit includes three independent profiles. Run `sh Start.command mms` for the complete 63K system with MMS and selectable terminals. Use `sh Start.command 63` for ordinary 63K or `sh Start.command 62` for the smaller BASIC fallback. The launcher defaults to ordinary 63K. Run it from a fresh extraction and keep your previous working disks.
+The updated cpmsim launcher starts new installations in **63K MMS**. This includes extended memory and selectable terminals. The original 1.3 ZIP defaults to ordinary 63K. Use `sh Start.command mms` with either launcher to select MMS explicitly.
 
 RomWBW Standalone and Slices each have an ordinary edition and a separate MMS edition. Only the 63K side of the MMS edition includes terminal selection. Leave MD0 untouched on equipment with data. Use disposable emulated media for testing. See MMS.md before activation.
 
@@ -20,7 +20,7 @@ Install matching system media as a unit. Back up your previous installation and 
 
 The optional memory manager gives applications space for objects, reservations and temporary mappings without taking space from the 64,512-byte program area. Programs must request this storage through the MMS interface. Ordinary CP/M applications continue to run in the TPA.
 
-For cpmsim, extract into a fresh folder and run `sh Start.command mms`. The ordinary 63K profile remains the default. The 62K, 63K and MMS profiles have independent working disks. Check `CONFIG /SHOW` and `STAT MEM DETAIL` before running the SDK examples. Read MMS.md for startup recovery, memory limits and accounting.
+On cpmsim, look for `MMS active` at boot. Check `CONFIG /SHOW` and `STAT MEM DETAIL` before running the SDK examples. Read MMS.md for startup recovery, memory limits and accounting.
 
 For RomWBW use the ordinary Slices or Standalone package unless deliberately testing MMS. The separate MMS variants are for disposable RCZ80_std 3.6.0 emulator media only. MD0 remains unclaimed at boot. Explicit activation destroys RAM disk contents. Do not use a real card to experiment. The manual 62K layout runs without MMS.
 
@@ -47,11 +47,26 @@ RomWBW 3.6.0. Physical hardware has not been qualified.
 Extract the cpmsim ZIP into a new writable directory. Install the Apple
 Command Line Tools and Python 3. In an 80 by 24 terminal run
 `shasum -a 256 -c SHA256SUMS` before first use, then `sh Start.command`.
-The launcher builds the supplied simulator source on first use. Return
-boots the 63 KiB system. Use `sh Start.command 62` for 62 KiB. The three
-profiles use state/63, state/62 and state/mms respectively. Use EXIT
-to halt before copying a disk. The simulator uses local files for AUX
-and needs no cpmrecv helper. Never overwrite an earlier kit.
+The first launch builds the simulator. Press Return to boot. The updated
+launcher prints the profile and folder before startup. The console starts
+in BASIC even with MMS active. Use `MONITOR ANSI` before `TDEMO`.
+
+| Command | Session | Working folder |
+| --- | --- | --- |
+| `sh Start.command` | Saved default, initially 63K MMS on fresh installs | As shown at launch |
+| `sh Start.command mms` | 63K with MMS and TCAP | `state/mms` |
+| `sh Start.command 63` | Ordinary 63K | `state/63` |
+| `sh Start.command 62` | 62K fallback | `state/62` |
+
+On its first run the updated launcher records the default in
+`state/default-profile`. An existing `state/63` keeps ordinary 63K as the
+default, even if `state/mms` also exists. Otherwise it selects MMS.
+Explicit choices affect only the current session. No profile copies or
+replaces another profile’s disk or images. If files seem to be missing,
+use `EXIT` and reopen the profile where you saved them.
+
+Use `EXIT` before backing up the entire `state` directory. The simulator
+uses local files for AUX and needs no cpmrecv helper. Never overwrite an earlier kit.
 The new linear system disk differs from the old floppy sets. To transfer
 files, copy a backed-up ordinary CP/M image into the selected profile's
 disks/images directory. Choose its exact format with CONFIG, mount the
@@ -72,9 +87,9 @@ MOUNT never guesses, even when only one matching file exists.
 ### Writable virtual floppies
 
 Host images open read-only by default. From the extracted kit folder
-in macOS Terminal, run `sh Start.command 63 --create WORK` to create
-an empty IBM 3740 disk in state/63/disks/images. Existing files are
-never replaced. For another profile substitute 62 or mms for 63. The profiles
+in macOS Terminal, run `sh Start.command mms --create WORK` to create
+an empty IBM 3740 disk in state/mms/disks/images. Existing files are
+never replaced. For another profile substitute 62 or 63 for mms. The profiles
 have separate image folders. Use uppercase 8.3 names with letters,
 digits, underscores or hyphens.
 
@@ -88,7 +103,7 @@ DIR B:
 MOUNT B: /U
 ```
 
-After EXIT, use `sh Start.command 63 --write WORK.DSK` to allow writes
+After EXIT, use `sh Start.command mms --write WORK.DSK` to allow writes
 to that one existing image for another session. Back up valuable files
 first. The /RO option on MOUNT still forces read-only access. CONFIG /SHOW
 reports R/O or R/W for mounted images. Use HELP DUP for verification and

@@ -1,4 +1,4 @@
-"""Package verified 62K, ordinary 63K and optional MMS outputs without publishing."""
+"""Package verified 62K, ordinary 63K and MMS outputs without publishing."""
 from pathlib import Path
 from zipfile import ZipFile
 import argparse
@@ -22,7 +22,7 @@ def pack(runtime, media, dest):
         b'](../../', b'](' + reference).replace(b'](../engineering/', b'](' + reference + b'docs/engineering/')
     dest.mkdir()
     linear = {**common, **inputs}
-    linear['Start.command'] = (ROOT/'packaging/banked-1.2/Start.command').read_bytes()
+    linear['Start.command'] = (ROOT/'packaging/banked-1.3/Start.command').read_bytes()
     for profile, name in [('62','62.dsk'), ('63','plain/disks/drivea.dsk'), ('mms','enabled/disks/drivea.dsk')]:
         linear[f'factory/{profile}/drivea.dsk'] = (media/name).read_bytes()
     archive(dest, 'cpmsim', linear, '1.3')

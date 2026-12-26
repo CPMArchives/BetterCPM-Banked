@@ -95,7 +95,7 @@ h1 span{font-size:.78em;margin-top:.04em}.hero>div,.two>div{min-width:0}.checksu
 <header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="#main" aria-label="BetterCP/M Banked"><svg class="wordmark" aria-hidden="true" focusable="false" viewBox="0 0 868 172"><use href="#bettercpm"/></svg><span>Banked</span></a>
 <div class="navlinks"><a href="#download">Download</a><a href="#start">Install</a><a href="#utilities">Storage</a><a href="#docs">Docs</a><a href="https://github.com/CPMArchives/BetterCPM-Banked">GitHub ↗</a><button class="theme-toggle" type="button" aria-label="Switch to dark theme">Dark theme</button></div></nav></header>
 <main id="main">
-<aside class="wrap" aria-label="Release notes"><p><strong>New in Banked 1.3</strong> Launch files by extension and return through three levels of nested shells. For memory beyond the 63K TPA and the TCAP window demo, run <code>sh Start.command mms</code> in the cpmsim kit.</p></aside>
+<aside class="wrap" aria-label="Release notes"><p><strong>New in Banked 1.3</strong> Launch files by extension and return through three levels of nested shells. The updated cpmsim launcher starts new installations with 63K MMS for extended memory and the TCAP window demo.</p></aside>
 <div class="wrap hero"><div><div class="eyebrow"><span class="dot"></span>Banked 1.3 · macOS &amp; RomWBW</div>
 <h1 aria-label="BetterCP/M Banked"><svg class="wordmark" aria-hidden="true" focusable="false" viewBox="0 0 868 172"><use href="#bettercpm"/></svg><span>Banked</span></h1>
 <p class="lede">Give your program 63 KiB of a Z80’s 64 KiB address space. BetterCP/M keeps the operating system in separate memory banks so familiar CP/M 2.2 programs have room to run.</p>
@@ -172,7 +172,7 @@ NDR  2.0
 <article class="card">
 <span class="tag">[11] EXTENDED MEMORY</span>
 <h3>One memory pool, up to 8 MiB</h3>
-<p>The optional Memory Management System (MMS) combines banked RAM into one pool. Programs can request space across several banks and still keep the full 63 KiB TPA. The 8 MiB design limit was tested on expanded emulators.</p>
+<p>The Memory Management System (MMS) combines banked RAM into one pool. Programs can request space across several banks and still keep the full 63 KiB TPA. The 8 MiB design limit was tested on expanded emulators.</p>
 </article>
 <article class="card">
 <span class="tag">[12] TERMINAL SUPPORT (TCAP)</span>
@@ -193,7 +193,7 @@ NDR  2.0
 <div class="kits">
 <article class="card">
 <span class="tag">MACOS</span><h3>cpmsim</h3>
-<p>Run Banked in Terminal on a Mac. The kit includes the simulator source and a separate 8 MiB system volume for each memory profile.</p>
+<p>Run Banked in Terminal on a Mac. Each profile has its own 8 MiB working disk. Choose 63K MMS for extended memory and selectable terminals.</p>
 <a class="button primary" href="https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3/BetterCPM-Banked-1.3-cpmsim.zip" aria-label="Download cpmsim ZIP, 1,042 KiB">↓ cpmsim · 1,042 KiB</a>
 <a class="guide" href="#cpmsim">Start on macOS →</a>
 </article>
@@ -223,9 +223,10 @@ NDR  2.0
 <div><span class="tag">MACOS</span><h3>Start cpmsim</h3><p>Requires Python 3 and Apple Command Line Tools. Use an 80 × 24 terminal or larger.</p></div>
 <ol class="steps">
 <li>Extract the ZIP into Downloads. Keep the new folder separate from earlier installations.</li>
-<li>Paste this command into Terminal from any directory. The first launch builds the simulator.
-<code class="command">sh "$HOME/Downloads/BetterCPM-Banked-1.3-cpmsim/Start.command" 63</code></li>
-<li>Press Return to boot. Use <code>EXIT</code> to halt. Change the final <code>63</code> to <code>62</code> for the fallback profile. Each profile keeps its own working disk.</li>
+<li>Paste this into Terminal to build cpmsim on first use and start 63K MMS. The original 1.3 download needs the final <code>mms</code>. Fresh installations with the updated launcher can omit it.
+<code class="command">sh "$HOME/Downloads/BetterCPM-Banked-1.3-cpmsim/Start.command" mms</code></li>
+<li>Press Return to boot. Use <code>EXIT</code> to halt.</li>
+<li>The updated launcher keeps an existing ordinary 63K installation on its own disk. Replace <code>mms</code> with <code>63</code> or <code>62</code> to open that profile’s disk for one session.</li>
 </ol></article>
 <article id="slices" class="two">
 <div><span class="tag">ROMWBW · COMBO</span><h3>Add a slice with the offline installer</h3><p>Keep your original card. Use a full raw backup to include your own files and other systems.</p><a href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/docs/user/INSTALL-SLICES.md">Combo installation guide ↗</a></div>
