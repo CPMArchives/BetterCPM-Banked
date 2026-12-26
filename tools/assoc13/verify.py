@@ -128,7 +128,7 @@ def verify(platform,k):
     for name in ('ecp-observe','ecp-deny','ecp-charge','ecp-messages','assoc-decode','qdispatch'):
         row = parts[name]
         start = row['address']
-        for lo, hi in ((0x12f4,0x1300), (0x13e8,0x1400), (0x1718,0x1798)):
+        for lo, hi in ((0x12d8,0x1300), (0x13e8,0x1400), (0x1718,0x1798)):
             assert start >= hi or start + row['size'] <= lo, (key,name)
     reply = parts['ecp-reply']
     start = 32768 + reply['offset']

@@ -1,0 +1,74 @@
+{
+  "cpmsim62-normal": {
+    "media": "fc0e3825ae0c88daf361b1f70c4d000469efd2cb37223b8f74b0acc366992ded",
+    "serial": "049a992254426d05fa23ff13b325de72aee5991f6f4a0ea92a636aca78a79b6c"
+  },
+  "cpmsim62-session": {
+    "media": "fc0e3825ae0c88daf361b1f70c4d000469efd2cb37223b8f74b0acc366992ded",
+    "serial": "76eb605e4073375ddc720b7179e14797ae7bccce6606a9f6e22abe9eb01d7ae0"
+  },
+  "cpmsim63-normal": {
+    "media": "9bb71a23465266cb6e43426910d009ca1d577f3242e8338bb99535492ae34490",
+    "serial": "f829cd6d47268b96b2184ceb72ae3433cbad429e27b05deda2bd3c133adab251"
+  },
+  "cpmsim63-session": {
+    "media": "9bb71a23465266cb6e43426910d009ca1d577f3242e8338bb99535492ae34490",
+    "serial": "c4ca156d4864ed0cb2b118db54bad2bf6108cac6597e3dc4891e8503642f43b5"
+  },
+  "cpmsim63-display": {
+    "media": "9bb71a23465266cb6e43426910d009ca1d577f3242e8338bb99535492ae34490",
+    "serial": "69d1afe0c801196b5bac1a3a1ee6d25cb83e8a0ed4c46b27ced1b2d6e02dc773"
+  },
+  "cpmsim63-plain": {
+    "media": "d752f07a6ab50e9fd4310f681013b11bab482c0c7715fdacfdb00f22593a6f84",
+    "serial": "f2182f0bca08e873a0aaa4894ee1c20fb19c700ab0b58d05a361e6bde98f6b40"
+  },
+  "romwbw62-normal": {
+    "media": "ad5a9d6a8fc2b45f87dbad7ccdee474a5fb99f7788d9a422c6d73efa6cb9b0ee",
+    "serial": "832538249473fad1255f40b82c02e6e3c06477ceb6c71f1408f77e163e92fd88"
+  },
+  "romwbw62-session": {
+    "media": "ad5a9d6a8fc2b45f87dbad7ccdee474a5fb99f7788d9a422c6d73efa6cb9b0ee",
+    "serial": "9f2a78e2facc08d12b9aa73de69042bc36d49533cdcac80c57757c0a4c4db3af"
+  },
+  "romwbw63-normal": {
+    "media": "ad5a9d6a8fc2b45f87dbad7ccdee474a5fb99f7788d9a422c6d73efa6cb9b0ee",
+    "serial": "3581751dab2b3b724238ed581202d93c3b389836fe210c68d4406801a11c5842"
+  },
+  "romwbw63-session": {
+    "media": "ad5a9d6a8fc2b45f87dbad7ccdee474a5fb99f7788d9a422c6d73efa6cb9b0ee",
+    "serial": "07fb22ff72e645b4eb1334cebc4999e192ab72c8dc4df3ac35d880110109f5f0"
+  },
+  "romwbw63-display": {
+    "media": "ad5a9d6a8fc2b45f87dbad7ccdee474a5fb99f7788d9a422c6d73efa6cb9b0ee",
+    "serial": "3a554bfc580d63898d04970faac1b54b4755bf3958cc2cab8e5b28fb80e723ce"
+  },
+  "romwbw63-plain": {
+    "media": "6b2455d6cba0f1ca166b90fc1718ce2bb0ba2d1be58955eddb16da255235a1bc",
+    "serial": "89505c0daa71eb87c639e4145aabeaf80d842d8f693cc654c5aa2ca8f72b7cc1"
+  },
+  "fresh-62-hd1k": "3c37f83cd596bc2e24a8a8d540e4629ae62271d7a8adcbfe688f8994048c8134",
+  "fresh-62-hd512": "6a07d9b485529bc3cbcf63e02127a568ec9301572c8961da2e4849c36e25cd1f",
+  "upgrade-62-hd1k": "e9ac9c3ff9530078221d2abf89304fbaee63a19865bae197adb5f8e20c8e0296",
+  "upgrade-62-hd512": "0ab1d890b95e14297e38171f87c072fba4144b604f45592c2faa8e0657d07b86",
+  "fresh-63-hd1k": "0be5d9ff1417c64fb74dbb54419cd824de61e081f7a0746b70e4d354f014c707",
+  "fresh-63-hd512": "bd93a6c8bfdc6f279cc33c68f0c2a2b771d52dd9113375eed1a35e50cf306e4c",
+  "upgrade-63-hd1k": "6096d779786a2b29dbffe90978451c1b23d750a2a8d85e5b1264ed008e76db74",
+  "upgrade-63-hd512": "53ea5fd42682f6f24f0d7b8f4faeee53ae4f47eafecc09ba25e72621f011baf7",
+  "deploy-cp-base": "5d12d8171920a5ce4bf55828678b3b5ac90409405cbdb737d851b370c3d57d75",
+  "deploy-cp-corrupt": "8b2b9b1d7cd551bc24d2d09afcdde2118eecb6107f53a472abc205a13285bd36",
+  "deploy-cp-empty": "8b2b9b1d7cd551bc24d2d09afcdde2118eecb6107f53a472abc205a13285bd36",
+  "deploy-cp-mismatch": "8b2b9b1d7cd551bc24d2d09afcdde2118eecb6107f53a472abc205a13285bd36",
+  "deploy-cp-missing": "8b2b9b1d7cd551bc24d2d09afcdde2118eecb6107f53a472abc205a13285bd36",
+  "deploy-cp-oversize": "8b2b9b1d7cd551bc24d2d09afcdde2118eecb6107f53a472abc205a13285bd36",
+  "deploy-cp-truncated": "8b2b9b1d7cd551bc24d2d09afcdde2118eecb6107f53a472abc205a13285bd36",
+  "deploy-cp": "32524ad0ebe051f839e31e30bdc9c16a48181f9c5497ba64730308e53cf11841",
+  "deploy-rc-base": "5d12d8171920a5ce4bf55828678b3b5ac90409405cbdb737d851b370c3d57d75",
+  "deploy-rc-corrupt": "8b2b9b1d7cd551bc24d2d09afcdde2118eecb6107f53a472abc205a13285bd36",
+  "deploy-rc-empty": "8b2b9b1d7cd551bc24d2d09afcdde2118eecb6107f53a472abc205a13285bd36",
+  "deploy-rc-mismatch": "8b2b9b1d7cd551bc24d2d09afcdde2118eecb6107f53a472abc205a13285bd36",
+  "deploy-rc-missing": "8b2b9b1d7cd551bc24d2d09afcdde2118eecb6107f53a472abc205a13285bd36",
+  "deploy-rc-oversize": "8b2b9b1d7cd551bc24d2d09afcdde2118eecb6107f53a472abc205a13285bd36",
+  "deploy-rc-truncated": "8b2b9b1d7cd551bc24d2d09afcdde2118eecb6107f53a472abc205a13285bd36",
+  "deploy-rc": "6965cca839ea353062197a3675ef187ebbef140b72f8eb486fd4552b96863aa2"
+}
