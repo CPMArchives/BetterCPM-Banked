@@ -1,0 +1,85 @@
+; A single transient carries both platform-bound images and rollback space.
+        ASEG
+        ORG 100H
+        LD A,(80H)
+        OR A
+        JP Z,REPORT
+        LD DE,BASIC
+        CALL MATCH
+        JR NZ,SELECT
+        LD BC,0CF0H
+        CALL 5
+        OR A
+        JP NZ,FAILED
+        JP PLAIN
+SELECT: LD DE,ANSI
+        CALL MATCH
+        JR Z,INSTALL
+        LD DE,VT52
+        CALL MATCH
+        JP NZ,HELP
+INSTALL:
+        INCLUDE profile.inc
+        LD DE,ANSI
+        CALL MATCH
+        LD DE,1000H
+        JR Z,SEND
+        LD HL,1700H
+        LD BC,0700H
+        LDIR
+        LD DE,1001H
+SEND:   LD BC,0DF0H
+        CALL 5
+        OR A
+        JR NZ,FAILED
+REPORT: LD BC,0BF0H
+        CALL 5
+        OR A
+        JR Z,PLAIN
+        DEC A
+        JR NZ,FAILED
+        CALL T2_OPEN
+        OR A
+        LD DE,UNBOUND
+        JR NZ,SHOW
+        LD DE,6
+        ADD HL,DE
+        LD A,(HL)
+        LD DE,ANSON
+        CP 15
+        JR Z,SHOW
+        LD DE,VTON
+        CP 7
+        JR Z,SHOW
+FAILED: LD DE,FAIL
+        JR SHOW
+DECLINE: LD DE,WRONG
+        JR SHOW
+PLAIN:  LD DE,OFFMSG
+        JR SHOW
+HELP:   LD DE,USAGE
+SHOW:   LD C,9
+        CALL 5
+        JP 0
+MATCH:  LD HL,80H
+        LD B,(HL)
+        INC B
+NEXT:   LD A,(DE)
+        CP (HL)
+        RET NZ
+        INC DE
+        INC HL
+        DJNZ NEXT
+        RET
+BASIC:  DB 6,' BASIC'
+ANSI:   DB 5,' ANSI'
+VT52:   DB 5,' VT52'
+ANSON:  DB 'ANSI console, TCAP 2.0',13,10,'$'
+VTON:   DB 'VT52 console, TCAP 2.0',13,10,'$'
+OFFMSG: DB 'Basic console',13,10,'$'
+UNBOUND: DB 'Managed console, TCAP unavailable',13,10,'$'
+WRONG:  DB 'Requires matching 63K TCAP profile',13,10,'$'
+FAIL:   DB 'Monitor request rejected',13,10,'$'
+USAGE:  DB 'MONITOR [BASIC|ANSI|VT52]',13,10,'$'
+        INCLUDE tcap2.inc
+        END
