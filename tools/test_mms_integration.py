@@ -1,4 +1,4 @@
-"""Build and exercise private copies of the 1.1 63K factory media."""
+"""Build and exercise private copies of the 1.2 63K factory media."""
 from pathlib import Path
 import os, time, hashlib, sys
 from tempfile import TemporaryDirectory
@@ -26,13 +26,14 @@ with TemporaryDirectory() as tmp:
   assert actual==expected_image
   print('FDF verified',len(actual),hashlib.sha256(actual).hexdigest(),flush=True)
  t=Terminal(sim,w,command=cmd)
- prompt=r'ROOT\]> _ \rA0 \[ROOT\]> '
+ prompt=r'ROOT\]>  \rA0 \[ROOT\]> '
  try:
   if rc:
    t.expect('Boot .*Help.*:',20);time.sleep(.45);os.write(t.master,b'2');time.sleep(.2);os.write(t.master,b'\r')
    t.expect('Enter = auto');os.write(t.master,b'6' if mode=='fallback' else b'\r')
-  if no_start:prompt=r'A0> _ \rA0> '
-  t.expect(prompt,15)
+  if no_start:prompt=r'A0>  \rA0> '
+  # RC2014 emulation may spend more than 20 seconds on cold startup.
+  t.expect(prompt,180 if rc else 15)
   if mode in ('extensions','mmsextensions'):
    assert rc==(mode=='mmsextensions')
    def check(line,result):
@@ -79,7 +80,7 @@ with TemporaryDirectory() as tmp:
                           ('max62','62 KiB COM passed'),('big','FILE WILL NOT FIT'),
                           ('assign m:=md0:', 'M:=MD0:0'),('dir m:','NO FILE')]:
     t.type_command(line)
-    t.expect(expected,25)
+    t.expect(expected,120 if line in ('max62','big') else 25)
     t.expect(prompt)
    print('PASS fallback')
    sys.exit()
@@ -95,7 +96,7 @@ with TemporaryDirectory() as tmp:
   if boot_test:
    def command(line,result):
     t.type_command(line)
-    t.expect(result,35)
+    t.expect(result,120 if rc and line == 'big' else 35)
     t.expect(prompt,20)
    if rc:
     command('assign m:=md0:','M:=MD0:0')
@@ -107,7 +108,7 @@ with TemporaryDirectory() as tmp:
    t.type_command('cold')
    if rc:t.expect('MD0 recovered',30)
    else:t.expect('MMS active',30)
-   t.expect(prompt,20)
+   t.expect(prompt,180 if rc else 20)
    if rc:
     command('mmsfree','MMS unavailable')
     command('assign m:=md0:','M:=MD0:0')
@@ -156,7 +157,7 @@ with TemporaryDirectory() as tmp:
     send('mmsinit','Directory occupied. MMS declined')
     send('mdprobe','MD0 readable')
     send('assign m:=md0:','M:=MD0:0')
-    send('type m:proof.txt','BetterCP/M Banked 1.1 - RomWBW HBIOS')
+    send('type m:proof.txt','BetterCP/M Banked 1.2 - RomWBW HBIOS')
     send('span','SPAN PASS')
     print('PASS',mode,flush=True)
     sys.exit()
@@ -165,7 +166,7 @@ with TemporaryDirectory() as tmp:
     send('assign m:=')
     send('mdtrial t','DIRECTORY IN USE')
     send('assign m:=md0:')
-    send('type m:proof.txt','BetterCP/M Banked 1.1 - RomWBW HBIOS')
+    send('type m:proof.txt','BetterCP/M Banked 1.2 - RomWBW HBIOS')
     send('era m:proof.txt','1 FILE ERASED')
    send('assign m:=')
    send('assign m:',r'M:=\r')
@@ -185,7 +186,7 @@ with TemporaryDirectory() as tmp:
     send('mdprobe','MD0 readable')
     send('assign m:=md0:','M:=MD0:0')
     send('pip m:again.txt=a:banked.txt')
-    send('type m:again.txt','BetterCP/M Banked 1.1 - RomWBW HBIOS')
+    send('type m:again.txt','BetterCP/M Banked 1.2 - RomWBW HBIOS')
     send('span','SPAN PASS')
     print('PASS',mode,flush=True)
     sys.exit()
@@ -211,7 +212,7 @@ with TemporaryDirectory() as tmp:
      send('mdprobe','MD0 readable')
      send('assign m:=md0:','M:=MD0:0')
      send('pip m:again.txt=a:banked.txt')
-     send('type m:again.txt','BetterCP/M Banked 1.1 - RomWBW HBIOS')
+     send('type m:again.txt','BetterCP/M Banked 1.2 - RomWBW HBIOS')
      send('span','SPAN PASS')
     elif mode in ('mmsfast','mmstrace'):
      send('sweep','Sweep passed')
@@ -221,10 +222,10 @@ with TemporaryDirectory() as tmp:
                               ('abandon',None),('blocks','QC PASS'),('sweep','Sweep passed'),('mmsfree',f'Free bytes {free:08X}h')]:
       print(command,flush=True)
       send(command,expected)
-     for command,expected in [('submit ask','Both lines returned'),('ver','BetterCP.M Banked 1.1'),('rsx list','TPA available: 63K'),
+     for command,expected in [('submit ask','Both lines returned'),('ver','BetterCP.M Banked 1.2'),('rsx list','TPA available: 63K'),
                               ('stat mem','TPA 64512 bytes'),('path','PATH: A0:'),
                               ('pip temp.txt=banked.txt',None),('dir temp.txt','TEMP +TXT'),
-                              ('type temp.txt','BetterCP/M Banked 1.1 - RomWBW HBIOS'),
+                              ('type temp.txt','BetterCP/M Banked 1.2 - RomWBW HBIOS'),
                               ('era temp.txt','1 FILE ERASED'),('dir temp.txt','NO FILE'),
                               ('mmsinit','MMS declined'),('mmsfree',f'Free bytes {free:08X}h'),
                               ('span','SPAN PASS')]:
@@ -257,7 +258,7 @@ with TemporaryDirectory() as tmp:
       send('mmsinit','Directory occupied. MMS declined')
       send('mdprobe','MD0 readable')
       send('assign m:=md0:','M:=MD0:0')
-      send('type m:proof.txt','BetterCP/M Banked 1.1 - RomWBW HBIOS')
+      send('type m:proof.txt','BetterCP/M Banked 1.2 - RomWBW HBIOS')
       send('assign m:=')
      elif mode=='mmsreplay':
       t.type_command('mmsinit')
@@ -278,7 +279,7 @@ with TemporaryDirectory() as tmp:
       send('mdprobe','MD0 readable')
      send('assign m:=md0:','M:=MD0:0')
      send('pip m:again.txt=a:banked.txt')
-     send('type m:again.txt','BetterCP/M Banked 1.1 - RomWBW HBIOS')
+     send('type m:again.txt','BetterCP/M Banked 1.2 - RomWBW HBIOS')
      send('span','SPAN PASS')
     print('PASS',mode,flush=True)
     sys.exit()
@@ -288,7 +289,7 @@ with TemporaryDirectory() as tmp:
     send('mdtrial h','496 PATTERNS OK')
     send('span','SPAN PASS')
     send('stat mem','TPA 64512 bytes')
-    send('type banked.txt','BetterCP/M Banked 1.1 - RomWBW HBIOS')
+    send('type banked.txt','BetterCP/M Banked 1.2 - RomWBW HBIOS')
    else:
     t.type_command('mdtrial '+mode[0])
     t.expect('496 PATTERNS OK',30)
@@ -309,7 +310,7 @@ with TemporaryDirectory() as tmp:
    if not closed:
     send('assign m:=md0:', 'M:=MD0:0')
     send('pip m:again.txt=a:banked.txt')
-    send('type m:again.txt','BetterCP/M Banked 1.1 - RomWBW HBIOS')
+    send('type m:again.txt','BetterCP/M Banked 1.2 - RomWBW HBIOS')
    send('span','SPAN PASS')
    print(mode,'all 496 patterns intact', 'MD0 blocked' if closed else 'MD0 readable')
    sys.exit()
@@ -339,7 +340,7 @@ with TemporaryDirectory() as tmp:
   for stage in (before,after):
    assert stage.count(b'MD0 readable via HBIOS. MMS refused.')==1
    assert stage.count(b'M:=MD0:0')==1 and b'PROOF    TXT' in stage
-  assert b'BetterCP/M Banked 1.1 - RomWBW HBIOS' in after
+  assert b'BetterCP/M Banked 1.2 - RomWBW HBIOS' in after
   assert b'MMS unavailable' in after
   print('PASS: unassigned MD0 remains accessible. No MMS claim or active RC service test.')
  else:

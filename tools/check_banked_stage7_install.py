@@ -22,7 +22,7 @@ class Session:
     def exercise(self, x):
         ansi = self.report['recovery']['variant'] == 'ansi'
         row = test.commands.ROW if ansi else bytes
-        prompt = row(b'B31> _ ')+row(b'B31> ') if ansi else test.commands.prompt()
+        prompt = row(b'B31>  ')+row(b'B31> ') if ansi else test.commands.prompt()
         x(b'', test.recovery.HINT)
         check(x(b'\r', prompt).count(row(b'B31> B0:INFO')) == 1, 'startup count')
 

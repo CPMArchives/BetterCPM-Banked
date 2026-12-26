@@ -30,7 +30,7 @@ def layouts(simulator, rom, source):
                 term.expect('Enter = auto')
                 os.write(term.master, key)
                 term.expect(banner)
-                prompt = r'ROOT\]> _ \rA0 \[ROOT\]> '
+                prompt = r'ROOT\]>  \rA0 \[ROOT\]> '
                 term.expect(prompt)
                 for line, pattern in commands:
                     term.type_command(line)

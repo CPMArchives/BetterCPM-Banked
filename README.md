@@ -1,5 +1,7 @@
 # BetterCP/M Banked 1.1
 
+**[Banked 1.2 candidate](docs/releases/BANKED-1.2.md)** — Optional memory management with a 63K TPA, a Z80 and C SDK, and safer RomWBW upgrades. The downloads below remain the published versions.
+
 [Try It Live!](https://cpmarchives.github.io/BetterCPM-Banked/) · [Release guide](docs/releases/BANKED-1.1.md) · [Downloads and checksums](https://github.com/CPMArchives/BetterCPM-Banked/releases/tag/banked-v1.1)
 
 BetterCP/M Banked runs CP/M 2.2 applications on bank-switched Z80 systems.

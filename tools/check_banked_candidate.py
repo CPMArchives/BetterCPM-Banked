@@ -59,14 +59,14 @@ def launch(folder, tpa, names):
         for drive in ['A','M']:
             if drive=='M':
                 term.type_command('m:')
-                term.expect(r'M0[^>]*> _ ')
+                term.expect(r'M0[^>]*>  \rM0[^>]*> ')
             for name in names:
                 line = 'help '+name.lower()
                 term.type_command(line)
                 term.expect(r'Choice|[Nn]o help|[Nn]ot found',15)
                 check(b'Choice' in term.data[-120:],line+' failed on '+drive)
                 os.write(term.master,b'Q')
-                term.expect(r'\r'+drive+r'0[^>]*> _ \r'+drive+r'0[^>]*> ',15)
+                term.expect(r'\r'+drive+r'0[^>]*>  \r'+drive+r'0[^>]*> ',15)
         term.type_command('a:exit')
         term.expect('System halted',15)
         term.process.wait(timeout=15)

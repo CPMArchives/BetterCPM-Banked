@@ -78,7 +78,7 @@ with TemporaryDirectory() as tmp:
   cmd=[str(sim)]
   os.environ['CPMSIM_WRITABLE']='Z80HDB.DSK'
  t=Terminal(sim,w,command=cmd)
- prompt=r'ROOT\]> _ \rA0 \[ROOT\]> '
+ prompt=r'ROOT\]>  \rA0 \[ROOT\]> '
  try:
   if rc:
    t.expect('Boot .*Help.*:',25); time.sleep(.45);os.write(t.master,b'2');time.sleep(.2);os.write(t.master,b'\r')

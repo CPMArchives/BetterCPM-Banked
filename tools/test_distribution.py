@@ -8,13 +8,18 @@ from build_distribution import capacity, selected_files, current_build, digest, 
 
 
 class DistributionGates(unittest.TestCase):
-    def test_default_identity_distinguishes_development_from_frozen_core(self):
+    def test_frozen_standard_heading_is_independent_of_rcp_development(self):
         from unittest.mock import patch
-        release = json.loads((Path(__file__).resolve().parents[1]/'metadata/release-package.json').read_text())['version']
-        for development, expected in ((True,'BetterCP/M '+release if release=='1.1' or release.startswith('1.1.') else 'BetterCP/M development (after core 1.0)'),
-                                      (False,'BetterCP/M '+release)):
-            with patch('utility_versions.display_development',return_value=development):
-                self.assertEqual(development_identity(),expected)
+        # This inherited suite builds the frozen Standard package, not
+        # the Banked distribution produced by package_banked_12.py.
+        root = Path(__file__).resolve().parents[1]
+        package = json.loads((root/'metadata/release-package.json').read_text())
+        self.assertEqual(package['version'], '1.3')
+        self.assertTrue(package['status'].startswith('qualified'))
+        for development in (True, False):
+            with self.subTest(development=development), patch(
+                    'utility_versions.display_development', return_value=development):
+                self.assertEqual(development_identity(), 'BetterCP/M 1.3')
         source=(Path(__file__).resolve().parents[1]/'src/cpx/rcp.mac').read_text()
         self.assertRegex(source,r'BC_VERSION:\s*; @release-heading@')
 
@@ -95,7 +100,8 @@ class DistributionGates(unittest.TestCase):
         self.assertEqual(len(entries),1)
         self.assertEqual(entries[0]['status'],'implemented')
         self.assertEqual(entries[0]['artifact'],'build/utilities/ED.COM')
-        self.assertEqual(set(entries[0]['targets']),{'z80pack','trs80gp','trs80m2'})
+        self.assertCountEqual(entries[0]['targets'],
+                              ['z80pack','trs80gp','trs80m2','altair','cromemco','imsai'])
 
     def test_config_fingerprint_manifest(self):
         root=Path(__file__).resolve().parents[1]

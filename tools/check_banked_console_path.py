@@ -71,7 +71,7 @@ class Session(named.Session):
     def exercise(self, exchange):
         def prompt(label):
             mark = label.encode()+b'> '
-            return b'\r\n'+mark+b'\r'+mark+b'_ \r'+mark
+            return b'\r\n'+mark+b'\r'+mark+b' \r'+mark
 
         def line(command, reply='', label='B31'):
             exchange(command.encode()+b'\r', b' \r\n'+reply.encode()+prompt(label))

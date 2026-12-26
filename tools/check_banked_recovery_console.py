@@ -582,7 +582,7 @@ class AnsiConsole:
 
     def exercise(self, exchange):
         exchange(b'', HINT)
-        prompt = self.row(b'B31> _ ') + self.row(b'B31> ')
+        prompt = self.row(b'B31>  ') + self.row(b'B31> ')
         banner = self.row(installation.BANNER.splitlines()[0])
         if self.minimal:
             check(exchange(b'R', ANSI_MENU) == TITLE + ANSI_MENU, 'monitor ran before recovery')
@@ -692,7 +692,7 @@ class LogSession:
         events.extend([b'Minimal boot', b'Checks passed'])
         if self.case == 'log-ansi':
             row = AnsiConsole.row
-            mark = row(b'B31> _ ') + row(b'B31> ')
+            mark = row(b'B31>  ') + row(b'B31> ')
             exchange(b'M', mark)
             events.extend([b'ANSI active', b'Starting CCP'])
             output = exchange(b'stat log\r', mark)

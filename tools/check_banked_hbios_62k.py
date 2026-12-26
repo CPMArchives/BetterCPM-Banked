@@ -20,7 +20,7 @@ from test_romwbw_system import Terminal
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT/'tools/fixtures/hbios103'
-PROMPT = r'\rA0 \[ROOT\]> _ \rA0 \[ROOT\]> '
+PROMPT = r'\rA0 \[ROOT\]>  \rA0 \[ROOT\]> '
 
 
 def digest(f):
@@ -293,7 +293,7 @@ PINLAST:""")
         for path in (base, tree/'src/banked/info-variables.mac', tree/'src/banked/console.mac',
                      tree/'src/banked/config-show.mac', tree/'src/banked/config-menu.inc',
                      tools/'banked_cli.py'):
-            path.write_text(path.read_text().replace('1.0.3','1.1'))
+            path.write_text(path.read_text().replace('1.0.3','1.2'))
     shutil.copyfile(kit/'disks/layout.json', work/'layout.json')
     subprocess.run([sys.executable, '-B', script, '800', kit, work/'800'], check=True, cwd=tree)
     report = json.loads((tree/'report.json').read_text())
@@ -752,11 +752,11 @@ def test(work, host, raw, rc=None, rom=None, count=3):
                 term.expect('Startup skipped')
                 term.expect('Using installed drive defaults')
                 term.expect('Checks passed')
-                term.expect(r'\rA0> _ \rA0> ')
+                term.expect(r'\rA0>  \rA0> ')
                 check(b'Named-directory set loaded' not in term.data, 'minimal ran startup')
                 type_line('big')
                 term.expect('62 KiB COM passed')
-                term.expect(r'\rA0> _ \rA0> ')
+                term.expect(r'\rA0>  \rA0> ')
                 passed.append([cycle, 'recovery M', 'minimal boot and 62 KiB COM passed'])
                 continue
             term.expect('BetterCP/M Banked 1.0.3 HBIOS study')

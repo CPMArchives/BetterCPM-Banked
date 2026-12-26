@@ -93,7 +93,7 @@ class MediaChange:
 
     def exercise(self, exchange):
         row = recovery.AnsiConsole.row if self.ansi else bytes
-        prompt = row(b'B31> _ ') + row(b'B31> ') if self.ansi else reference.console.prompt()
+        prompt = row(b'B31>  ') + row(b'B31> ') if self.ansi else reference.console.prompt()
         exchange(b'', recovery.HINT)
         exchange(b'R', recovery.ANSI_MENU if self.ansi else recovery.MENU)
         exchange(b'M', prompt)

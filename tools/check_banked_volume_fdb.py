@@ -34,7 +34,7 @@ def editor(sim, w):
     """Exercise the unified editor on a fresh cpmsim linear boot disk."""
     from test_romwbw_system import Terminal
     term = Terminal(sim, w, command=[str(sim)])
-    prompt = r'ROOT\]> _ \rA0 \[ROOT\]> '
+    prompt = r'ROOT\]>  \rA0 \[ROOT\]> '
 
     def send(pattern, keys=''):
         term.expect(pattern, 10)

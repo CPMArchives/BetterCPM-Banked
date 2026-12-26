@@ -167,8 +167,6 @@ DT_FULL:
 DT_REPORT:
         CALL DC_LAYOUT
         JP C,DC_REJECT
-        LD DE,BC_NL
-        CALL BC_PRINT
         LD C,25
         CALL BDOS
         ADD A,'A'

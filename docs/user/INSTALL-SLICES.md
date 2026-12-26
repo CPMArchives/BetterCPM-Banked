@@ -1,6 +1,6 @@
 # Add BetterCP/M Banked to RomWBW
 
-Version 1.1 for the RC2014. Keep the original card and a complete
+Version 1.2 for the RC2014. Keep the original card and a complete
 backup. Work with a spare card. The package contains no RomWBW firmware
 or other operating systems.
 
@@ -299,7 +299,7 @@ image state. Never use FAT FORMAT on a system disk or a disk with data
 you intend to keep. Some ROM utilities depend on the stock CP/M BIOS.
 Continue to use the Banked copies of ASSIGN and CONFIG on A:.
 
-## 1.1 limits
+## 1.2 limits
 
 Standard HD1K expects a type 2E partition at sector 2048 with 1048576
 sectors. Classic HD512 starts at sector zero. The installer checks for

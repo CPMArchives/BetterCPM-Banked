@@ -29,7 +29,7 @@ class Session:
             mark = label + b'> '
             if self.ansi:
                 return row(mark+b'_ ') + row(mark)
-            return b'\r\n'+mark+b'\r'+mark+b'_ \r'+mark
+            return b'\r\n'+mark+b'\r'+mark+b' \r'+mark
 
         def line(keys, expected, *where):
             reply = exchange(keys+b'\r', prompt(*where))

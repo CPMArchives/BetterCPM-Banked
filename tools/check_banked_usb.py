@@ -97,7 +97,7 @@ def boot(work, lab, usb, actions, *, timeout=25, sd=None, selector=None, boot_un
                         time.sleep(.12)
             else:
                 term.expect(marker,timeout)
-            term.expect(r'\r[A-P]0(?: \[ROOT\])?> _ \r[A-P]0(?: \[ROOT\])?> ',max(40,timeout))
+            term.expect(r'\r[A-P]0(?: \[ROOT\])?>  \r[A-P]0(?: \[ROOT\])?> ',max(40,timeout))
         return after_startup
     finally:
         term.close()

@@ -44,7 +44,7 @@ def check(kit, volume, sim, exercise=None):
             def send(keys, want='', end=None):
                 nonlocal count
                 host.sendall(keys if isinstance(keys,bytes) else (keys+'\r').encode())
-                mark = end if end is not None else f'\r{prompt}> _ \r{prompt}> '.encode()
+                mark = end if end is not None else f'\r{prompt}>  \r{prompt}> '.encode()
                 buf = b''
                 deadline = time.monotonic()+5
                 while time.monotonic()<deadline and len(buf)<500000:

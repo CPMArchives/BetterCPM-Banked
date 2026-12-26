@@ -66,7 +66,7 @@ class Session:
 
     def exercise(self, exchange):
         p = console.prompt(0)
-        exchange(b'', b'\r\nA0> \rA0> _ \rA0> ' if self.stock else console.prompt())
+        exchange(b'', b'\r\nA0> \rA0>  \rA0> ' if self.stock else console.prompt())
         exchange(b'B0:\r', b' \r\n'+p)
         raw = exchange(self.case.encode()+b'\r', p)
         lines = raw[:-len(p)].split(b'\r\n')[1:-1]

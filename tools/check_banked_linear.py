@@ -99,7 +99,7 @@ def compare(path, dump, small):
 
 def session(sim,w,steps, *, timeout=50):
     t=Terminal(sim,w,command=[str(sim)])
-    prompt=r'ROOT\]> _ \rA0 \[ROOT\]> '
+    prompt=r'ROOT\]>  \rA0 \[ROOT\]> '
     try:
         t.expect(prompt)
         for cmd,marker in steps:

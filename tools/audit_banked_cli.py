@@ -27,7 +27,7 @@ def probe(sim, image, banked, case):
             shutil.copyfile(disk,disks/disk.name)
         master, slave = (s.detach() for s in socket.socketpair())
         prompt = b'B31> ' if banked else b'A0> '
-        end = b'\r'+prompt+b'_ \r'+prompt
+        end = b'\r'+prompt+b' \r'+prompt
 
         def read(suffix, timeout):
             data = bytearray()

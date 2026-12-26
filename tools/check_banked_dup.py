@@ -75,7 +75,7 @@ def guards(w, sim, disk):
                 ('D', 'a:dup /format d:', 'write protection'),
                 ('D', 'a:config /swap a b', 'Drive changed'),
                 ('D', 'b:dup /format b:', 'active virtual image')]:
-            term.expect(rf'\r{drive}0(?: \[ROOT\])?> _ \r{drive}0')
+            term.expect(rf'\r{drive}0(?: \[ROOT\])?>  \r{drive}0')
             term.type_command(cmd)
             if marker:
                 term.expect(marker)

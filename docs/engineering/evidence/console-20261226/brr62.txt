@@ -1,0 +1,15 @@
+'' []
+'DIR FRED.DAT' [b'A0: NO FILE\r', b'---- 7056K FREE ----\r']
+'DIR VER.COM' [b'A0:\r', b'VER      COM  4K\r', b'---- 1 FILE, 4K TOTAL, 7056K FREE ----\r']
+'TYPE FRED.DAT' [b'NO FILE\r']
+'VER' [b'BetterCP/M Banked 1.2\r']
+'ECHO A_B' [b'A_B\r']
+
+Warm returns
+DIRECT PASS
+ZERO PASS
+SETIO PASS
+SELECTX PASS
+OBSERVE PASS
+SILENT PASS
+OBSERVE PASS

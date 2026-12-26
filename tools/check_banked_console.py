@@ -287,7 +287,7 @@ def setup(work, args, provider='STATEFUL'):
 
 def prompt(user=31):
     mark = f'B{user}> '.encode()
-    return b'\r\n'+mark+b'\r'+mark+b'_ \r'+mark
+    return b'\r\n'+mark+b'\r'+mark+b' \r'+mark
 
 
 def exercise(proc, master, case, banked, transfer=None, split=None, scenario=None):
@@ -334,7 +334,7 @@ def exercise(proc, master, case, banked, transfer=None, split=None, scenario=Non
         exchange(b'', b'BetterCP/M Banked 1.0   cpmsim console trial\r\n'
                       b'Try STAT MEM, DIR B0:, BIG or EXIT. B0: COPY, MOVE, DUMP.\r\n'+prompt())
     else:
-        exchange(b'', b'\r\nA0> \rA0> _ \rA0> ')
+        exchange(b'', b'\r\nA0> \rA0>  \rA0> ')
     comparison = None
     if transfer:
         comparison = transfer.exercise(exchange, prompt(0), banked)
@@ -373,11 +373,11 @@ def exercise(proc, master, case, banked, transfer=None, split=None, scenario=Non
             line(b'edge '+mode, message+b'\r\n')
             line(b'big', b'62 KiB COM passed\r\n')
         # Recall and repeat the full-size COM after the nonlocal return.
-        exchange(b'\x0b\r', b'\rB31> big_ \rB31> big\rB31> big \r\n62 KiB COM passed\r\n'+prompt())
+        exchange(b'\x0b\r', b'\rB31> big \rB31> big\rB31> big \r\n62 KiB COM passed\r\n'+prompt())
     elif case == 'service':
         first = b'b0:probe b:one.txt two.dat'
         line(first, b'TDL1HR2')
-        exchange(b'\x0b', b'\rB31> '+first+b'_ \rB31> '+first)
+        exchange(b'\x0b', b'\rB31> '+first+b' \rB31> '+first)
         exchange(b'\x18', b'\rB31> _'+b' '*(len(first)+1)+b'\rB31> ')
         line(b'b0:return', b'AVL3')
     elif case == 'gap':
@@ -386,7 +386,7 @@ def exercise(proc, master, case, banked, transfer=None, split=None, scenario=Non
     else:
         line(b'dir b0:', apps.listing(False))
         line(b'hello demo.txt', b'Hello DEMO.TXT\r\n')
-        exchange(b'\x0b\r', b'\rB31> hello demo.txt_ \rB31> hello demo.txt'
+        exchange(b'\x0b\r', b'\rB31> hello demo.txt \rB31> hello demo.txt'
                  b'\rB31> hello demo.txt \r\nHello DEMO.TXT\r\n'+prompt())
         line(b'hellp\x08o', b'Hello from disk\r\n')
         line(b'B0:', user=0)

@@ -53,7 +53,21 @@ COMMANDOK:
         LD A,05AH
         LD (ENTRYGUARD),A
         JP 04C00H
-RESUME: JP 04C03H
+; The checked warm path has restored the foreground mapping. JP 0
+; bypasses SYNCIO. Read the application byte through the normal bank
+; copy, retaining the system route if no byte is transferred. CRT is
+; the only bidirectional command console on these Banked profiles.
+RESUME:
+        LD A,(3)
+        LD (WINDOW),A
+        LD HL,3
+        LD C,1
+        CALL GET
+        LD A,(WINDOW)
+        AND 0FCH
+        OR 1
+        LD (3),A
+        JP 04C03H
 ; CL_NEXT owns the open FCB copied by CCP_LEOF. Size writes only the
 ; three random-record bytes. Keep both the preflight and per-copy checks.
 LOAD:   LD SP,07400H

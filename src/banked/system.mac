@@ -117,6 +117,12 @@ BADCOM: LD A,'B'
 ; path never invokes READ. A private copy of the return client was in the
 ; checked core. The directory and provider stay in their respective banks.
 RESTART:
+        ; Recovery runs before the application page can be trusted.
+        ; Keep non-console routes and make diagnostics visible on CRT.
+        LD A,(3)
+        AND 0FCH
+        OR 1
+        LD (3),A
         XOR A
         LD (OPENED),A
         LD (GRANT),A

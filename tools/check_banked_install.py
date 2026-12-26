@@ -100,7 +100,10 @@ end
         send('2.'+which+'\r')
         if which != '0':
             expect('Enter = auto')
-            send('6' if low else '\r')
+            # The selector has a short window on an unthrottled emulator.
+            # Reply immediately and verify the selected layout before any writes.
+            os.write(term.master, b'6' if low else b'\r')
+            expect('62K / manual' if low else '63K / qualified RCZ80', 30)
             expect(PROMPT)
         else:
             expect('A>')
