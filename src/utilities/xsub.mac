@@ -73,6 +73,7 @@ XS_SOURCE:
         LD (XS_REQUEST+2),A
         JR ARG_OK
 ARG_BAD:
+        CALL    XS_CANCEL
         LD      DE,ARG_MSG
         LD      C,9
         JP      BDOS
@@ -107,12 +108,20 @@ XS_PRESENT:                             ; report XSUB already active
         JR      XS_PRINT
 
 XS_FAILURE:                             ; report BATCHIO load failure
+        CALL    XS_CANCEL
         LD      DE,XS_LOADERR
 
 XS_PRINT:                               ; print installer message
         LD      C,9
         CALL    BDOS
         JR      XS_DONE
+
+; Report the failed command before printing. The Banked CCP owns the
+; queue drive and cancels only an active procedure on return.
+XS_CANCEL:
+        LD      DE,04253H
+        LD      C,0F5H
+        JP      BDOS
 
 XS_WORKSPACE:                           ; publish caller-owned transaction space
         LD      HL,XS_END
