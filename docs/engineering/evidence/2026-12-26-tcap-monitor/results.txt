@@ -1,0 +1,6 @@
+cp-fallback.log 62K maximum, managed selection refused twice, BASIC passed
+cp-full.log 63K maximum, ANSI x3, VT52 x1, two selection refusals, 122240 free at both endpoints, seven leaves, three admission refusals, guards passed
+cp-shells.log 63K maximum, ANSI x3, VT52 x1, two selection refusals, 122240 free at both endpoints, two complete three-level returns
+r-fallback.log 62K maximum, managed selection refused twice, BASIC passed
+r-full.log 63K maximum, ANSI x3, VT52 x1, two selection refusals, 244992 free at both endpoints, seven leaves, three admission refusals, guards passed
+r-shells.log 63K maximum, ANSI x3, VT52 x1, two selection refusals, 244992 free at both endpoints, two complete three-level returns
