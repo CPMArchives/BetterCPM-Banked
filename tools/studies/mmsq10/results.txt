@@ -1,0 +1,30 @@
+Ten topics, 15 operations, two INFO forms, field spans and common bounds checked
+cp [10, 6, 192, 192, 15, 22, 15, 10, 10, 11, 34, 2, 6, 14] match. Example with owner fixture: unavailable then 8372864 free bytes. BIG twice.
+rc [10, 6, 192, 192, 15, 22, 15, 10, 10, 11, 34, 2, 6, 14] match. Example with owner fixture: unavailable then 8372864 free bytes. BIG twice.
+cp j11 chain runs 1 post returns 0 diagnostic releases 0 NDR snapshots 0
+rc j11 chain runs 1 post returns 0 diagnostic releases 0 NDR snapshots 0
+BIOS 2-24 guards preserved 230 of 230, incoming A unchanged 0
+real SECTRAN guards preserved 12 of 12, translated table and eight unsupported returns passed
+cp j11 bytes after parent record 217
+snapshot checks 27 mismatches 0 I differences 0
+cp j11 T 383429141 sha256 66428ce5e3d1767d59900ef8ca3c6cdec9a24d05346ad1f48b9881a1e4ad0cb3
+ gap 640 FILL COPY 16 16 overruns 0 peak T 35948
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 70575
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 37255
+j11 first IM2 enabled sample 389 first read [65, 489] min enabled validation SP 0x20f9
+caller guards unchanged / changed 27 0
+paired system interrupts 14 all restored page 62
+switch 9dde792dcb0b62299c1e08e80c0e312375581ddbc55f08329a72158810420727
+BIOS 2-24 guards preserved 230 of 230, incoming A unchanged 0
+real SECTRAN guards preserved 12 of 12, translated table and eight unsupported returns passed
+rc j11 bytes after parent record 92
+snapshot checks 27 mismatches 0 I differences 0
+rc j11 T 317646265 sha256 c1066029f2f357e3ba6f26f199d015f8a37bb2cd24ea33d6dc7f7216615a249d
+ gap 640 FILL COPY 16 16 overruns 0 peak T 418
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 418
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 418
+2 boots passed routing checks.
+j11 MMS entries 1037 ordinary before/after install 170 173 T 10/10
+j11 low page writes to API 2 fixed 506 hook 24 banked 92
+system interrupts on low page 64 2 min observed bank-zero SP 0x6ff4
+j11 27 handoffs 205 T, through delay 209 T, immediate interrupts 0
