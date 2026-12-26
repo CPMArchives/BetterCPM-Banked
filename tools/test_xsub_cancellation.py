@@ -3,7 +3,8 @@
 
 Pass the native simulator, unmodified boot image and newly built XSUB.COM.
 For Standard also pass the matching Utilities disk as --utilities.
-For Banked use a factory cpmsim drivea.dsk at each supported TPA.
+For Banked pass --packed to verify and run the installed COM unchanged
+on each newly built cpmsim drivea.dsk. Omit it to test substitution.
 """
 import argparse
 import os
@@ -15,7 +16,7 @@ import tempfile
 import pexpect
 
 
-def run(sim, system, xsub, utilities):
+def run(sim, system, xsub, utilities, packed=False):
     with tempfile.TemporaryDirectory() as tmp:
         w = Path(tmp)
         disks = w / 'disks'
@@ -53,9 +54,18 @@ def run(sim, system, xsub, utilities):
 
         if utilities:
             target.write_bytes(b'\xe5' * (80 * 18 * 256))
+        if packed:
+            if utilities:
+                raise ValueError('--packed requires a Banked system disk')
+            tool('cpmcp', '0:XSUB.COM', 'installed.com')
+            data = (w/'installed.com').read_bytes()
+            expected = xsub.read_bytes()
+            if not expected or not data.startswith(expected) or len(data) != (len(expected)+127)//128*128:
+                raise AssertionError('packed XSUB.COM differs from the Banked build')
         else:
-            tool('cpmrm', '0:XSUB.COM')
-        tool('cpmcp', str(xsub), '0:XSUB.COM')
+            if not utilities:
+                tool('cpmrm', '0:XSUB.COM')
+            tool('cpmcp', str(xsub), '0:XSUB.COM')
         # Print a marker, then jump to zero. READ requests one buffered line.
         mark = bytes.fromhex('0e09110b01cd0500c30000') + b'TAIL-RAN$'
         read = bytes.fromhex('1100020e0acd05000e09111301cd0500c30000')
@@ -98,4 +108,5 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ['sim', 'system', 'xsub', '--utilities']:
         parser.add_argument(name, type=lambda value: Path(value).resolve())
+    parser.add_argument('--packed', action='store_true')
     run(**vars(parser.parse_args()))
