@@ -51,7 +51,7 @@ P_FILE: DB 2,'PROMPT  SYS'
         INCLUDE prompt-cpx.inc
 P_DEFAULT: DB '$D$U$N>',0
 P_OS:   DB 'BetterCP/M Banked',0
-P_VER:  DB '1.0',0
+        INCLUDE prompt-version.inc
 P_RENDER:
         CALL V_READY
         LD HL,P_FMT
