@@ -1,0 +1,109 @@
+        ASEG
+        ORG 03CF6H
+        LD DE,LINE
+        CALL LOOK
+        JR NZ,EDIT
+        LD E,0
+        CALL GET
+        OR A
+        JR NZ,EDIT
+        LD A,L
+        OR A
+        JR Z,STACK
+        SUB 129
+        CP 125
+        JR NC,DROP
+        INC A
+        LD (01D01H),A
+        LD B,A
+        LD HL,01D02H
+        LD E,1
+        CALL COPY
+        JR C,DROP
+        LD E,126
+        CALL GET
+        OR A
+        JP Z,0248DH
+        JR EDIT
+DROP:   LD E,126
+        CALL GET
+        JR EDIT
+STACK:  LD DE,FRAMES
+        CALL LOOK
+        JR NZ,EDIT
+        LD E,5
+        CALL GET
+        OR A
+        JR NZ,EDIT
+        LD A,L
+        DEC A
+        CP 3
+        JR NC,EDIT
+        LD HL,PREFIX
+        LD DE,01D01H
+        LD BC,4
+        LDIR
+        EX DE,HL
+        LD B,8
+        LD E,64
+        CALL COPY
+        JR C,EDIT
+        LD (HL),32
+        INC HL
+        LD (HL),'R'
+        RET
+EDIT:   CALL 02490H
+        JP 01F6FH
+COPY:   PUSH BC
+        PUSH DE
+        PUSH HL
+        CALL GET
+        LD A,L
+        POP HL
+        POP DE
+        POP BC
+        JR NZ,ERR
+        CP 32
+        RET C
+        CP 127
+        JR NC,ERR
+        LD (HL),A
+        INC HL
+        INC E
+        DJNZ COPY
+        OR A
+        RET
+ERR:    SCF
+        RET
+LOOK:   CALL 01400H
+        OR A
+        RET NZ
+        LD BC,(03C1H)
+        OR A
+        SBC HL,BC
+        LD BC,(03C9H)
+        XOR A
+SLOT:   INC A
+        CP 8
+        JR NC,MISS
+        OR A
+        SBC HL,BC
+        JR C,MISS
+        JR NZ,SLOT
+        LD (GET+1),A
+        XOR A
+        RET
+MISS:   LD A,1
+        OR A
+        RET
+GET:    LD B,0
+        LD A,4
+        CALL 04EAH
+        OR A
+        RET
+LINE:   DB 1,20,0,0,'XLIN',1,0
+        DS 10,0
+FRAMES: DB 1,20,0,0,'XFRM',1,0
+        DS 10,0
+PREFIX: DB 13,'A0:'
+        END
