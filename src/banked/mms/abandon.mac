@@ -1,0 +1,39 @@
+        ASEG
+        ORG 0C000H
+        LD SP,0F000H
+        LD DE,OBJ
+        CALL OK
+        LD HL,OBJ+6
+        LD DE,VIEW+2
+        LD BC,4
+        LDIR
+        LD DE,VIEW
+        CALL OK
+        LD SP,8
+        JP 0FD06H
+OBJ:    DB 10,0
+        DW 256,0,0,0
+VIEW:   DB 14,13
+        DW 0,0,0,0,1,0
+; Exit via BDOS only after restoring the ordinary view.
+PASSQ:  LD DE,GOODQ
+        JR PRINTQ
+FAILQ:  LD DE,BADQ
+PRINTQ: LD SP,0F000H
+        LD C,9
+        CALL 5
+        JP 0
+GOODQ:  DB 'QC PASS$'
+BADQ:   DB 'QC FAIL '
+STEP:   DB 'A$'
+ADV:    LD HL,STEP
+        INC (HL)
+        RET
+OK:     CALL API
+        OR A
+        JP NZ,FAILQ
+        RET
+API:    LD C,190
+        CALL 5
+        RET
+        END

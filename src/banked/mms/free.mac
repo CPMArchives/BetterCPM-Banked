@@ -1,0 +1,83 @@
+        ASEG
+        ORG 0100H
+        LD SP,STACK
+        LD C,12
+        CALL 5
+        LD DE,0022H
+        OR A
+        SBC HL,DE
+        JP NZ,ABSENT
+        LD HL,5
+        LD DE,VECTOR
+        LD B,3
+        CALL MATCH
+        JP NZ,ABSENT
+        LD HL,0FFF8H
+        LD DE,MARKER
+        LD B,4
+        CALL MATCH
+        JP NZ,ABSENT
+        LD C,180
+        LD DE,04D53H
+        LD HL,0
+        CALL 5
+        LD BC,04D4DH
+        OR A
+        SBC HL,BC
+        JP NZ,ABSENT
+        LD A,D
+        CP 1
+        JP NZ,ABSENT
+        LD HL,00A22H
+        LD (0A000H),HL
+        LD DE,0A000H
+        LD C,190
+        CALL 5
+        OR A
+        JR NZ,FAILED
+        LD HL,0A011H
+        LD DE,DIGITS
+        LD B,4
+NEXT:   LD A,(HL)
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL HEX
+        LD A,(HL)
+        CALL HEX
+        DEC HL
+        DJNZ NEXT
+        LD DE,GOOD
+        JR PRINT
+ABSENT: LD DE,NONE
+        JR PRINT
+FAILED: LD DE,BAD
+PRINT:  LD C,9
+        CALL 5
+        JP 0
+HEX:    AND 15
+        ADD A,48
+        CP 58
+        JR C,STORE
+        ADD A,7
+STORE:  LD (DE),A
+        INC DE
+        RET
+GOOD:   DB 'Free bytes '
+DIGITS: DB '00000000h',13,10,'$'
+NONE:   DB 'MMS unavailable',13,10,'$'
+BAD:    DB 'INFO failed',13,10,'$'
+MATCH:  LD A,(DE)
+        CP (HL)
+        RET NZ
+        INC HL
+        INC DE
+        DJNZ MATCH
+        RET
+VECTOR: DB 0C3H,0,0FDH
+MARKER: DB 'BCPB'
+        DS 128,0
+STACK:
+
+        END

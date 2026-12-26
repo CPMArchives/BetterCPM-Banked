@@ -1,0 +1,44 @@
+; Read-only refusal probe. HBIOS logical sector 0, no disk writes.
+        ASEG
+        ORG 0100H
+        LD BC,01700H
+        CALL 0FFF0H
+        OR D
+        OR E
+        JR NZ,NO
+        LD A,C
+        CP 015H
+        JR NZ,NO
+        LD BC,01A00H
+        CALL 0FFF0H
+        OR D
+        OR E
+        OR L
+        OR C
+        JR NZ,NO
+        LD A,H
+        CP 2
+        JR NZ,NO
+        CP B
+        JR NZ,NO
+        LD HL,0
+        LD DE,08000H
+        LD BC,01200H
+        CALL 0FFF0H
+        OR A
+        JR NZ,NO
+        LD HL,0A000H
+        LD DE,1
+        LD BC,01300H
+        CALL 0FFF0H
+        OR A
+        JR NZ,NO
+        LD DE,LIVE
+        JR SHOW
+NO:     LD DE,UNKNOWN
+SHOW:   LD C,9
+        CALL 5
+        JP 0
+LIVE:   DB 'MD0 readable via HBIOS. MMS refused.$'
+UNKNOWN:DB 'MD0 unverified. MMS refused.$'
+        END

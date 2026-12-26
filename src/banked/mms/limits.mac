@@ -1,0 +1,171 @@
+        ASEG
+        ORG 0C000H
+        LD SP,0F000H
+        DI
+        LD DE,MAKE
+        CALL OK
+        LD HL,MAKE+6
+        LD DE,IO+2
+        LD BC,4
+        LDIR
+; 257-byte transfer crossing three possible mapping boundaries.
+        LD HL,BUFFERS
+BUFL:   LD E,(HL)
+        INC HL
+        LD D,(HL)
+        INC HL
+        LD (RESUME+1),HL
+        LD A,D
+        OR E
+        JR Z,ENDS
+        LD (IO+12),DE
+        EX DE,HL
+        LD BC,257
+LOADB:  LD (HL),C
+        INC HL
+        DEC BC
+        LD A,B
+        OR C
+        JR NZ,LOADB
+        LD A,3
+        LD (IO+1),A
+        LD DE,IO
+        CALL OK
+        LD HL,(IO+12)
+        LD D,H
+        LD E,L
+        INC DE
+        LD BC,256
+        LD (HL),99
+        LDIR
+        LD A,2
+        LD (IO+1),A
+        LD DE,IO
+        CALL OK
+        LD HL,(IO+12)
+        LD BC,257
+MATCHQ: LD A,(HL)
+        CP C
+        JP NZ,FAILQ
+        INC HL
+        DEC BC
+        LD A,B
+        OR C
+        JR NZ,MATCHQ
+        LD HL,IO+14
+        LD B,50
+CHECKR: LD A,(HL)
+        CP 90
+        JP NZ,FAILQ
+        INC HL
+        DJNZ CHECKR
+RESUME: LD HL,0
+        JP BUFL
+ENDS:   CALL ADV
+        LD HL,257
+        LD (IO+6),HL
+        LD HL,0
+        LD (IO+10),HL
+        LD HL,0FCFFH
+        LD (IO+12),HL
+        LD DE,IO
+        CALL OK
+        LD A,3
+        LD (IO+1),A
+        LD DE,IO
+        CALL OK
+        LD HL,0FD00H
+        LD (IO+12),HL
+        LD DE,IO
+        CALL API
+        CP 3
+        JP NZ,FAILQ
+        CALL ADV
+        LD HL,0
+        LD (IO+6),HL
+        INC HL
+        LD (IO+10),HL
+        LD HL,IO+191
+        LD (IO+12),HL
+        LD DE,IO
+        CALL API
+        CP 3
+        JP NZ,FAILQ
+        LD HL,IO+192
+        LD (IO+12),HL
+        LD DE,IO
+        CALL OK
+        CALL ADV
+        LD HL,05000H
+        LD (IO+12),HL
+        LD HL,IO
+        LD DE,0FC40H
+        LD BC,192
+        LDIR
+        LD DE,0FC40H
+        CALL OK
+        LD HL,IO
+        LD DE,0FC41H
+        LD BC,191
+        LDIR
+        LD DE,0FC41H
+        CALL API
+        CP 3
+        JP NZ,FAILQ
+        CALL ADV
+        LD DE,CLEAN
+        CALL OK
+        LD DE,PEAK
+        CALL OK
+        LD HL,PEAK+2
+        LD DE,MAKE+2
+        LD BC,4
+        LDIR
+        LD DE,MAKE
+        CALL OK
+        LD DE,PEAK
+        CALL OK
+        LD HL,(PEAK+2)
+        LD A,H
+        OR L
+        JP NZ,FAILQ
+        LD HL,(PEAK+4)
+        LD A,H
+        OR L
+        JP NZ,FAILQ
+        LD DE,CLEAN
+        CALL OK
+        JP PASSQ
+BUFFERS:DW 0100H,03F80H,07F80H,08F80H,0FBFFH,0
+IO:     DB 192,3
+        DW 0,0,0,0,257,0
+        DS 50,90
+        DS 128,0
+        DB 0
+MAKE:   DB 10,0
+        DW 257,0,0,0
+CLEAN:  DB 2,11
+PEAK:   DB 6,12
+        DS 4,0
+; Exit via BDOS only after restoring the ordinary view.
+PASSQ:  LD DE,GOODQ
+        JR PRINTQ
+FAILQ:  LD DE,BADQ
+PRINTQ: LD SP,0F000H
+        LD C,9
+        CALL 5
+        JP 0
+GOODQ:  DB 'QC PASS$'
+BADQ:   DB 'QC FAIL '
+STEP:   DB 'A$'
+ADV:    LD HL,STEP
+        INC (HL)
+        RET
+OK:     CALL API
+        OR A
+        JP NZ,FAILQ
+        RET
+API:    LD C,190
+        CALL 5
+        RET
+        END
