@@ -13,14 +13,14 @@
     if (!window.Machine) {
       await new Promise((resolve, reject) => {
         const script = document.createElement('script');
-        script.src = 'live/journal.js?v=1.1';
+        script.src = 'live/journal.js?v=1.3';
         script.onload = resolve;
         script.onerror = () => reject(Error('Could not load the Journal emulator.'));
         document.head.append(script);
       });
     }
     const compressed = !!window.DecompressionStream;
-    const name = 'live/banked-1.1-' + profile;
+    const name = 'live/banked-1.3-' + profile;
     const path = name + (compressed ? '.bin' : '.raw');
     const embedded = byId(path);
     const reply = await fetch(embedded ? embedded.textContent : path);
@@ -34,8 +34,8 @@
       disk.set(new Uint8Array(await reply.arrayBuffer()));
     }
     const expected = {
-      63:'1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44',
-      62:'6ec462b355211e7f0c541871f289435dfb4b2db13a1dfdae800b017ffa714212'
+      63:'d752f07a6ab50e9fd4310f681013b11bab482c0c7715fdacfdb00f22593a6f84',
+      62:'fc0e3825ae0c88daf361b1f70c4d000469efd2cb37223b8f74b0acc366992ded'
     };
     const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', disk));
     const hex = Array.from(digest, b => b.toString(16).padStart(2,'0')).join('');
@@ -149,7 +149,7 @@
     loading = true;
     failed = false;
     vm = null;
-    screen.textContent = 'BetterCP/M Banked 1.1\nLoading the '+profile+'K system…';
+    screen.textContent = 'BetterCP/M Banked 1.3\nLoading the '+profile+'K system…';
     status('Loading…');
     try {
       factory ??= await loadFactory(profile);
