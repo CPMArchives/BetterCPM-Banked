@@ -2,13 +2,16 @@
         JP CHECKSRC
         JP COPYIN
         JP 058C0H
+        JP GET
+        JP PUT
+        DW WINDOW
 CHECKSRC:
         LD DE,0
         JR STREAM
 COPYIN: LD DE,IMAGE
 STREAM: LD H,A
         LD L,0
-        LD B,13
+        LD B,14
         LD IX,0FFFFH
 MORE:   PUSH BC
         PUSH DE
@@ -47,7 +50,7 @@ NOCOPY: PUSH DE
 SAVESLOT:
         LD HL,IMAGE
         LD DE,2000H
-        LD B,13
+        LD B,14
 SAVEONE:PUSH BC
         PUSH DE
         LD DE,WINDOW
