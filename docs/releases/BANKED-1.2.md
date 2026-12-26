@@ -8,6 +8,10 @@ For cpmsim, extract into a fresh folder and run `sh Start.command mms`. The ordi
 
 For RomWBW use the ordinary Slices or Standalone package unless deliberately testing MMS. The separate MMS variants are for disposable RCZ80_std 3.6.0 emulator media only. MD0 remains unclaimed at boot. Explicit activation destroys RAM disk contents. Do not use a real card to experiment. The manual 62K layout runs without MMS.
 
+## Returning to the command prompt
+
+In earlier Banked versions, a program that redirected console output could leave the prompt invisible even after restoring the IOBYTE at `0003h` and jumping to `0000h`. Banked 1.2 reads the restored byte on a normal warm return. The reader, punch and list settings carry forward. The interactive prompt uses CRT even if the program left its console output disabled. Applications can still change devices while they run.
+
 ## Disk integrity and compatibility
 
 **Deliberate differences from actual CP/M 2.2** include refusing writes through a stale file control block with status 03h and preventing a failed write from being reported as successful through the historical Ignore path. Reopen the file and check the result before retrying. The system cannot recover previously lost writes. Reset the drive before replacing its media and discard old file control blocks.

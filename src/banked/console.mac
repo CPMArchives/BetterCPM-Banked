@@ -47,6 +47,11 @@ STARTCCP:
 BANNER: DB 'BetterCP/M Banked 1.0   cpmsim random I/O',13,10
         DB 'Try RANDOM, BIG, STAT MEM or EXIT.',13,10,'$'
 CANCEL: LD SP,07400H
+        ; An aborted command cannot supply a dependable user IOBYTE.
+        LD A,(3)
+        AND 0FCH
+        OR 1
+        LD (3),A
         LD HL,SYS+095H
         SET 2,(HL)
         LD A,1
