@@ -1,6 +1,6 @@
 # BetterCP/M Banked MMS · Q6 access and transfer contract
 
-25 December 2026 · Production specification candidate · Isolated implementations only
+26 December 2026 · Production specification candidate · Isolated implementations only
 
 ## Disposition
 
@@ -96,14 +96,20 @@ On 25 December 2026 the owner [approved interruptible owner accounting Option D]
 
 The [BIOS and character-device subsystem](../docs/engineering/decisions/pending/2026-12-25-mms-q9-console-boundary.md) owns console reception, buffering and delivery. MMS can provide storage. The [separate handoff](../docs/engineering/BetterCPM-Banked-Console-Interrupts-Handoff.md) covers interrupt integration and qualification. The experimental vector, queue, addresses and utility entry do not define production interfaces.
 
+## Approved Q9 service and reporting policy
+
+On 26 December 2026 the owner [closed Q9](../docs/engineering/decisions/pending/2026-12-26-mms-q9-closure.md). All fifteen services are mandatory in MMS 1.0. They are ALLOC, FREE, READ, WRITE, COPY, FILL, RESIZE, RESERVE, TRANSFER, FREEALL, INFO, QUERY, MAXALLOC, MAP and UNMAP. Capability flags are reserved for future optional extensions. Request-specific validation still applies.
+
+Users may inspect consumption by owner. Extend STAT MEM with MMS accounting. Offer per-owner totals and MAXALLOC as explicit detail. Keep display formatting in transient STAT.COM. The public binding and the utility implementation remain to be qualified.
+
 ## Boundaries and follow-up
 
 | Topic | Remaining responsibility |
 |---|---|
 | Q7 | [Q7.1–Q7.4 approved](../docs/engineering/decisions/pending/2026-12-25-mms-q7-lifetime-approval.md). Assign OS-managed identities on demand. Reclaim by owner lifetime and preserve explicit shell state across reinvocation. [Q7.5 approved](../docs/engineering/decisions/pending/2026-12-25-mms-q75-approval.md). Each allocation has one owner. Authorized transfer ends the previous owner’s access. Keep exchange policy above MMS. [Q7.6 approved](../docs/engineering/decisions/pending/2026-12-25-mms-q76-approval.md). Issue nonzero 32-bit serials once each per installation for ALLOC, RESERVE and TRANSFER. Refuse issuance at exhaustion and keep existing objects usable. Invalidate all handles at cold reinstallation. [Q7.7 approved](../docs/engineering/decisions/pending/2026-12-25-mms-q77-approval.md). Recover controlled abandoned mappings through the resident gateway and use bulk FREEALL. [Q7.8 approved](../docs/engineering/decisions/pending/2026-12-25-mms-q78-approval.md). Leave payloads uninitialized on allocation and growth. Do not deliberately erase them on release or termination. Reuse may overwrite them immediately. |
 | Q8 | [Approved](../docs/engineering/decisions/pending/2026-12-25-mms-q8-approval.md). Preserve allocations on refusal and permit release and retry. Finish valid operations on controlled exit, recover mappings, run FREEALL and flush metadata. Report uncertain destination contents after interrupted writes. Stop MMS and require cold boot on untrusted internal state. Defer transactional journaling. [Recovery tests](../tools/studies/mmsrecover/README.md) remain experimental. |
-| Q9 | [Maintained counters approved](../docs/engineering/decisions/pending/2026-12-25-mms-q9-counters-approval.md) for routine INFO. Scarcity-aware ALLOC and MAXALLOC approved above. Reporting Option D, INFO and QUERY fields and 32-bit public memory quantities approved above. [Remaining choices](../docs/engineering/decisions/pending/2026-12-25-mms-q9-capability-options.md) cover capability semantics, owner report visibility and user presentation. The on-demand owner scan design is approved above. |
+| Q9 | [Maintained counters approved](../docs/engineering/decisions/pending/2026-12-25-mms-q9-counters-approval.md) for routine INFO. Scarcity-aware ALLOC and MAXALLOC approved above. Reporting Option D, INFO and QUERY fields and 32-bit public memory quantities approved above. Owner scans, capability semantics, owner visibility and user reporting approved above. Q9 closed. |
 | Q10 | Set public entry points, layouts, register and error conventions, allowed buffer addresses, progress reporting and compatibility discovery. |
 | Implementation qualification | Validate arbitrary supported buffers, stack and interrupt behavior, serialization, initialization, XSUB relocation, reset handling, real hardware and packaging. |
 
-The measured 63 KiB TPA is 0100h–FCFFh. The 512-byte constraint applies to the fixed Bank 0 slot. The service library, storage state, six-byte entry and temporary switcher overlay are accounted separately. XSUB remains displaced in the experimental builds. No task switch or production integration is implied by closing the access design.
+The measured 63 KiB TPA is 0100h–FCFFh. The 512-byte constraint applies to the fixed Bank 0 slot. The service library, storage state, six-byte entry and temporary switcher overlay are accounted separately. The initial access builds displaced XSUB. [Later isolated trials](../tools/studies/mmsids/README.md) relocated XSUB and retained the 63 KiB TPA. No task switch or production integration is implied by closing the access design.
