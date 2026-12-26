@@ -1,0 +1,111 @@
+; Private qualification guest. Two COM invocations share a simulated OS owner.
+        ASEG
+        ORG 0C000H
+        LD SP,0F000H
+        DI
+        LD A,META
+        OUT (PORT),A
+        LD A,(SESSIONX)
+        OR A
+        JP NZ,BAD
+        LD A,APP
+        OUT (PORT),A
+        LD DE,STAT
+        LD C,190
+        CALL 5
+        OR A
+        JP NZ,BAD
+        LD A,META
+        OUT (PORT),A
+        LD A,(SESSIONX)
+        CP 1
+        JP NZ,BAD
+        LD A,(LIVING+2)
+        OR A
+        JR NZ,CHECK
+        CALL CREATE
+        JP C,BAD
+        CP 2
+        JP NZ,BAD
+        CALL GRANTX
+        JP C,BAD
+        CP 1
+        JP NZ,BAD
+        LD A,2
+        CALL SELECTX
+        JP C,BAD
+        LD A,1
+        CALL GRANTX
+        JP C,BAD
+; Leave a reservation with the surviving principal. The foreground also
+; leaks one, which must be gone when the next invocation starts.
+        LD DE,HOLD
+        CALL ISSUE
+        LD A,1
+        CALL SELECTX
+        JP C,BAD
+        LD DE,HOLD
+        CALL ISSUE
+        LD DE,READY
+        JR PRINT
+CHECK:  LD A,(HIGHEST+1)
+        OR A
+        JP NZ,BAD
+        LD A,(HIGHEST+2)
+        CP 1
+        JP NZ,BAD
+        LD HL,EDGES
+        LD B,32
+        LD DE,3
+SCAN:   LD A,(HL)
+        OR A
+        JP NZ,BAD
+        ADD HL,DE
+        DJNZ SCAN
+        LD HL,(STAT+6)
+        DEC HL
+        LD A,H
+        OR L
+        JP NZ,BAD
+        LD HL,(STAT+26)
+        LD DE,128
+        OR A
+        SBC HL,DE
+        JP NZ,BAD
+        LD A,2
+        CALL SELECTX
+        JP C,BAD
+        LD DE,CLEAN
+        CALL ISSUE
+        LD A,1
+        CALL SELECTX
+        JP C,BAD
+        LD A,2
+        CALL REVOKE
+        JP C,BAD
+        LD DE,GOOD
+        JR PRINT
+BAD:    LD DE,FAILED
+PRINT:  LD A,APP
+        OUT (PORT),A
+        LD C,9
+        CALL 5
+        JP 0
+ISSUE:  LD A,APP
+        OUT (PORT),A
+        LD C,190
+        CALL 5
+        OR A
+        JP NZ,BAD
+        LD A,META
+        OUT (PORT),A
+        RET
+HOLD:   DB 10,8
+        DW 128,0,0,0
+CLEAN:  DB 2,11
+STAT:   DB 34,10
+        DS 32,0
+READY:  DB 'Lifetime armed$'
+GOOD:   DB 'Lifetime passed$'
+FAILED: DB 'Lifetime FAIL$'
+        END

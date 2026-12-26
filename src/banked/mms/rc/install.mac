@@ -1,0 +1,94 @@
+OWNER EQU 43520
+NEWHO EQU 43521
+SIZE EQU 43525
+OBJECT EQU 43522
+DEST EQU 43523
+TOFF EQU 43531
+OFFSET EQU 43528
+LENGTH EQU 43534
+VALUE EQU 43524
+AVAIL EQU 43538
+        ASEG
+        ORG 256
+        DI
+        LD SP,0B000H
+        CALL CLAIM
+        JP C,BAD
+        DI
+        LD HL,IMAGE
+        LD DE,0C000H
+        LD BC,IMGSIZE
+        LDIR
+        CALL 0C000H
+        JP C,BAD
+        LD A,1
+        LD (OWNER),A
+        CALL BOOT
+        JP C,BAD
+        LD HL,PUBLISH
+        LD DE,0C000H
+        LD BC,PUBEND-PUBLISH
+        LDIR
+        CALL 0C000H
+        LD DE,OK
+        JR EXIT
+BAD:    LD DE,FAILED
+EXIT:   NOP
+        LD C,9
+        CALL 5
+        JP 0
+OK:     DB 'MMS active$'
+PUBLISH:LD A,50
+        OUT (120),A
+        LD HL,0C000H+PATCH-PUBLISH
+        LD DE,013E8H
+        LD BC,PLIMIT-PATCH
+        LDIR
+        LD HL,0C000H+WSTUB-PUBLISH
+        LD DE,012D8H
+        LD BC,PUBEND-WSTUB
+        LDIR
+        LD HL,012D8H
+        LD (01301H),HL
+        LD A,52
+        OUT (120),A
+        RET
+PATCH:  CP 190
+        JP NZ,22467
+        LD SP,0FC22H
+        PUSH AF
+        LD IX,(0411AH)
+        LD IY,(0411CH)
+        XOR A
+        LD (0FBF8H),A
+        JP 057ECH
+PLIMIT:
+WSTUB:  DI
+        LD HL,012D8H+MOVE-WSTUB
+        LD DE,0A000H
+        LD BC,PUBEND-MOVE
+        LDIR
+        JP 0A000H
+MOVE:   LD A,55
+        OUT (123),A
+        LD HL,RETIRE
+        JP 0FD8CH
+        LD A,63
+        OUT (123),A
+        LD SP,07400H
+        JP 01CCH
+PUBEND:
+FAILED: DB 'MMS declined$'
+INFO: LD C,10
+        JR COMMON
+BOOT: LD C,12
+        JR COMMON
+COMMON: LD B,A
+        LD DE,43520
+        LD HL,1187
+        CALL 64908
+        LD A,B
+        RET
+; CLAIM-SOURCE
+IMAGE:  DB 0
+        END

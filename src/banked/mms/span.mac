@@ -1,0 +1,22 @@
+; File padded to FCFFh. Verify the loader brought in the entire payload
+; without relying on the application's stack or writing the top of memory.
+        ASEG
+        ORG 0100H
+        LD HL,PAYLOAD
+AGAIN:  LD A,(HL)
+        CP 05AH
+        JR NZ,BAD
+        INC HL
+        LD A,H
+        CP 0FDH
+        JR NZ,AGAIN
+        LD DE,OK
+        JR PRINT
+BAD:    LD DE,ERR
+PRINT:  LD C,9
+        CALL 5
+        JP 0
+OK:     DB 'SPAN PASS$'
+ERR:    DB 'SPAN FAIL$'
+PAYLOAD: DB 05AH
+        END
