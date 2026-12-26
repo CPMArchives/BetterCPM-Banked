@@ -42,8 +42,14 @@ disk. If you want help finding a blank slot, use the optional method below.
 
 ## Install or upgrade at the CP/M prompt
 
-Use a spare copy of a standard RomWBW Combo disk. Make a full backup
-first, including the reserved sectors. The native installer works on
+**Before upgrading, save a complete image of the card on another device.**
+Include the reserved sectors, partition layout and all slices. With the card offline, compare
+the saved image against a second read of the card, byte for byte or by
+SHA-256. Keep that image unchanged until the upgraded system and your
+files have been checked.
+
+Use a spare copy of a standard RomWBW Combo disk.
+The native installer works on
 existing media with a standard partition table and space for the entire
 destination slice. It cannot append to a short image or repartition it.
 
@@ -85,9 +91,22 @@ Review custom databases for new format definitions after upgrading.
 INSTALL checks the package against the checksums in its matching COM,
 checks the directory for invalid or shared blocks, and reads back each
 write. The fixed HD1K BANKED.SYS entries must remain intact. The system
-and directory writes are not atomic. After a write failure or power loss,
-restore the backup before trying again. Never use SYSCOPY alone or copy
-BANKED.SYS by hand to update these slices.
+and directory writes are not atomic.
+
+**If an upgrade stops during a write, reports a verification error or
+loses power, stop using the target.** On both HD1K and HD512 a new kernel
+can be on disk while the directory still points to the old utilities.
+The version banner alone cannot establish that they match.
+
+1. Do not boot the affected slice or run INSTALL again on it.
+2. Restore the verified whole-card backup to a spare card of the same
+   size. Double-check the destination before writing. Verify the restored
+   bytes against the saved image.
+3. Boot the restored system and check your configuration and user files
+   before retrying the upgrade on a copy.
+
+If you have no verified backup, preserve the card unchanged for recovery.
+Never use SYSCOPY alone or copy BANKED.SYS by hand to update these slices.
 
 ## From a source checkout to native installation
 
