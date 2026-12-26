@@ -38,6 +38,14 @@ def prepare(work, files, linear):
     # Use the current A-P transients instead of the 1.0.3 seed copies.
     for cmd in ('REN', 'ERA'):
         shutil.copyfile(tree/'build/utilities'/(cmd+'.COM'), files/(cmd.lower()+'.com'))
+    # The boot seed predates failed-activation cancellation. Build the Banked
+    # transient without replacing the bootstrap's pinned SUBMIT or BATCHIO.
+    from build_batch import normalized
+    from system_layout import expand_layout
+    source = (ROOT/'src/utilities/xsub.mac').read_text(encoding='ascii')
+    xsub = assemble(work, shutil.which('z80asm'), 'xsub11',
+                    expand_layout(normalized(source)), 0x100)[0]
+    (files/'xsub.com').write_bytes(xsub)
     for cmd, name in [('VER','ver'),('CPX','cpx-profile'),('RSX','rsx-cli')]:
         program = (ROOT/'src/banked'/(name+'.mac')).read_text()
         if cmd == 'VER':
