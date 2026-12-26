@@ -93,6 +93,13 @@ checks the directory for invalid or shared blocks, and reads back each
 write. The fixed HD1K BANKED.SYS entries must remain intact. The system
 and directory writes are not atomic.
 
+This installer temporarily removes the boot record before replacing the
+kernel. It writes the boot record back after verifying the new directory.
+If RomWBW reports **No boot record** following an interruption, leave the
+slice offline. Do not recreate the boot record by hand. That could start
+an incomplete system. This precaution does not prevent another system
+from mounting the slice and does not undo changes.
+
 **If an upgrade stops during a write, reports a verification error or
 loses power, stop using the target.** On both HD1K and HD512 a new kernel
 can be on disk while the directory still points to the old utilities.
