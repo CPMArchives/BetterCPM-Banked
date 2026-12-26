@@ -47,7 +47,7 @@ def run(w,lab,images,target,out):
     disk.write_bytes(raw[:start]+packed+raw[start+SIZE:])
     cmd = [str(lab/'rc2014-usb'),'-b','-a','-f','-r',str(lab/'RCZ80_std.rom'),'-i',disk.name] if rc else [str(lab/'cpmsim')]
     t = Terminal(cmd[0],w,command=cmd)
-    prompt = r'ROOT\]> [_ ] (?:\r)?A0 \[ROOT\]> '
+    prompt = r'ROOT\]>  (?: |\r)?A0 \[ROOT\]> '
     def wait(marker):
         t.expect(re.escape(marker)+'|REGION FAILED|Terminal unavailable|Monitor request rejected',240)
         assert not t.data[:t.cursor].endswith((b'FAILED',b'unavailable',b'rejected'))
@@ -77,7 +77,7 @@ def run(w,lab,images,target,out):
             send('mmsinit','MMS active')
         free = 'Free bytes %08Xh' % (244992 if rc else 122240)
         send('mmsfree',free)
-        for mode in ['ansi','vt52']:
+        for mode in ['ansi','dec','vt52']:
             send('monitor '+mode,mode.upper()+' console, TCAP 2.0')
             send('regtest','REGION PASS')
             t.type_command('tdemo')
@@ -92,6 +92,10 @@ def run(w,lab,images,target,out):
                     os.write(t.master,key)
                 if action=='menu':
                     wait('About')  # Skip the identical upper border.
+                if mode=='dec' and action!='desk':
+                    text='\x1b(0'+('w' if action=='restore' else 'j')
+                elif action=='restore':
+                    text='+'+'-'*25
                 wait(text)
                 t.expect(re.escape('\x1b['+position+'H'),120)
                 (out/(mode+'-'+action+'.bin')).write_bytes(t.data[last:t.cursor])
