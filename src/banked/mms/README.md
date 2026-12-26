@@ -1,5 +1,9 @@
 # Banked MMS source integration, 26 December 2026
 
+## Phase F deployment
+
+See the [operator guide](../../../docs/user/MMS.md), [developer kit](../../../sdk/banked/mms/README.md) and [qualification report](../../../docs/engineering/MMS-DEPLOYMENT.md). The build verifies the early commands against the assembled payloads, writes per-target SHA-256 manifests of CP/M record images and produces MMS-SDK.zip. Keep the commands with the system image. Verify upgrades by extracting the five RomWBW or four cpmsim files in binary mode with CP/M record padding intact and checking the corresponding manifest in that directory. Historical Phase D and E hashes below identify the earlier builds.
+
 ## Build and boot
 
 Run the ordinary TPA builder with the MMS profile selected. Use the 1.0.3 seed kit, cpmtools, z80asm and the original stock RCZ80_std 3.6.0 ROM. Choose a new output directory.
@@ -23,7 +27,7 @@ python3 tools/qualify_mms_phase_d.py "$KIT103" "$CPMSIM" "$RC2014" "$ROM" "$NEW_
 python3 tools/check_mms_layouts.py "$RC2014" "$ROM" "$OUTPUT/Banked-USB.ide"
 ```
 
-Compare summary.txt with [phase-e-results.txt](phase-e-results.txt). The runner saves build output and individual transcripts. The clean cases boot byte-identical copies. Other cases add guests, remove the startup script, simulate fewer banks or replace selected commands to interrupt recovery. The harness checks the reserved region before the limited-memory simulation and rechecks input hashes after execution.
+Compare current results with the Phase F qualification record. The runner saves build output and individual transcripts. The clean cases boot byte-identical copies. Other cases add guests, remove the startup script, simulate fewer banks or replace selected commands to interrupt recovery. The harness checks the reserved region before the limited-memory simulation and rechecks input hashes after execution.
 
 All 29 emulator cases passed. The additional CONFIG test switched 63K to 62K and back, checked the exact saved sectors and their CRCs and confirmed MMS refusal with MD0 assigned to N. The existing linear storage test passed with RAM256 and a read-only 512 MiB volume. Both non-MMS outputs matched the factory hashes recorded in [phase-d-results.txt](phase-d-results.txt).
 

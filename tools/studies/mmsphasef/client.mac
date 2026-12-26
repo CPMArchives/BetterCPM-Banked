@@ -1,0 +1,198 @@
+; Public-only transient. The host decodes little-endian byte snapshots.
+        ASEG
+        ORG 0100H
+        LD SP,STACK
+        LD C,12
+        CALL 5
+        LD DE,022H
+        OR A
+        SBC HL,DE
+        JP NZ,ABSENT
+        LD HL,5
+        LD DE,VECTOR
+        LD B,3
+        CALL CHECK
+        JP NZ,ABSENT
+        LD HL,0FFF8H
+        LD DE,SIGN
+        LD B,4
+        CALL CHECK
+        JP NZ,ABSENT
+        LD C,180
+        LD DE,04D53H
+        LD HL,0
+        CALL 5
+        LD BC,04D4DH
+        OR A
+        SBC HL,BC
+        JP NZ,ABSENT
+        LD HL,0100H
+        OR A
+        SBC HL,DE
+        JP NZ,ABSENT
+        LD DE,LOWINFO
+        LD C,190
+        CALL 5
+        CP 3
+        JP NZ,FAIL
+        LD DE,BASE
+        CALL API
+        LD DE,LARGEST
+        CALL API
+        LD DE,ALLOC
+        CALL API
+        LD HL,ALLOC+6
+        LD DE,QUERY+2
+        LD BC,4
+        LDIR
+        LD DE,QUERY
+        CALL API
+        LD HL,ALLOC+6
+        LD DE,IOREQ+2
+        LD BC,4
+        LDIR
+        LD DE,IOREQ
+        CALL API
+        LD A,2
+        LD (IOREQ+1),A
+        LD HL,BUFFER
+        LD (IOREQ+12),HL
+        LD DE,IOREQ
+        CALL API
+        LD HL,BUFFER
+        LD DE,PATTERN
+        LD B,8
+        CALL CHECK
+        JP NZ,FAIL
+        LD DE,RESV
+        CALL API
+        LD DE,LIVE
+        CALL API
+        LD A,1
+        LD (MXMODE),A
+        CALL MXREPORT
+        LD DE,DETAIL
+        CALL API
+; Find the sole charged row and reject any further charges.
+        LD HL,TABLE
+        LD B,128
+SCAN:   PUSH BC
+        PUSH HL
+        LD B,12
+        XOR A
+ROW:    OR (HL)
+        INC HL
+        DJNZ ROW
+        POP DE
+        POP BC
+        JR Z,EMPTY
+        LD A,(FOUND)
+        OR A
+        JP NZ,FAIL
+        LD A,B
+        CP 128
+        JP Z,FAIL
+        LD (FOUND),A
+        LD (ADDR),DE
+EMPTY:  DJNZ SCAN
+        LD A,(FOUND)
+        OR A
+        JP Z,FAIL
+        LD DE,ALL
+        CALL API
+        LD DE,FINAL
+        CALL API
+        LD HL,BASE
+        LD B,ENDDATA-BASE
+        LD DE,OUTBUF
+        CALL DUMP
+        LD HL,(ADDR)
+        LD B,12
+        CALL DUMP
+        LD A,'$'
+        LD (DE),A
+        LD DE,GOOD
+        JR SAY
+API:    LD HL,STEP
+        INC (HL)
+        LD C,190
+        CALL 5
+        OR A
+        RET Z
+FAIL:   LD DE,ERRNO+1
+        CALL HEX
+        LD DE,BAD
+        JR SAY
+ABSENT: LD DE,NONE
+SAY:    LD C,9
+        CALL 5
+        JP 0
+CHECK:  LD A,(DE)
+        CP (HL)
+        RET NZ
+        INC HL
+        INC DE
+        DJNZ CHECK
+        RET
+DUMP:   LD A,(HL)
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL HEX
+        LD A,(HL)
+        CALL HEX
+        INC HL
+        DJNZ DUMP
+        RET
+HEX:    AND 15
+        ADD A,48
+        CP 58
+        JR C,STORE
+        ADD A,7
+STORE:  LD (DE),A
+        INC DE
+        RET
+VECTOR: DB 0C3H,0,0FDH
+SIGN:   DB 'BCPB'
+NONE:   DB 'F UNAVAILABLE$'
+BAD:    DB 'F ERROR step '
+STEP:   DB '0',' status '
+ERRNO:  DB '00$'
+LOWINFO:DB 34,10
+        DS 32,0
+PATTERN:DB 'BANKTEST'
+BUFFER: DS 8,0
+PRINT:  LD C,9
+        JP 5
+        INCLUDE display.inc
+        DS 09000H-$,0
+ALLOC:  DB 10,0
+        DW 09001H,1,0,0
+RESV:   DB 10,8
+        DW 129,0,0,0
+ALL:    DB 2,11
+DETAIL: DB 4,10
+        DW TABLE
+BASE:   DB 34,10
+        DS 32,0
+LARGEST:DB 6,12
+        DS 4,0
+QUERY:  DB 15,6
+        DS 13,0
+LIVE:   DB 34,10
+        DS 32,0
+FINAL:  DB 34,10
+        DS 32,0
+ENDDATA:
+FOUND:  DB 0
+ADDR:   DW 0
+IOREQ:  DB 192,3
+        DW 0,0,0FFFCH,0,8,PATTERN
+        DS 178,0
+TABLE:  DS 1536,0
+GOOD:   DB 'F REPORT '
+OUTBUF: DS 280,0
+        DS 256,0
+STACK:
+        END

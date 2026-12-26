@@ -1,0 +1,24 @@
+; HI-TECH C 3.09 Z80, stack arguments, unsigned return in HL.
+        psect text
+        global _mms_discover,_mms_call,_mms_release
+_mms_discover:
+        push ix
+        push iy
+        call MMS_DISCOVER
+        pop iy
+        pop ix
+        jr result
+_mms_call:
+        pop bc
+        pop de
+        push de
+        push bc
+        call MMS_CALL
+        jr result
+_mms_release:
+        call MMS_RELEASE
+result: ld l,a
+        ld h,0
+        ret
+; @mms.inc@
+; @calls.inc@
