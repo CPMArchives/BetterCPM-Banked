@@ -1,0 +1,207 @@
+        ASEG
+        ORG 0
+; Relocation targets offset 512 of the aligned large allocation.
+; L=0 at entry. H is the state page. Offset 0 holds phase/depth.
+; Offset 1 is frame nibble count OR line length/publication flag.
+        LD HL,436
+        LD A,(HL)
+        AND 15
+        CP 5
+        JR NC,RESET
+        LD D,A
+        LD A,E
+        CP 128
+        JR Z,DEPTH
+        CP 133
+        JR Z,RESET
+        CP 129
+        JR NZ,OTHER
+        LD A,(HL)
+        CP 4
+        JR NC,BAD
+        INC L
+        LD A,(HL)
+        OR A
+        JR NZ,BAD
+        DEC L
+        SET 4,(HL)
+        JR ZERO
+OTHER:  CP 130
+        JR NZ,NOTPUB
+        BIT 4,(HL)
+        JR Z,BAD
+        INC L
+        LD A,(HL)
+        CP 72
+        JR NZ,BAD
+        LD (HL),0
+        DEC L
+        RES 4,(HL)
+        INC (HL)
+        INC D
+        JR DEPTH
+NOTPUB: CP 132
+        JR NZ,NOTAKE
+        LD A,(HL)
+        CP D
+        JR NZ,RESET
+        OR A
+        JR Z,DEPTH
+        SET 5,(HL)
+        JR DEPTH
+NOTAKE: CP 131
+        JR NZ,DATA
+        BIT 5,(HL)
+        JR Z,BAD
+        RES 5,(HL)
+        DEC (HL)
+        DEC D
+DEPTH:  LD L,D
+        RET
+RESET:  LD (HL),0
+        INC L
+        LD (HL),0
+ZERO:   LD L,0
+        RET
+BAD:    LD L,255
+        RET
+DATA:   BIT 4,(HL)
+        JR Z,NOSTAGE
+        OR A
+        JR Z,ZERO
+        CP 144
+        JR C,BAD
+        CP 160
+        JR NC,BAD
+        INC L
+        LD A,(HL)
+        CP 72
+        JR NC,BAD
+        INC (HL)
+        SRL A
+        LD C,A
+        LD B,0
+        JR INDEX
+NOSTAGE: BIT 5,(HL)
+        JR Z,LINE
+        OR A
+        JR Z,ZERO
+        CP 37
+        JR NC,BAD
+        DEC A
+        LD C,A
+        DEC D
+        LD B,1
+INDEX:  LD A,2
+        ADD A,C
+OFF:    DEC D
+        BIT 7,D
+        JR NZ,NOTREL
+        ADD A,36
+        JR OFF
+NOTREL: LD L,A
+        LD A,B
+        OR A
+        JR NZ,RETURN
+        LD C,L
+        LD L,1
+        LD A,E
+        AND 15
+        BIT 0,(HL)
+        LD L,C
+        JR Z,LO
+        RLCA
+        RLCA
+        RLCA
+        RLCA
+        LD (HL),A
+        JR ZERO
+LO:     OR (HL)
+        LD (HL),A
+        JR ZERO
+RETURN: LD L,(HL)
+        RET
+LINE:   INC L
+        OR A
+        JR Z,RETURN
+        CP 126
+        JR C,READ
+        JR Z,CLEAR
+        CP 127
+        JR Z,COMMIT
+        CP 160
+        JR C,REJECT
+        CP 255
+        JR Z,REJECT
+        LD A,(HL)
+        CP 125
+        JR NC,REJECT
+        INC (HL)
+        RES 7,E
+        LD D,1
+        JR PACK
+CLEAR:  LD (HL),0
+        JR RETURN
+COMMIT: LD A,(HL)
+        DEC A
+        CP 125
+        JR NC,REJECT
+        SET 7,(HL)
+        JR RETURN
+REJECT: LD L,255
+        RET
+READ:   LD A,(HL)
+        BIT 7,A
+        JR Z,REJECT
+        AND 127
+        CP E
+        JR C,REJECT
+        LD D,0
+        LD A,E
+        DEC A
+; Every eighth character occupies bit 7 of the preceding seven bytes.
+PACK:   LD C,A
+        SRL A
+        SRL A
+        SRL A
+        LD B,A
+        LD A,C
+        SUB B
+        ADD A,146
+        LD L,A
+        LD A,C
+        AND 7
+        CP 7
+        JR Z,HIGH
+        LD A,D
+        OR A
+        JR Z,GET
+        LD (HL),E
+GET:    LD A,(HL)
+        AND 127
+        LD L,A
+        RET
+HIGH:   LD B,7
+        LD A,D
+        OR A
+        JR Z,UNPACK
+        LD A,E
+STORE:  DEC L
+        SRL A
+        JR NC,SKIP
+        SET 7,(HL)
+SKIP:   DJNZ STORE
+        LD L,E
+        RET
+UNPACK: LD A,L
+        SUB 7
+        LD L,A
+        XOR A
+LOAD:   LD C,(HL)
+        RL C
+        RLA
+        INC L
+        DJNZ LOAD
+        LD L,A
+        RET
+        END

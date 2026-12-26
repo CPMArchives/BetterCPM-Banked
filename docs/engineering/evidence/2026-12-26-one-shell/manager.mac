@@ -1,0 +1,34 @@
+; Lab overlay 1099h..10DBh. Existing conditional jumps at 1096h
+; and 10E0h target ERROR. COMMIT remains at 111Fh.
+        ASEG
+        ORG 01099H
+        LD A,(IX+3)
+        DEC A
+        JR NZ,01096H
+        CALL 0118FH
+        EX DE,HL
+        LD A,(IX+0)
+        CALL 013BEH
+        EX DE,HL
+        LD BC,128
+        LDIR
+        DEC (IX+3)
+        JR 0111FH
+SUBMIT: BIT 7,(IX+83)
+        JR NZ,01096H
+        LD A,(IX+3)
+        OR A
+        JR NZ,01096H
+        CALL 0118FH
+        EX DE,HL
+        LD HL,0ABCDH
+        LD BC,128
+        LDIR
+        INC (IX+3)
+        JR 0111FH
+HOLD:   LD A,(IX+1)
+        INC A
+        JR Z,010E0H
+        LD (IX+1),A
+        JR 0111FH
+        END

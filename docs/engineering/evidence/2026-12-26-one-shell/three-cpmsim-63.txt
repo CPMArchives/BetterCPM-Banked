@@ -1,0 +1,638 @@
+#######  #####    ###            #####    ###   #     #
+     #  #     #  #   #          #     #    #    ##   ##
+    #   #     # #     #         #          #    # # # #
+   #     #####  #     #  #####   #####     #    #  #  #
+  #     #     # #     #               #    #    #     #
+ #      #     #  #   #          #     #    #    #     #
+#######  #####    ###            #####    ###   #     #
+
+Release 1.39, Copyright (C) 1987-2025 by Udo Munk and others
+
+CPU speed is unlimited, CPU executes undocumented instructions
+
+Booting...
+
+
+R: recovery  Enter: boot
+BetterCP/M Banked 1.1 cpmsim linear
+Boot drive: A:
+
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> v_
+A0 [ROOT]> v
+A0 [ROOT]> ve_
+A0 [ROOT]> ve
+A0 [ROOT]> ver_
+A0 [ROOT]> ver
+A0 [ROOT]> ver _
+A0 [ROOT]> ver
+A0 [ROOT]> ver /_
+A0 [ROOT]> ver /
+A0 [ROOT]> ver /v_
+A0 [ROOT]> ver /v
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   cpmsim
+
+TPA available: 63K
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> r_
+A0 [ROOT]> r
+A0 [ROOT]> rs_
+A0 [ROOT]> rs
+A0 [ROOT]> rsx_
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx _
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx l_
+A0 [ROOT]> rsx l
+A0 [ROOT]> rsx lo_
+A0 [ROOT]> rsx lo
+A0 [ROOT]> rsx loa_
+A0 [ROOT]> rsx loa
+A0 [ROOT]> rsx load_
+A0 [ROOT]> rsx load
+A0 [ROOT]> rsx load _
+A0 [ROOT]> rsx load
+A0 [ROOT]> rsx load o_
+A0 [ROOT]> rsx load o
+A0 [ROOT]> rsx load on_
+A0 [ROOT]> rsx load on
+A0 [ROOT]> rsx load one_
+A0 [ROOT]> rsx load one
+A0 [ROOT]> rsx load one
+RSX updated
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> g_
+A0 [ROOT]> g
+A0 [ROOT]> gu_
+A0 [ROOT]> gu
+A0 [ROOT]> gua_
+A0 [ROOT]> gua
+A0 [ROOT]> guar_
+A0 [ROOT]> guar
+A0 [ROOT]> guard_
+A0 [ROOT]> guard
+A0 [ROOT]> guard
+GUARD PASS
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> e_
+A0 [ROOT]> e
+A0 [ROOT]> em_
+A0 [ROOT]> em
+A0 [ROOT]> emp_
+A0 [ROOT]> emp
+A0 [ROOT]> empt_
+A0 [ROOT]> empt
+A0 [ROOT]> empty_
+A0 [ROOT]> empty
+A0 [ROOT]> empty
+EMPTY PASS
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> p_
+A0 [ROOT]> p
+A0 [ROOT]> pa_
+A0 [ROOT]> pa
+A0 [ROOT]> pac_
+A0 [ROOT]> pac
+A0 [ROOT]> pack_
+A0 [ROOT]> pack
+A0 [ROOT]> pack
+PACK PASS 118-125
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> l_
+A0 [ROOT]> l
+A0 [ROOT]> lo_
+A0 [ROOT]> lo
+A0 [ROOT]> lon_
+A0 [ROOT]> lon
+A0 [ROOT]> long_
+A0 [ROOT]> long
+A0 [ROOT]> long;_
+A0 [ROOT]> long;
+A0 [ROOT]> long;b_
+A0 [ROOT]> long;b
+A0 [ROOT]> long;bi_
+A0 [ROOT]> long;bi
+A0 [ROOT]> long;big_
+A0 [ROOT]> long;big
+A0 [ROOT]> long;big
+LONG SAVED 1 LINE 125
+
+A0 [ROOT]> FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+
+A0 [ROOT]> Ab7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7x
+
+A0 [ROOT]> LONG VERIFIED 36 POP 0
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> m_
+A0 [ROOT]> m
+A0 [ROOT]> me_
+A0 [ROOT]> me
+A0 [ROOT]> men_
+A0 [ROOT]> men
+A0 [ROOT]> menu_
+A0 [ROOT]> menu
+A0 [ROOT]> menu
+MENU SAVED 1 LINE 8
+
+A0 [ROOT]> FILES SAVED 2 LINE 7
+
+A0 [ROOT]> COPY REFUSED
+VIEW SAVED 3 LINE 125
+
+A0 [ROOT]> FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+
+A0 [ROOT]> Ab7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xZ
+
+A0 [ROOT]> VIEW VERIFIED 36 POP 2
+
+A0 [ROOT]> FILES VERIFIED 36 POP 1
+
+A0 [ROOT]> MENU VERIFIED 36 POP 0
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> m_
+A0 [ROOT]> m
+A0 [ROOT]> me_
+A0 [ROOT]> me
+A0 [ROOT]> men_
+A0 [ROOT]> men
+A0 [ROOT]> menu_
+A0 [ROOT]> menu
+A0 [ROOT]> menu;_
+A0 [ROOT]> menu;
+A0 [ROOT]> menu;r_
+A0 [ROOT]> menu;r
+A0 [ROOT]> menu;rs_
+A0 [ROOT]> menu;rs
+A0 [ROOT]> menu;rsx_
+A0 [ROOT]> menu;rsx
+A0 [ROOT]> menu;rsx _
+A0 [ROOT]> menu;rsx
+A0 [ROOT]> menu;rsx o_
+A0 [ROOT]> menu;rsx o
+A0 [ROOT]> menu;rsx on_
+A0 [ROOT]> menu;rsx on
+A0 [ROOT]> menu;rsx one_
+A0 [ROOT]> menu;rsx one
+A0 [ROOT]> menu;rsx one._
+A0 [ROOT]> menu;rsx one.
+A0 [ROOT]> menu;rsx one.r_
+A0 [ROOT]> menu;rsx one.r
+A0 [ROOT]> menu;rsx one.rs_
+A0 [ROOT]> menu;rsx one.rs
+A0 [ROOT]> menu;rsx one.rsx_
+A0 [ROOT]> menu;rsx one.rsx
+A0 [ROOT]> menu;rsx one.rsx _
+A0 [ROOT]> menu;rsx one.rsx
+A0 [ROOT]> menu;rsx one.rsx r_
+A0 [ROOT]> menu;rsx one.rsx r
+A0 [ROOT]> menu;rsx one.rsx r
+MENU SAVED 1 LINE 8
+
+A0 [ROOT]> RSX rejected
+
+A0 [ROOT]> FILES SAVED 2 LINE 7
+
+A0 [ROOT]> COPY REFUSED
+VIEW SAVED 3 LINE 125
+
+A0 [ROOT]> FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+
+A0 [ROOT]> Ab7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xZ
+
+A0 [ROOT]> VIEW VERIFIED 36 POP 2
+
+A0 [ROOT]> FILES VERIFIED 36 POP 1
+
+A0 [ROOT]> MENU VERIFIED 36 POP 0
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> s_
+A0 [ROOT]> s
+A0 [ROOT]> su_
+A0 [ROOT]> su
+A0 [ROOT]> sub_
+A0 [ROOT]> sub
+A0 [ROOT]> subm_
+A0 [ROOT]> subm
+A0 [ROOT]> submi_
+A0 [ROOT]> submi
+A0 [ROOT]> submit_
+A0 [ROOT]> submit
+A0 [ROOT]> submit _
+A0 [ROOT]> submit
+A0 [ROOT]> submit j_
+A0 [ROOT]> submit j
+A0 [ROOT]> submit jo_
+A0 [ROOT]> submit jo
+A0 [ROOT]> submit joi_
+A0 [ROOT]> submit joi
+A0 [ROOT]> submit join_
+A0 [ROOT]> submit join
+A0 [ROOT]> submit join;_
+A0 [ROOT]> submit join;
+A0 [ROOT]> submit join;b_
+A0 [ROOT]> submit join;b
+A0 [ROOT]> submit join;bi_
+A0 [ROOT]> submit join;bi
+A0 [ROOT]> submit join;big_
+A0 [ROOT]> submit join;big
+A0 [ROOT]> submit join;big
+
+A0 [ROOT]> MENU
+MENU SAVED 1 LINE 8
+
+A0 [ROOT]> ECHO BATCHDONE
+BATCHDONE
+
+A0 [ROOT]> FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+
+A0 [ROOT]> FILES SAVED 2 LINE 7
+
+A0 [ROOT]> COPY REFUSED
+VIEW SAVED 3 LINE 125
+
+A0 [ROOT]> FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+
+A0 [ROOT]> Ab7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xZ
+
+A0 [ROOT]> VIEW VERIFIED 36 POP 2
+
+A0 [ROOT]> FILES VERIFIED 36 POP 1
+
+A0 [ROOT]> MENU VERIFIED 36 POP 0
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> m_
+A0 [ROOT]> m
+A0 [ROOT]> me_
+A0 [ROOT]> me
+A0 [ROOT]> men_
+A0 [ROOT]> men
+A0 [ROOT]> menu_
+A0 [ROOT]> menu
+A0 [ROOT]> menu;_
+A0 [ROOT]> menu;
+A0 [ROOT]> menu;r_
+A0 [ROOT]> menu;r
+A0 [ROOT]> menu;rs_
+A0 [ROOT]> menu;rs
+A0 [ROOT]> menu;rsx_
+A0 [ROOT]> menu;rsx
+A0 [ROOT]> menu;rsx _
+A0 [ROOT]> menu;rsx
+A0 [ROOT]> menu;rsx u_
+A0 [ROOT]> menu;rsx u
+A0 [ROOT]> menu;rsx un_
+A0 [ROOT]> menu;rsx un
+A0 [ROOT]> menu;rsx unl_
+A0 [ROOT]> menu;rsx unl
+A0 [ROOT]> menu;rsx unlo_
+A0 [ROOT]> menu;rsx unlo
+A0 [ROOT]> menu;rsx unloa_
+A0 [ROOT]> menu;rsx unloa
+A0 [ROOT]> menu;rsx unload_
+A0 [ROOT]> menu;rsx unload
+A0 [ROOT]> menu;rsx unload _
+A0 [ROOT]> menu;rsx unload
+A0 [ROOT]> menu;rsx unload x_
+A0 [ROOT]> menu;rsx unload x
+A0 [ROOT]> menu;rsx unload xo_
+A0 [ROOT]> menu;rsx unload xo
+A0 [ROOT]> menu;rsx unload xon_
+A0 [ROOT]> menu;rsx unload xon
+A0 [ROOT]> menu;rsx unload xone_
+A0 [ROOT]> menu;rsx unload xone
+A0 [ROOT]> menu;rsx unload xone
+MENU SAVED 1 LINE 8
+
+A0 [ROOT]> RSX rejected
+
+A0 [ROOT]> FILES SAVED 2 LINE 7
+
+A0 [ROOT]> COPY REFUSED
+VIEW SAVED 3 LINE 125
+
+A0 [ROOT]> FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+
+A0 [ROOT]> Ab7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xZ
+
+A0 [ROOT]> VIEW VERIFIED 36 POP 2
+
+A0 [ROOT]> FILES VERIFIED 36 POP 1
+
+A0 [ROOT]> MENU VERIFIED 36 POP 0
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> e_
+A0 [ROOT]> e
+A0 [ROOT]> em_
+A0 [ROOT]> em
+A0 [ROOT]> emp_
+A0 [ROOT]> emp
+A0 [ROOT]> empt_
+A0 [ROOT]> empt
+A0 [ROOT]> empty_
+A0 [ROOT]> empty
+A0 [ROOT]> empty
+EMPTY PASS
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> v_
+A0 [ROOT]> v
+A0 [ROOT]> ve_
+A0 [ROOT]> ve
+A0 [ROOT]> ver_
+A0 [ROOT]> ver
+A0 [ROOT]> ver _
+A0 [ROOT]> ver
+A0 [ROOT]> ver /_
+A0 [ROOT]> ver /
+A0 [ROOT]> ver /v_
+A0 [ROOT]> ver /v
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   cpmsim
+
+TPA available: 63K
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> r_
+A0 [ROOT]> r
+A0 [ROOT]> rs_
+A0 [ROOT]> rs
+A0 [ROOT]> rsx_
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx _
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx o_
+A0 [ROOT]> rsx o
+A0 [ROOT]> rsx on_
+A0 [ROOT]> rsx on
+A0 [ROOT]> rsx one_
+A0 [ROOT]> rsx one
+A0 [ROOT]> rsx one._
+A0 [ROOT]> rsx one.
+A0 [ROOT]> rsx one.r_
+A0 [ROOT]> rsx one.r
+A0 [ROOT]> rsx one.rs_
+A0 [ROOT]> rsx one.rs
+A0 [ROOT]> rsx one.rsx_
+A0 [ROOT]> rsx one.rsx
+A0 [ROOT]> rsx one.rsx _
+A0 [ROOT]> rsx one.rsx
+A0 [ROOT]> rsx one.rsx r_
+A0 [ROOT]> rsx one.rsx r
+A0 [ROOT]> rsx one.rsx r
+RSX updated
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> e_
+A0 [ROOT]> e
+A0 [ROOT]> em_
+A0 [ROOT]> em
+A0 [ROOT]> emp_
+A0 [ROOT]> emp
+A0 [ROOT]> empt_
+A0 [ROOT]> empt
+A0 [ROOT]> empty_
+A0 [ROOT]> empty
+A0 [ROOT]> empty
+EMPTY PASS
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> m_
+A0 [ROOT]> m
+A0 [ROOT]> me_
+A0 [ROOT]> me
+A0 [ROOT]> men_
+A0 [ROOT]> men
+A0 [ROOT]> menu_
+A0 [ROOT]> menu
+A0 [ROOT]> menu
+MENU SAVED 1 LINE 8
+
+A0 [ROOT]> FILES SAVED 2 LINE 7
+
+A0 [ROOT]> COPY REFUSED
+VIEW SAVED 3 LINE 125
+
+A0 [ROOT]> FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+
+A0 [ROOT]> Ab7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xZ
+
+A0 [ROOT]> VIEW VERIFIED 36 POP 2
+
+A0 [ROOT]> FILES VERIFIED 36 POP 1
+
+A0 [ROOT]> MENU VERIFIED 36 POP 0
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> r_
+A0 [ROOT]> r
+A0 [ROOT]> rs_
+A0 [ROOT]> rs
+A0 [ROOT]> rsx_
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx _
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx u_
+A0 [ROOT]> rsx u
+A0 [ROOT]> rsx un_
+A0 [ROOT]> rsx un
+A0 [ROOT]> rsx unl_
+A0 [ROOT]> rsx unl
+A0 [ROOT]> rsx unlo_
+A0 [ROOT]> rsx unlo
+A0 [ROOT]> rsx unloa_
+A0 [ROOT]> rsx unloa
+A0 [ROOT]> rsx unload_
+A0 [ROOT]> rsx unload
+A0 [ROOT]> rsx unload _
+A0 [ROOT]> rsx unload
+A0 [ROOT]> rsx unload x_
+A0 [ROOT]> rsx unload x
+A0 [ROOT]> rsx unload xo_
+A0 [ROOT]> rsx unload xo
+A0 [ROOT]> rsx unload xon_
+A0 [ROOT]> rsx unload xon
+A0 [ROOT]> rsx unload xone_
+A0 [ROOT]> rsx unload xone
+A0 [ROOT]> rsx unload xone
+RSX updated
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> r_
+A0 [ROOT]> r
+A0 [ROOT]> rs_
+A0 [ROOT]> rs
+A0 [ROOT]> rsx_
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx _
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx l_
+A0 [ROOT]> rsx l
+A0 [ROOT]> rsx lo_
+A0 [ROOT]> rsx lo
+A0 [ROOT]> rsx loa_
+A0 [ROOT]> rsx loa
+A0 [ROOT]> rsx load_
+A0 [ROOT]> rsx load
+A0 [ROOT]> rsx load _
+A0 [ROOT]> rsx load
+A0 [ROOT]> rsx load p_
+A0 [ROOT]> rsx load p
+A0 [ROOT]> rsx load pl_
+A0 [ROOT]> rsx load pl
+A0 [ROOT]> rsx load pla_
+A0 [ROOT]> rsx load pla
+A0 [ROOT]> rsx load plai_
+A0 [ROOT]> rsx load plai
+A0 [ROOT]> rsx load plain_
+A0 [ROOT]> rsx load plain
+A0 [ROOT]> rsx load plain
+RSX updated
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> t_
+A0 [ROOT]> t
+A0 [ROOT]> te_
+A0 [ROOT]> te
+A0 [ROOT]> tes_
+A0 [ROOT]> tes
+A0 [ROOT]> test_
+A0 [ROOT]> test
+A0 [ROOT]> test
+ORDINARY COPY PASS
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> r_
+A0 [ROOT]> r
+A0 [ROOT]> rs_
+A0 [ROOT]> rs
+A0 [ROOT]> rsx_
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx _
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx u_
+A0 [ROOT]> rsx u
+A0 [ROOT]> rsx un_
+A0 [ROOT]> rsx un
+A0 [ROOT]> rsx unl_
+A0 [ROOT]> rsx unl
+A0 [ROOT]> rsx unlo_
+A0 [ROOT]> rsx unlo
+A0 [ROOT]> rsx unloa_
+A0 [ROOT]> rsx unloa
+A0 [ROOT]> rsx unload_
+A0 [ROOT]> rsx unload
+A0 [ROOT]> rsx unload _
+A0 [ROOT]> rsx unload
+A0 [ROOT]> rsx unload x_
+A0 [ROOT]> rsx unload x
+A0 [ROOT]> rsx unload xt_
+A0 [ROOT]> rsx unload xt
+A0 [ROOT]> rsx unload xts_
+A0 [ROOT]> rsx unload xts
+A0 [ROOT]> rsx unload xtst_
+A0 [ROOT]> rsx unload xtst
+A0 [ROOT]> rsx unload xtst
+RSX updated
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> b_
+A0 [ROOT]> b
+A0 [ROOT]> bi_
+A0 [ROOT]> bi
+A0 [ROOT]> big_
+A0 [ROOT]> big
+A0 [ROOT]> big
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> v_
+A0 [ROOT]> v
+A0 [ROOT]> ve_
+A0 [ROOT]> ve
+A0 [ROOT]> ver_
+A0 [ROOT]> ver
+A0 [ROOT]> ver _
+A0 [ROOT]> ver
+A0 [ROOT]> ver /_
+A0 [ROOT]> ver /
+A0 [ROOT]> ver /v_
+A0 [ROOT]> ver /v
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   cpmsim
+
+TPA available: 63K
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
