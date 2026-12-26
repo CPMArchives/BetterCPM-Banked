@@ -30,3 +30,5 @@ The experiment accounts for queue publication through the covered calls. It cann
 ## Evidence
 
 See docs/engineering/evidence/2026-12-26-ecp-equal and the earlier hybrid study. Compare the historical D2 result with the corrected E1 result and unchanged ordinary and explicitly announced launches.
+
+The three-level CONFIG profile also passed with the observer on both targets. See docs/engineering/evidence/2026-12-26-ecp-equal/association.md for the placement check and twelve interrupted queue sessions.

@@ -41,3 +41,5 @@ The private file adapter calls a 104-byte routine at 0580h immediately after the
 ## Reproduce
 
 Use the completed base, corrected native checkout, emulator configuration and disposable output from the [media recovery study](../2026-12-26-ecp-media/README.md). Run `bash run.sh "$base" "$native" "$prior" "$dri"` here. The final argument is a local 1,280-byte original SUBMIT.COM with SHA-256 `58c1bffcd07a52e37939de20ce4799be92018a28846351928f4631ecebd27a5c`. No binary is included. Use a clean checkout and enable Python assertions. Each guest runs in a private directory. The script prints the work path and retains the detailed logs. The control images use the same probes and prior cpmsim adapter. The post-change runs repeat the shell chains, maximum COM and Phase F checks. Separate cpmsim runs also exercise automatic cancellation and helper faults.
+
+The [three-level CONFIG association cross-check](association.md) covers both 63K guests and all twelve queue interruption cases.
