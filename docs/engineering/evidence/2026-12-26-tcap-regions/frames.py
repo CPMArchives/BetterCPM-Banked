@@ -11,6 +11,12 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parents[3]/'tools/tcap'))
 from replay import replay
 
+# Draw the strokes to the exact cell edges even in fonts with line spacing.
+ARMS = ('','LR','UD','RD','LD','RU','LU','LRD','UDR')
+def stroke(code):
+    ends = dict(L='H-6',R='H6',U='V-12',D='V12')
+    return ''.join('M0 0'+ends[d] for d in ARMS[code])
+
 def view(cells):
     background,ink = '#0e1e16','#a5cf9d'
     parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="1008" height="624" viewBox="0 0 1008 624">',
@@ -33,7 +39,10 @@ def view(cells):
             color = background if reverse else ink
             for column in range(i,j):
                 char = chr(row[column]&127)
-                if char != ' ':
+                if ord(char)<9:
+                    code = ord(char)
+                    parts.append(f'<path transform="translate({30+column*12} {top+12})" d="{stroke(code)}" stroke="{color}" stroke-width="2" fill="none"/>')
+                elif char != ' ':
                     left = 24+column*12
                     parts.append(f'<text x="{left}" y="{top+19}" fill="{color}">{html.escape(char)}</text>')
             i = j
@@ -47,6 +56,12 @@ def check_grid(svg,cells):
             start = (int(item.get('y'))-24)//24*80+(int(item.get('x'))-24)//12
             for pos in range(start,start+int(item.get('width'))//12):
                 screen[pos] |= 128
+        elif item.tag.endswith('path'):
+            x,y = map(int,item.get('transform')[10:-1].split())
+            assert (x-30)%12==(y-36)%24==0 and item.get('stroke')=='#a5cf9d'
+            pos = (y-36)//24*80+(x-30)//12
+            assert screen[pos]==32
+            screen[pos] = next(i for i in range(1,9) if stroke(i)==item.get('d'))
         elif item.tag.endswith('text'):
             assert len(item.text.strip())==1 and 'textLength' not in item.attrib
             x,y = int(item.get('x'))-24,int(item.get('y'))-43
@@ -64,7 +79,7 @@ for target in ('cp','r'):
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
         rows = dict(line.split() for line in (HERE/(target+'-frames.txt')).read_text().splitlines())
-        for mode in ('ansi','vt52'):
+        for mode in ('dec','ansi','vt52'):
             for action in ('desk','menu','help','back','restore'):
                 name = mode+'-'+action+'.bin'
                 (folder/name).write_bytes(zlib.decompress(base64.b64decode(rows[name],validate=True)))
@@ -79,4 +94,4 @@ if len(sys.argv)==1:
     assert (HERE/'help.svg').read_text()==preview, 'Regenerate the checked-in preview'
 if len(sys.argv)==2:
     Path(sys.argv[1]).write_text(preview)
-print('PASS both captured displays, both personalities, all frames')
+print('PASS both captured displays, all three profiles, all frames')
