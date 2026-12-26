@@ -1,4 +1,49 @@
-# Phase D integration checkpoint, 26 December 2026
+# Phase D system integration, 26 December 2026
+
+The current experimental profiles target BetterCP/M Banked 1.1 with 63 KiB TPA. Earlier checkpoints below document superseded behavior. Use disposable images only. The RomWBW build leaves MD0 available by default. The ROM stays unchanged.
+
+## Reproduction
+
+Use the 1.0.3 seed kit for build_banked_tpa.py, its build dependencies including cpmtools and z80asm, the cpmsim and RC2014 emulators and the stock 512 KiB RCZ80_std HBIOS 3.6.0 ROM. Run from the repository root with Python assertions enabled and a new log directory.
+
+```
+python3 tools/qualify_mms_phase_d.py "$KIT103" "$CPMSIM" "$RC2014" "$ROM" "$NEW_LOG_DIRECTORY" --jobs 4
+```
+
+The runner builds factory media from source. The profile linkers check the exact media hashes and assemble the changes into temporary images. The clean cases omit instrumentation. Other cases add guests or interrupt specific transitions. Compare summary.txt with phase-d-results.txt. The runner keeps build.log, individual outputs and console transcripts and checks the original images and ROM after all runs.
+
+## Footprint and public accounting
+
+| Bytes | cpmsim | RomWBW |
+| --- | ---: | ---: |
+| Fixed MMS component including local scratch | 512 | 506 |
+| Banked service tail | 1,320 | 1,385 |
+| Managed | 131,072 | 253,952 |
+| Pinned | 8,704 | 8,704 |
+| Initial bitmap | 128 | 256 |
+| Initially free | 122,240 | 244,992 |
+| Initial MAXALLOC after metadata cost | 121,984 | 244,736 |
+| TPA from 0100h through FCFFh | 64,512 | 64,512 |
+
+The fixed limit excludes banked services, existing 768-byte switcher, the temporary installer and the one-shot cold entry in 40 bytes of Bank 0. The 510-byte XSUB moves to 0C00h. STAT uses the corresponding gateway signature and revised memory layout. Use MMS INFO for dynamic accounting. The PHASE guest checks the public ledger separately from available bytes.
+
+## Boot, ownership and recovery
+
+Cold entry restores the CCP hook before running A0:MMSINIT on cpmsim or A0:MRECOVER on RC, ahead of the configured startup command. Keep these exact files on trusted system media. Missing STARTUP.SUB no longer suppresses the operation. cpmsim needs 16 banks and declines with 12. Ordinary warm returns leave MMS active, retire the foreground and its grants, and defer creating another identity until first use. The lifetime guest spans two COM invocations and uses a synthetic second owner to verify retained state.
+
+On RC, explicitly invoking MMSINIT on the opt-in test profile requires a detached and empty initialized MD0. The claim checks the pinned firmware and provider, all drive bindings, directory and physical correspondence. It closes the volatile HBIOS range and checks read and write refusal across 512 sectors before using the pool. The first 8 KiB remain outside MMS because a payload there could create directory entries. This yields 248 KiB gross. The storage audit found synchronous MD0 access, with unit zero excluded from the USB read cache and selection invalidating cached state. This assumption is specific to the tested sources and cooperative callers.
+
+Firmware cold restart can leave stale marker bytes. Each new claim proves ownership independently. Recovery of a closed driver checks the factory dispatch, marker, directory and blocked reads. BetterCP/M COLD also requires the retained provider to recognize the disk again. Recovery verifies directory readback before restoring the disabled RAMOK state to detected. Tests exercise ASSIGN and another claim. Occupied media are refused and proof text remains readable. If interruption leaves the bound closed without recovery evidence, recovery declines until firmware cold restart. No automatic claim follows recovery.
+
+## Regression scope
+
+Active cases cover the service interface, arbitrary request and stack placement, grants, limits, abandoned mapping, leak cleanup, full MAXALLOC write and separate reread, command processing, SPAN, NDR, RSX LIST, STAT, PIP, TYPE, DIR and ERA. The MMF055 coexistence guest stages the existing private FDF mapper after boot and runs it during XSUB. Host checks compare the complete 327,680-byte result on each profile. This test does not install a shipping FDF driver.
+
+The restart matrix distinguishes OS COLD, firmware warm and cold resets, interruptions, replay and a file created between claims. The xentry control deliberately demonstrates the hazard of unrestricted directory reuse. A passing control means the expected hazard was observed. Results apply to these emulators and exact media. Direct bank manipulation, other ROMs, physical interrupt timing, distribution and release approval are outside this campaign.
+
+---
+
+# Historical Phase D integration checkpoint, 26 December 2026
 
 Experimental 1.1 media integration based on Phase C at 7c1f15a09298a3fe80e6037e4c4119c187b34861. No release artifacts. The boot media, emulator binaries and ROM stay external. The harness checks input hashes, assembles the Z80 guests and creates temporary writable disks. Use the 1.1 63K cpmsim factory drive and RCZ80_std HBIOS 3.6.0 with the corresponding 1.1 IDE disk. Put z80asm on PATH and run from a scratch directory with the tools directory on PYTHONPATH.
 

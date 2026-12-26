@@ -51,6 +51,12 @@ FRESH:  PUSH BC
         LD B,16
         CALL CHECKMARK
         JP NZ,DENY
+; Recheck the closed device even when the marker may predate this boot.
+OFFLINE:CALL READ
+        CP 0F7H
+        JP NZ,DENY
+        CALL NEXT
+        JR NZ,OFFLINE
 ; Verify every directory slot by bank copy while the disk is offline.
 DIR:    CALL FETCH
         LD HL,RAW
@@ -58,13 +64,23 @@ DIR:    CALL FETCH
         LD DE,32
 SCAN:   LD A,(HL)
         CP 0E5H
-        JR NZ,DENY
+        JP NZ,DENY
         ADD HL,DE
         DJNZ SCAN
         CALL NEXT
         LD A,L
         CP 16
         JR NZ,DIR
+; An OS-only COLD can retain the disabled provider in bank 8Eh.
+        LD HL,02348H
+        LD IX,RAMCODE
+        LD B,8
+        CALL CHECKVOL
+        JP NZ,DENY
+        LD HL,02347H
+        CALL PEEKVOL
+        CP 3
+        JP NC,DENY
 ; Retire evidence before restoring disk access. Check the changed byte.
         LD HL,04380H
         LD DE,08800H
@@ -79,7 +95,7 @@ SCAN:   LD A,(HL)
         JP NZ,DENY
         LD E,8
         CALL CHANGE
-        JR NZ,DENY
+        JP NZ,DENY
         LD HL,0
         LD (SEC),HL
 CHECKD: CALL READ
@@ -91,7 +107,19 @@ CHECKD: CALL READ
         LD A,L
         CP 16
         JR NZ,CHECKD
-        LD DE,DONE
+; Restore detection only. ASSIGN must still perform normal initialization.
+        LD HL,02347H
+        CALL PEEKVOL
+        OR A
+        JR NZ,RESTORED
+        LD DE,08E01H
+        LD B,0FBH
+        CALL FW
+        LD HL,02347H
+        CALL PEEKVOL
+        CP 1
+        JR NZ,RELOCK
+RESTORED: LD DE,DONE
         JR PRINT
 RELOCK: LD E,0
         CALL CHANGE

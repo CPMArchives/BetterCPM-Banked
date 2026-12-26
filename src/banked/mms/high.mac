@@ -4,6 +4,16 @@
         DI
         LD DE,INFOB
         CALL OK
+; Initial INFO must distinguish external, pinned and metadata storage.
+        LD HL,INFOB+8
+        LD DE,LEDGER
+        LD B,26
+LEDCHK: LD A,(DE)
+        CP (HL)
+        JP NZ,FAIL
+        INC DE
+        INC HL
+        DJNZ LEDCHK
         LD A,I
         JP PE,FAIL
         EI
@@ -319,6 +329,15 @@ FAIL:   LD DE,BAD
 DONE:   LD C,9
         CALL 5
         JP 0
+LEDGER:
+        IF PORT EQ 120
+        DB 2,128
+        DW 0E000H,3,0BD00H,3,256,0
+        ELSE
+        DB 1,128
+        DW 0,2,0DD80H,1,128,0
+        ENDIF
+        DW 8704,0,0,0,0,0
 INFOB:  DB 34,10
         DS 32,0
 BAD:    DB 'PHASE FAIL '

@@ -3,7 +3,7 @@ from pathlib import Path
 import struct
 from check_banked_calls import assemble
 
-def patch(w,root,a,m):
+def patch(w,root,a,m,early):
  rc=True
  from binascii import crc_hqx
  o=1024 if rc else 0
@@ -55,6 +55,7 @@ def patch(w,root,a,m):
   assert not any(a[0xaa4f:0xaa80])
   a[0xaa78:0xaa7c]=b'BCPB'
   a[0x809c]=0xfc
+ early()
  a[o+0x11711:o+0x11713]=core()
  for i in (0x1428,0x8028):a[o+i:o+i+2]=rec()
  # RC application page only. All offsets relative to FD00h.
@@ -117,7 +118,7 @@ def patch(w,root,a,m):
  a[hits[0]:hits[0]+78]=sw[:78]
  a[0x5f00:0x6200]=sw
 
-def build(w,root,a,put,asm,mode):
+def build(w,root,a,put,asm,mode,early):
  import re
  src=root/'src/banked/mms/rc'
  def link(name,addr,**values):
@@ -127,6 +128,18 @@ def build(w,root,a,put,asm,mode):
    cut={'mmsearly':'        CALL MARK','mmsmarked':'        LD HL,IMAGE','mmsloaded':'        LD HL,PUBLISH'}[mode]
    assert text.count(cut)==1
    text=text.replace(cut,'        LD BC,0F001H\n        JP FW\n'+cut)
+  if name=='install' and mode=='mmsreplay':
+   cut='        CALL MARK'
+   assert text.count(cut)==1
+   text=text.replace(cut,'''        LD HL,04380H
+        LD IX,MARKER
+        LD B,16
+        CALL CHECKMARK
+        JR NZ,NEWTEST
+        LD BC,0F001H
+        JP FW
+NEWTEST:
+'''+cut)
   if name=='recover' and mode in ('mmsretired','mmsopen'):
    cut='        LD E,8\n        CALL CHANGE' if mode=='mmsretired' else 'CHECKD: CALL READ'
    assert text.count(cut)==1
@@ -136,7 +149,7 @@ def build(w,root,a,put,asm,mode):
   for val,label in re.findall(r'^([a-f0-9]{4}) .{27}(\w+):',(w/(name+'.lst')).read_text(),re.M):
    sym[label]=int(val,16)
   return data,sym
- patch(w,root,a,link('mms',0x5600)[0])
+ patch(w,root,a,link('mms',0x5600)[0],early)
  code,g=link('overlay',0xfe31)
  raw,r=link('resident',924)
  irq=raw[0x1e07-924:r['IRQLIMIT']-924]
@@ -150,19 +163,18 @@ def build(w,root,a,put,asm,mode):
  load,l=link('load',49152,METACT=r['METACT']+1,FREEU=r['FREEU'],EMPTYCT=r['EMPTYCT']+1,TAILSIZE=len(tail),BODYLEN=len(body))
  image=load[:l['IRQT']-49152]+irq+body+tail
  installer,b=link('install',256,IMGSIZE=len(image),RETIRE=r['RETIRE'])
- assert b['PUBEND']-b['WSTUB']<=40 and a[0x9658:0x9683]==bytes(40)+bytes.fromhex('c3cc01')
+ assert b['PUBEND']-b['WSTUB']<=40 and a[0x9680:0x9683]==bytes.fromhex('c3cc01')
  put(b'MRECOVERCOM',link('recover',256)[0])
+ put(b'MMSINIT COM',installer[:b['IMAGE']-256]+image)
+ if mode=='mmsclean':
+  return 253952-256-(57+(len(tail)+127)//128)*128
  data=link('sweep',0xc000)[0]
  put(b'SWEEP   COM',bytes.fromhex('f3210f011100c001')+struct.pack('<H',len(data))+bytes.fromhex('edb0c300c0')+data)
  put(b'RESTART COM',link('restart',256)[0])
- directory=0x20400
- row=next(i for i in range(directory,directory+0x4000,32) if a[i+1:i+12]==b'STARTUP SUB')
- pos=directory+4096*struct.unpack_from('<H',a,row+16)[0]
- assert a[pos:pos+6]==b'A0:NDR' and a[pos+110:pos+128]==bytes([26])*18
- a[pos:pos+128]=(b'A0:MRECOVER\r\n'+a[pos:pos+128])[:128]
- put(b'MMSINIT COM',installer[:b['IMAGE']-256]+image)
- for n in ('blocks','limits','abandon','leak','high'):
-  values={k:r[k] for k in 'CREATE SELECTX GRANTX REVOKE OCCUPIED BROKEN HISTORY BIND SMALLIO ERROR'.split()}
-  data=asm(n,0xc000,**(values|dict(PORT=120,APP=52,META=49) if n=='high' else {}))[0]
+ from mms_fdf_probe import pressure
+ pressure(root,w,put,r,rc=True)
+ for n in ('blocks','limits','abandon','leak','high','lifetime'):
+  values={k:r[k] for k in 'CREATE SELECTX GRANTX REVOKE OCCUPIED BROKEN HISTORY BIND SMALLIO ERROR LIVING HIGHEST EDGES SESSIONX'.split()}
+  data=asm(n,0xc000,**(values|dict(PORT=120,APP=52,META=49) if n in ('high','lifetime') else {}))[0]
   put(n.upper().ljust(8).encode()+b'COM',bytes.fromhex('f3210f011100c001')+struct.pack('<H',len(data))+bytes.fromhex('edb0c300c0')+data)
  return 253952-256-(57+(len(tail)+127)//128)*128

@@ -195,7 +195,7 @@ DNUM: DB 0
 ENUM: DB 0
 IVERSION: DW 0100H,0
 LIVE:   DW 0
-        DB 2,128,0,0,4,0
+        DB 2,128,0,0E0H,3,0
 EXTS: DW 0
 DP: DB 0
 EP: DB 0
@@ -1081,7 +1081,7 @@ INFOP:
         PUSH HL
         CALL BYTES
 METACT: LD HL,0
-        LD BC,2
+        LD BC,66 ; directory and bitmap are not pinned service code
         OR A
         SBC HL,BC
         PUSH HL
@@ -1099,7 +1099,7 @@ METACT: LD HL,0
         ADD HL,BC
         LD B,H
         LD C,L
-        LD HL,2048
+        LD HL,1984
         OR A
         SBC HL,BC
         JP BYTES
@@ -2087,7 +2087,7 @@ ENTRYX: LD HL,RECOVER
         LD HL,MAPPED
         JP GATE
 ; Fixture supplies one trusted session identity, separate from packet.
-SESSIONX: DB 1
+SESSIONX: DB 0
 OLDX EQU SCALARS+23
 OLDOS EQU SCALARS+25
 RECOVER:
@@ -2432,8 +2432,8 @@ STATUS: DB 255
 IFFOLD: DB 0
 DETAIL: DB 0
 REPORT: DW 0
-; Slots 1..127, owner 1 is the launch context created at installation.
-LIVING: DB 0,1
+; Slots 1..127, foreground slot issued on demand at first use.
+LIVING: DB 0,0
         DS 126,0
 HIGHEST:DS 128,0
 ; 32 simultaneous edges. Each triple is sender, grant, recipient.
@@ -2651,7 +2651,16 @@ ROKAY:  LD A,1
 DETAILEND:SCF
         RET
 
-DECODE: LD A,3
+; Acquire at first ordinary entry. No public operation can select an ID.
+DECODE: LD A,(SESSIONX)
+        OR A
+        JR NZ,HASID
+        LD A,9
+        LD (STATUS),A
+        CALL CREATE
+        RET C
+        LD (SESSIONX),A
+HASID:  LD A,3
         LD (STATUS),A
         LD A,D
         CP 090H
@@ -2828,6 +2837,9 @@ RETIRE: DI
         LD A,(BROKEN)
         OR A
         JR NZ,FINISH
+        LD A,(SESSIONX)
+        OR A
+        JR Z,FINISH
         LD HL,WINDOW
         LD DE,SHADOW
         LD BC,128
@@ -2841,6 +2853,14 @@ RETIRE: DI
         CALL FREEALL
         JR C,FAULT
         CALL FLUSHM
+        JR C,FAULT
+; End this lifetime, including inbound and outbound grants. Keep G32.
+        LD A,(SESSIONX)
+        LD B,A
+        XOR A
+        LD (SESSIONX),A
+        LD A,B
+        CALL REVOKE
         JR NC,RESTW
 FAULT:  LD A,1
         LD (BROKEN),A

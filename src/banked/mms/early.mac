@@ -1,0 +1,22 @@
+; One-shot initialization on the pinned 1.1 CCP. Reused by warm teardown.
+        ASEG
+        ORG 012D8H
+        LD HL,FIRST
+        LD (01E81H),HL
+        JP 01E00H
+FIRST:  LD HL,01EFCH
+        LD (01E81H),HL
+        LD HL,CMD
+        LD DE,03CF7H
+        LD BC,FIN-CMD
+        LDIR
+        SCF
+        RET
+CMD:    DB FIN-CMD-1
+        IF RC EQ 1
+        DB 'A0:MRECOVER'
+        ELSE
+        DB 'A0:MMSINIT'
+        ENDIF
+FIN:
+        END

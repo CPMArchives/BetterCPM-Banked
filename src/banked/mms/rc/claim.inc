@@ -85,12 +85,7 @@ ENTRY:  LD A,(HL)
         DJNZ ENTRY
 SKIP:   CALL NEXT
         JR NZ,PRE
-; Never carry a previous session's marker into an unmarked interval.
-        LD HL,04380H
-        LD IX,MARKER
-        LD B,16
-        CALL CHECKMARK
-        JP Z,STALE
+; Marker contents confer no authority. Repeat the entire exclusion test.
         LD E,0
         CALL CHANGE
         JP NZ,UNDO
@@ -124,9 +119,6 @@ FENCE:  CALL FETCH
 UNDO:   LD E,8
         CALL CHANGE
         JR REFUSE
-STALE:  LD DE,OLDMARK
-        JR REASON
-OLDMARK: DB 'Stale marker. $'
 ASSIGNED: LD DE,ATTACHED
         JR REASON
 WRONG:  LD DE,UNKNOWN
