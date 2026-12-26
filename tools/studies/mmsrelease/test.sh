@@ -1,0 +1,13 @@
+set -eu
+cd "$(dirname "$0")/.."
+v=$1
+export N
+sed '/^python3 -B run.py/,$d' mmssig/test.sh | sed 's|^cd .*dirname.*|:|' | bash -s "$v" strict normal restore
+cd "integrate-$N-$v-single-fit/$v"
+sdk=$REPO/sdk/banked
+z80asm -fb -ocounter.bin "$sdk/counter.mac"
+python3 "$sdk/leaf.py" pack COUNTER TICK counter.bin counter.rsx --fixup 1
+z80asm -fb -ocount.bin "$sdk/client.mac"
+python3 ../../mmsabi/build.py "$v" B
+python3 ../../mmsrelease/build.py "$2"
+python3 -B run.py "${v}63" study
