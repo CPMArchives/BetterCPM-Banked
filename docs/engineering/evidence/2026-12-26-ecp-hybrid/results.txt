@@ -1,0 +1,554 @@
+cpmsim 63K   map, common, MMS fixed and entry match unmodified build
+Fixed bytes 512
+Ledger ((0, 131072, 122240, 128, 8704, 0, 0), (2, 131072, 19200, 384, 8704, 256, 102528), (0, 131072, 122240, 128, 8704, 0, 0), 121984, (1, 102528, 1, 256))
+Ledger ((0, 131072, 122240, 128, 8704, 0, 0), (2, 131072, 19200, 384, 8704, 256, 102528), (0, 131072, 122240, 128, 8704, 0, 0), 121984, (1, 102528, 1, 256))
+cpmsim.txt
+BetterCP/M Banked 1.1 cpmsim linear
+Boot drive: A:
+MMS active
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   cpmsim
+TPA available: 63K
+A0 [ROOT]> stat mem
+BetterCP/M Banked 1.1 Memory map (cpmsim)
+3 private banks x 36 KiB + 28 KiB shared = 136 KiB mapped RAM
+MMU split 9000h   TPA 64512 bytes (63 KiB)
+Address    Bytes  Application view
+0000-00FF    256  Bank 1 page zero
+0100-8FFF  36608  TPA in bank 1
+9000-FCFF  27904  TPA in shared RAM
+FD00-FFCE    719  Common gateway and data
+FFCF-FFEE     32  Application entry stack
+FFEF-FFFF     17  MMS gateway and BCPB
+NDR ABI 2, common tail reserved by MMS
+Address    Bytes  Selected private allocations
+1E00-3FFF   8704  Bank 0 CCP
+4000-40EA    235  Bank 0 gateway continuation
+6000-6D8E   3471  Bank 0 BDOS including stack
+6000-600F     16  Bank 2 gateway continuation
+70B4-72FF    588  Bank 0 history, MCL, VAR and header
+5000-55FF   1536  Bank 0 drive tables
+45F0-45FF     16  Bank 0 drive selectors
+7E00-7EAC    173  Bank 0 drive configuration
+Maximum loadable COM: 64512 bytes
+MMS 1.0 active   Managed bytes 131072   Free bytes 122240
+Metadata 128   Pinned 8704   Reserved 0   Payload 0
+A0 [ROOT]> fprobe
+MMS 1.0 active   Managed bytes 131072   Free bytes 19200
+Metadata 384   Pinned 8704   Reserved 256   Payload 102528
+MAXALLOC 19200
+Owner    Objects    Payload bytes    Reservations    Reserved bytes
+1    1    102528    1    256
+F REPORT 220A00010000000001800000020080DD010080000000002200000000000000000000060C80DC01000F0601000000019001008090010000220A000100000200018000000200004B000080010000002200000001000080900100220A00010000000001800000020080DD010080000000002200000000000000000000010080900100010000010000
+A0 [ROOT]> on
+CONTROL OK
+A0 [ROOT]> ping
+03RESOLVER>ping
+OK
+A0 [ROOT]> ping;ping;ping;ping;ping
+03RESOLVER>ping
+OK
+A0 [ROOT]> 43RESOLVER>ping
+OK
+A0 [ROOT]> 43RESOLVER>ping
+OK
+A0 [ROOT]> 43RESOLVER>ping
+OK
+A0 [ROOT]> 43RESOLVER>ping
+OK
+A0 [ROOT]> alpha
+03RESOLVER>alpha
+A0 [ROOT]> BRAVO
+D1RESOLVER>BRAVO
+A0 [ROOT]> CHARLIE
+ECP budget
+A0 [ROOT]> submit d1
+A0 [ROOT]> BRAVO
+D2RESOLVER>BRAVO
+A0 [ROOT]> CHARLIE
+E0RESOLVER>CHARLIE
+Error On Line 002 Script depth
+A0 [ROOT]> flood
+03RESOLVER>flood
+A0 [ROOT]> PING
+D1RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D0RESOLVER>PING
+OK
+A0 [ROOT]> PING
+ECP budget
+A0 [ROOT]> submit two;ping
+A0 [ROOT]> PING
+D2RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D1RESOLVER>PING
+OK
+A0 [ROOT]> ECHO DONE
+DONE
+A0 [ROOT]> 43RESOLVER>ping
+OK
+A0 [ROOT]> submit mix
+A0 [ROOT]> LEGACY TWO
+A0 [ROOT]> PING
+E1RESOLVER>PING
+OK
+A0 [ROOT]> PING
+E0RESOLVER>PING
+OK
+A0 [ROOT]> ECHO DONE
+DONE
+A0 [ROOT]> legacy rev
+A0 [ROOT]> SUBMIT TWO
+A0 [ROOT]> PING
+E1RESOLVER>PING
+OK
+A0 [ROOT]> PING
+E0RESOLVER>PING
+OK
+A0 [ROOT]> ECHO DONE
+DONE
+A0 [ROOT]> submit same
+A0 [ROOT]> LEGACY R3
+A0 [ROOT]> PING
+D2RESOLVER>PING
+OK
+A0 [ROOT]> legacy many
+A0 [ROOT]> PING
+D2RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D1RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D0RESOLVER>PING
+OK
+A0 [ROOT]> PING
+ECP budget
+A0 [ROOT]> legacy l1;echo AFTER
+A0 [ROOT]> LEGACY L2
+A0 [ROOT]> LEGACY L3
+A0 [ROOT]> Observer depth
+A0 [ROOT]> submit r1;echo AFTER
+A0 [ROOT]> SUBMIT R2
+A0 [ROOT]> SUBMIT R3
+Error On Line 002 Script depth
+A0 [ROOT]> ping
+03RESOLVER>ping
+OK
+A0 [ROOT]> wide
+03RESOLVER>wide
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZ
+A0 [ROOT]> runmax
+03RESOLVER>runmax
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   cpmsim
+TPA available: 63K
+A0 [ROOT]> fprobe
+MMS 1.0 active   Managed bytes 131072   Free bytes 19200
+Metadata 384   Pinned 8704   Reserved 256   Payload 102528
+MAXALLOC 19200
+Owner    Objects    Payload bytes    Reservations    Reserved bytes
+1    1    102528    1    256
+F REPORT 220A00010000000001800000020080DD010080000000002200000000000000000000060C80DC01000F0603000000019001008090010000220A000100000200018000000200004B000080010000002200000001000080900100220A00010000000001800000020080DD010080000000002200000000000000000000010080900100010000010000
+A0 [ROOT]> stat mem
+BetterCP/M Banked 1.1 Memory map (cpmsim)
+3 private banks x 36 KiB + 28 KiB shared = 136 KiB mapped RAM
+MMU split 9000h   TPA 64512 bytes (63 KiB)
+Address    Bytes  Application view
+0000-00FF    256  Bank 1 page zero
+0100-8FFF  36608  TPA in bank 1
+9000-FCFF  27904  TPA in shared RAM
+FD00-FFCE    719  Common gateway and data
+FFCF-FFEE     32  Application entry stack
+FFEF-FFFF     17  MMS gateway and BCPB
+NDR ABI 2, common tail reserved by MMS
+Address    Bytes  Selected private allocations
+1E00-3FFF   8704  Bank 0 CCP
+4000-40EA    235  Bank 0 gateway continuation
+6000-6D8E   3471  Bank 0 BDOS including stack
+6000-600F     16  Bank 2 gateway continuation
+70B4-72FF    588  Bank 0 history, MCL, VAR and header
+5000-55FF   1536  Bank 0 drive tables
+45F0-45FF     16  Bank 0 drive selectors
+7E00-7EAC    173  Bank 0 drive configuration
+Maximum loadable COM: 64512 bytes
+MMS 1.0 active   Managed bytes 131072   Free bytes 122240
+Metadata 128   Pinned 8704   Reserved 0   Payload 0
+A0 [ROOT]>
+cpmsim.audit
+BetterCP/M Banked 1.1 cpmsim linear
+Boot drive: A:
+MMS active
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> on
+A0 [ROOT]> beta
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]> combo;echo QUEUED
+HIT!
+LEFT;ECHO RIGHT
+A0 [ROOT]> QUEUED
+A0 [ROOT]> var doc=ECHO EXPANDED
+A0 [ROOT]> delta
+HIT!
+?
+A0 [ROOT]> alias renameit=ECHO ALIASED
+A0 [ROOT]> enter
+HIT!
+?
+A0 [ROOT]> submit stop
+A0 [ROOT]> ABORTME
+HIT!
+A0 [ROOT]> gogo
+HIT!
+A0 [ROOT]> BETA
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]> ECHO ENDSTREAM
+ENDSTREAM
+A0 [ROOT]> beta
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]>
+cpmsim.missing
+BetterCP/M Banked 1.1 cpmsim linear
+Boot drive: A:
+MMSINIT.COM missing or invalid. MMS unavailable.
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> fprobe
+F UNAVAILABLE
+A0 [ROOT]> on
+CONTROL OK
+A0 [ROOT]> submit two;ping
+A0 [ROOT]> PING
+D2RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D1RESOLVER>PING
+OK
+A0 [ROOT]> ECHO DONE
+DONE
+A0 [ROOT]> 43RESOLVER>ping
+OK
+A0 [ROOT]> runmax
+03RESOLVER>runmax
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+A0 [ROOT]>
+romwbw 63K   map, common, MMS fixed and entry match unmodified build
+Fixed bytes 506
+Ledger ((0, 253952, 244992, 256, 8704, 0, 0), (2, 253952, 141952, 512, 8704, 256, 102528), (0, 253952, 244992, 256, 8704, 0, 0), 244736, (1, 102528, 1, 256))
+Ledger ((0, 253952, 244992, 256, 8704, 0, 0), (2, 253952, 141952, 512, 8704, 256, 102528), (0, 253952, 244992, 256, 8704, 0, 0), 244736, (1, 102528, 1, 256))
+romwbw.txt
+BetterCP/M Banked 1.1 HBIOS study
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   RomWBW HBIOS
+TPA available: 63K
+A0 [ROOT]> fprobe
+F UNAVAILABLE
+A0 [ROOT]> assign m:=md0:
+M:=MD0:0
+A0 [ROOT]> mmsinit
+MD0 assigned. MMS declined
+A0 [ROOT]> assign m:=
+M:=
+A0 [ROOT]> mmsinit
+MMS active
+A0 [ROOT]> stat mem
+BetterCP/M Banked 1.1 Memory map (HBIOS)
+RAM banks: 16 x 32 KiB = 512 KiB total    HBIOS application banks: 3
+3 private banks x 32 KiB + 32 KiB shared = 128 KiB mapped RAM
+MMU split 8000h   TPA 64512 bytes (63 KiB)
+Address    Bytes  Application view
+0000-00FF    256  Bank 1 page zero
+0100-7FFF  32512  TPA in bank 1
+8000-BFFF  16384  TPA in shared RAM
+C000-FCFF  15616  TPA in paged RAM
+FD00-FFFF    768  RC2014 application gateway and data
+System mapping only
+F400-F7FF   1024  Page switch and transfer code
+F800-FCA1   1186  Private gateway and data
+FCA2-FCC1     32  System guard and stack
+FDCA-FDF4     43  Volume gateway and stack
+FDF5-FDFF     11  HBIOS bank translation
+FE00-FFFF    512  HBIOS proxy
+NDR ABI 2, 264 bytes before volume gate incl. stubs
+Address    Bytes  Selected private allocations
+1E00-3FFF   8704  Bank 0 CCP
+4000-412A    299  Bank 0 gateway continuation
+6000-6D8E   3471  Bank 0 BDOS including stack
+6000-6059     90  Bank 2 gateway continuation
+70B4-72FF    588  Bank 0 history, MCL, VAR and header
+5000-55FF   1536  Bank 0 drive tables
+45F0-45FF     16  Bank 0 drive selectors
+7E00-7EAC    173  Bank 0 drive configuration
+Maximum loadable COM: 64512 bytes
+MMS 1.0 active   Managed bytes 253952   Free bytes 244992
+Metadata 256   Pinned 8704   Reserved 0   Payload 0
+A0 [ROOT]> fprobe
+MMS 1.0 active   Managed bytes 253952   Free bytes 141952
+Metadata 512   Pinned 8704   Reserved 256   Payload 102528
+MAXALLOC 141952
+Owner    Objects    Payload bytes    Reservations    Reserved bytes
+1    1    102528    1    256
+F REPORT 220A000100000000028000E0030000BD030000010000002200000000000000000000060C00BC03000F0601000000019001008090010000220A000100000200028000E00300802A020000020000002200000001000080900100220A000100000000028000E0030000BD030000010000002200000000000000000000010080900100010000010000
+A0 [ROOT]> on
+CONTROL OK
+A0 [ROOT]> ping
+03RESOLVER>ping
+OK
+A0 [ROOT]> ping;ping;ping;ping;ping
+03RESOLVER>ping
+OK
+A0 [ROOT]> 43RESOLVER>ping
+OK
+A0 [ROOT]> 43RESOLVER>ping
+OK
+A0 [ROOT]> 43RESOLVER>ping
+OK
+A0 [ROOT]> 43RESOLVER>ping
+OK
+A0 [ROOT]> alpha
+03RESOLVER>alpha
+A0 [ROOT]> BRAVO
+D1RESOLVER>BRAVO
+A0 [ROOT]> CHARLIE
+ECP budget
+A0 [ROOT]> submit d1
+A0 [ROOT]> BRAVO
+D2RESOLVER>BRAVO
+A0 [ROOT]> CHARLIE
+E0RESOLVER>CHARLIE
+Error On Line 002 Script depth
+A0 [ROOT]> flood
+03RESOLVER>flood
+A0 [ROOT]> PING
+D1RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D0RESOLVER>PING
+OK
+A0 [ROOT]> PING
+ECP budget
+A0 [ROOT]> submit two;ping
+A0 [ROOT]> PING
+D2RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D1RESOLVER>PING
+OK
+A0 [ROOT]> ECHO DONE
+DONE
+A0 [ROOT]> 43RESOLVER>ping
+OK
+A0 [ROOT]> submit mix
+A0 [ROOT]> LEGACY TWO
+A0 [ROOT]> PING
+E1RESOLVER>PING
+OK
+A0 [ROOT]> PING
+E0RESOLVER>PING
+OK
+A0 [ROOT]> ECHO DONE
+DONE
+A0 [ROOT]> legacy rev
+A0 [ROOT]> SUBMIT TWO
+A0 [ROOT]> PING
+E1RESOLVER>PING
+OK
+A0 [ROOT]> PING
+E0RESOLVER>PING
+OK
+A0 [ROOT]> ECHO DONE
+DONE
+A0 [ROOT]> submit same
+A0 [ROOT]> LEGACY R3
+A0 [ROOT]> PING
+D2RESOLVER>PING
+OK
+A0 [ROOT]> legacy many
+A0 [ROOT]> PING
+D2RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D1RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D0RESOLVER>PING
+OK
+A0 [ROOT]> PING
+ECP budget
+A0 [ROOT]> legacy l1;echo AFTER
+A0 [ROOT]> LEGACY L2
+A0 [ROOT]> LEGACY L3
+A0 [ROOT]> Observer depth
+A0 [ROOT]> submit r1;echo AFTER
+A0 [ROOT]> SUBMIT R2
+A0 [ROOT]> SUBMIT R3
+Error On Line 002 Script depth
+A0 [ROOT]> ping
+03RESOLVER>ping
+OK
+A0 [ROOT]> wide
+03RESOLVER>wide
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZ
+A0 [ROOT]> runmax
+03RESOLVER>runmax
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   RomWBW HBIOS
+TPA available: 63K
+A0 [ROOT]> fprobe
+MMS 1.0 active   Managed bytes 253952   Free bytes 141952
+Metadata 512   Pinned 8704   Reserved 256   Payload 102528
+MAXALLOC 141952
+Owner    Objects    Payload bytes    Reservations    Reserved bytes
+1    1    102528    1    256
+F REPORT 220A000100000000028000E0030000BD030000010000002200000000000000000000060C00BC03000F0603000000019001008090010000220A000100000200028000E00300802A020000020000002200000001000080900100220A000100000000028000E0030000BD030000010000002200000000000000000000010080900100010000010000
+A0 [ROOT]> stat mem
+BetterCP/M Banked 1.1 Memory map (HBIOS)
+RAM banks: 16 x 32 KiB = 512 KiB total    HBIOS application banks: 3
+3 private banks x 32 KiB + 32 KiB shared = 128 KiB mapped RAM
+MMU split 8000h   TPA 64512 bytes (63 KiB)
+Address    Bytes  Application view
+0000-00FF    256  Bank 1 page zero
+0100-7FFF  32512  TPA in bank 1
+8000-BFFF  16384  TPA in shared RAM
+C000-FCFF  15616  TPA in paged RAM
+FD00-FFFF    768  RC2014 application gateway and data
+System mapping only
+F400-F7FF   1024  Page switch and transfer code
+F800-FCA1   1186  Private gateway and data
+FCA2-FCC1     32  System guard and stack
+FDCA-FDF4     43  Volume gateway and stack
+FDF5-FDFF     11  HBIOS bank translation
+FE00-FFFF    512  HBIOS proxy
+NDR ABI 2, 264 bytes before volume gate incl. stubs
+Address    Bytes  Selected private allocations
+1E00-3FFF   8704  Bank 0 CCP
+4000-412A    299  Bank 0 gateway continuation
+6000-6D8E   3471  Bank 0 BDOS including stack
+6000-6059     90  Bank 2 gateway continuation
+70B4-72FF    588  Bank 0 history, MCL, VAR and header
+5000-55FF   1536  Bank 0 drive tables
+45F0-45FF     16  Bank 0 drive selectors
+7E00-7EAC    173  Bank 0 drive configuration
+Maximum loadable COM: 64512 bytes
+MMS 1.0 active   Managed bytes 253952   Free bytes 244992
+Metadata 256   Pinned 8704   Reserved 0   Payload 0
+A0 [ROOT]>
+romwbw.audit
+BetterCP/M Banked 1.1 HBIOS study
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> assign m:=md0:
+M:=MD0:0
+A0 [ROOT]> assign m:=
+M:=
+A0 [ROOT]> mmsinit
+MMS active
+A0 [ROOT]> on
+A0 [ROOT]> beta
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]> combo;echo QUEUED
+HIT!
+LEFT;ECHO RIGHT
+A0 [ROOT]> QUEUED
+A0 [ROOT]> var doc=ECHO EXPANDED
+A0 [ROOT]> delta
+HIT!
+?
+A0 [ROOT]> alias renameit=ECHO ALIASED
+A0 [ROOT]> enter
+HIT!
+?
+A0 [ROOT]> submit stop
+A0 [ROOT]> ABORTME
+HIT!
+A0 [ROOT]> gogo
+HIT!
+A0 [ROOT]> BETA
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]> ECHO ENDSTREAM
+ENDSTREAM
+A0 [ROOT]> beta
+HIT!
+SECOND REFUSED
+FIRST
+A0 [ROOT]>
+romwbw.missing
+BetterCP/M Banked 1.1 HBIOS study
+Boot drive: A:
+MRECOVER.COM missing or invalid. MMS unavailable.
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> fprobe
+F UNAVAILABLE
+A0 [ROOT]> on
+CONTROL OK
+A0 [ROOT]> submit two;ping
+A0 [ROOT]> PING
+D2RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D1RESOLVER>PING
+OK
+A0 [ROOT]> ECHO DONE
+DONE
+A0 [ROOT]> 43RESOLVER>ping
+OK
+A0 [ROOT]> runmax
+03RESOLVER>runmax
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+A0 [ROOT]>
