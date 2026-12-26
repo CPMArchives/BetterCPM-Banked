@@ -556,10 +556,60 @@ Check that every index entry and cross-reference resolves on the release media.
 Expand TCAP coverage and limited-terminal support. Pop-up help requiring
 application suspension and the [virtual console service](#virtual-consoles-as-a-system-service)
 remains conditional on the deferred task switching feasibility study;
-it is not a release requirement.
+it is not a release requirement. The cooperative [popup and screen-region
+study](#popup-windows-and-screen-region-management--feasibility-study) below
+is distinct from that deferred work.
 
 **Demonstration.** Switch TED buffers, preserving text and cursor position,
 and consult HELP independently at the command prompt.
+
+### Popup windows and screen-region management — feasibility study
+
+Approved for separate investigation 26 December 2026. Explore an optional
+TCAP-integrated service for cooperating applications, using extended memory
+through MMS where appropriate, without requiring multiple virtual monitors,
+task switching or application suspension. Keep full 63 KiB TPA on cpmsim and
+RomWBW and retain the 62 KiB fallback. This is additional roadmap scope,
+not an assigned 1.6 deliverable or new completion criterion.
+
+- Provide rectangular screen regions with defined bounds, ownership,
+  coordinate-relative drawing, clipping, cursor and scrolling behavior.
+  Investigate reserving or protecting regions (such as a menu bar, status
+  line or adjacent panel) against inadvertent writes by other cooperating
+  regions; define which output paths honor the restriction. Do not present
+  visual clipping or ownership as an operating-system security guarantee
+  against arbitrary legacy code or direct device output.
+- Explore nested modal popup windows, borders, dialogs, drop-down and
+  cascading menus, input focus, and preservation/restoration of the
+  underlying text, attributes, cursor and terminal state. Define overlap,
+  z-order, close/abort behavior and redraw; consider distinct scrolling
+  panes without implying simultaneous application execution.
+- Compare application-maintained redraw, native readable-display backends,
+  and a bounded logical screen or shadow model for write-only serial
+  terminals. A terminal cursor-save operation is not equivalent to saving
+  screen contents. Use the existing TCAP/personality and character-device
+  ownership boundaries and keep plain console/recovery available when
+  capability, screen geometry or free memory is insufficient. Do not
+  assume an existing whole-screen readback or bank-safe provider.
+- Compare library, optional RSX and shared banked-service approaches;
+  measure actual linked placement, common/resident allocation, MMS
+  object costs, latency, repaint traffic and maximum COM capacity.
+  No extra mandatory bank or core change is authorized by this study.
+- Demonstrate a real guest application defining protected menu/status
+  regions and a scrolling content region, opening and closing overlapping
+  popups and navigating a drop-down menu. Exercise keyboard focus,
+  restoration of underlying cells and attributes, clipping and protected
+  region behavior. Verify by screen replay on both 63/62 KiB profiles of
+  cpmsim and RomWBW, including limited terminals, insufficient memory,
+  cancellation, ordinary console recovery and the actual maximum COM
+  program with the service active. Provide a visually convincing demo
+  and reproducible evidence, not just a host mockup.
+
+System-wide hotkey popups over unmodified running applications and
+independent virtual screens remain conditional on the separately deferred
+[task switching and virtual console study](#virtual-consoles-as-a-system-service)
+and appropriate console ownership. The cooperative single-display service
+does not rescind that deferral or commit to full terminal virtualization.
 
 ## 1.7 — File management, archives and backup
 
