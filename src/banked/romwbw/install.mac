@@ -462,6 +462,17 @@ FILEEND:CALL NEXTROW
         JR NZ,FILELP
         LD DE,SYSMSG
         CALL SAY
+        ; Staged files occupy free blocks. Before replacing the live
+        ; kernel, withdraw the boot label and verify the sector.
+        ; Only the final STORE after the directory restores it.
+        LD HL,BUF
+        LD DE,BUF+1
+        LD BC,511
+        LD (HL),0
+        LDIR
+        LD HL,2
+        LD DE,BUF
+        CALL STORE
         LD HL,KBASE
         LD B,32
         CALL KERNEL
@@ -736,6 +747,6 @@ SYSMSG: DB 13,10,'Writing system...',13,10,'$'
 SUCCESS:DB 'Installation verified. Reset before using the target.',13,10,'$'
 STOP:   DB 'Refused. Check boot unit, layout, blank space or existing Banked slice.',13,10,'$'
 FULL:   DB 'Insufficient free blocks or directory entries.',13,10,'$'
-ERROR:  DB 'Disk or verification error. Check backup before booting.',13,10,'$'
+ERROR:  DB 'Disk or verification error. Restore backup before booting.',13,10,'$'
 DAMAGED:DB 'Missing, damaged or mismatched BANKED.PAK.',13,10,'$'
 ABORT:  DB 13,10,'Cancelled.',13,10,'$'
