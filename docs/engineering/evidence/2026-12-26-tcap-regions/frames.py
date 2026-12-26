@@ -12,9 +12,9 @@ sys.path.insert(0,str(HERE.parents[3]/'tools/tcap'))
 from replay import replay
 
 def view(cells):
-    background,ink = '#102420','#ceefc5'
+    background,ink = '#0e1e16','#a5cf9d'
     parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="1008" height="624" viewBox="0 0 1008 624">',
-             '<title>TDEMO on Banked, File menu with nested Help</title>',
+             '<title>TDEMO on Banked, Tools menu with System information</title>',
              f'<rect width="1008" height="624" fill="{background}"/>',
              '<g font-family="Menlo, Consolas, monospace" font-size="20" xml:space="preserve">']
     for y in range(24):
@@ -43,7 +43,7 @@ def check_grid(svg,cells):
     """Check what survives SVG whitespace normalization, including inverse spaces."""
     screen = bytearray(b' '*1920)
     for item in ET.fromstring(svg).iter():
-        if item.tag.endswith('rect') and item.get('fill')=='#ceefc5':
+        if item.tag.endswith('rect') and item.get('fill')=='#a5cf9d':
             start = (int(item.get('y'))-24)//24*80+(int(item.get('x'))-24)//12
             for pos in range(start,start+int(item.get('width'))//12):
                 screen[pos] |= 128
@@ -52,7 +52,7 @@ def check_grid(svg,cells):
             x,y = int(item.get('x'))-24,int(item.get('y'))-43
             assert x%12==y%24==0 and 0<=x<960 and 0<=y<576
             pos = y//24*80+x//12
-            assert item.get('fill')==('#102420' if screen[pos]&128 else '#ceefc5')
+            assert item.get('fill')==('#0e1e16' if screen[pos]&128 else '#a5cf9d')
             assert screen[pos] & 127 == 32
             screen[pos] = (screen[pos] & 128) | ord(item.text)
     assert screen==cells, [(i,a,b) for i,(a,b) in enumerate(zip(screen,cells)) if a!=b][:6]
