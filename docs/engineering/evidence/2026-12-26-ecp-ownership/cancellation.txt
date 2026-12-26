@@ -1,0 +1,268 @@
+explicit cpmsim cancel observed pending AFTER
+CONTROL OK
+A0 [ROOT]> submit many;echo SIBLING
+A0 [ROOT]> PING
+D2RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D1RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D0RESOLVER>PING
+OK
+A0 [ROOT]> PING
+ECP budget
+A0 [ROOT]> ping
+03RESOLVER>ping
+OK
+A0 [ROOT]> submit r1;echo AFTER
+A0 [ROOT]> SUBMIT R2
+A0 [ROOT]> SUBMIT R3
+Error On Line 002 Script depth
+A0 [ROOT]> AFTER
+A0 [ROOT]> ping
+03RESOLVER>ping
+OK
+A0 [ROOT]>
+explicit cpmsim repair both refusals cancelled pending text
+CONTROL OK
+A0 [ROOT]> submit many;echo SIBLING
+A0 [ROOT]> PING
+D2RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D1RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D0RESOLVER>PING
+OK
+A0 [ROOT]> PING
+ECP budget
+A0 [ROOT]> ping
+03RESOLVER>ping
+OK
+A0 [ROOT]> submit r1;echo AFTER
+A0 [ROOT]> SUBMIT R2
+A0 [ROOT]> SUBMIT R3
+Error On Line 002 Script depth
+A0 [ROOT]> ping
+03RESOLVER>ping
+OK
+A0 [ROOT]> submit two;ping
+A0 [ROOT]> PING
+D2RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D1RESOLVER>PING
+OK
+A0 [ROOT]> ECHO DONE
+DONE
+A0 [ROOT]> 43RESOLVER>ping
+OK
+A0 [ROOT]> runmax
+03RESOLVER>runmax
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+A0 [ROOT]>
+explicit romwbw cancel observed pending AFTER
+CONTROL OK
+A0 [ROOT]> submit many;echo SIBLING
+A0 [ROOT]> PING
+D2RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D1RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D0RESOLVER>PING
+OK
+A0 [ROOT]> PING
+ECP budget
+A0 [ROOT]> ping
+03RESOLVER>ping
+OK
+A0 [ROOT]> submit r1;echo AFTER
+A0 [ROOT]> SUBMIT R2
+A0 [ROOT]> SUBMIT R3
+Error On Line 002 Script depth
+A0 [ROOT]> AFTER
+A0 [ROOT]> ping
+03RESOLVER>ping
+OK
+A0 [ROOT]>
+explicit romwbw repair both refusals cancelled pending text
+CONTROL OK
+A0 [ROOT]> submit many;echo SIBLING
+A0 [ROOT]> PING
+D2RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D1RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D0RESOLVER>PING
+OK
+A0 [ROOT]> PING
+ECP budget
+A0 [ROOT]> ping
+03RESOLVER>ping
+OK
+A0 [ROOT]> submit r1;echo AFTER
+A0 [ROOT]> SUBMIT R2
+A0 [ROOT]> SUBMIT R3
+Error On Line 002 Script depth
+A0 [ROOT]> ping
+03RESOLVER>ping
+OK
+A0 [ROOT]> submit two;ping
+A0 [ROOT]> PING
+D2RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D1RESOLVER>PING
+OK
+A0 [ROOT]> ECHO DONE
+DONE
+A0 [ROOT]> 43RESOLVER>ping
+OK
+A0 [ROOT]> runmax
+03RESOLVER>runmax
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+A0 [ROOT]>
+auto cpmsim cancel observed pending AFTER
+CONTROL OK
+A0 [ROOT]> submit many;echo SIBLING
+A0 [ROOT]> PING
+D2RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D1RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D0RESOLVER>PING
+OK
+A0 [ROOT]> PING
+Limit
+A0 [ROOT]> ping
+03RESOLVER>ping
+OK
+A0 [ROOT]> legacy l1;echo AFTER
+A0 [ROOT]> LEGACY L2
+A0 [ROOT]> LEGACY L3
+A0 [ROOT]>
+Limit
+A0 [ROOT]> AFTER
+A0 [ROOT]> ping
+03RESOLVER>ping
+OK
+A0 [ROOT]>
+auto cpmsim repair both refusals cancelled pending text
+CONTROL OK
+A0 [ROOT]> submit many;echo SIBLING
+A0 [ROOT]> PING
+D2RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D1RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D0RESOLVER>PING
+OK
+A0 [ROOT]> PING
+Limit
+A0 [ROOT]> ping
+03RESOLVER>ping
+OK
+A0 [ROOT]> legacy l1;echo AFTER
+A0 [ROOT]> LEGACY L2
+A0 [ROOT]> LEGACY L3
+A0 [ROOT]>
+Limit
+A0 [ROOT]> ping
+03RESOLVER>ping
+OK
+A0 [ROOT]> submit two;ping
+A0 [ROOT]> PING
+D2RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D1RESOLVER>PING
+OK
+A0 [ROOT]> ECHO DONE
+DONE
+A0 [ROOT]> 43RESOLVER>ping
+OK
+A0 [ROOT]> runmax
+03RESOLVER>runmax
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+A0 [ROOT]>
+auto romwbw cancel observed pending AFTER
+CONTROL OK
+A0 [ROOT]> submit many;echo SIBLING
+A0 [ROOT]> PING
+D2RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D1RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D0RESOLVER>PING
+OK
+A0 [ROOT]> PING
+Limit
+A0 [ROOT]> ping
+03RESOLVER>ping
+OK
+A0 [ROOT]> legacy l1;echo AFTER
+A0 [ROOT]> LEGACY L2
+A0 [ROOT]> LEGACY L3
+A0 [ROOT]>
+Limit
+A0 [ROOT]> AFTER
+A0 [ROOT]> ping
+03RESOLVER>ping
+OK
+A0 [ROOT]>
+auto romwbw repair both refusals cancelled pending text
+CONTROL OK
+A0 [ROOT]> submit many;echo SIBLING
+A0 [ROOT]> PING
+D2RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D1RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D0RESOLVER>PING
+OK
+A0 [ROOT]> PING
+Limit
+A0 [ROOT]> ping
+03RESOLVER>ping
+OK
+A0 [ROOT]> legacy l1;echo AFTER
+A0 [ROOT]> LEGACY L2
+A0 [ROOT]> LEGACY L3
+A0 [ROOT]>
+Limit
+A0 [ROOT]> ping
+03RESOLVER>ping
+OK
+A0 [ROOT]> submit two;ping
+A0 [ROOT]> PING
+D2RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D1RESOLVER>PING
+OK
+A0 [ROOT]> ECHO DONE
+DONE
+A0 [ROOT]> 43RESOLVER>ping
+OK
+A0 [ROOT]> runmax
+03RESOLVER>runmax
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+A0 [ROOT]>
