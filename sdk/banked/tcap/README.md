@@ -1,6 +1,6 @@
 # Banked TCAP region client
 
-Run `MONITOR ANSI` or `MONITOR VT52`, then `TDEMO`. Press **F** for File, **H** for Help and **Esc** twice to uncover the menu and then the sample directory. **Q** exits from any level. The listing is illustrative. The demo does not modify files. On BASIC it prints a message and leaves the display alone.
+Run `MONITOR ANSI` or `MONITOR VT52`, then `TDEMO`. Press **T** for Tools, then **Enter** for System information. **D** shows display details. **Esc** uncovers one layer and **Q** exits from any level. At the desk, **F** shows sample file information, **V** shows display details and **H** opens keyboard help. The directory and 63K label illustrate the test profile. The demo leaves files untouched. On BASIC it prints a message and leaves the display alone.
 
 The Z80 example includes [tcap2.inc](../../../src/utilities/common/tcap2.inc) and [regions.inc](regions.inc). Place both files on the assembler include path. The library is synchronous, single-client and non-reentrant. It uses ordinary BDOS output for text. Keep unrelated console output and input echo out of the drawing interval.
 
@@ -14,7 +14,7 @@ Check **A** after every call. Zero indicates success. Read the byte at TR_ID for
 | TR_VIEW | B,C top and left, D,E height and width | Restrict root drawing and scrolling to a screen rectangle without erasing it |
 | TR_WRITE | B,C relative row and column, DE text, L byte count, H style | Write at most the visible remainder of the row and leave the cursor at the start of the span |
 | TR_SCROLL | None | Scroll the active rectangle up one row, blank the bottom row and preserve the cursor |
-| TR_PUSH | B,C absolute top and left, D,E height and width | Save and clear a popup, up to eight rows by 32 columns, and give it focus |
+| TR_PUSH | B,C absolute top and left, D,E height and width | Save and clear a popup, up to 10 rows by 48 columns, and give it focus |
 | TR_POP | None | Restore the covered cells and the previous layer's cursor and focus |
 | TR_END | None, no token required | End the entire session, leave normal rendition and retire all tokens |
 
@@ -26,4 +26,4 @@ Status 1 indicates unavailable or refused access. Status 3 indicates invalid coo
 
 TR_BEGIN takes over a blank screen. TR_END does not reconstruct what preceded TR_BEGIN. Pop all frames first if their restoration matters. Only the cooperative calls honor viewport and focus rules. They do not intercept direct writes or preserve state between programs.
 
-The assembled library uses 788 bytes of instructions, 33 bytes of metadata, 1,920 bytes for cells and 512 bytes for saved regions. The shared helper adds 159 bytes. The demo totals 4,459 bytes before CP/M record padding. All storage belongs to the transient.
+The assembled library uses 789 bytes of instructions, 33 bytes of metadata, 1,920 bytes for cells and 1,024 bytes for saved regions. The shared helper adds 159 bytes. The demo totals 7,412 bytes before CP/M record padding. All storage belongs to the transient.
