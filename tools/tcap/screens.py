@@ -83,17 +83,29 @@ def run(w,lab,images,target,out):
             t.type_command('tdemo')
             last = t.cursor
             for action,key,text,position in [
-                ('desk',b'','Q exits','23;3'),
-                ('menu',b'f','+'+'-'*26+'+','8;5'),
-                ('help',b'h','+'+'-'*28+'+','10;19'),
-                ('back',b'\x1b','58  ','8;5'),
-                ('restore',b'\x1b','STARTUP.SUB','23;3')]:
+                ('desk',b'','TPA 63K','24;1'),
+                ('menu',b't','+'+'-'*24+'+','8;19'),
+                ('help',b'\r','+'+'-'*42+'+','17;19'),
+                ('back',b'\x1b','+'+'-'*24+'+','8;19'),
+                ('restore',b'\x1b','-'*26,'24;1')]:
                 if key:
                     os.write(t.master,key)
+                if action=='menu':
+                    wait('About')  # Skip the identical upper border.
                 wait(text)
                 t.expect(re.escape('\x1b['+position+'H'),120)
                 (out/(mode+'-'+action+'.bin')).write_bytes(t.data[last:t.cursor])
                 last=t.cursor
+            for key,marker in [(b'f','File information'),(b'o',None),
+                               (b'v','Popup layers: 2'),(b'\r',None),
+                               (b'h','Keyboard help'),(b'\x1b',None),
+                               (b't','About'),(b's','System information'),
+                               (b'd','Popup layers: 2')]:
+                os.write(t.master,key)
+                if marker:
+                    wait(marker)
+                else:
+                    t.expect(re.escape('\x1b[24;1H'),120)
             os.write(t.master,b'q')
             t.expect(prompt,120)
         send('big','64512 through FCFFh')
