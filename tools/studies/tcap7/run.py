@@ -83,6 +83,9 @@ SHOW:   LD C,9
 BAD:    DB 'FAILED$'
 OK:     DB 'DIRECT ABI OPEN$'
 """+(root/'src/utilities/common/tcap2.inc').read_text()+'\n        END\n'))
+    if mode=='coexist':
+        for i,name in enumerate(('claim','release','describe')):
+            add(name+'.com',asm(name,f'MODE EQU {i}\n'+(here/'owner.mac').read_text()))
     print(case,len(fixed),flush=True)
     packed=(w/'boot.img').read_bytes()
     assert packed[:131072]==vol[:131072]
@@ -134,11 +137,16 @@ OK:     DB 'DIRECT ABI OPEN$'
         send('tquery','PAIRED ANSI',True)
         if mode=='coexist':
             send('rsx load seven','RSX updated')
+            send('describe','TEN SERVICES')
             send('rsx list','ZZZG 1.0')
             send('stat mem','Maximum loadable COM: 64512 bytes')
             send('config /show','Managed bytes')
             send('tquery','PAIRED ANSI',True)
             send('last','01 counter')
+            send('claim','FOREIGN SET')
+            send('tquery','ABSENT')
+            send('tvt','DECLINED')
+            send('release','FOREIGN PRESERVED')
             send('tvt','INSTALLED')
             send('tquery','PAIRED VT52',True)
             send('last','02 counter')
