@@ -1,0 +1,153 @@
+B 30 cpirq pinned 7424 end 0x158f margin 41 INFO T [10886, 10886, 12872, 10886] 8 snapshots + 4 refusals PASS
+size 512
+accounting client 76f11402da8ed5e5a7f9854dc1520b0c8b191a41a3dbb54061e30e78006dd009
+log 084b4dcdf4261b83f8af1151031fcf497057e8bdc484a642063a376a1a1e5c10
+trace 460f4743829079abd11e2a7d517bd693b69ffb2c6192ccc2df1ea6b9f9d67a77
+1024-byte snapshot differences [('0xfed6', 8), ('0xff0b', 8), ('0xff4b', 4)]
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest ffd368a58aaa648036d7f76baf3f8e814dcfbd742c2123b368521cb9362f3695
+cpirq acknowledged 47139 max delay 3718 max mask 3676
+B 30 cpoff pinned 7424 end 0x157f margin 57 INFO T [10871, 10871, 12857, 10871] 8 snapshots + 4 refusals PASS
+size 512
+accounting client 76f11402da8ed5e5a7f9854dc1520b0c8b191a41a3dbb54061e30e78006dd009
+log a1c6f597ca41cad22eda1b10fd4f941a64dc99f19e4ddf430fdbc081e6fe0c59
+trace 36e83442fffdccfef0d41803ad0a4f44ba73aa1eb8df05093b0a41046a937e49
+1024-byte snapshot differences [('0xfed6', 8), ('0xff0b', 8), ('0xff4b', 4)]
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest f504ba56695257c63a0d545ce22e2bf49e697a8efb1054f56c15487d8f2bd666
+cpoff acknowledged 0 max delay 0 max mask 123026149
+B 30 rcirq pinned 7424 end 0x15bc margin 68 INFO T [11091, 11091, 13794, 11091] 8 snapshots + 4 refusals PASS
+size 492
+accounting client 94f7d5a989b5cfb035f5c0bcaec8aaa4878294840468be035f96e9c9eaeb1d73
+log d66ba31274515b777ff2ed3287f5b19825948a17dd7cdebd927d84e4c3cc1ea5
+trace 8e9d567ac79f5d6ad5abda13222026affe5fa87747c6731a291d2118a9bc854b
+1024-byte snapshot differences []
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest 36b4ab4b852a142ab19599909a7b90f88016f9cbc545e73b7e447633c2718d11
+rcirq acknowledged 39116 max delay 129 max mask 3245
+B 30 rcoff pinned 7424 end 0x15ac margin 84 INFO T [11076, 11076, 13779, 11076] 8 snapshots + 4 refusals PASS
+size 492
+accounting client 94f7d5a989b5cfb035f5c0bcaec8aaa4878294840468be035f96e9c9eaeb1d73
+log d66ba31274515b777ff2ed3287f5b19825948a17dd7cdebd927d84e4c3cc1ea5
+trace f5c5c3831bb9855dcd3d73000a41d7fd3919aef2eaa2200ee389d82d277f7e38
+1024-byte snapshot differences []
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest 8e6abc2b99b04052afa05efc60e7bba95e301e71d84aca37361b463b89c289b6
+rcoff acknowledged 0 max delay 0 max mask 102939571
+C 34 cpirq pinned 7424 end 0x15a0 margin 24 INFO T [11108, 11108, 13094, 11108] 8 snapshots + 4 refusals PASS
+size 512
+accounting client f15e72a40500640eaebf36869edec19ea0b42dc368dc5dcc42a14a3e27b31f41
+log 084b4dcdf4261b83f8af1151031fcf497057e8bdc484a642063a376a1a1e5c10
+trace 58bbe06f4a7c680ce285be3c8c0379fd37e98b5d8113f466d26b1e8559c3ad17
+1024-byte snapshot differences [('0xfed6', 8), ('0xff0b', 8), ('0xff4b', 4)]
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest ffd368a58aaa648036d7f76baf3f8e814dcfbd742c2123b368521cb9362f3695
+cpirq acknowledged 47139 max delay 3718 max mask 3676
+C minus B bytes 17 T [222, 222, 222, 222] other 46 calls x 4 and 27 bulk rows through ack count match
+C 34 cpoff pinned 7424 end 0x1590 margin 40 INFO T [11093, 11093, 13079, 11093] 8 snapshots + 4 refusals PASS
+size 512
+accounting client f15e72a40500640eaebf36869edec19ea0b42dc368dc5dcc42a14a3e27b31f41
+log a1c6f597ca41cad22eda1b10fd4f941a64dc99f19e4ddf430fdbc081e6fe0c59
+trace feb8c14a2a5b7ba9819457d00d571300edf4afd40751c1ab9f36a75ad0ec1258
+1024-byte snapshot differences [('0xfed6', 8), ('0xff0b', 8), ('0xff4b', 4)]
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest f504ba56695257c63a0d545ce22e2bf49e697a8efb1054f56c15487d8f2bd666
+cpoff acknowledged 0 max delay 0 max mask 123026149
+C minus B bytes 17 T [222, 222, 222, 222] other 46 calls x 4 and 27 bulk rows through ack count match
+C 34 rcirq pinned 7424 end 0x15cd margin 51 INFO T [11313, 11313, 14016, 11313] 8 snapshots + 4 refusals PASS
+size 492
+accounting client 42c6fb6ce38e1f603a230979ef0be1c31cd51c1df11a097d587c7ebc0c3f9dc8
+log d66ba31274515b777ff2ed3287f5b19825948a17dd7cdebd927d84e4c3cc1ea5
+trace b3159e3005ff8683d7a4be7e35746ef9aeb97ea1ff78fc56af6139057377435f
+1024-byte snapshot differences []
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest ef52ba86a0d6fbfb2bc07e61c2b01bdaddb8cff720b971468ad9c63020697e7c
+rcirq acknowledged 39116 max delay 133 max mask 3245
+C minus B bytes 17 T [222, 222, 222, 222] other 46 calls x 4 and 27 bulk rows through ack count match
+C 34 rcoff pinned 7424 end 0x15bd margin 67 INFO T [11298, 11298, 14001, 11298] 8 snapshots + 4 refusals PASS
+size 492
+accounting client 42c6fb6ce38e1f603a230979ef0be1c31cd51c1df11a097d587c7ebc0c3f9dc8
+log d66ba31274515b777ff2ed3287f5b19825948a17dd7cdebd927d84e4c3cc1ea5
+trace 9b2d730f21ee02c482a1f051b48409a6066210f37f8c96660b73902cc3e51955
+1024-byte snapshot differences []
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest 8e6abc2b99b04052afa05efc60e7bba95e301e71d84aca37361b463b89c289b6
+rcoff acknowledged 0 max delay 0 max mask 102939571
+C minus B bytes 17 T [222, 222, 222, 222] other 46 calls x 4 and 27 bulk rows through ack count match
+B 30 cpirq pinned 8448 end 0x158f margin 41 INFO T [10886, 10886, 12872, 10886] 8 snapshots + 4 refusals PASS
+size 512
+accounting client b305ccb9f678e3ed46d6cf15fb5faa9089d4950c4dd2c4124e094ddd5d4184e8
+log 084b4dcdf4261b83f8af1151031fcf497057e8bdc484a642063a376a1a1e5c10
+trace bb9d7240159cedb178fcf757124d546f2a9af483b218e4e9670abce29b3e4465
+1024-byte snapshot differences [('0xfed6', 8), ('0xff0b', 8), ('0xff4b', 4)]
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest ffd368a58aaa648036d7f76baf3f8e814dcfbd742c2123b368521cb9362f3695
+cpirq acknowledged 47139 max delay 3718 max mask 3676
+B 30 cpoff pinned 8448 end 0x157f margin 57 INFO T [10871, 10871, 12857, 10871] 8 snapshots + 4 refusals PASS
+size 512
+accounting client b305ccb9f678e3ed46d6cf15fb5faa9089d4950c4dd2c4124e094ddd5d4184e8
+log a1c6f597ca41cad22eda1b10fd4f941a64dc99f19e4ddf430fdbc081e6fe0c59
+trace 56743979454047d1dd9fa9c80a19c65e423798e9c8c4c9dfd18fc4744774c5e7
+1024-byte snapshot differences [('0xfed6', 8), ('0xff0b', 8), ('0xff4b', 4)]
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest f504ba56695257c63a0d545ce22e2bf49e697a8efb1054f56c15487d8f2bd666
+cpoff acknowledged 0 max delay 0 max mask 123026149
+B 30 rcirq pinned 8448 end 0x15bc margin 68 INFO T [11091, 11091, 13794, 11091] 8 snapshots + 4 refusals PASS
+size 492
+accounting client 333ecc9e1c5d6217013797b02ba723fa4e9c2ef0fb67d197b0a20be0aee48c91
+log d66ba31274515b777ff2ed3287f5b19825948a17dd7cdebd927d84e4c3cc1ea5
+trace 32c8f5de65e10a7c174da885f62c614dd96643bbc18175bde94157a0faece0f5
+1024-byte snapshot differences []
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest a8e9a7e536820b44b4333a8b6f7b337930a28427a25801406b42879b739b10d9
+rcirq acknowledged 39116 max delay 128 max mask 3245
+B 30 rcoff pinned 8448 end 0x15ac margin 84 INFO T [11076, 11076, 13779, 11076] 8 snapshots + 4 refusals PASS
+size 492
+accounting client 333ecc9e1c5d6217013797b02ba723fa4e9c2ef0fb67d197b0a20be0aee48c91
+log d66ba31274515b777ff2ed3287f5b19825948a17dd7cdebd927d84e4c3cc1ea5
+trace 8e4251bafe055041da7e66b08ad47ee9115e90f626de36e7b7e0ef9bf06b99c6
+1024-byte snapshot differences []
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest 8e6abc2b99b04052afa05efc60e7bba95e301e71d84aca37361b463b89c289b6
+rcoff acknowledged 0 max delay 0 max mask 102939571
+C 34 cpirq pinned 8448 end 0x15a0 margin 24 INFO T [11108, 11108, 13094, 11108] 8 snapshots + 4 refusals PASS
+size 512
+accounting client 89539b542ab7b0e235c3065c184abd51ffc30b85897025332a2a80b591ed99ac
+log 084b4dcdf4261b83f8af1151031fcf497057e8bdc484a642063a376a1a1e5c10
+trace e70856bbd7f2300d360bae77496ca9e01ddfe4627668549823533db38d1e9146
+1024-byte snapshot differences [('0xfed6', 8), ('0xff0b', 8), ('0xff4b', 4)]
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest ffd368a58aaa648036d7f76baf3f8e814dcfbd742c2123b368521cb9362f3695
+cpirq acknowledged 47139 max delay 3718 max mask 3676
+C minus B bytes 17 T [222, 222, 222, 222] other 46 calls x 4 and 27 bulk rows through ack count match
+C 34 cpoff pinned 8448 end 0x1590 margin 40 INFO T [11093, 11093, 13079, 11093] 8 snapshots + 4 refusals PASS
+size 512
+accounting client 89539b542ab7b0e235c3065c184abd51ffc30b85897025332a2a80b591ed99ac
+log a1c6f597ca41cad22eda1b10fd4f941a64dc99f19e4ddf430fdbc081e6fe0c59
+trace 442c977cca8227b216406a16dcf01c2401b6cd164bbd1703a3e7dc91d31cc1af
+1024-byte snapshot differences [('0xfed6', 8), ('0xff0b', 8), ('0xff4b', 4)]
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest f504ba56695257c63a0d545ce22e2bf49e697a8efb1054f56c15487d8f2bd666
+cpoff acknowledged 0 max delay 0 max mask 123026149
+C minus B bytes 17 T [222, 222, 222, 222] other 46 calls x 4 and 27 bulk rows through ack count match
+C 34 rcirq pinned 8448 end 0x15cd margin 51 INFO T [11313, 11313, 14016, 11313] 8 snapshots + 4 refusals PASS
+size 492
+accounting client f2f6ba475d0836d5208e69d9a4cf409b08414a44e0082ed40486b68dc2fb510d
+log d66ba31274515b777ff2ed3287f5b19825948a17dd7cdebd927d84e4c3cc1ea5
+trace f542645e93a48f002c10ce81a23318eba63f2998dd3eee2c857237114a989c3b
+1024-byte snapshot differences []
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest 95721a87d0c8ce69d54c5aef7817832657139e599eb403f681aa201dd3c5ffc9
+rcirq acknowledged 39116 max delay 127 max mask 3245
+C minus B bytes 17 T [222, 222, 222, 222] other 46 calls x 4 and 27 bulk rows through ack count match
+C 34 rcoff pinned 8448 end 0x15bd margin 67 INFO T [11298, 11298, 14001, 11298] 8 snapshots + 4 refusals PASS
+size 492
+accounting client f2f6ba475d0836d5208e69d9a4cf409b08414a44e0082ed40486b68dc2fb510d
+log d66ba31274515b777ff2ed3287f5b19825948a17dd7cdebd927d84e4c3cc1ea5
+trace 1c5ae3cbd6d5a5e58e85fffa99a2dfbaebf269eb46551489130bb5f9e1a28391
+1024-byte snapshot differences []
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest 8e6abc2b99b04052afa05efc60e7bba95e301e71d84aca37361b463b89c289b6
+rcoff acknowledged 0 max delay 0 max mask 102939571
+C minus B bytes 17 T [222, 222, 222, 222] other 46 calls x 4 and 27 bulk rows through ack count match
+PASS
