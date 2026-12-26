@@ -1,0 +1,61 @@
+; Enter after the file adapter's CALL UB_ENTRY. Preserve the result in A and HL.
+        ASEG
+        ORG 0580H
+        PUSH AF
+        PUSH HL
+        LD B,A
+        LD A,(FUNC)
+        CP 22
+        JR Z,DIR
+        CP 23
+        JR Z,DIR
+        CP 21
+        JR Z,WRITE
+        CP 34
+        JR Z,WRITE
+        CP 40
+        JR NZ,DONE
+WRITE:  LD A,B
+        OR A
+        JR NZ,DONE
+        JR LOCATION
+DIR:    LD A,B
+        CP 4
+        JR NC,DONE
+LOCATION:
+        LD A,(UB_USERNO)
+        OR A
+        JR NZ,DONE
+        LD HL,(ACTIVE)
+        LD A,(HL)
+        OR A
+        JR NZ,EXPLICIT
+        LD A,(UB_DRIVE)
+        INC A
+EXPLICIT:
+        DEC A
+        JR NZ,DONE
+        LD A,(FUNC)
+        CP 23
+        JR NZ,NAME
+        LD DE,16
+        ADD HL,DE
+NAME:   INC HL
+        LD DE,QUEUE
+        LD B,11
+LOOP:   LD A,(DE)
+        LD C,A
+        LD A,(HL)
+        AND 127
+        CP C
+        JR NZ,DONE
+        INC HL
+        INC DE
+        DJNZ LOOP
+        XOR A
+        LD (EXPECTED),A
+DONE:   POP HL
+        POP AF
+        RET
+QUEUE:  DB '$$$     SUB'
+        END

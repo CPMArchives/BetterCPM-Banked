@@ -1,0 +1,44 @@
+        ASEG
+        ORG 04900H
+ACTIVE  EQU 04BF3H
+        JP ENTER
+        JP LEAVE
+        LD A,(ACTIVE)
+        DEC A
+        JP NZ,07B22H
+        JP 01C06H
+LEAVE:  LD A,(ACTIVE)
+        OR A
+        RET Z
+; Suppress FCB remapping during publication, but retain restoration
+; ownership if BDOS aborts the rename via another warm boot.
+        LD A,2
+        LD (ACTIVE),A
+        CALL 01C03H
+        XOR A
+        LD (ACTIVE),A
+        RET
+ENTER:  LD A,(ECP_STATE)
+        CP 3
+        RET NZ
+        LD A,(04BF0H)
+        OR A
+        RET Z
+        LD HL,01C00H
+        LD DE,POS
+        LD B,4
+        CALL 01180H
+        JR NZ,BAD
+        LD DE,01C00H
+        LD BC,512
+        LD HL,0FFFFH
+        CALL CHECK
+        LD A,H
+        OR L
+        JP Z,01C00H
+BAD:    LD DE,MSG
+        LD C,9
+        CALL 5
+        JP 04C03H
+MSG:    DB 'Association IO',13,10,'$'
+        END

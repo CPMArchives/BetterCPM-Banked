@@ -1,0 +1,37 @@
+; Count the first unannounced queue or a discontinuity.
+; FF is one prepaid admission. Nonempty RC minus one never produces FF.
+        ASEG
+        ORG 01BA8H
+        LD A,(0497CH)
+        OR A
+        RET Z
+        LD B,A
+        LD A,(EXPECTED)
+        CP 255
+        JR Z,KEEP
+        CP B
+        JR Z,KEEP
+        LD HL,LEVEL
+        LD A,(HL)
+        CP 2
+        LD DE,DEPTH
+        JR NC,DENY
+        LD A,(LEFT)
+        OR A
+        LD DE,BUDGET
+        JR Z,DENY
+        DEC A
+        LD (LEFT),A
+        INC (HL)
+KEEP:   LD A,B
+        DEC A
+        LD (EXPECTED),A
+        LD A,B
+        RET
+DENY:   LD C,9
+        CALL 5
+        POP HL
+        JP 01FB8H
+DEPTH:  DB 'Observer depth$'
+BUDGET: DB 'Observer budget$'
+        END
