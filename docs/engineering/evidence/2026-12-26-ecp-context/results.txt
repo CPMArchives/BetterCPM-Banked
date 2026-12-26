@@ -1,0 +1,223 @@
+A  ctx 157/192 bytes  SUBMIT +30  hook +6
+cpmsim62 PASS  map/common unchanged  audit identical  maximum programs 2
+cpmsim63 PASS  map/common unchanged  audit identical  maximum programs 2
+BetterCP/M Banked 1.1 cpmsim linear
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   cpmsim
+TPA available: 63K
+A0 [ROOT]> on
+CONTROL OK
+A0 [ROOT]> ping
+03RESOLVER>ping
+OK
+A0 [ROOT]> ping;ping
+03RESOLVER>ping
+OK
+A0 [ROOT]> 42RESOLVER>ping
+OK
+A0 [ROOT]> alpha
+03RESOLVER>alpha
+A0 [ROOT]> BRAVO
+D2RESOLVER>BRAVO
+A0 [ROOT]> CHARLIE
+E1RESOLVER>CHARLIE
+Error On Line 002 Script depth
+A0 [ROOT]> flood
+03RESOLVER>flood
+A0 [ROOT]> PING
+D2RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D1RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D0RESOLVER>PING
+OK
+A0 [ROOT]> PING
+ECP budget
+A0 [ROOT]> submit two;ping
+A0 [ROOT]> PING
+D3RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D2RESOLVER>PING
+OK
+A0 [ROOT]> ECHO DONE
+DONE
+A0 [ROOT]> 41RESOLVER>ping
+OK
+A0 [ROOT]> legacy many
+A0 [ROOT]> PING
+C3RESOLVER>PING
+OK
+A0 [ROOT]> PING
+C2RESOLVER>PING
+OK
+A0 [ROOT]> PING
+C1RESOLVER>PING
+OK
+A0 [ROOT]> PING
+C0RESOLVER>PING
+OK
+A0 [ROOT]> PING
+ECP budget
+A0 [ROOT]> ping
+03RESOLVER>ping
+OK
+A0 [ROOT]> rsx load one
+RSX updated
+A0 [ROOT]> menu
+MENU SAVED 1 LINE 8
+A0 [ROOT]> FILES SAVED 2 LINE 7
+A0 [ROOT]> VIEW SAVED 3 LINE 8
+A0 [ROOT]> COPY REFUSED
+TOOLS SAVED 4 LINE 125
+A0 [ROOT]> 83RESOLVER>runmax
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+A0 [ROOT]> Ab7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xZ
+A0 [ROOT]> TOOLS VERIFIED 36 POP 3
+A0 [ROOT]> VIEW VERIFIED 36 POP 2
+A0 [ROOT]> FILES VERIFIED 36 POP 1
+A0 [ROOT]> MENU VERIFIED 36 POP 0
+A0 [ROOT]> rsx unload xone
+RSX updated
+A0 [ROOT]> wide
+03RESOLVER>wide
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZ
+A0 [ROOT]> runmax
+03RESOLVER>runmax
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   cpmsim
+TPA available: 63K
+A0 [ROOT]>
+romwbw62 PASS  map/common unchanged  audit identical  maximum programs 2
+romwbw63 PASS  map/common unchanged  audit identical  maximum programs 2
+B  ctx 171/192 bytes  SUBMIT +52  hook +6
+cpmsim62 PASS  map/common unchanged  audit identical  maximum programs 2
+cpmsim63 PASS  map/common unchanged  audit identical  maximum programs 2
+BetterCP/M Banked 1.1 cpmsim linear
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   cpmsim
+TPA available: 63K
+A0 [ROOT]> on
+CONTROL OK
+A0 [ROOT]> ping
+03RESOLVER>ping
+OK
+A0 [ROOT]> ping;ping
+03RESOLVER>ping
+OK
+A0 [ROOT]> 42RESOLVER>ping
+OK
+A0 [ROOT]> alpha
+03RESOLVER>alpha
+A0 [ROOT]> BRAVO
+D1RESOLVER>BRAVO
+A0 [ROOT]> CHARLIE
+ECP budget
+A0 [ROOT]> submit d1
+A0 [ROOT]> BRAVO
+D2RESOLVER>BRAVO
+A0 [ROOT]> CHARLIE
+E0RESOLVER>CHARLIE
+Error On Line 002 Script depth
+A0 [ROOT]> ping;ping;ping;ping;submit two
+03RESOLVER>ping
+OK
+A0 [ROOT]> 42RESOLVER>ping
+OK
+A0 [ROOT]> 41RESOLVER>ping
+OK
+A0 [ROOT]> 40RESOLVER>ping
+OK
+A0 [ROOT]>
+Error On Line 004 Launch budget
+A0 [ROOT]> flood
+03RESOLVER>flood
+A0 [ROOT]> PING
+D1RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D0RESOLVER>PING
+OK
+A0 [ROOT]> PING
+ECP budget
+A0 [ROOT]> submit two;ping
+A0 [ROOT]> PING
+D2RESOLVER>PING
+OK
+A0 [ROOT]> PING
+D1RESOLVER>PING
+OK
+A0 [ROOT]> ECHO DONE
+DONE
+A0 [ROOT]> 40RESOLVER>ping
+OK
+A0 [ROOT]> legacy many
+A0 [ROOT]> PING
+C3RESOLVER>PING
+OK
+A0 [ROOT]> PING
+C2RESOLVER>PING
+OK
+A0 [ROOT]> PING
+C1RESOLVER>PING
+OK
+A0 [ROOT]> PING
+C0RESOLVER>PING
+OK
+A0 [ROOT]> PING
+ECP budget
+A0 [ROOT]> ping
+03RESOLVER>ping
+OK
+A0 [ROOT]> rsx load one
+RSX updated
+A0 [ROOT]> menu
+MENU SAVED 1 LINE 8
+A0 [ROOT]> FILES SAVED 2 LINE 7
+A0 [ROOT]> VIEW SAVED 3 LINE 8
+A0 [ROOT]> COPY REFUSED
+TOOLS SAVED 4 LINE 125
+A0 [ROOT]> 83RESOLVER>runmax
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+A0 [ROOT]> Ab7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xZ
+A0 [ROOT]> TOOLS VERIFIED 36 POP 3
+A0 [ROOT]> VIEW VERIFIED 36 POP 2
+A0 [ROOT]> FILES VERIFIED 36 POP 1
+A0 [ROOT]> MENU VERIFIED 36 POP 0
+A0 [ROOT]> rsx unload xone
+RSX updated
+A0 [ROOT]> wide
+03RESOLVER>wide
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZ
+A0 [ROOT]> runmax
+03RESOLVER>runmax
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   cpmsim
+TPA available: 63K
+A0 [ROOT]>
+romwbw62 PASS  map/common unchanged  audit identical  maximum programs 2
+romwbw63 PASS  map/common unchanged  audit identical  maximum programs 2
