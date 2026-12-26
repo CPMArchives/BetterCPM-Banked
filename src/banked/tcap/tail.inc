@@ -16,12 +16,15 @@ INSTALL:
         CP 16
         JR NZ,DENY
         LD A,E
-        CP 2
-        JR NC,DENY
         LD HL,ACRC
-        CP 1
-        JR NZ,CHOSEN
+        OR A
+        JR Z,CHOSEN
         LD HL,VCRC
+        DEC A
+        JR Z,CHOSEN
+        LD HL,DCRC
+        DEC A
+        JR NZ,DENY
 CHOSEN: LD (WANT),HL
         LD A,10H
         CALL 01BA4H
