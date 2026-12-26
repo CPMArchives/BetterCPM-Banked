@@ -1,0 +1,24 @@
+PRECHECK:
+        LD A,C
+        AND 0FEH
+        CP 2
+        LD A,0AAH
+        JR NZ,PACK
+        LD A,E
+        OR A
+        JR NZ,REFUSE
+        LD A,D
+        CP 090H
+        JR C,REFUSE
+        CP 0FDH
+        JR NC,REFUSE
+PACK:   LD (PACKET+2),A
+        LD (KEYA+2),A
+        LD (KEYB+2),A
+        LD (KEYC+2),A
+        LD (KEYD+2),A
+        LD (KEYE+2),A
+        OR A
+        RET
+REFUSE: SCF
+        RET

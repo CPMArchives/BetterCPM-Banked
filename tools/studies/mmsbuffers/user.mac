@@ -1,0 +1,38 @@
+USERIO: LD HL,(BUF)
+        LD (POS),HL
+        LD (MODE),A
+        LD A,H
+        OR A
+        JP Z,ERROR
+        LD B,H
+        LD DE,(LENGTH)
+        ADD HL,DE
+        RET C
+        LD A,H
+        CP 0FDH
+        JR C,INRANGE
+        JP NZ,ERROR
+        LD A,L
+        OR A
+        JP NZ,ERROR
+INRANGE:LD A,D
+        OR E
+        JR Z,INITIO
+        DEC HL
+        LD C,H
+        LD A,(PACKET+2)
+        CALL PROTECT
+        RET C
+        LD HL,0
+        ADD HL,SP
+        LD A,H
+        CALL PROTECT
+        RET C
+        JR INITIO
+PROTECT:CP B
+        CCF
+        RET NC
+        CP C
+        RET NZ
+        SCF
+        RET
