@@ -1,0 +1,39 @@
+name: Publish verified Banked 1.3
+on:
+  push:
+    branches: ['publication/banked-1.3']
+permissions:
+  contents: write
+concurrency: banked-1.3-publication
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    if: github.repository == 'CPMArchives/BetterCPM-Banked'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify release source and all six archives
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^)" = cce2037f721dd19713604ba987c6d5d063714de3
+          git show cce2037f721dd19713604ba987c6d5d063714de3:docs/releases/BANKED-1.3.sha256 > dist-1.3/SHA256SUMS
+          git show cce2037f721dd19713604ba987c6d5d063714de3:docs/releases/BANKED-1.3.md > notes.md
+          python3 tools/decisions.py release
+          cd dist-1.3
+          test "$(find . -name '*.zip' | wc -l)" -eq 6
+          sha256sum -c SHA256SUMS
+          for zip in *.zip; do unzip -tq "$zip"; done
+      - name: Verify draft and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          tag=banked-v1.3
+          gh release create "$tag" --draft --target cce2037f721dd19713604ba987c6d5d063714de3 --title 'BetterCP/M Banked 1.3' --notes-file notes.md dist-1.3/*.zip dist-1.3/SHA256SUMS
+          gh release download "$tag" --dir verify
+          cmp dist-1.3/SHA256SUMS verify/SHA256SUMS
+          (cd verify && sha256sum -c SHA256SUMS)
+          gh release edit "$tag" --draft=false --latest
+          test "$(gh api repos/CPMArchives/BetterCPM-Banked/commits/$tag --jq .sha)" = cce2037f721dd19713604ba987c6d5d063714de3
