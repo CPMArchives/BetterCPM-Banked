@@ -32,6 +32,10 @@ def subjects(files, linear):
 
 
 def prepare(work, files, linear):
+    import os
+    if os.environ.get('BCPM_SHELLS') == '1':
+        from banked_shells import payload as add_shells
+        add_shells(work, files)
     platform = 'cpmsim' if linear else 'RomWBW HBIOS'
     tree = work/'tree'
     src = tree/'src/banked'

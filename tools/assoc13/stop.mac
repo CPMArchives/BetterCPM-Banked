@@ -1,0 +1,63 @@
+; Cooperating writer. Stop before or after closing one counted record.
+        ASEG
+        ORG 100H
+        LD C,32
+        LD E,0
+        CALL 5
+        LD C,26
+        LD DE,RECORD
+        CALL 5
+        LD C,22
+        LD DE,FCB
+        CALL 5
+        INC A
+        JR Z,FAIL
+        LD C,21
+        LD DE,FCB
+        CALL 5
+        OR A
+        JR NZ,FAIL
+        LD A,(82H)
+        CP 'F'
+        JR NZ,PLAIN
+        LD C,21
+        LD DE,FCB
+        CALL 5
+        CP 2
+        JR NZ,FAIL
+        LD DE,FAULT
+        LD C,9
+        CALL 5
+        JR CLOSE
+PLAIN:  CP 'O'
+        JR Z,WAIT
+CLOSE:  LD C,16
+        LD DE,FCB
+        CALL 5
+        INC A
+        JR Z,FAIL
+        LD A,(82H)
+        CP 'F'
+        RET Z
+        CP 'S'
+        RET Z
+WAIT:   LD DE,MSG
+        LD C,9
+        CALL 5
+        LD DE,LINE
+        LD C,10
+        CALL 5
+        JP 0
+FAIL:   LD DE,BAD
+        LD C,9
+        JP 5
+FAULT:  DB 'WRITE ERROR OBSERVED',13,10,'$'
+MSG:    DB 'ABORT NOW$'
+BAD:    DB 'WRITER FAILED$'
+LINE:   DB 20
+        DS 22,0
+FCB:    DB 1,'$$$     SUB'
+        DS 24,0
+RECORD: DB 12,'ECHO PARTIAL'
+        DS 115,0
+        END

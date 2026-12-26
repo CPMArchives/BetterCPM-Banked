@@ -1,0 +1,96 @@
+; Private command accounting. Context lives until next editor acquisition.
+        ASEG
+        ORG 04840H
+        JP EDITOR
+        JP ACQUIRE
+        JP SHELL
+        JP CHARGE
+APIENTRY: JP API
+        JP PENDING
+PENDING: LD HL,0440H
+        JR RESET
+EDITOR: LD HL,0400H
+RESET:
+        LD (SOURCEID),HL
+        XOR A
+        LD (LEVEL),A
+        LD (EXPECTED),A
+        RET
+ACQUIRE: XOR A
+        LD (004AH),A
+        LD A,040H
+        LD (SOURCEID),A
+        RET
+SHELL:  LD A,080H
+        LD (SOURCEID),A
+        RET
+; The previous submission ceases to own a line on a non-batch dispatch.
+SYNC:   LD A,(004AH)
+        OR A
+        JR NZ,BATCH
+        JP 07F3H
+        RET
+BATCH:  LD A,0C0H
+        LD (SOURCEID),A
+        RET
+CHARGE: CALL SYNC
+        LD HL,LEFT
+        LD A,(HL)
+        OR A
+        JR Z,LIMIT
+        DEC (HL)
+        JP CCP_LURST
+LIMIT:  POP HL
+        LD DE,MSG
+        JP CCP_LREPORT
+MSG:    DB 13,10,'ECP budget',13,10,'$'
+API:    LD A,D
+        OR A
+        JP NZ,04B85H
+        LD A,E
+        CP 2
+        JP C,04B85H
+        JR Z,QUERY
+        CP 3
+        JR NZ,BAD
+        CALL SYNC
+        LD HL,LEVEL
+        LD A,(HL)
+        CP 2
+        JR NC,BAD
+        LD A,(LEFT)
+        OR A
+        JR NZ,ADMIT
+        LD A,254
+        JR RESULT
+ADMIT:  DEC A
+        LD (LEFT),A
+        INC (HL)
+        LD A,255
+        LD (EXPECTED),A
+        XOR A
+        JR RESULT
+BAD:    LD A,255
+RESULT: LD L,A
+        LD H,0
+        LD B,H
+        RET
+QUERY:  CALL SYNC
+        LD A,(LEVEL)
+        RLCA
+        RLCA
+        RLCA
+        RLCA
+        LD HL,(SOURCEID)
+        OR L
+        OR H
+        LD L,A
+        LD H,1
+        LD B,H
+        XOR A
+        RET
+SOURCEID: DB 0
+LEFT:   DB 4
+LEVEL:  DB 0
+EXPECTED: DB 0
+        END

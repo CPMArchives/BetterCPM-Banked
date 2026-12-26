@@ -1,0 +1,10 @@
+        ASEG
+        ORG 100H
+        LD DE,MSG
+        LD C,9
+        CALL 5
+        LD C,1
+        CALL 5
+        JP 0
+MSG:    DB 'FAULT WINDOW$'
+        END

@@ -1,0 +1,38 @@
+; Ensure cleanup never drops somebody else's ordinary hold.
+        ASEG
+        ORG 100H
+        CALL SHLOOK
+        JR C,FAIL
+        LD B,3
+        CALL MANAGE
+        JR NZ,FAIL
+        LD B,7
+        CALL MANAGE
+        JR Z,FAIL
+        LD B,5
+        CALL MANAGE
+        JR NZ,FAIL
+        LD B,6
+        CALL MANAGE
+        JR NZ,FAIL
+        LD B,6
+        CALL MANAGE
+        JR Z,FAIL
+        CALL SHOPEN
+        JR C,FAIL
+        LD DE,OK
+        JR SAY
+FAIL:   LD DE,NO
+SAY:    LD C,9
+        CALL 5
+        JP 0
+MANAGE: LD DE,PACKET
+        LD C,240
+        CALL 5
+        OR A
+        RET
+OK:     DB 'Held, copy refused, callback delivered once',13,10,'$'
+NO:     DB 'Hold failed',13,10,'$'
+PACKET: DS 128,0
+        INCLUDE shell.inc
+        END

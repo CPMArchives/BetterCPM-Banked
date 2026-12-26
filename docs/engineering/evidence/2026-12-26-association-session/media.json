@@ -1,0 +1,32 @@
+{
+  "cpmsim63": {
+    "common": "6e54189019649ed0716f6ee915d5cb736f994a22f6e889fbb1feff8de2a1b9cc",
+    "mms-fixed": "9f7a315be22e999cda4a29b5863368d55a2ac4900e24610e5322e144fde2c82d",
+    "packaged": "55433d3a6c2c8022763f8dd52dae3a3a925220ccafd4897f21f428321878f3ad",
+    "test_disk": "55433d3a6c2c8022763f8dd52dae3a3a925220ccafd4897f21f428321878f3ad",
+    "media_trace": "b81da27e267435c2810d8bbdac74c6270bb1396725a804a09b98e7202c2fc902",
+    "session_trace": "c44be0663382a95d12f14c093e4772cb53fccac2d97c7faad95db07a67f2c845"
+  },
+  "cpmsim62": {
+    "common": "2d95ea2c946c6af267d7e60137b0fae2762fb9351887315e6d0978aabb5d803e",
+    "packaged": "70ff47dad524bb935e4f94455276517698986c262e792f8bdd15cbb883a4af7e",
+    "test_disk": "70ff47dad524bb935e4f94455276517698986c262e792f8bdd15cbb883a4af7e",
+    "media_trace": "41b8d2ab014c7fc919a6a37014dd4928575ad7d336c2e915dcede2fd4d8eed1d",
+    "session_trace": "4d0a702e4210cd5c1c6a2ea58f8972694d76683864a9693d38033a80cdd7a01e"
+  },
+  "romwbw63": {
+    "common": "bfbbd135cf3f8001114c4670e77f7b91377c86169c062360f35c85023327faf4",
+    "mms-fixed": "8d5ee6fb88250822852fbe042cf0500cc67c05a4ac94539180959340a70bc031",
+    "packaged": "12c2fac3dcf838da7b83ab697cb877fca944108cda81ec6a41ce1c1d21072172",
+    "test_disk": "8dc42ebcb9f8e0bd68767fb33f408d1e6da7025643bcd1799fc73e3437b8e229",
+    "media_trace": "eb7aacba881af698ae1c9bb750dde925aeb2f7a72faa8fb2ba9c9ed1088e3863",
+    "session_trace": "9b49b7c004bbcdba615c55c55cf916f1d518d81cc1c67bb3bc9c5fa106e76252"
+  },
+  "romwbw62": {
+    "common": "2d95ea2c946c6af267d7e60137b0fae2762fb9351887315e6d0978aabb5d803e",
+    "packaged": "12c2fac3dcf838da7b83ab697cb877fca944108cda81ec6a41ce1c1d21072172",
+    "test_disk": "db87c7b2fe7d8386c843c31d21efe82c464736c8907be2c6a12169fd24d67c4e",
+    "media_trace": "1c682166abc7ac314aaee3516e1a17ebbd10d681bc111a705d65a98ca73ed05d",
+    "session_trace": "9500ae0a52f0e921d87afd7bbcbbe1845d83c77b792a2749a26e436c9b7955ce"
+  }
+}

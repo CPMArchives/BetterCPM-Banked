@@ -1,0 +1,300 @@
+[
+  {
+    "profile": "cpmsim63",
+    "commands": 48,
+    "tpa": 64512,
+    "boot": "779c595881a7375aa1b99d20c241684ef6cd3b4a33b922c38c972495d7307fde",
+    "initial": "ec578ac2a29c49248f073fb1155e3d79c8f8c19b8481cdf1c5a9fe68690b92aa",
+    "final": "8a5fb26e9592cc6acd7bae529d9ea12a3561e047787d342191bb7021d98699ee",
+    "second": "ff86dbb7ba130993a9e5680bab641bd2baa0acb14e5c9058c80f86030f4e6e67",
+    "serial": "cbbcf760e8da5b1c051a78a372ce3a72c9f6b31150d4a1f2d5cc571d79706a72",
+    "registry": "67bcc80a8180e58d105b53d04fcf783fdea69f5d534da11919d53fdd523acf64",
+    "config": "c250c64e80f8d0b60dedd63992cfa1192de5d12fb93c0cb9427bbcdfb2719259",
+    "resolver": "823228d6dbfcaf53d3de99d554164faeeb7a09b7b63bafbc6ae641aad4d4881a",
+    "components": {
+      "common": {
+        "offset": 10112,
+        "size": 719,
+        "capacity": 760,
+        "sha256": "6e54189019649ed0716f6ee915d5cb736f994a22f6e889fbb1feff8de2a1b9cc",
+        "address": 10240
+      },
+      "mms-fixed": {
+        "offset": 21888,
+        "size": 512,
+        "capacity": 512,
+        "sha256": "9f7a315be22e999cda4a29b5863368d55a2ac4900e24610e5322e144fde2c82d",
+        "address": 22016
+      },
+      "ecp-watch": {
+        "offset": 1280,
+        "size": 104,
+        "capacity": 128,
+        "sha256": "ed0914c501eec1fadf26fe08c9443b8042befdb05939faf215a54198c6c1bc29",
+        "address": 1408
+      },
+      "shell-reader": {
+        "offset": 4408,
+        "size": 72,
+        "capacity": 72,
+        "sha256": "a381113dfaf737a86fde91b4b3ec3ea854d837d48acc4d9168b0da8b851e21fb",
+        "address": 4536
+      },
+      "shell-overlay": {
+        "offset": 7040,
+        "size": 512,
+        "capacity": 512,
+        "sha256": "26752af6167b84c697c0ad83d7126006112ff5402bbd0151c3e800b49d679943",
+        "address": 7168
+      },
+      "astub": {
+        "offset": 18560,
+        "size": 103,
+        "capacity": 109,
+        "sha256": "946469848915a4c02242ad177bab86d2e3568fabfa884ce373bfce667962c8d8",
+        "address": 18688
+      },
+      "assoc-decode": {
+        "offset": 1160,
+        "size": 40,
+        "capacity": 40,
+        "sha256": "52bc40b13f481e786c4d3ac1ecf00ea563a7004a33f52593dda30c79997b7161",
+        "address": 1288
+      },
+      "assoc-overlay": {
+        "offset": 13952,
+        "size": 512,
+        "capacity": 512,
+        "sha256": "17b9af3c1dc9f6b8de0c6593421161abf150729b5694f8563dfe9ab454dd08fd",
+        "address": 14080
+      },
+      "qdispatch": {
+        "offset": 1200,
+        "size": 13,
+        "capacity": 16,
+        "sha256": "4940fe65361d23d8746646b7294d340a04ed27e9e32063dff56275b4d2564d32",
+        "address": 1328
+      }
+    }
+  },
+  {
+    "profile": "cpmsim62",
+    "commands": 46,
+    "tpa": 63488,
+    "boot": "71e03a4697123f857e47c6fcdb9c02eea72f40fa94e34ada1339529c83fd62e9",
+    "initial": "da8c24702107d9871b336c333fd9b53afa6cd090e3bf590513b69dc09e9991c0",
+    "final": "46b58bf8f8c0cf3694ebb15a35df84a17702dbd17a92d53f0ee5801e1da3e1f8",
+    "second": "ff86dbb7ba130993a9e5680bab641bd2baa0acb14e5c9058c80f86030f4e6e67",
+    "serial": "7ef82b8dc4962dc54a5f3fb3a7c23737af5502de1fef041edd4965ff58e3f03c",
+    "registry": "67bcc80a8180e58d105b53d04fcf783fdea69f5d534da11919d53fdd523acf64",
+    "config": "747b9fd49a3eb18ffa5d6f8b25dda1f883692906941db7dec5cf50d602066595",
+    "resolver": "823228d6dbfcaf53d3de99d554164faeeb7a09b7b63bafbc6ae641aad4d4881a",
+    "components": {
+      "common": {
+        "offset": 10112,
+        "size": 1194,
+        "capacity": 2048,
+        "sha256": "2d95ea2c946c6af267d7e60137b0fae2762fb9351887315e6d0978aabb5d803e",
+        "address": 10240
+      },
+      "ecp-watch": {
+        "offset": 1280,
+        "size": 104,
+        "capacity": 128,
+        "sha256": "de378259f20e7ac44314f6e58bdb67023de64e9b7ae62e60b403b1dd97b3d335",
+        "address": 1408
+      },
+      "shell-reader": {
+        "offset": 4408,
+        "size": 72,
+        "capacity": 72,
+        "sha256": "a381113dfaf737a86fde91b4b3ec3ea854d837d48acc4d9168b0da8b851e21fb",
+        "address": 4536
+      },
+      "shell-overlay": {
+        "offset": 7040,
+        "size": 512,
+        "capacity": 512,
+        "sha256": "259c661dfdcc956fae528fb71e0e8eafeb376a61eb54587dadfd13ddaa0caa6f",
+        "address": 7168
+      },
+      "astub": {
+        "offset": 18560,
+        "size": 103,
+        "capacity": 109,
+        "sha256": "946469848915a4c02242ad177bab86d2e3568fabfa884ce373bfce667962c8d8",
+        "address": 18688
+      },
+      "assoc-decode": {
+        "offset": 1160,
+        "size": 40,
+        "capacity": 40,
+        "sha256": "e61e8c08dd5b7b06ca59c2ca5bef3545b479650a2392afc8358ccd65fc2f4a94",
+        "address": 1288
+      },
+      "assoc-overlay": {
+        "offset": 13952,
+        "size": 512,
+        "capacity": 512,
+        "sha256": "9895e81b62694bf1268bca2eb1168b4d249e1b4d236df5b79c9914fc1262d0c9",
+        "address": 14080
+      },
+      "qdispatch": {
+        "offset": 1200,
+        "size": 13,
+        "capacity": 16,
+        "sha256": "4940fe65361d23d8746646b7294d340a04ed27e9e32063dff56275b4d2564d32",
+        "address": 1328
+      }
+    }
+  },
+  {
+    "profile": "romwbw63",
+    "commands": 49,
+    "tpa": 64512,
+    "boot": "7f5fbc10b81c54ca63a10bd10e2197c946b6b53a06330a88492c64767864e91c",
+    "initial": "68539b57dca0a73aefc58e59254be241dcb9c1a9e76d1e241c083f2f0050b754",
+    "final": "1522507dd2a8b7ad4a34c6484e07da66f85b2feb4d921d5fcea40920193a1988",
+    "second": "a4529d2749daff634c9cedec516d12739a4e469417f975f2fb174a08c28ba1e2",
+    "serial": "829d5c593f54062b7e180252b4c4637f7a198b6eee1bb4a760eb8bde28a06a7c",
+    "registry": "67bcc80a8180e58d105b53d04fcf783fdea69f5d534da11919d53fdd523acf64",
+    "config": "f4131a5d670403bfac6ac19a8dadc34102166f1d71541991f2e0863e03d1fce2",
+    "resolver": "823228d6dbfcaf53d3de99d554164faeeb7a09b7b63bafbc6ae641aad4d4881a",
+    "components": {
+      "common": {
+        "offset": 10112,
+        "size": 1186,
+        "capacity": 2048,
+        "sha256": "bfbbd135cf3f8001114c4670e77f7b91377c86169c062360f35c85023327faf4",
+        "address": 10240
+      },
+      "mms-fixed": {
+        "offset": 21888,
+        "size": 512,
+        "capacity": 512,
+        "sha256": "8d5ee6fb88250822852fbe042cf0500cc67c05a4ac94539180959340a70bc031",
+        "address": 22016
+      },
+      "ecp-watch": {
+        "offset": 1280,
+        "size": 104,
+        "capacity": 128,
+        "sha256": "f2f731e7cd83439b07b45d57f5add1be6f73399e9322d50c0c8082fad6dd7fe4",
+        "address": 1408
+      },
+      "shell-reader": {
+        "offset": 4408,
+        "size": 72,
+        "capacity": 72,
+        "sha256": "a381113dfaf737a86fde91b4b3ec3ea854d837d48acc4d9168b0da8b851e21fb",
+        "address": 4536
+      },
+      "shell-overlay": {
+        "offset": 7040,
+        "size": 512,
+        "capacity": 512,
+        "sha256": "b5341eda1aff5865c97c00ebd1d3731a3fc6631e9c70226bbcc4a84981751959",
+        "address": 7168
+      },
+      "astub": {
+        "offset": 18560,
+        "size": 103,
+        "capacity": 109,
+        "sha256": "946469848915a4c02242ad177bab86d2e3568fabfa884ce373bfce667962c8d8",
+        "address": 18688
+      },
+      "assoc-decode": {
+        "offset": 1160,
+        "size": 40,
+        "capacity": 40,
+        "sha256": "c64674e77f3bb8a414c3404735fd9cbe966af07babe0f9a1c62906bae4a7c540",
+        "address": 1288
+      },
+      "assoc-overlay": {
+        "offset": 13952,
+        "size": 512,
+        "capacity": 512,
+        "sha256": "9895e81b62694bf1268bca2eb1168b4d249e1b4d236df5b79c9914fc1262d0c9",
+        "address": 14080
+      },
+      "qdispatch": {
+        "offset": 1200,
+        "size": 13,
+        "capacity": 16,
+        "sha256": "4940fe65361d23d8746646b7294d340a04ed27e9e32063dff56275b4d2564d32",
+        "address": 1328
+      }
+    }
+  },
+  {
+    "profile": "romwbw62",
+    "commands": 44,
+    "tpa": 63488,
+    "boot": "f65ef3e326027667a8cecebcd87d5950baed16ee72af595622da52d949894c55",
+    "initial": "4236d365b09a305ead228ce655b99a29c485b5dd2a1cdd863199683a8a68df1e",
+    "final": "2177114da358359a19a4d0a5b25013b941084c39f6dea06dee173dc7a43ee0fb",
+    "second": "a4529d2749daff634c9cedec516d12739a4e469417f975f2fb174a08c28ba1e2",
+    "serial": "69bf7c1767b4d436090c596fbe83b62098bf0cf876dbcd7e0c0378f99118ff2a",
+    "registry": "67bcc80a8180e58d105b53d04fcf783fdea69f5d534da11919d53fdd523acf64",
+    "config": "e32de0dccf2965e46de4c46b0144e59ab2346ab7615ab9f12a3b58eb3d12cdff",
+    "resolver": "823228d6dbfcaf53d3de99d554164faeeb7a09b7b63bafbc6ae641aad4d4881a",
+    "components": {
+      "common": {
+        "offset": 10112,
+        "size": 1194,
+        "capacity": 2048,
+        "sha256": "2d95ea2c946c6af267d7e60137b0fae2762fb9351887315e6d0978aabb5d803e",
+        "address": 10240
+      },
+      "ecp-watch": {
+        "offset": 1280,
+        "size": 104,
+        "capacity": 128,
+        "sha256": "de378259f20e7ac44314f6e58bdb67023de64e9b7ae62e60b403b1dd97b3d335",
+        "address": 1408
+      },
+      "shell-reader": {
+        "offset": 4408,
+        "size": 72,
+        "capacity": 72,
+        "sha256": "a381113dfaf737a86fde91b4b3ec3ea854d837d48acc4d9168b0da8b851e21fb",
+        "address": 4536
+      },
+      "shell-overlay": {
+        "offset": 7040,
+        "size": 512,
+        "capacity": 512,
+        "sha256": "259c661dfdcc956fae528fb71e0e8eafeb376a61eb54587dadfd13ddaa0caa6f",
+        "address": 7168
+      },
+      "astub": {
+        "offset": 18560,
+        "size": 103,
+        "capacity": 109,
+        "sha256": "946469848915a4c02242ad177bab86d2e3568fabfa884ce373bfce667962c8d8",
+        "address": 18688
+      },
+      "assoc-decode": {
+        "offset": 1160,
+        "size": 40,
+        "capacity": 40,
+        "sha256": "e61e8c08dd5b7b06ca59c2ca5bef3545b479650a2392afc8358ccd65fc2f4a94",
+        "address": 1288
+      },
+      "assoc-overlay": {
+        "offset": 13952,
+        "size": 512,
+        "capacity": 512,
+        "sha256": "9895e81b62694bf1268bca2eb1168b4d249e1b4d236df5b79c9914fc1262d0c9",
+        "address": 14080
+      },
+      "qdispatch": {
+        "offset": 1200,
+        "size": 13,
+        "capacity": 16,
+        "sha256": "4940fe65361d23d8746646b7294d340a04ed27e9e32063dff56275b4d2564d32",
+        "address": 1328
+      }
+    }
+  }
+]

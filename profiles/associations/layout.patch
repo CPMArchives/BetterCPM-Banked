@@ -1,0 +1,523 @@
+--- a/src/banked/console.mac
++++ b/src/banked/console.mac
+@@ -62,7 +62,12 @@
+         JR NZ,STACKBAD
+         LD A,(SYS+095H)
+         BIT 2,A
+-        CALL NZ,CS_CANCEL
++        JR Z,KEEPECP
++        XOR A
++        LD (ECP_STATE),A
++        CALL CS_CANCEL
++KEEPECP:
++        CALL 04903H
+         CALL PDSWARM
+         JP NZ,FAIL
+ ; @native@
+--- a/src/banked/files.mac
++++ b/src/banked/files.mac
+@@ -154,7 +154,9 @@
+         CP 30
+         JP Z,UB_ENTRY
+         CALL UB_ENTRY
+-; UB_ENTRY returns status in A and L. Keep the caller's original FCB
++; UB_ENTRY returns through the pin helper.
++        CALL 0580H
++; Status in A and L. Keep the caller's original FCB
+ ; for random errors (2 and up). The private copy may already have
+ ; target EX/S2 with the preceding extent's RC and allocation map.
+ ; EOF still publishes position. Directory calls return slots 0..3.
+@@ -329,6 +331,5 @@
+ FUNC:   DB 0
+ SPAN:   DB 0
+ CALLFCB: DW 0
+-FCB:    DS 36,0
+-DMAREC: DS 128,0
+-        DS 35,0
++FCB EQU 04A38H
++DMAREC EQU FCB+36
+--- a/src/banked/launch.mac
++++ b/src/banked/launch.mac
+@@ -150,6 +150,7 @@
+         CP 4
+         JP NC,BADFILE
+         CALL RESTUSER
++        CALL 04900H
+         CALL RESETDMA
+         LD HL,0FFFFH
+         LD (RUNCRC),HL
+--- a/src/banked/public-bdos.mac
++++ b/src/banked/public-bdos.mac
+@@ -89,8 +89,9 @@
+ ; Unsupported CP/M selectors return zero. Keep configuration queries
+ ; out of the file adapter so they do not cancel an active search.
+ PUBTAIL:
+-        CP 41
+-        JP C,FSBDOS
++        JP 0530H
++        NOP
++        NOP
+         CP 181
+         JP Z,DRIVEQUERY
+         LD C,38
+--- a/src/banked/session.inc
++++ b/src/banked/session.inc
+@@ -95,3 +95,31 @@
+ PLAIN:  POP AF
+         ENDIF
+         RET
++
++        LD A,0
++        ADC A,0
++        LD (048FFH),A
++        CALL 011B8H
++        JP 01F6FH
++        DS 04ED0H-$,0
++HYINIT: XOR A
++        LD (048FCH),A
++        CALL 04840H
++        JP 02490H
++        DS 04EE0H-$,0
++        DS 3,0
++        DS 04EE3H-$,0
++        LD HL,(048F9H)
++        LD (048FDH),HL
++        LD A,2
++        LD (048FCH),A
++        DS 04EEEH-$,0
++        CALL 0484FH
++        POP HL
++        SCF
++        RET
++        DS 04EF4H-$,0
++        CALL 04846H
++        POP HL
++        SCF
++        RET
+--- a/src/banked/config-save.inc
++++ b/src/banked/config-save.inc
+@@ -14,6 +14,9 @@
+         JP Z,SHOW
+         JP USAGE
+ TRYEDIT:
++        LD DE,AS_OPTION
++        CALL WORD
++        JP Z,AS_CONFIG
+         LD DE,MEDIAOPT
+         CALL WORD
+         JR NZ,SAVE
+--- a/src/banked/config-show.mac
++++ b/src/banked/config-show.mac
+@@ -177,4 +177,6 @@
+ BINDING:
+         INCLUDE profile-binding.inc
+ REQ:    DS 80,0
++AS_OPTION: DB '/ASSOC',0
++        INCLUDE assoc-config.inc
+         END
+--- a/src/ccp/ccp.mac
++++ b/src/ccp/ccp.mac
+@@ -99,7 +99,7 @@
+ ; -------------------------------------------------------------------------------
+
+ CCP_LOOP:                               ; prompt for and dispatch next command
+-        CALL CCP_SNAPSHOT
++        CALL ECP_RESUME
+         LD      A,5
+         CALL    LY_BIOS+66              ; resident-command returns bypass warm boot
+   ; Keep this eight-byte site and the MMS startup and buffer anchors fixed.
+@@ -113,6 +113,7 @@
+         JR      Z,CCP_LOOP
+         CALL V_EXPAND
+         JR C,CCP_VARFAIL
++ECP_FINAL:
+         LD      A,(CCP_COUNT)
+         OR      A
+         JR      Z,CCP_LOOP
+@@ -311,16 +312,16 @@
+   ; CP/M 2.2 SUBMIT is a command-acquisition path, not a resident command.
+   ; Prefer one protected-disk stack record before entering the interactive editor.
+
+-        XOR     A
+-        LD      (CCP_SUBACTIVE),A
++        CALL 04843H
++        NOP
+         JR      CS_READ
+
+ CR_PENDING:
+ MP03:
+         CALL PW_BASE+9
+-        RET C
++        NOP
+ CR_INTER:                               ; initialize interactive editor
+-        CALL    CCP_HINIT
++        JP 04EC1H
+         XOR     A
+         LD      (CCP_COUNT),A
+         LD      (CCP_EDCUR),A
+@@ -356,7 +357,7 @@
+         JR      CR_PENDING
+
+ CS_OPEN:                                ; process open SUBMIT stream
+-        LD      A,(LY_FCB+15)
++        CALL 01BA8H
+         OR      A
+         JR      Z,CS_DROP
+         DEC     A
+@@ -1675,8 +1676,7 @@
+         JR      Z,CCP_MTCR
+         LDIR
+ CCP_MTCR:
+-        XOR     A
+-        LD      (DE),A
++        CALL ECP_TERM
+         POP     BC
+         POP     HL
+         CALL    CCP_PSKIP
+@@ -2951,7 +2951,7 @@
+         JR      Z,CCP_LNFOUND
+         JP      C,CCP_LFAIL
+         CP      '.'
+-        JP      Z,CCP_LFAIL
++        JP      Z,ECP_MISS
+         CP      ':'                     ; malformed qualifier cannot become a PATH name
+         JP      Z,CCP_LFAIL
+         INC     C
+@@ -2971,7 +2971,7 @@
+         ADD     A,C
+         LD      (CCP_CMDLEN),A
+         CALL    CCP_LOPEN
+-        JP      Z,CCP_LFAIL
++        JP      Z,ECP_MISS
+         INC     A                       ; FF = configured location unavailable
+         LD      DE,CCP_NODRV
+         JP      Z,CCP_LREPORT
+@@ -3095,7 +3095,7 @@
+         RET
+
+ CCP_LEOF:                               ; finish transient filename parse
+-        LD      A,(CCP_CMDLEN)
++        CALL    011BBH
+         LD      E,A
+         LD      D,0
+         LD      HL,CCP_DATA
+@@ -3638,23 +3638,12 @@
+         DW MP14+1-CCPBASE
+         DW MP15+1-CCPBASE
+         DW MP16+1-CCPBASE
+-CCP_BUFFER:                             ; command buffer base
+-        DB      127
+-CCP_COUNT:                              ; command-line length
+-        DB      0
+-CCP_DATA:                               ; command-line text
+-        REPT    127
+-        DB      0
+-        ENDM
+-; Original spelling for transient tails; dispatch and default FCBs use DATA.
+-; POKE consumes folded DATA and returns directly to the prompt. The saved
+-; spelling is dead after the core accepts it, so the staging areas can overlap.
+-CCP_PBUF:
+-CCP_RAW:
+-        REPT    127
+-        DB      0
+-        ENDM
+-
++; unused CCP_BUFFER byte omitted
++CCP_COUNT: DB 0
++CCP_DATA:
++CCP_RAW EQU CCP_DATA+127
++CCP_PBUF EQU CCP_RAW
++        DS 254,0
+ CCP_MCL:
+ ; @mcl-runtime-workspace@
+
+--- a/tools/build_banked.py
++++ b/tools/build_banked.py
+@@ -778,16 +778,39 @@
+         dispatch = self.component('ndr-dispatch', 0x1303, 0x1400,
+                                   absolute('        INCLUDE ndr-dispatch.inc', 0x1303),
+                                   NDRCALL=0x1203, **links)
+-        self.component('path-bridge', 0x1b00, 0x1c00, BRIDGE=0x1b00, PATHADDR=ub['COM_PATH'],
++        self.component('path-bridge', 0x1b00, 0x1ba8, BRIDGE=0x1b00, PATHADDR=ub['COM_PATH'],
+                        **select(g, 'GET PUT WINDOW'))
+         batch = self.component('batchinput', 0x5600, batch_limit, BASE=0x5600, **select(ub, 'UB_DMA UB_ENTRY'),
+                                **select(g, 'WARM GET WINDOW'))
+         return dispatch, batch
+
++    def ecp_build(self, g):
++        links = select(self.ecp_symbols, 'CCP_LFAIL CCP_LURST CCP_LOP CCP_FCB CCP_LUACT CCP_QLEN CCP_CMDLEN CCP_RAW CCP_DATA CCP_LEOF CCP_SNAPSHOT ECP_FINAL MP02 LY_PATH PATHMAX CCP_COUNT')
++        core, ecp = self.assemble('ecp-core', 0x4991, **links)
++        self.cancel_state = ecp['ECP_STATE']
++        self.place('ecp-core', 0x4991, 0x4a38, core)
++        self.place('file-workspace', 0x4a38, 0x4b00, bytes(199))
++        reply, _ = self.assemble('ecp-reply', 0x4b80, **select(ecp, 'ECP_STATE ECP_ENABLE'), **select(links, 'CCP_COUNT CCP_DATA'), **select(g, 'GET WINDOW'))
++        # 4BF0h through 4BF3h hold mode, drive, user and launch ownership.
++        if len(reply) > 0x70:
++            raise ValueError('ECP reply overlaps association state')
++        self.place('ecp-reply', 0x4b80, 0x4c00, reply)
++        print('ECP measured core/reply/CCP linked bytes', len(core), len(reply), self.used, flush=True)
++
+     def system(self, g, ub, abi, split, reader, install_id, bios, mapper):
+         dispatch, batch = self.services(g, ub, abi, 0x5800 if install_id else 0x5900)
+         ccp, checksum = self.ccp()
+         worker = self.worker()
++
++        self.ecp_build(g)
++        context = self.component('ecp-context', 0x4840, 0x4900, **select(self.ecp_symbols, 'CCP_LURST CCP_LREPORT'))
++        if [context[x] for x in ('SOURCEID','LEFT','LEVEL','EXPECTED')] != list(range(0x48f8,0x48fc)):
++            raise ValueError('Shell credit fields moved')
++        if ub['FILEEND'] > 0x4840:
++            raise ValueError('File adapter overlaps ECP accounting')
++        self.component('ecp-watch', 0x580, 0x600, EXPECTED=context['EXPECTED'],
++                       **select(ub, 'FUNC ACTIVE UB_USERNO UB_DRIVE'))
++        self.component('ecp-observe', 0x1ba8, 0x1c00, **select(context, 'EXPECTED LEFT LEVEL'))
+         guard = g['BOUND'] + (256 if abi == 1 else 0)
+         if guard + 32 > 0x10000:
+             raise ValueError('application entry stack exceeds common memory')
+@@ -876,9 +899,6 @@
+                                      'warm-validate.inc': validate, 'invalid-live.inc': lost,
+                                      'final-dispatch.inc': dispatch_tail},
+                            **({'NDRFAIL': NDR_FAIL, 'WARMKIT': WARM_KIT} if self.recovery else {}), **links)
+-        if getattr(self, 'shell_labels', None):
+-            import banked_shells
+-            banked_shells.link(self, k, g, reader)
+         ccp_checks = {'ccp-check.inc': '        JP NZ,FAIL',
+                       'ccp-crc.inc': "        LD A,'Q'\n        JP FINISH"}
+         cold = k['START']
+@@ -927,12 +947,30 @@
+         if self.recovery:
+             links.update(select(self.log, 'LGADD EVSHELL'))
+             banner = '        LD A,EVSHELL\n        CALL LGADD\n' + banner
++        import banked_shells
++        self.shell_labels = self.ecp_symbols
++        banked_shells.link(self, k, g, reader)
++        slot = 0x3700
++        self.component('astub', 0x4900, 0x496d, ECP_STATE=self.cancel_state,
++                       CHECK=reader['CRC16'], POS=position((slot-128)//128))
++        self.component('assoc-decode', 0x0508, 0x0530, WINDOW=g['WINDOW'])
++        code, _ = self.assemble('assoc', 0x1c00, LY_FCB=links['LY_FCB'], FAIL=links['FAIL'])
++        if len(code) > 510:
++            raise ValueError('Association overlay overflow')
++        block = code.ljust(510, b'\0')
++        self.place('assoc-overlay', slot, slot+512, block+struct.pack('>H', crc(block)))
++        # Preserve the original CP 181 instruction and the MMS installation hook.
++        if adapter['PUBTAIL'] != 0x13de or context['APIENTRY'] != 0x484c:
++            raise ValueError('ECP dispatch entry moved')
++        route = bytes([0xfe, 238, 0xca]) + struct.pack('<H', context['APIENTRY'])
++        route += bytes([0xfe, 41, 0xda]) + struct.pack('<H', ub['FSBDOS'])
++        self.place('qdispatch', 0x530, 0x540, route + jump(adapter['PUBTAIL']+5))
+         if self.monitor:
+             init = self.terminal(bios, reader, split)
+             links['STARTMON'] = init['START']
+             banner = '        CALL STARTMON\n' + banner
+         ccp_checks['console-banner.inc'] = banner
+-        console = self.component('console', 0x4c00, 0x4eff, includes=ccp_checks,
++        console = self.component('console', 0x4c00, 0x4eff, includes=ccp_checks, ECP_STATE=self.cancel_state,
+                        MONBASE=0x648, MONCALL=0x642, PD2=self.pd2,
+                        COMPOSE=worker['PW_COMPOSE'], PDSWARM=worker['PW_WARM'], UB_LISTE=ub['UB_LISTE'],
+                        XS_LINE=batch['XS_LINE'], LOCALCALL=dispatch['LOCALCALL'],
+--- a/tools/build_banked_modules.py
++++ b/tools/build_banked_modules.py
+@@ -184,8 +184,7 @@
+             includes['workspace.inc'] = includes['workspace.inc'].replace(
+                 '; @var-ccp@', variables + (base.BANK/'var-loader.inc').read_text())
+         if SHELLS and name == 'ccp':
+-            import banked_shells
+-            banked_shells.ccp(includes)
++            # Profile includes both shell hooks in the CCP source.
+             self.shell_labels, checksum = super().shell(name, includes, links)
+             return self.shell_labels, checksum
+         return super().shell(name, includes, links)
+--- a/tools/build_banked_commands.py
++++ b/tools/build_banked_commands.py
+@@ -108,7 +108,7 @@
+         return super().ccp()
+
+     def link_ccp(self, includes):
+-        links = dict(CCPBASE=BASE, BCSTDISK=base.position(base.STARTUP), RAWREAD=0x1180, SKIPCMD=base.SKIP_CMD)
++        links = dict(CCPBASE=BASE, BCSTDISK=base.position(base.STARTUP), RAWREAD=0x1180, SKIPCMD=base.SKIP_CMD, ECP_MISS=0x4991, ECP_RESUME=0x4994, ECP_TERM=0x4b80)
+         includes['layout.inc'] = includes['layout.inc'].replace('EQU     LY_SYS-12', f'EQU     {PD2}')
+         entry = includes['entry.inc'].replace('        CALL    CPX_INITIALIZE', '        CALL P_COLD')
+         entry = entry.replace('        CALL    CCP_RESTART', '        CALL    CPX_INITIALIZE\n        CALL    CCP_RESTART')
+@@ -137,6 +137,11 @@
+         code, labels = super().assemble(name, BASE, source, includes, **links)
+         if name == 'ccp' and (labels['LY_PD2'] != PD2 or labels['CCP_STKTOP'] > PD2-579):
+             raise ValueError('private CCP stack overlaps session data')
++        required = {'CCP_DATA': 0x3cf8, 'CCP_COUNT': 0x3cf7, 'CS_ERROR': 0x1fb8,
++                    'CR_INTER': 0x1f6c, 'CCP_LUSAV': 0x46}
++        if any(labels.get(key) != value for key, value in required.items()):
++            raise ValueError('Association CCP layout changed')
++        self.ecp_symbols = dict(labels)
+         self.used = len(code)
+         self.stack, self.top = labels['CCP_STACK'], labels['CCP_STKTOP']
+         image = package(code)
+--- a/tools/check_banked_hbios_62k.py
++++ b/tools/check_banked_hbios_62k.py
+@@ -90,7 +90,7 @@
+         # CP/M FCBs can be copied or abandoned. Retain device pins through
+         # the lifetime of this transient, even if it explicitly closes an FCB.
+         change(rom.parent/'files.mac', '        CALL UB_ENTRY\n; UB_ENTRY returns',
+-               '        CALL 07B22H\n; UB_ENTRY returns')
++               '        CALL 04906H\n; UB_ENTRY returns')
+         # Assemble the relocated helper with the actual kernel symbols.
+         # Only relative branches inside the helper, no private RAM in the TPA.
+         change(rom.parent/'bdos.mac','FILEEND:',"""FILEEND:
+--- a/tools/banked_cli.py
++++ b/tools/banked_cli.py
+@@ -19,6 +19,8 @@
+         ('/IOBYTE=n', 'Save list route (1, 65 or 193).'),
+         ('/MEDIA', 'List installed media selectors.'),
+         ('/SAVE assignments', 'Save a drive map for next cold boot.'),
++        ('/ASSOC', 'List file associations. See HELP ASSOC.'),
++        ('/ASSOC ext B|C|S name', 'Set an A0 handler.'),
+         ('/PROMPT [template]', 'Save or reset the prompt template.')]),
+     'MOUNT': ('Disk Image Mounting', 'MOUNT [/L | /LIST] [d:]', [
+         ('/L /LIST', 'Show backing images. Default is all.'),
+--- a/tools/banked_release_media.py
++++ b/tools/banked_release_media.py
+@@ -36,6 +36,12 @@
+     if os.environ.get('BCPM_SHELLS') == '1':
+         from banked_shells import payload as add_shells
+         add_shells(work, files)
++        resolver = ROOT/'src/banked/ecp.mac'
++        text = resolver.read_text().replace('        INCLUDE assoc-reg.inc',
++            (resolver.parent/'assoc-reg.inc').read_text())
++        data = assemble(work, shutil.which('z80asm'), 'ecp', text, 256)[0]
++        with (files/'ecp.com').open('xb') as target:
++            target.write(data)
+     platform = 'cpmsim' if linear else 'RomWBW HBIOS'
+     tree = work/'tree'
+     src = tree/'src/banked'
+--- a/src/banked/shell/overlay.mac
++++ b/src/banked/shell/overlay.mac
+@@ -52,13 +52,37 @@
+         POP BC
+         POP HL
+         RET
+-INPUT:  CALL LOOK
+-        JP NZ,HINIT
+-        XOR A
+-        CALL SEND
+-        JP NZ,HINIT
++INPUT:  LD A,(048FFH)
++        OR A
++        JR Z,NORMAL
++        LD A,(048FCH)
++        DEC A
++        JP Z,04EF4H
++NORMAL: CALL LOOK
++        JP NZ,ABSENT
++        XOR A
++        CALL SEND
++        JP NZ,ABSENT
++        LD B,A
++        LD A,(048FFH)
++        OR A
++        JR Z,SELECT
++        LD A,B
++        CP 2
++        JR NZ,TYPED
++        CALL KEY
++        JP Z,04EEEH
++        JP 04EE3H
++ABSENT: LD A,(048FFH)
++        OR A
++        JP Z,04ED0H
++TYPED:  XOR A
++        LD (048FCH),A
++        JP 04EEEH
++SELECT: CALL 04846H
++        LD A,B
+         CP 3
+-        JP Z,HINIT
++        JP Z,04ED0H
+         CP 2
+         JR Z,LINE
+         OR A
+@@ -66,7 +90,7 @@
+         LD A,127
+         CALL SEND
+         OR A
+-        JP Z,HINIT
++        JP Z,04ED0H
+         CP 4
+         JR NC,ABORT
+         LD A,135
+@@ -124,8 +148,16 @@
+         LD DE,MSG
+         LD C,9
+         CALL 5
+-        JP HINIT
+-LINE:   LD A,126
++        JP 04ED0H
++LINE:   CALL KEY
++        JR NZ,NEWLINE
++        LD HL,(048FDH)
++        LD (048F9H),HL
++        XOR A
++        LD (048FBH),A
++NEWLINE: LD A,1
++        LD (048FCH),A
++        LD A,126
+         CALL SEND
+         DEC A
+         CP 125
+@@ -194,6 +226,26 @@
+         LD A,138
+         CALL SEND
+         RET
++KEY:    LD A,(048FCH)
++        XOR 2
++        LD D,A
++        LD HL,04EE0H
++        LD E,139
++KLOOP:  LD A,E
++        CALL GET
++        LD B,A
++        XOR (HL)
++        OR D
++        LD D,A
++        LD (HL),B
++        INC HL
++        INC E
++        LD A,E
++        CP 142
++        JR NZ,KLOOP
++        LD A,D
++        OR A
++        RET
+ REQUEST: DB 1,20,0,0,'SHLL',1,0
+         DS 10,0
+ MSG:    DB 'Shell cancelled',13,10,'$'
+--- a/tools/banked_shells.py
++++ b/tools/banked_shells.py
+@@ -57,12 +57,28 @@
+
+ def link(builder, kernel, gates, reader):
+     c = builder.shell_labels
++    assert c['CCP_HINIT']==0x2490
++    builder.place('ecp-level',0x7f3,0x800,bytes.fromhex('3af848fe80c8af32fa48c9'))
+
+     def assemble(name, address, **symbols):
+         source = (SRC/(name+'.mac')).read_text()
+         return builder.assemble('sh'+name, address, source, **symbols)[0]
+
+-    stub = assemble('reader', 0x11b8, HINIT=c['CCP_HINIT'], RESTORE=c['CCP_LURST'],
++    fault = """        ASEG
++        ORG 016E2H
++        CALL CANCEL
++        JP 04ED0H
++        CALL RESTORE
++        XOR A
++        LD (048FCH),A
++        LD (ECPSTATE),A
++        JP CANCEL
++        END
++"""
++    recovery=builder.assemble('ecpfault',0x16e2,fault,CANCEL=c['CCP_VCANCEL'],
++                              RESTORE=c['CCP_LURST'],ECPSTATE=builder.cancel_state)[0]
++    builder.place('ecp-fault',0x16e2,0x1700,recovery)
++    stub = assemble('reader' , 0x11b8, HINIT=0x16e2, RESTORE=0x16e8,
+                     CHECK=reader['CRC16'])
+     builder.place('shell-reader', 0x11b8, 0x1200, stub)
+     code = assemble('overlay', 0x1c00, SLOT0=gates['S0'], STRIDE=gates['S1']-gates['S0'],
