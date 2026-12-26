@@ -98,6 +98,7 @@ with TemporaryDirectory() as tmp:
  put(b'SPAN    COM',asm('span',256)[0].ljust(64512,b'Z'))
  put(b'MMSFREE COM',asm('free',256)[0])
  if rc:
+  if len(sys.argv)>5:put(b'MDTRIAL COM',asm('mdtrial',256)[0])
   put(b'MDPROBE COM',asm('mdprobe',256)[0])
   (w/'test.ide').write_bytes(a)
   cmd=[str(sim),'-b','-a','-f','-r',str(rom),'-i','test.ide']
@@ -120,6 +121,56 @@ with TemporaryDirectory() as tmp:
    t.expect('Boot .*Help.*:',20);time.sleep(.45);os.write(t.master,b'2');time.sleep(.2);os.write(t.master,b'\r')
    t.expect('Enter = auto');os.write(t.master,b'\r')
   t.expect(prompt,15)
+  if rc and len(sys.argv)>5:
+   mode=sys.argv[5]
+   assert mode in ('trial','warm','cold','release','xentry','hold')
+   def send(command,expected=None):
+    t.type_command(command)
+    if command.startswith('era '):
+     t.expect('Erase.*Y/N');os.write(t.master,b'y')
+    if expected:t.expect(expected,30)
+    t.expect(prompt,15)
+   send('assign m:=md0:', 'M:=MD0:0')
+   if mode=='trial':
+    send('pip m:proof.txt=a:banked.txt')
+    send('assign m:=')
+    send('mdtrial t','DIRECTORY IN USE')
+    send('assign m:=md0:')
+    send('type m:proof.txt','BetterCP/M Banked 1.1 - RomWBW HBIOS')
+    send('era m:proof.txt','1 FILE ERASED')
+   send('assign m:=')
+   send('assign m:',r'M:=\r')
+   if mode=='trial':
+    send('mdtrial t','BLOCKED 512 R[+]W, VERIFIED 496, RESTORED')
+   elif mode=='hold':
+    send('mdtrial h','496 PATTERNS OK')
+    send('span','SPAN PASS')
+    send('stat mem','TPA 64512 bytes')
+    send('type banked.txt','BetterCP/M Banked 1.1 - RomWBW HBIOS')
+   else:
+    t.type_command('mdtrial '+mode[0])
+    t.expect('496 PATTERNS OK',30)
+    t.expect('Boot .*Help.*:',25);time.sleep(.45);os.write(t.master,b'2');time.sleep(.2);os.write(t.master,b'\r')
+    t.expect('Enter = auto');os.write(t.master,b'\r')
+    t.expect(prompt,15)
+   closed=mode in ('warm','hold')
+   send('mdtrial v','BOUND ZERO, READ ERR_IO' if closed else 'BOUND EIGHT')
+   if mode=='xentry':
+    assert b'DIRECTORY IN USE' in t.data
+    send('assign m:=md0:', 'M:=MD0:0')
+    send('dir m:',r'POOLTEST +TMP')
+    send('span','SPAN PASS')
+    print('Cold restart exposed simulated payload as POOLTEST.TMP')
+    sys.exit()
+   assert b'256 EMPTY ENTRIES' in t.data and b'ALL PATTERNS SURVIVED' in t.data
+   send('mdprobe','MD0 unverified' if closed else 'MD0 readable')
+   if not closed:
+    send('assign m:=md0:', 'M:=MD0:0')
+    send('pip m:again.txt=a:banked.txt')
+    send('type m:again.txt','BetterCP/M Banked 1.1 - RomWBW HBIOS')
+   send('span','SPAN PASS')
+   print(mode,'all 496 patterns intact', 'MD0 blocked' if closed else 'MD0 readable')
+   sys.exit()
   for command in (['span','ver','rsx list','stat mem','path','type banked.txt','pip temp.txt=banked.txt','dir temp.txt','era temp.txt','dir temp.txt']+(['assign m:=md0:','pip m:proof.txt=a:banked.txt','dir m:','mdprobe','assign m:=','assign m:','mdprobe','assign m:=md0:','dir m:','type m:proof.txt','span','mmsfree','info'] if rc else ['mmsfree','mmsinit','mmsfree','blocks','limits','high','mmsfree','leak','blocks','abandon','blocks','span','info','mmsfree'])):
    t.type_command(command)
    if command.startswith('era '):
@@ -127,7 +178,7 @@ with TemporaryDirectory() as tmp:
    t.expect(prompt,6)
  finally:
   t.close()
-  Path('integration-'+sys.argv[1]+'.log').write_bytes(t.data)
+  Path('integration-'+(sys.argv[5] if rc and len(sys.argv)>5 else sys.argv[1])+'.log').write_bytes(t.data)
  log=bytes(t.data).replace(b'\r',b'')
  assert log.count(b'SPAN PASS')==2 and b'TPA available: 63K' in log
  assert b'TEMP     TXT' in log and b'1 FILE ERASED' in log and b'A0: NO FILE' in log
