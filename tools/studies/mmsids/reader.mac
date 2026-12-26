@@ -1,0 +1,18 @@
+        LD A,(IX-1)
+        OR A
+        JR NZ,REJECT
+        LD A,(IX+81)
+        CP 0D1H
+        JR NZ,REJECT
+        LD A,(IX+1)
+        DEC A
+        CP 40
+        JR NC,REJECT
+        LD A,(IX+18)
+        CP 4
+        JR NC,REJECT
+        JR VALID
+REJECT: POP DE
+        POP HL
+        JP FD_BAD
+VALID:
