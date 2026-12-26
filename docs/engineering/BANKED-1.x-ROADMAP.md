@@ -1,8 +1,28 @@
 # BetterCP/M Banked 1.x release roadmap
 
-Adopted 19 December 2026. These milestone assignments govern Banked development
-after [Banked 1.0](https://github.com/CPMArchives/BetterCPM/releases/tag/banked-v1.0).
+Adopted 19 December 2026 after [Banked 1.0](https://github.com/CPMArchives/BetterCPM/releases/tag/banked-v1.0). Reviewed against Banked 1.3 on 27 December 2026.
 Banked development continues on `main` in [BetterCPM-Banked](https://github.com/CPMArchives/BetterCPM-Banked). The original BetterCPM repository hosts Standard.
+
+## Delivered through Banked 1.3
+
+The numbered headings below preserve the original plan. This table records
+what users can run. Outstanding work from an earlier milestone has no new
+release date.
+
+| Release | Delivered | Where to start |
+| --- | --- | --- |
+| [1.1](BANKED-1.1-ACCEPTANCE.md) | 63 KiB TPA, 62 KiB fallback, virtual media, RAM256, FAT12/16/32 image access and RomWBW Combo installation | `MOUNT`, `DUP`, `CONFIG` and `ASSIGN` on supported platforms |
+| [1.2](../releases/BANKED-1.2.md), retained in 1.3 | Memory Management System (MMS), banked objects, reservations, transfers, mappings, recovery and memory accounting | [MMS guide](../user/MMS.md), `STAT MEM DETAIL`, `CONFIG /SHOW` and the SDK |
+| [1.3](../releases/BANKED-1.3.md) | Three nested sequential shells with pause, return and recovery | [Shell guide](../user/SHELLS.md), `RSX LOAD SHELL`, `MENU`, `FILES` and `WAKE` |
+| 1.3 | Extended command processor (ECP) and user-defined file associations for documents and scripts | [Association guide](../user/ASSOCIATIONS.md) and `CONFIG /ASSOC` |
+| 1.3 | TCAP 2.0, ANSI, DEC and VT52 personalities, screen regions, overlapping windows, drop-down menus and screen restoration | [Terminal guide](../user/TCAP-BANKED.md), `MONITOR ANSI`, `TDEMO` and the [SDK region library](../../sdk/banked/tcap/README.md) |
+
+The [1.3 qualification record](evidence/2026-12-27-banked-13/README.md)
+covers the combined 63 KiB MMS and TCAP system on cpmsim and emulated
+RomWBW. Ordinary 63 KiB and 62 KiB keep BASIC, shells and associations.
+The original cpmsim 1.3 ZIP selects the full profile with `sh Start.command mms`.
+RomWBW MMS remains restricted to disposable emulator media.
+
 
 ## Design principle — an integrated, composable working environment
 
@@ -42,10 +62,8 @@ combinations that the original designers did not anticipate.
 
 ## Completion criteria
 
-Revised 24 December 2026. [Banked 1.1](BANKED-1.1-ACCEPTANCE.md) delivered
-virtual storage, RomWBW integration and the 63 KiB TPA. It brought much of
-the original 1.4 storage work forward. The remaining milestones retain
-their numbers. Assess the architecture and the distribution separately.
+The original milestones describe engineering priorities. Assess the
+architecture and the distribution separately.
 
 ### Architectural completion
 
@@ -56,14 +74,14 @@ Document the interfaces so another program or command processor can use
 them. The order expresses engineering priority. It assigns no new release
 numbers.
 
-| Priority | Project | Evidence of completion | Milestone |
+| Priority | Project | Status through 1.3 | Remaining demonstration |
 | --- | --- | --- | --- |
-| 1 | Memory management system (MMS) | An application reserves, transfers and releases data across banks. The system reclaims abandoned allocations and preserves batch input. | Unassigned |
-| 2 | Dynamic CPX 2.0 | Load RCP.CPX at startup, add and remove another command package at the prompt and retain the full TPA. | 1.2 |
-| 3 | Shared system-information services | An independent program and STAT agree on resource values and distinguish zero from unavailable information. | Unassigned |
-| 4 | Command environment | Replace the CCP without losing session definitions and restore selected definitions safely. | 1.2 |
-| 5 | Scripting and automation | A script branches on system queries and command results, handles errors and restores its environment. | 1.3 |
-| 6 | Automatic volume management | A named directory selects a volume safely, with fixed drives and active mappings protected. | 1.4 |
+| 1 | Memory management system (MMS) | Delivered | Retest allocation, transfer, cleanup and batch input as regressions. |
+| 2 | Dynamic CPX 2.0 | Open. The 1.3 CCP is fixed. | Load RCP.CPX at startup and add and remove a second package without shrinking the TPA. |
+| 3 | Shared system-information services | Partial. MMS and STAT report memory use. | Compare independent queries with STAT across resource types and distinguish zero from unavailable values. |
+| 4 | Command environment | Partial. Named directories, PATH, editing and recall are available. | Replace the CCP without losing definitions and restore selected definitions safely. |
+| 5 | Scripting and automation | Partial. ECP launches configured scripts. | Branch on queries and command results, handle errors and restore the environment. |
+| 6 | Automatic volume management | Open. Explicit mounting is available. | Select a volume by directory name while protecting fixed drives and active mappings. |
 
 Essential supporting services include bank-safe TCAP and CCP-independent
 session state, raw recovery when startup fails, and enough STAT and CONFIG
@@ -90,63 +108,16 @@ for additional approved roadmap scope without new release assignments.
 
 ## 1.1 — Virtual storage, RomWBW integration and 63 KiB TPA
 
-### 1. Finish native FAT12, FAT16 and FAT32 image storage
+The [1.1 acceptance results](BANKED-1.1-ACCEPTANCE.md) cover 63 and 62 KiB
+startup, maximum program size, oversized program rejection, image creation
+and mounting, RAM disks, 512 MiB access and saved assignments. Both HD1K
+and HD512 Combo installation and upgrade paths passed on emulated media.
+The [TPA and Combo tests](BANKED-TPA63.md) cover fragmented FAT images.
+Keep those workflows in release regression testing.
 
-The 1.1 storage scope now includes native FAT12. Share path lookup,
-image mapping and validation across the three FAT formats. Reuse the
-drive-row cache at cold boot for native disk discovery, before restoring
-assignments. Keep both TPA layouts.
-
-- FAT12 passed fragmented floppy reads and writes on both TPA layouts,
-  plus a fragmented 4 MiB hard disk read at 63 KiB.
-- FAT16 and FAT32 fragmented floppy and hard disk access passed [read and write
-  tests](BANKED-TPA63.md) on both TPA layouts. DUP /CREATE still needs
-  contiguous free space.
-- FAT12, FAT16 and FAT32 boot-disk access passed [Combo tests](BANKED-TPA63.md) on
-  HD1K and HD512 with both TPA layouts. Native slices remained unchanged.
-  FAT16 used the supplied partition entries on disposable IDE copies.
-  FAT12 used a replacement partition on disposable IDE copies.
-  Qualify CompactFlash in emulation.
-- Measure performance and test full media, damaged metadata, interrupted
-  writes and recovery. Verify that failed operations preserve unrelated
-  files, slices and assignments.
-
-### 2. Complete RomWBW installation and integration
-
-- Support both standard HD1K and HD512 installation workflows and verify
-  the optional offline installer in a browser. Test upgrades on existing
-  Combo media with personal data and saved settings.
-- Retain read-only access to the 384 KiB MD1 ROM disk on RCZ80_std.
-  Retest RomWBW FAT.COM on the 62 KiB and 63 KiB builds with FAT12,
-  FAT16 and FAT32 media. File transfers through FAT.COM are independent
-  of native MOUNT and DUP support. Document the need to unmount images
-  before changing their backing volume with FAT.COM.
-- Retest native slice access and ASSIGN on the release media.
-  Include storage reporting in STAT and recovery from invalid drive
-  settings. Keep the wider diagnostics and recovery redesign separate.
-
-### 3. Complete the 63 KiB transition
-
-- Make 63 KiB (64,512 bytes) the default on qualified cpmsim and
-  RomWBW targets. Keep the portable 62 KiB fallback and verify selection
-  on unsupported configurations.
-- Qualify applications, utilities, RSXs, BIOS calls and all supported
-  storage operations on both layouts. Verify the maximum COM size,
-  rejection of an oversized program, cold and warm boots and saved
-  CONFIG assignments across profile changes.
-
-### Release qualification
-
-Run regression, installation and recovery tests on cpmsim and emulated
-RC2014 as applicable. Record the exact profiles tested and disclose
-that physical RC2014 testing is outside this release. Review system disk
-contents, manuals, HELP, installation instructions and release notes.
-Build and test release candidates from a clean checkout. Update the
-website and interactive emulator with the approved release media.
-
-See [TPA and Combo qualification](BANKED-TPA63.md) for current evidence.
-Hot swapping, GPT and extended partitions remain deferred. The 1.2
-command environment milestone remains separate.
+DUP /CREATE still needs contiguous free space. General host file operations,
+hot swapping, GPT and extended partitions remain separate. Physical RC2014
+hardware is outside the emulator evidence. Keep the [original qualification plan](https://github.com/CPMArchives/BetterCPM-Banked/blob/1d74b5cdf8cb7d57a8b149ed078f91e53b87b84b/docs/engineering/BANKED-1.x-ROADMAP.md#11--virtual-storage-romwbw-integration-and-63-kib-tpa) for detailed regression requirements, including interrupted writes and preservation of unrelated files.
 
 ## FAT work after 1.1
 
@@ -164,7 +135,7 @@ Develop and publish [standalone RSX utilities](BANKED-EXTENSION-IDEAS.md)
 individually as they become ready, independently of numbered OS releases.
 Candidates include scrollback, keyboard macros, keyboard remapping and
 file timestamping. None gates 1.1. RAM disks are already implemented in
-Banked's storage subsystem.
+Banked's storage subsystem. See [user-sized RAM disks](#user-sized-ram-disks) for the planned extension.
 
 ## Platform priorities
 
@@ -190,13 +161,13 @@ both HD1K and HD512, cold restore, duplicate and bounds checks and
 unrelated slice preservation. See the [command examples and supported
 subset](../user/INSTALL-SLICES.md#working-with-the-other-systems).
 
-**Virtual media for the RomWBW release.** Include read-only browsing of
-existing FAT12, FAT16 and FAT32 folders with `MOUNT /DIR USB0:/SIGM/`. Show the names and
-sizes of available disk images without changing any drive assignment.
-Let DUP create a formatted blank image in an existing folder using the
-selected FDF definition. Refuse to overwrite an existing file.
+**Virtual media shipped in 1.1.** MOUNT supports read-only browsing of
+existing FAT12, FAT16 and FAT32 folders with `MOUNT /DIR USB0:/SIGM/`. It lists names and
+sizes without changing drive assignments. DUP creates a formatted blank
+image in an existing folder using the selected FDF definition and refuses
+to overwrite an existing file.
 
-Qualify the workflow from the CP/M prompt. Create an image, find it in
+Retest the workflow from the CP/M prompt. Create an image, find it in
 the listing, mount it, copy a file, eject, remount and verify the file.
 Check that existing images remain intact and the selected TPA is preserved.
 Keep general host file management separate from the 1.1 image workflow.
@@ -224,6 +195,8 @@ See the [62 KiB HBIOS experiment](BANKED-HBIOS-62K.md) for the emulator results 
 
 ## Earlier release milestones
 
+The 1.0.x sections preserve historical scope and disk layouts. Use the
+[1.3 installation guide](../releases/BANKED-1.3.md) for current media.
 The [1.0 architecture roadmap](2.0-ARCHITECTURE-ROADMAP.md) records the
 earlier design stages and review policy.
 
@@ -255,27 +228,16 @@ HELP.LBR and its STAT topic. Verify the documented workflows from B31,
 B1 (LAB) and H0 in cpmsim and Try It Live! Preserve the user's drive,
 user area and search path. Document how to reach help with a custom PATH.
 
-**STAT paging.** Add an optional `/PAUSE` to STAT reports. On an 80×24
-screen, run `STAT MEM /PAUSE` and verify that the first page stays visible
-until the user continues. Count wrapped lines and leave room for the pause
-prompt. Check that continuing shows every remaining line exactly once and
-that quitting returns to the command prompt. Keep ordinary `STAT MEM` and
-batch output uninterrupted. Document the switch in both `STAT /HELP` and
-`HELP STAT`.
+**STAT paging shipped.** `STAT MEM /PAUSE` pauses on the release disk.
+Space continues and Q exits. Keep wrapped lines, batch output and HELP
+coverage in the regression checks.
 
 ## System services without a release number
 
-MMS and the shared system-information interface are required for
-architectural completion. The supporting work below extends the storage
-reporting and recovery facilities shipped in 1.1.
-
-**MMS integration.** The [63 KiB source profile](../../src/banked/mms/README.md)
-now links MMS and relocated XSUB. The emulator campaign covers bank access,
-warm cleanup, batch input, refusal and restart on both targets. The 512 KiB
-RomWBW profile requires explicit MD0 reclamation on disposable media. Reserve
-8 KiB for the directory. Physical qualification, the deployment policy for
-MD0 and any release assignment remain open. The shared system-information
-interface is a separate item.
+**Delivered memory services.** The [MMS implementation](../../src/banked/mms/README.md)
+supports allocation, reservations, transfers, mappings and cleanup.
+[Deployment tests](MMS-DEPLOYMENT.md) cover startup recovery, SDK clients,
+CONFIG and STAT. Keep the broader system-information interface open.
 
 **Recovery console design review.** Use the existing raw console to answer
 “What failed, which settings will this boot use, and what can I safely try?”
@@ -285,17 +247,10 @@ boot. Keep diagnostics available without the CCP, a filesystem or TCAP.
 Measure the boot space cost on both splits. Persistent repairs and a general
 command interpreter would require separate design decisions.
 
-- Implement extended memory management first, giving applications and
-  bundled tools a documented way to reserve space and transfer data.
-  Preserve a reasonable path to future task snapshots where this adds
-  no unnecessary complexity, but do not implement task switching as
-  part of the memory manager. Keep a per-build
-  [memory budget](BANKED-TPA63.md#memory-budget) for both TPA layouts.
-- Share capacity discovery, allocation, ownership, transfer, accounting
-  and reclamation. Keep hardware mapping in the platform layer.
-  Verify through STAT MEM that the full spare pool is available to
-  memory clients without task switching. Evaluate future snapshot
-  workloads when fixing interfaces, without making them a release gate.
+- Preserve application access to extended memory without task switching.
+  Keep the per-build [memory budget](BANKED-TPA63.md#memory-budget) for
+  both TPA layouts. Retest allocation, ownership, transfer and reclamation.
+  Evaluate future snapshot workloads separately.
 - Let applications, utilities and command processors query the same read-only
   system information. Return numeric values directly. Define units, resource
   selection and how to distinguish unavailable information from zero.
@@ -306,17 +261,39 @@ command interpreter would require separate design decisions.
   profiles per logical format. Distinguish drive and controller limits, read
   and write capabilities, virtual images and incomplete evidence. Keep plausible
   formats visible and validate selections when applied.
-- Qualify TCAP across bank changes. Establish CCP-independent session storage
-  and budget memory for the later command and storage work.
+- Retest TCAP across bank changes. Establish CCP-independent session
+  storage and budget memory for remaining command and storage work.
 
-**Demonstration.** A third-party program uses extra memory without managing bank
+**Remaining integration demonstration.** A third-party program uses extra memory without managing bank
 switching, reports the same free space as STAT for an unchanged drive and
 releases its resources on exit.
 
+### User-sized RAM disks
+
+**Approved scope, 27 December 2026. No release assigned.** Let the user
+choose any RAM disk size up to all memory available for disk storage.
+Keep RAM256 working for existing configurations. A user should be able
+to request 384 KiB, for example, without waiting for a new named format.
+
+- Show the maximum currently available before allocation. Account for system
+  memory, existing reservations, active allocations and management overhead.
+  Preserve the 63 KiB TPA. Allow a request for the entire remaining capacity.
+- Accept sizes independent of physical bank boundaries. Determine the smallest
+  viable disk and sizing increment during design. Show the effective size
+  and usable file space after directory and allocation overhead. Explain
+  any rounding before applying it.
+- Coordinate with MMS so disk storage and applications cannot claim the same
+  RAM. Return released capacity to the pool. If a request cannot fit, report
+  the available maximum and leave existing disks and files intact.
+- Test a nonstandard size, the maximum, one increment beyond it, allocation
+  with an active application, and recovery of free memory after disk removal.
+  Do not erase a populated disk implicitly. Keep RomWBW firmware ownership
+  and MD0 activation rules unchanged.
+
 ## Feasibility studies
 
-These investigations carry no delivery commitment. MMS needs a verified
-source of memory on RomWBW. Reclaiming RAM disk banks is one candidate.
+These investigations carry no delivery commitment. The MMS service itself
+has shipped. The studies below concern new uses and alternative backends.
 
 ### MMS demonstration candidate — BDS C
 
@@ -346,10 +323,12 @@ distribute BDS C, nor a prerequisite for releasing MMS.
 
 ### Post-1.1 engineering reassessment — reclaiming RomWBW RAM disk banks
 
-Study whether BetterCP/M can temporarily reconfigure the running HBIOS
-at cold boot to reclaim RAM disk banks for extended memory and task
-switching without rebuilding or reflashing RomWBW. This is a feasibility
-study only and does not gate 1.1.
+The released experimental RomWBW MMS profile already supports explicit
+MD0 reclamation on disposable emulated media. Activation destroys RAM disk
+contents. See the [activation and recovery limits](../user/MMS.md).
+
+The open question is whether firmware can provide a reversible,
+data-preserving alternative without rebuilding or reflashing RomWBW.
 
 Use disposable emulator images to test whether HBIOS can exclude the
 reclaimed banks from all MD0 accesses, including direct firmware calls.
@@ -444,10 +423,12 @@ rules before allowing a second task to reuse a drive.
 
 ## 1.2 — Command environment
 
+The 1.2 heading records the original milestone. MMS shipped in 1.2.
+The remaining command-environment work below carries forward.
+
 ### Dynamic CPX 2.0
 
-Restore dynamically loadable command packages. Banked 1.1 has a fixed
-CCP and an informational `CPX LIST`. Implement startup loading, runtime
+Banked 1.3 reports a fixed CCP in `CPX LIST`. Implement startup loading, runtime
 loading and unloading, and an inventory of installed packages. Document
 how a CCP dispatches commands and how packages initialize, release
 resources and survive a transient program's return to the prompt.
@@ -463,8 +444,9 @@ Repeat at 62 and 63 KiB on supported profiles.
 
 ### Session environment and replacement CCPs
 
-The operating system preserves the environment. Each CCP determines how to
-interpret it. Integrate variables, aliases, ordered collections, protection,
+Named directories, PATH, command-line editing and history recall already
+work. Complete the shared environment contract for replacement CCPs.
+Verify integration of variables, aliases, ordered collections, protection,
 computed system values, PATH, PROMPT and history. Support deferred expansion,
 alias arguments, selective saving and restoration, nested EPUSH/EPOP and an
 independent PUSH/POP location stack. Document access for replacement CCPs.
@@ -479,20 +461,19 @@ Change CCPs without losing definitions. A failed import leaves the session intac
 
 ## 1.3 — Automation and scripting
 
-Provide nested IF–THEN–ELSE, compound conditions, string and numeric comparisons,
-command results, parameterized system queries, error handling and explicit
-environment preservation and restoration.
+**Shipped in 1.3.** [Nested shells](../user/SHELLS.md) use one RSX for
+up to three sequential levels. MENU and FILES rebuild their screens on
+return. A temporary prompt and WAKE let the user leave and resume a menu.
+[ECP and file associations](../user/ASSOCIATIONS.md) select handlers for
+documents and scripts while retaining normal COM precedence.
 
-**[Optional nested shells](../user/SHELLS.md).** The evaluation profile
-uses one RSX for up to three sequential shells. A menu can run a file
-selector, return to it after a full-TPA command and resume the menu on
-exit. Preserve queued commands, expose pause and wake, and recover to
-ordinary input after an abandoned return. The SDK examples are separate
-from the full-screen file manager study.
+**Remaining automation work.** Provide nested IF–THEN–ELSE, compound
+conditions, comparisons, command results, parameterized system queries,
+error handling and explicit environment preservation and restoration.
 
 **Optional support for program return codes.** Consider CP/M Plus BDOS
-Function 108 for 1.3 if enough bundled utilities can report meaningful
-results to scripts. This is not a release requirement. Distinguish failures
+Function 108 if enough bundled utilities can report meaningful results
+to scripts. Distinguish failures
 the CCP detects, such as a missing command or a load error, from results
 reported by a program. If a legacy program supplies no status, treat its
 outcome as unknown. Never infer success or reuse the previous command’s
@@ -549,8 +530,12 @@ changed between stops while preserving the application's workspace.
 Expand TED with larger documents, multiple buffers, undo and redo, split views
 and a persistent clipboard.
 
-Build out HELP as a browsable Banked reference. Provide a subject index
-and direct command lookup. Cover resident commands, utilities, named
+HELP already supports direct topic lookup and STAT paging guidance.
+Repair the 1.3 cpmsim `HELP ASSOC` topic, which reported damaged or
+unreadable data on fresh 62K, 63K and MMS disks while `HELP STAT` opened.
+Verify the repair against [the association guide](../user/ASSOCIATIONS.md).
+Expand subject browsing and cross-references across the Banked reference.
+Cover resident commands, utilities, named
 directories, startup and recovery. Give each command its syntax, options,
 worked examples using the shipped disks, common errors and related topics.
 Explain differences from Standard where they affect the user's task.
@@ -561,57 +546,27 @@ Check that every index entry and cross-reference resolves on the release media.
 `STAT MEM /PAUSE` and follow a related link to RSX. Confirm that direct
 `HELP STAT` reaches the same topic.
 
-Expand TCAP coverage and limited-terminal support. Pop-up help requiring
-application suspension and the [virtual console service](#virtual-consoles-as-a-system-service)
-remains conditional on the deferred task switching feasibility study;
-it is not a release requirement. The cooperative [popup and screen-region
-study](#popup-windows-and-screen-region-management--feasibility-study) below
-is distinct from that deferred work.
+TCAP 2.0 shipped in 1.3. Extend terminal coverage and limited-terminal
+support. Help that suspends another application remains conditional on the
+[virtual console study](#virtual-consoles-as-a-system-service).
 
 **Demonstration.** Switch TED buffers, preserving text and cursor position,
 and consult HELP independently at the command prompt.
 
-### Popup windows and screen-region management — feasibility study
+<a id="popup-windows-and-screen-region-management--feasibility-study"></a>
 
-Approved for separate investigation 26 December 2026. Explore an optional
-TCAP-integrated service for cooperating applications, using extended memory
-through MMS where appropriate, without requiring multiple virtual monitors,
-task switching or application suspension. Keep full 63 KiB TPA on cpmsim and
-RomWBW and retain the 62 KiB fallback. This is additional roadmap scope,
-not an assigned 1.6 deliverable or new completion criterion.
+### Popup windows and screen-region management — delivered in 1.3
 
-- Provide rectangular screen regions with defined bounds, ownership,
-  coordinate-relative drawing, clipping, cursor and scrolling behavior.
-  Investigate reserving or protecting regions (such as a menu bar, status
-  line or adjacent panel) against inadvertent writes by other cooperating
-  regions; define which output paths honor the restriction. Do not present
-  visual clipping or ownership as an operating-system security guarantee
-  against arbitrary legacy code or direct device output.
-- Explore nested modal popup windows, borders, dialogs, drop-down and
-  cascading menus, input focus, and preservation/restoration of the
-  underlying text, attributes, cursor and terminal state. Define overlap,
-  z-order, close/abort behavior and redraw; consider distinct scrolling
-  panes without implying simultaneous application execution.
-- Compare application-maintained redraw, native readable-display backends,
-  and a bounded logical screen or shadow model for write-only serial
-  terminals. A terminal cursor-save operation is not equivalent to saving
-  screen contents. Use the existing TCAP/personality and character-device
-  ownership boundaries and keep plain console/recovery available when
-  capability, screen geometry or free memory is insufficient. Do not
-  assume an existing whole-screen readback or bank-safe provider.
-- Compare library, optional RSX and shared banked-service approaches;
-  measure actual linked placement, common/resident allocation, MMS
-  object costs, latency, repaint traffic and maximum COM capacity.
-  No extra mandatory bank or core change is authorized by this study.
-- Demonstrate a real guest application defining protected menu/status
-  regions and a scrolling content region, opening and closing overlapping
-  popups and navigating a drop-down menu. Exercise keyboard focus,
-  restoration of underlying cells and attributes, clipping and protected
-  region behavior. Verify by screen replay on both 63/62 KiB profiles of
-  cpmsim and RomWBW, including limited terminals, insufficient memory,
-  cancellation, ordinary console recovery and the actual maximum COM
-  program with the service active. Provide a visually convincing demo
-  and reproducible evidence, not just a host mockup.
+The [SDK region library](../../sdk/banked/tcap/README.md) provides a bounded
+viewport, relative drawing, clipping, scrolling, focus and two overlapping
+popups. TDEMO shows drop-down menus, dialogs and restoration of covered
+cells, attributes and cursor position. [Screen replay](evidence/2026-12-26-tcap-regions/README.md)
+documents the tested behavior. The client owns its display while drawing.
+Unrelated console output can bypass these controls.
+
+Further work could generalize the single-client library to multiple
+cooperating clients or alternative display backends. Preserve the 63 KiB
+TPA and BASIC fallback. No extra mandatory bank is approved.
 
 System-wide hotkey popups over unmodified running applications and
 independent virtual screens remain conditional on the separately deferred
@@ -635,8 +590,8 @@ memory. Restore selected files and a complete volume from backup.
 Provide resource monitoring, snapshots and comparisons over time. Include
 memory ownership, RSX dependencies and service inventories. Use DIAG to
 check correct operation and TRACE to record ordered BDOS, BIOS and RSX
-activity. Resolve the naming conflict with MONITOR.COM, which already
-switches the Banked console between BASIC and ANSI modes.
+activity. Keep MONITOR.COM for terminal selection. The 63K MMS profile
+supports BASIC, ANSI, DEC and VT52.
 
 **Demonstration.** Show what changed when an RSX loaded, check its state
 and trace the relevant calls. STAT continues to report current conditions.
@@ -653,72 +608,51 @@ user benefit, usability and measured costs on each supported platform.
 
 This programme adds the identified productivity capabilities to the roadmap.
 It does not renumber releases, change the six-project architectural
-completion order, move the MMS work, or make every additional facility a
-gate for architectural or distribution completion. Existing milestone
-assignments below remain in force. Additional work has no assigned release
-number until dependencies, design, costs and acceptance evidence have been
-reviewed. Applications and optional extensions may be delivered independently.
+gate for architectural or distribution completion. The comparison records
+original targets alongside delivered capabilities. Unfinished work has
+no revised release assignment. Applications and optional extensions may
+be delivered independently.
 
 ### Coverage of the original Z-System comparison
 
 All 19 entries in Part Two of the released Banked 1.1 comparison
 ("Where Z-System is still ahead") are in scope. The crosswalk below makes
 each explicit; the detailed requirements follow for unassigned work.
-This is a scope confirmation, not a claim that any feature has shipped.
+Status below reflects the released 1.3 profiles.
 
 | Z-System capability | Banked delivery |
 | --- | --- |
-| Dynamically loadable resident command packages (RCP) | 1.2 dynamic CPX 2.0 |
-| Flow command packages (FCP) | 1.3 flow control; study the need for independently loadable flow commands without committing to the Z-System package ABI |
-| Advanced parameterized aliases (ARUNZ) | 1.2 command environment |
-| Recursive and compound aliases | 1.2 bounded nesting and cycle detection; 1.3 compound flows |
-| Advanced scripting (ZEX) | 1.3 scripting, branching on queries and results, error handling and recovery |
-| Extended command processor (ECP) | Configurable extended command resolution; unassigned |
+| Dynamically loadable resident command packages (RCP) | Open. CPX LIST reports the fixed CCP. |
+| Flow command packages (FCP) | Flow control remains open. Investigate independent command packages. |
+| Advanced parameterized aliases (ARUNZ) | Complete parameter handling and qualify it with the command environment. |
+| Recursive and compound aliases | Bounded nesting, cycle detection and compound flows remain to be qualified. |
+| Advanced scripting (ZEX) | Script dispatch shipped. A ZEX interpreter is separate. Branching, queries and recovery remain open. |
+| Extended command processor (ECP) | Delivered in 1.3 for file and script resolution. A public interface for alternate resolvers remains open. |
 | Automatic execution from command libraries (LX) | Executable command libraries; unassigned |
 | Installable command-error handlers | Unassigned |
-| Nestable interactive shells | 1.3 optional sequential shells with three levels |
+| Nestable interactive shells | Delivered in 1.3 with three sequential levels, pause and resume. |
 | Programmable file-management shells | Study alongside 1.7 file management; unassigned |
 | User-defined interactive menus | Unassigned |
-| Disk-persistent, searchable command history | 1.2 raw submitted-command history and prefix recall; disk persistence and broader search unassigned |
+| Disk-persistent, searchable command history | In-session recall is available. Disk persistence and broader search remain open. |
 | Dynamically loaded I/O packages (IOP) | Loadable console and device I/O services; investigate dynamic activation and removal; unassigned |
 | Keyboard macros | Independent optional extensions, subject to I/O hooks and qualification; unassigned |
 | Console output redirection and recording | Loadable console and device I/O services; unassigned |
 | Password-protected named directories | Directory protection; retain canonical drive/user security and one administrator authentication mechanism (not separate directory passwords); unassigned |
 | Wheel-byte privilege convention | Support the application-visible wheel byte and privilege query as part of the existing protection/authentication architecture, with enforcement below the CCP; unassigned |
-| Shared application environment | 1.2 command environment and shared system-information services, including variables, protected definitions, location and environment stacks and replacement-CCP access |
+| Shared application environment | Shared definitions, protection, stacks and replacement-CCP access remain to be qualified together. |
 | Extensive ecosystem of integrated applications | 1.5–1.8 and independent application releases; richer full-screen tools, bank-safe TCAP and cross-linked HELP |
 
 ### Additional productivity capabilities — release unassigned
 
-- **Extended command resolution (ECP).** Provide a documented, configurable
-  fallback invoked when an ordinary command cannot be resolved by the
-  installed command processor. An explicitly selected handler may interpret
-  the original command, expand a definition or resolve it through an
-  alternate source. This is not replacement of the CCP itself and does
-  not change the existing CPX or replacement-CCP decisions. Determine the
-  invocation contract, bypass, fallthrough, failed-handler behavior and
-  bounded redispatch so recursive failures cannot wedge the prompt.
-- **File association and execution service.** Adopted for feasibility study
-  on 26 December 2026. Investigate one documented, configurable service for
-  directly executable script extensions and application-associated files.
-  Preserve ordinary native COM resolution and explicit SUBMIT invocation;
-  enable directly invoking existing SUB files and, when the script processor
-  is available, ZEX files, without requiring a per-file alias. Investigate
-  both explicit extensions and extensionless invocation, for example opening
-  LETTER.WS in WordStar by entering LETTER.WS or, when unambiguous and no
-  ordinary command matches, LETTER. Allow user-defined associations with
-  configurable command templates and argument passing. Distinguish executable
-  search paths from document locations and define deterministic precedence,
-  explicit qualifiers, ambiguity, canonical file identity, caller context,
-  missing handlers, cancellation, configuration scope and recovery. Make
-  resolution available to independent CCPs, menus, shells, file managers and
-  applications without hard-coding a particular editor into them. Study ECP
-  integration and optional use of MMS, comparing alternatives and actual
-  placement costs rather than presuming either is ready or required. Run the
-  resolver and target sequentially and demonstrate the full advertised 63 KiB
-  TPA (and 62 KiB fallback) on cpmsim and RomWBW. No ABI, format, syntax,
-  default precedence beyond preserving existing ordinary commands, mandatory
-  extra bank, or release assignment is approved by this scope decision.
+- **Extending the 1.3 ECP.** The shipped resolver handles explicit
+  extensions, bare script names along PATH and unambiguous documents in
+  the current directory. CONFIG stores associations and the resolver
+  bounds nested dispatch. SUBMIT-compatible scripts can receive arguments.
+  A ZEX mapping still needs a separate interpreter. The current exchange
+  is internal. Evaluate a documented interface for alternate handlers and
+  independent CCPs, configurable argument templates and reuse by menus
+  and file managers. Retain ordinary command precedence, caller context,
+  cancellation, ambiguity handling and full-TPA sequential execution.
 - **Executable command libraries.** Investigate transparent execution of
   existing COM programs stored in command libraries, as with Z-System LX.
   Preserve explicit drive/user and named-directory addressing, command
@@ -731,15 +665,9 @@ This is a scope confirmation, not a claim that any feature has shipped.
   unknown result. A failing or missing handler must return safely to
   ordinary error reporting; avoid infinite error recursion and preserve
   pending script state according to the scripting contract.
-- **Nestable interactive shells.** Provide a way for an interactive program
-  to submit commands through the CCP and be automatically reinvoked when
-  that work completes. Support nesting, explicit exit to the previous shell,
-  cancellation, clean recovery and shell-private state as required. This
-  is a sequential command-environment facility, not task switching or
-  application suspension, and does not commit to implementing the deferred
-  virtual-console or task-switching studies. Evaluate an interface suitable
-  for independent shells without requiring the default CCP to implement
-  every user interface.
+- **Independent shell clients.** Build on the three-level shell service
+  and SDK shipped in 1.3. Qualify additional clients against return,
+  cancellation, saved state and recovery. Keep simultaneous tasks separate.
 - **Programmable full-screen file-management shell.** Provide a navigable
   directory display, file tagging, group operations, copy, rename, delete,
   viewing and configurable actions that can invoke external programs and
@@ -827,9 +755,9 @@ enter a named work area, invoke a parameterized command, recall and correct
 a previous command, run a conditional build script, and move among a menu,
 file manager and external utilities before returning to the originating
 shell. Demonstrate command-library resolution and error recovery when the
-requested command is not found. Study invoking existing SUB files and ZEX
-scripts directly, and opening an associated document from the prompt and an
-independent application using the same configuration. Capture a build log through an optional
+requested command is not found. Reuse the shipped SUB and document
+associations in an independent client. Test real ZEX execution with a
+compatible interpreter. Capture a build log through an optional
 I/O service. Verify clean returns, nesting limits, cancellation, protection,
 failed allocation, missing or corrupt files, raw recovery, unchanged
 session where appropriate, and the maximum-size COM program with optional
