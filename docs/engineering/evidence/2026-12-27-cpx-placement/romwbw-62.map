@@ -1,0 +1,57 @@
+Conservative placement model. Uncounted bytes are not necessarily available.
+0000-00FF   256 page zero
+0100-04FC  1021 system
+0521-052D    13 qdispatch
+0540-056D    46 memquery
+0600-07BF   448 bios
+0800-0BFF  1024 mapper
+1000-1002     3 OSDISP
+1003-1076   116 recovery-warm
+110A-1172   105 character-devices
+1180-11B4    53 reader
+11B8-11FE    71 shell-reader
+1203-12DD   219 ndr-adapter
+1300-1302     3 DOWARM
+1303-1348    70 ndr-dispatch
+1350-13EC   157 public-bdos
+1400-16E1   738 resolver
+1700-1714    21 worker-entries
+1718-1797   128 prompt buffers
+1800-18FF   256 system page
+1900-1AE5   486 launch
+1B00-1BA3   164 path-bridge
+1BA8-1BFF    88 observe
+1C00-1DFF   512 shell-overlay
+1E00-3FF5  8694 CCP body
+4000-412A   299 os
+4130-41EA   187 rawio
+4260-42FB   156 public-bios
+4300-4507   520 manager
+4510-454B    60 directory1
+4550-458B    60 directory2
+4590-45E1    82 pool
+45F0-45FF    16 selectors
+4600-4832   563 files
+4840-48FB   188 ctx
+4900-4960    97 astub
+4991-4A37   167 ecp-test-core
+4A38-4AFE   199 file-workspace
+4B00-4B7F   128 record workspace
+4B80-4BEF   112 ecp-test-reply
+4C00-4ED0   721 console
+4ED1-4EF8    40 decode
+5000-55FF  1536 native
+5600-57FD   510 batchinput
+5880-58BC    61 recovery-return
+5900-5F33  1588 worker
+5F40-5FF2   179 drive-query
+6000-6D8E  3471 bdos
+6D8F-6D94     6 extension
+6D98-6DEB    84 rsx-stream
+7000-70AF   176 CCP stack
+70B4-72FF   588 session
+7500-77AD   686 startup log code
+7800-7ACC   717 IO adapter
+7C00-7DFF   512 raw reader sector buffer
+7E00-7EAC   173 saved map
+Optimistic free ceiling 4194, largest gap 1024, raw shortfall 4164
