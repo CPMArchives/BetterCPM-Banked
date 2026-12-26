@@ -6,6 +6,7 @@ clean PASS
 limited PASS
 coldboot PASS
 nostart PASS
+extensions PASS
 mms PASS
 rc PASS
 mmsclean PASS
@@ -27,3 +28,4 @@ cold PASS
 release PASS
 xentry PASS
 hold PASS
+mmsextensions PASS

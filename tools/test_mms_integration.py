@@ -33,6 +33,42 @@ with TemporaryDirectory() as tmp:
    t.expect('Enter = auto');os.write(t.master,b'\r')
   if no_start:prompt=r'A0> _ \rA0> '
   t.expect(prompt,15)
+  if mode in ('extensions','mmsextensions'):
+   assert rc==(mode=='mmsextensions')
+   def check(line,result):
+    start=len(t.data)
+    t.type_command(line)
+    t.expect(result,30)
+    t.expect(prompt,20)
+    return t.data[start:]
+   if rc:
+    check('assign m:=md0:','M:=MD0:0')
+    check('assign m:=',r'M:=')
+    check('mmsinit','MMS active')
+   available=f'Free bytes {free:08X}h'
+   check('mmsfree',available)
+   check('probe','BIOS SELDSK and DPB passed')
+   for cycle in range(2):
+    check('rsx load counter','RSX updated')
+    check('ticktest','01 counter')
+    check('rsx list','TICK 1[.]0')
+    check('blocks','QC PASS')
+    check('mmsfree',available)
+    check('big','PASS 64512 through FCFFh')
+    check('over','FILE WILL NOT FIT')
+    check('rsx list','TICK 1[.]0')
+    check('ticktest','02 counter')
+    check('rsx unload tick','RSX updated')
+    check('ticktest','Service unavailable')
+    assert b'TICK' not in check('rsx list','NDR  2[.]0')
+    check('blocks','QC PASS')
+    check('mmsfree',available)
+   check('cpx list','TPA available: 63K')
+   check('config /show','HD512')
+   check('span','SPAN PASS')
+   assert b' FAIL' not in t.data
+   print('PASS',mode)
+   sys.exit()
   if mode=='limited':
    assert not rc and b'MMS declined' in t.data and b'MMS active' not in t.data
    t.type_command('mmsfree')

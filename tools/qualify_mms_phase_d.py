@@ -8,10 +8,10 @@ import sys
 import tempfile
 
 TOOLS = Path(__file__).resolve().parent
-CP = ('cp', 'clean', 'limited', 'coldboot', 'nostart')
+CP = ('cp', 'clean', 'limited', 'coldboot', 'nostart', 'extensions')
 RC = ('mms', 'rc', 'mmsclean', 'mmscoldboot', 'mmsnostart', 'mmsguard',
       'mmsearly', 'mmsmarked', 'mmsloaded', 'mmsretired', 'mmsopen', 'mmsw',
-      'mmsc', 'mmsfiles', 'mmsreplay', 'trial', 'warm', 'cold', 'release', 'xentry', 'hold')
+      'mmsc', 'mmsfiles', 'mmsreplay', 'trial', 'warm', 'cold', 'release', 'xentry', 'hold', 'mmsextensions')
 
 
 def main():

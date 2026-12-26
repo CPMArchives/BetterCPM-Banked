@@ -37,6 +37,8 @@ Firmware cold restart can leave stale marker bytes. Each new claim proves owners
 
 ## Regression scope
 
+The first 26 cases and two additional extension cases used the same pinned inputs. The extensions and mmsextensions runs each loaded the SDK TICK provider twice. In each cycle its Function 182 client returned 01, then 02 after MMS calls, a 64,512-byte COM load and an oversized COM refusal. Unload made the service unavailable. NDR remained listed. The runs also checked the BIOS disk vector, CPX LIST, CONFIG /SHOW and the free-byte count.
+
 Active cases cover the service interface, arbitrary request and stack placement, grants, limits, abandoned mapping, leak cleanup, full MAXALLOC write and separate reread, command processing, SPAN, NDR, RSX LIST, STAT, PIP, TYPE, DIR and ERA. The MMF055 coexistence guest stages the existing private FDF mapper after boot and runs it during XSUB. Host checks compare the complete 327,680-byte result on each profile. This test does not install a shipping FDF driver.
 
 The restart matrix distinguishes OS COLD, firmware warm and cold resets, interruptions, replay and a file created between claims. The xentry control deliberately demonstrates the hazard of unrestricted directory reuse. A passing control means the expected hazard was observed. Results apply to these emulators and exact media. Direct bank manipulation, other ROMs, physical interrupt timing, distribution and release approval are outside this campaign.

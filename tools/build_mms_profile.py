@@ -124,6 +124,16 @@ def build(w, factory, rom=None, *, mode='clean'):
  if not clean:put(b'SPAN    COM',asm('span',256)[0].ljust(64512,b'Z'))
  put(b'MMSFREE COM',asm('free',256)[0])
  active=rc and mode.startswith('mms')
+ if mode in ('extensions','mmsextensions'):
+  import subprocess, sys
+  from check_banked_profile_apps import PROBE
+  sdk=root/'sdk/banked'
+  subprocess.run(['z80asm','-fb','-ocounter.bin',sdk/'counter.mac'],cwd=w,check=True)
+  subprocess.run([sys.executable,'-B',sdk/'leaf.py','pack','COUNTER','TICK',
+                  'counter.bin','counter.rsx','--fixup','1'],cwd=w,check=True)
+  put(b'COUNTER RSX',(w/'counter.rsx').read_bytes())
+  put(b'TICKTESTCOM',assemble(w,'z80asm','ticktest',(sdk/'client.mac').read_text(),256)[0])
+  put(b'PROBE   COM',assemble(w,'z80asm','probe',PROBE,256)[0])
  boot_test=mode in ('coldboot','nostart','mmscoldboot','mmsnostart')
  no_start=mode in ('nostart','mmsnostart')
  if no_start:
