@@ -30,3 +30,7 @@ More packages need qualification. Instructions and evidence must distinguish the
 ## Evidence
 
 Phase F merged at 4dec2c0a. Its 29 integration and 16 deployment cases passed including native SDK examples. The 1.2 installation matrix upgraded disposable 1.1 targets on HD1K and HD512, using ordinary 62K and MMS 63K hosts. All four verified the installed files, preserved unrelated data and ran a maximum-size program. The 1.2 deployment suite passed on repeat after an emulator boot prompt timeout. The inputs used the merged source files over a staged source kit. No clean checkout or physical qualification is claimed.
+
+The implementer changed the installation test to answer the short boot selector immediately and require the intended layout before proceeding. Two ordinary fresh-install tests had missed the manual choice. Extending the subsequent wait could have tested the wrong layout. The guest selector is unchanged. All eight fresh and upgrade cases passed on HD1K and HD512. Interrupted upgrades on both geometries left no boot record. Restoring the full backup restored the original digest. These are selected interruption points only.
+
+Eleven cases in the first concurrent candidate integration run failed to produce passing results. A repeat passed all 29 cases. The initial cause remains unresolved. Treat this as a repeatability concern and retain both runs for review. Candidate qualification does not clear the engineering decision release check.
