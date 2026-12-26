@@ -72,6 +72,11 @@ def prepare(w):
         switch=(bank/'monitor-switch.mac').read_text().split('        IF HASANSI EQ 1')[0]+(here/'tail.inc').read_text()
         switch=switch.replace('JP WARMTEST','JP WARMTEST\n        JP STATUS')
         (bank/('terminal'+str(int(rc))+'.inc')).write_text(''.join(f'{k} EQU {v}\n' for k,v in defs.items())+switch)
+    demo=(ROOT/'sdk/banked/tcap/demo.mac').read_text()
+    demo=demo.replace('        INCLUDE tcap2.inc',(ROOT/'src/utilities/common/tcap2.inc').read_text())
+    demo=demo.replace('        INCLUDE regions.inc',(ROOT/'sdk/banked/tcap/regions.inc').read_text())
+    payload=assemble(w,'z80asm','tdemo',demo,256)[0]
+    (bank/'tdemo.com').write_bytes(payload + bytes([26])*(-len(payload)%128))
     p=w/'tools/banked_mms.py'
     marker='    # The one-shot runs'
     assert p.read_text().count(marker)==1
@@ -81,6 +86,7 @@ def prepare(w):
     assert code.count(marker)==1
     code=code.replace(marker, """    monitor=ROOT/'src/banked'/('cpmonitor.com' if linear else 'rcmonitor.com')
     (files/'monitor.com').write_bytes(monitor.read_bytes())
+    (files/'tdemo.com').write_bytes((monitor.parent/'tdemo.com').read_bytes())
 """ + marker)
     p.write_text(code)
 
@@ -182,6 +188,9 @@ def verify(tree, output, rc):
                         '0:monitor.com','read.com'],cwd=work,check=True)
         name='rcmonitor.com' if rc else 'cpmonitor.com'
         assert (work/'read.com').read_bytes()==(tree/'src/banked'/name).read_bytes()
+        subprocess.run(['cpmcp','-T','raw','-f','bettercpm-romwbw','boot.img',
+                        '0:tdemo.com','demo.com'],cwd=work,check=True)
+        assert (work/'demo.com').read_bytes()==(tree/'src/banked/tdemo.com').read_bytes()
         fixed=module(work,'mms' if rc else 'fixed',0x5600,rc=rc)[0]
         assert len(fixed)<=512 and volume[0xd580:0xd780]==fixed.ljust(512,b'Z')
         print(image.name, 'MONITOR verified, MMS bytes',len(fixed))
