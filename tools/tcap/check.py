@@ -32,7 +32,7 @@ def run(w):
     def asm(n,s,o=256):return assemble(w,'z80asm',n,s,o)[0]
     subprocess.run(['cpmcp','-T','raw','-f','bettercpm-romwbw','boot.img','0:monitor.com','read.com'],cwd=w,check=True)
     monitor=(w/'read.com').read_bytes()
-    assert len(monitor)==0x1d00
+    assert len(monitor)==0x2400
     if mode=='fallback' and not rc:
         # The linear fallback is its own disk. Test the high utility as a transient.
         low=Path(sys.argv[5]).read_bytes()
@@ -70,12 +70,12 @@ def run(w):
     disk.write_bytes(raw[:off]+packed+raw[off+SIZE:])
     cmd=[str(lab/'rc2014-usb'),'-b','-a','-f','-r',str(lab/'RCZ80_std.rom'),'-i',disk.name] if rc else [str(lab/'cpmsim')]
     t=Terminal(cmd[0],w,command=cmd)
-    prompt=r'ROOT\]> _ \rA0 \[ROOT\]> '
+    prompt=r'ROOT\]>  \rA0 \[ROOT\]> '
     def send(line,mark='',active=False):
         start=len(t.data)
         t.type_command(line)
         t.expect(re.escape(mark)+'|FAILED|Monitor request rejected|ABSENT|RSX rejected|Requires matching',240)
-        t.expect(r'ROOT\]> [_ ] (?:\r)?A0 \[ROOT\]> ',25)
+        t.expect(r'ROOT\]>  (?: |\r)?A0 \[ROOT\]> ',25)
         b=bytes(t.data[start:])
         clean=re.sub(rb'\x1b\[[0-9;?]*[A-Za-z]',b'',b)
         print(line,mark,flush=True)
@@ -118,11 +118,11 @@ def run(w):
         free='%08Xh' % (244992 if rc else 122240)
         send('mmsfree',free)
         send('tquery','ABSENT')
-        send('monitor xyz','MONITOR [BASIC|ANSI|VT52]')
+        send('monitor xyz','MONITOR [BASIC|ANSI|DEC|VT52]')
         send('monitor ansi','ANSI console, TCAP 2.0')
         send('monitor','ANSI console, TCAP 2.0')
         send('tquery','PAIRED ANSI',True)
-        send('badmon vt52','Monitor request rejected')
+        send('badmon dec','Monitor request rejected')
         send('tquery','PAIRED ANSI',True)
         if mode=='shells':
             send('rsx load shell','RSX updated')
