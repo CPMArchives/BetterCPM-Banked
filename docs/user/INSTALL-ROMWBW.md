@@ -1,4 +1,4 @@
-# BetterCP/M Banked for RomWBW — version 1.1
+# BetterCP/M Banked for RomWBW — version 1.2
 
 Use a dedicated spare USB stick, SD card or CompactFlash card. The target
 computer must already run RomWBW with a working driver for that device
