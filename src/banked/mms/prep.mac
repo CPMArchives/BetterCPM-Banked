@@ -1,0 +1,62 @@
+STACK EQU 65479
+BURST EQU 65442
+SOURCE EQU 65446
+TARGET EQU 65460
+META EQU 15
+PORT EQU 21
+SYSTEM EQU 0
+APP EQU 1
+WINDOW EQU 65359
+GATE EQU 65519
+OVERLAY EQU 65381
+KA EQU 65381
+KF EQU 65391
+KR EQU 65412
+KW EQU 65409
+KI EQU 65401
+KLIMIT EQU 22512
+GLEN EQU 106
+POST EQU 65422
+RESTBANK EQU 65425
+        ASEG
+        ORG 5560
+        LD A,I
+        DI
+        PUSH AF
+        JP 015C6H
+        POP AF
+        JP PO,OFFIRQ
+        EI
+OFFIRQ: OR A
+        RET
+        PUSH IX
+        LD (STACK+1),SP
+        LD A,H
+        ADD A,12
+        LD H,L
+        LD L,0
+        SRL H
+        RR L
+        BIT 0,C
+        JR NZ,STORE
+        LD B,META
+        LD C,A
+        LD A,21
+        JR READY
+STORE:  EX DE,HL
+        LD C,META
+        LD B,A
+        LD A,PORT
+READY:  NOP
+        LD A,C
+        LD (SOURCE+1),A
+        LD A,B
+        LD (TARGET+1),A
+        LD BC,8
+        EX DE,HL
+        ADD HL,BC
+        EX DE,HL
+        LD A,16
+        JP BURST
+
+        END

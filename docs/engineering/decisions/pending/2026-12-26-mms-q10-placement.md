@@ -1,0 +1,32 @@
+# Define block placement and public range checks
+
+Subject: BetterCP/M Banked MMS 1.0 interface on cpmsim and RomWBW
+Category: Memory layout
+History: Proposed
+Implementation: Experimental
+Assessment: Unassessed
+Record: 26 December 2026. Owner delegated completion of the Q10 draft. Implementer selected these review terms. Final owner adoption and combined qualification are separate.
+
+## Context
+
+Requests and ordinary application data have different visibility requirements. A high wrapper can conceal a displaced continuation.
+
+## Decision
+
+Keep complete blocks at 9000h through FCFFh with byte alignment. Permit payloads throughout the TPA. Maintain a high visible continuation and entry SP of at least 9100h for mapped calls. Require nonwrapping checks, disjoint live spans and zero-length data operations with valid endpoints. Ignore and preserve reserved READ and WRITE bytes.
+
+## Alternatives
+
+Page alignment and high-only payloads reduce caller flexibility. Unrestricted low blocks and mapped stacks require extra copying or control flow. A zero allocation would complicate handle and lifetime rules.
+
+## Reason
+
+Use the demonstrated common bounds and simple full-width subtraction for both targets.
+
+## Consequences
+
+Even zero-length local I/O supplies a valid TPA pointer. The placement tests do not establish every overlap and service combination.
+
+## Evidence
+
+See specifications/MMS-Q10-INTERFACE.md and 2026-12-26-mms-forwarding-approved, tools/studies/mmsbuffers, mmsstack, mmscounts and mmsirqroutes.

@@ -1,0 +1,68 @@
+        ASEG
+        ORG 0100H
+        LD SP,STACK
+        LD C,12
+        CALL 5
+        LD DE,0022H
+        OR A
+        SBC HL,DE
+        JR NZ,SKIP
+        LD HL,VECTOR
+        LD DE,5
+        LD B,3
+        CALL MATCH
+        JR NZ,SKIP
+        LD HL,CPGATE
+        CALL GTEST
+        JR Z,PROBE
+        LD HL,RCGATE
+        CALL GTEST
+        JR NZ,SKIP
+PROBE:  LD C,180
+        LD DE,04D53H
+        LD HL,0
+        CALL 5
+        LD BC,04D4DH
+        OR A
+        SBC HL,BC
+        JR NZ,NO
+        LD A,D
+        CP 1
+        JR NZ,OTHER
+        LD A,E
+        OR A
+        JR NZ,MINOR
+        LD DE,OK
+        JR PRINT
+MINOR:  LD DE,LATER
+        JR PRINT
+OTHER:  LD DE,BAD
+        JR PRINT
+SKIP:   LD DE,SKIPPED
+        JR PRINT
+NO:     LD DE,NONE
+PRINT:  LD C,9
+        CALL 5
+        JP 0
+GTEST:  LD DE,0FD00H
+        LD B,15
+MATCH:  LD A,(DE)
+        CP (HL)
+        RET NZ
+        INC DE
+        INC HL
+        DJNZ MATCH
+        RET
+VECTOR: DB 0C3H,0,0FDH
+CPGATE: DW 090C3H,0C3FEH,0FF39H,03CC3H,0C3FFH,0FE94H,098C3H
+        DB 0FEH
+RCGATE: DW 09AC3H,0C3FDH,0FD9FH,0A4C3H,0C3FDH,0FDA9H,0AEC3H
+        DB 0FDH
+OK:     DB 'DISC API 1.0$'
+LATER:  DB 'DISC API 1.x$'
+BAD:    DB 'DISC unsupported major$'
+NONE:   DB 'DISC unavailable$'
+SKIPPED: DB 'DISC skipped$'
+        DS 128
+STACK:
+        END

@@ -1,0 +1,44 @@
+natfac cp trace 8045eab2a8d2b01ccb1f9756a107d0e76b5857fdab7693b0c5489ce7b8ff1413
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 4ccc2b744a988bc21708bf601cca8c73fb95548bc0fb3cdbccd9c76556bcf5da
+status and data ports used, timer writes 0, accepted interrupts 0
+natfull cp trace 1dbbd77584ef749db3a6525ef05c973ab2d8b454fe69fd6e7f05aa8a905d8108
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 4ccc2b744a988bc21708bf601cca8c73fb95548bc0fb3cdbccd9c76556bcf5da
+status and data ports used, timer writes 0, accepted interrupts 0
+27 bulk intervals, 0 open samples, 23 stack loans, 15 selectors, BIG twice, PRES passed
+mms 2070 20f7 bank 16 timer 0
+natkey cp trace 1dbbd77584ef749db3a6525ef05c973ab2d8b454fe69fd6e7f05aa8a905d8108
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 4ccc2b744a988bc21708bf601cca8c73fb95548bc0fb3cdbccd9c76556bcf5da
+status and data ports used, timer writes 0, accepted interrupts 0
+27 bulk intervals, 0 open samples, 23 stack loans, 15 selectors, BIG twice, PRES passed
+mms 2070 20f7 bank 16 timer 0
+bulk completions before and after PTY write: 0 0 Q read via BDOS 1
+natfac rc trace 534e78d649a507fe862c0ed07530e9e5f0cd84dee21ff931b38840d0f13a2a90
+boot-study-rc63 input b432da306c56dd50de4365fa2ec1c3f1153b7871361f98a63fa64eb205957436 sim 8b45e712d93b58aa081ab1ac68e1be65dd8c28fb6d80f10205a6e16d4c076219
+ACIA matched returns 11 system-page-50 entries 8 interrupted 4 private 14
+interrupt fff0 6d5c pages 50 51 62 63 im 1 vector cd60ff40 proxy ff60 e3ed73 acia 1
+step 0038 6d5a cd 50
+step ff60 6d58 e3 50
+step ff61 6d58 ed 50
+step ff65 6d58 31 50
+step ff68 ff00 f5 50
+step ff81 fefc c1 50
+step ff82 fefe f1 50
+step ff83 ff00 31 50
+step ff86 6d58 e1 50
+step ff87 6d5a fb 50
+step ff88 6d5a ed 50
+return fff0 6d5c low 6d58 private fef2 steps 87
+natfull rc trace 48e513a169419d100dfa455e64d1bd849c3994d734c115b657a7d07b897de16b
+boot-study-rc63 input b432da306c56dd50de4365fa2ec1c3f1153b7871361f98a63fa64eb205957436 sim 8b45e712d93b58aa081ab1ac68e1be65dd8c28fb6d80f10205a6e16d4c076219
+ACIA matched returns 164 system-page-50 entries 146 interrupted 4 private 14
+27 bulk intervals, 0 open samples, 23 stack loans, 15 selectors, BIG twice, PRES passed
+mms 2078 20ff pages 64 53 62 55 im 1 vector 01425b62 proxy ff60 ffffff
+natkey rc trace d8a3438eaa5aeeafcceb418679b3c0e1e944b75d7b852895a12a069c285447e9
+boot-study-rc63 input b432da306c56dd50de4365fa2ec1c3f1153b7871361f98a63fa64eb205957436 sim 8b45e712d93b58aa081ab1ac68e1be65dd8c28fb6d80f10205a6e16d4c076219
+ACIA matched returns 165 system-page-50 entries 131 interrupted 4 private 14
+27 bulk intervals, 0 open samples, 23 stack loans, 15 selectors, BIG twice, PRES passed
+mms 2078 20ff pages 64 53 62 55 im 1 vector 01425b62 proxy ff60 ffffff
+bulk completions before and after PTY write: 0 0 Q read via BDOS 1
+bulk 185 open 0 seen 1 irqtotal 142
+interrupt fff0 6d5a pages 50 51 62 63 im 1 vector cd60ff40 proxy ff60 e3ed73 acia 1
+return fff0 6d5a low 6d56 private fef2 steps 87

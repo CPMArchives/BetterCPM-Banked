@@ -1,0 +1,56 @@
+source switch and landing lengths 920 150
+rejected {'guard': 64737}
+rejected {'guard': 64930}
+rejected {'refresh': 25}
+rejected {'receiver': 38}
+rejected {'entry': 141}
+rejected {'landing': 64889}
+rejected {'record': 63035}
+rejected {'claim': (63, 30234, 2)}
+rejected {'claim': (63, 32121, 1)}
+exact boundaries and separate application page accepted
+BIOS 2-24 guards preserved 230 of 230, incoming A unchanged 0
+real SECTRAN guards preserved 12 of 12, translated table and eight unsupported returns passed
+cp ia1 bytes after parent record 217
+snapshot checks 27 mismatches 0 I differences 0
+cp ia1 T 383429141 sha256 66428ce5e3d1767d59900ef8ca3c6cdec9a24d05346ad1f48b9881a1e4ad0cb3
+ gap 640 FILL COPY 16 16 overruns 0 peak T 35948
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 70575
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 37255
+BIOS 2-24 guards preserved 230 of 230, incoming A unchanged 0
+real SECTRAN guards preserved 12 of 12, translated table and eight unsupported returns passed
+cp ia2 bytes after parent record 217
+snapshot checks 27 mismatches 0 I differences 0
+cp ia2 T 383429141 sha256 66428ce5e3d1767d59900ef8ca3c6cdec9a24d05346ad1f48b9881a1e4ad0cb3
+ gap 640 FILL COPY 16 16 overruns 0 peak T 35948
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 70575
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 37255
+ia1 first IM2 enabled sample 396 first read [65, 496] min enabled validation SP 0x20f9
+caller guards unchanged / changed 27 0
+paired system interrupts 12 all restored page 62
+switch 9dde792dcb0b62299c1e08e80c0e312375581ddbc55f08329a72158810420727
+BIOS 2-24 guards preserved 230 of 230, incoming A unchanged 0
+real SECTRAN guards preserved 12 of 12, translated table and eight unsupported returns passed
+rc ia1 bytes after parent record 47
+snapshot checks 27 mismatches 0 I differences 0
+rc ia1 T 317655092 sha256 f8d757594f99847e12b9548c75885f31c07fd4d7251d74d57129203b0c4a3810
+ gap 640 FILL COPY 16 16 overruns 0 peak T 651
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 425
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 425
+ia2 first IM2 enabled sample 396 first read [65, 496] min enabled validation SP 0x20f9
+caller guards unchanged / changed 27 0
+paired system interrupts 12 all restored page 62
+switch 9dde792dcb0b62299c1e08e80c0e312375581ddbc55f08329a72158810420727
+BIOS 2-24 guards preserved 230 of 230, incoming A unchanged 0
+real SECTRAN guards preserved 12 of 12, translated table and eight unsupported returns passed
+rc ia2 bytes after parent record 47
+snapshot checks 27 mismatches 0 I differences 0
+rc ia2 T 317655092 sha256 f8d757594f99847e12b9548c75885f31c07fd4d7251d74d57129203b0c4a3810
+ gap 640 FILL COPY 16 16 overruns 0 peak T 651
+ gap 7680 FILL COPY 16 16 overruns 0 peak T 425
+ gap 73720 FILL COPY 16 16 overruns 0 peak T 425
+4 boots passed routing checks.
+ia1 writes after install 507 guard/stack 2 bridge state writes 505 unexpected 0
+writes per state address {'0xfd74': 101, '0xfd75': 101, '0xfd68': 101, '0xfd73': 202}
+ia2 writes after install 509 guard/stack 4 bridge state writes 505 unexpected 0
+writes per state address {'0xfd74': 101, '0xfd75': 101, '0xfd68': 101, '0xfd73': 202}

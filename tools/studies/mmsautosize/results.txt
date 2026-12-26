@@ -1,0 +1,205 @@
+cpirq tail 68 units 58 pinned 7424 returned 25344 max 8372736 matching bulk rows 27
+loader bytes 245 loader/body/wide SHA256 26f6288d26209d4016da4c59f0db5f99ea1601c8435ade0fa9d56850c4403263 a7ca104086c6cb0d6d9dbf6421dc9799f0a872fc3468decd5c122e74a6e51c79 3684c1dc0c2a8b8a11f7ab9715700682ef289c9552d2ca927318b1e1ced6dde7
+share.bin 1257dc222c67bab835eab9eedff16cf6800e298f4adb6dc530d786717f1cde0c
+log 7140d154571b20f871975ee91a925f0f71c44eee306493d5c304ca6101d9d370
+trace c48c2def8920253dc333bb46be5479ed326a859b14e839ed2e742a52d10815df
+1024-byte snapshot differences [('0xfed6', 8), ('0xff0b', 8), ('0xff4b', 4)]
+bare MAXALLOC T 10681 ALLOC T 8265034
+bare 47 operations T 15730446 invalid selector T 1950
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest ffd368a58aaa648036d7f76baf3f8e814dcfbd742c2123b368521cb9362f3695
+cpirq acknowledged 47139 max delay 3718 max mask 3676
+cpoff tail 68 units 58 pinned 7424 returned 25344 max 8372736 matching bulk rows 27
+loader bytes 245 loader/body/wide SHA256 06c50397ef6f73af1ae17d763bb94252ed1cb4ff337b8dffa25d66aabdb06569 4646ffffb9dd540ad55e1f05a6ac3e58ba8acbc25a728704c242aaad55ed0f8c b4ec2f156243fa074ffa017f67452e6477ab41ddf4837d2de1718b88d5157764
+share.bin e58913c840075a8cbad92835e53bcab0c71b700412ca4b9bebfdaeb1c96141c4
+log f2cf6680cf9f16854a415dbab824e9b876ab6e8917f5c1bde45c5b6f05e353ed
+trace de6693d7ddaece4e8d99713cb387d841e2808edd1e3342663b01a681a5021f02
+1024-byte snapshot differences [('0xfed6', 8), ('0xff0b', 8), ('0xff4b', 4)]
+bare MAXALLOC T 10666 ALLOC T 8265019
+bare 47 operations T 15729771 invalid selector T 1946
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest f504ba56695257c63a0d545ce22e2bf49e697a8efb1054f56c15487d8f2bd666
+cpoff acknowledged 0 max delay 0 max mask 123026149
+rcirq tail 76 units 58 pinned 7424 returned 8960 max 8372736 matching bulk rows 27
+loader bytes 245 loader/body/wide SHA256 189af0206d7f3ecb5ebfa31bb6c62bcfd844b8f1cc868a01505f546372f0fb0d 316e4d663b12ca1dfdcc02d9daeb2b539ac485847b153f02ddd04c138bc8688a 3684c1dc0c2a8b8a11f7ab9715700682ef289c9552d2ca927318b1e1ced6dde7
+share.bin cdee32fd38aa57eb25e96ed5b9a7bea5f7835eb4756161005b824ebc7a9ec86c
+log ca625d94634c162d402b787e5b3b596fa4a21c5fe09f6ecdae770c71e9aa7c71
+trace c6e2dd723908859af04bd262439e981a4e61a6763a5249c153b9b9e0bb0110d6
+1024-byte snapshot differences []
+bare MAXALLOC T 10886 ALLOC T 8110007
+bare 47 operations T 15332397 invalid selector T 2305
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest 9d62e5cc929d7e502fe1f16226252efabf20dfd463688717de8e289a17830235
+rcirq acknowledged 39116 max delay 137 max mask 3245
+rcoff tail 76 units 58 pinned 7424 returned 8960 max 8372736 matching bulk rows 27
+loader bytes 245 loader/body/wide SHA256 fff4ae663a82747e9ea13c3e58fba16ba38e86938e0381075d8d3eb437d144dd 8b08759d66b9723cc3ff25327c6478c97231047aa7588789a0e053a5b616ffed b4ec2f156243fa074ffa017f67452e6477ab41ddf4837d2de1718b88d5157764
+share.bin f3b07c67a923b30768a1acae799a59491204d7254c35367e67c40b08ce592bc2
+log ca625d94634c162d402b787e5b3b596fa4a21c5fe09f6ecdae770c71e9aa7c71
+trace 110cd69a278a196a1b2a2b541c5a9830ee78d3d4291cac7677ae4fc4b92f4bd8
+1024-byte snapshot differences []
+bare MAXALLOC T 10871 ALLOC T 8109992
+bare 47 operations T 15331722 invalid selector T 2301
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest 8e6abc2b99b04052afa05efc60e7bba95e301e71d84aca37361b463b89c289b6
+rcoff acknowledged 0 max delay 0 max mask 102939571
+cpirq tail 127 units 58 pinned 7424 returned 25344 max 8372736 matching bulk rows 27
+share.bin 1257dc222c67bab835eab9eedff16cf6800e298f4adb6dc530d786717f1cde0c
+log 7140d154571b20f871975ee91a925f0f71c44eee306493d5c304ca6101d9d370
+trace 4adba84baa7ab21676dddd361e01365eebe60f9517e069b6dcb108a0a8d16082
+1024-byte snapshot differences [('0xfed6', 8), ('0xff0b', 8), ('0xff4b', 4)]
+bare MAXALLOC T 10681 ALLOC T 8265034
+bare 47 operations T 15730446 invalid selector T 1950
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest ffd368a58aaa648036d7f76baf3f8e814dcfbd742c2123b368521cb9362f3695
+cpirq acknowledged 47139 max delay 3718 max mask 3676
+cpoff tail 127 units 58 pinned 7424 returned 25344 max 8372736 matching bulk rows 27
+share.bin e58913c840075a8cbad92835e53bcab0c71b700412ca4b9bebfdaeb1c96141c4
+log f2cf6680cf9f16854a415dbab824e9b876ab6e8917f5c1bde45c5b6f05e353ed
+trace c5a0c56fb8e960c3cbdb6ded12b9234fd033d8722e9fe1004f3d3d95b5125c77
+1024-byte snapshot differences [('0xfed6', 8), ('0xff0b', 8), ('0xff4b', 4)]
+bare MAXALLOC T 10666 ALLOC T 8265019
+bare 47 operations T 15729771 invalid selector T 1946
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest f504ba56695257c63a0d545ce22e2bf49e697a8efb1054f56c15487d8f2bd666
+cpoff acknowledged 0 max delay 0 max mask 123026149
+rcirq tail 127 units 58 pinned 7424 returned 8960 max 8372736 matching bulk rows 27
+share.bin cdee32fd38aa57eb25e96ed5b9a7bea5f7835eb4756161005b824ebc7a9ec86c
+log ca625d94634c162d402b787e5b3b596fa4a21c5fe09f6ecdae770c71e9aa7c71
+trace 5d0c39e6dc4d3b0ec785e39ffc5cec5e32217b02e4b474ca454e28192ac848c0
+1024-byte snapshot differences []
+bare MAXALLOC T 10886 ALLOC T 8110007
+bare 47 operations T 15332397 invalid selector T 2305
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest 9d35ed59a1e756613a5caf4325f6bb6ca716f16bb24b7608c140ee2d244e76dc
+rcirq acknowledged 39116 max delay 134 max mask 3245
+rcoff tail 127 units 58 pinned 7424 returned 8960 max 8372736 matching bulk rows 27
+share.bin f3b07c67a923b30768a1acae799a59491204d7254c35367e67c40b08ce592bc2
+log ca625d94634c162d402b787e5b3b596fa4a21c5fe09f6ecdae770c71e9aa7c71
+trace 7a011ba91c95da7d60fd65f121f406d97408ed3e2fba1633e5af58e7c8b0ebcf
+1024-byte snapshot differences []
+bare MAXALLOC T 10871 ALLOC T 8109992
+bare 47 operations T 15331722 invalid selector T 2301
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest 8e6abc2b99b04052afa05efc60e7bba95e301e71d84aca37361b463b89c289b6
+rcoff acknowledged 0 max delay 0 max mask 102939571
+cpirq tail 128 units 58 pinned 7424 returned 25344 max 8372736 matching bulk rows 27
+share.bin 1257dc222c67bab835eab9eedff16cf6800e298f4adb6dc530d786717f1cde0c
+log 7140d154571b20f871975ee91a925f0f71c44eee306493d5c304ca6101d9d370
+trace 33c49989df8d8e4185d58c1e39043a2fa3fde8a1bb2e3579530a2b3b8d177ac3
+1024-byte snapshot differences [('0xfed6', 8), ('0xff0b', 8), ('0xff4b', 4)]
+bare MAXALLOC T 10681 ALLOC T 8265034
+bare 47 operations T 15730446 invalid selector T 1950
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest ffd368a58aaa648036d7f76baf3f8e814dcfbd742c2123b368521cb9362f3695
+cpirq acknowledged 47139 max delay 3718 max mask 3676
+cpoff tail 128 units 58 pinned 7424 returned 25344 max 8372736 matching bulk rows 27
+share.bin e58913c840075a8cbad92835e53bcab0c71b700412ca4b9bebfdaeb1c96141c4
+log f2cf6680cf9f16854a415dbab824e9b876ab6e8917f5c1bde45c5b6f05e353ed
+trace c7528bac86503b8a552a8bba8bef76fa9515a5fce32d0094dea948b4ced5b266
+1024-byte snapshot differences [('0xfed6', 8), ('0xff0b', 8), ('0xff4b', 4)]
+bare MAXALLOC T 10666 ALLOC T 8265019
+bare 47 operations T 15729771 invalid selector T 1946
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest f504ba56695257c63a0d545ce22e2bf49e697a8efb1054f56c15487d8f2bd666
+cpoff acknowledged 0 max delay 0 max mask 123026149
+rcirq tail 128 units 58 pinned 7424 returned 8960 max 8372736 matching bulk rows 27
+share.bin cdee32fd38aa57eb25e96ed5b9a7bea5f7835eb4756161005b824ebc7a9ec86c
+log ca625d94634c162d402b787e5b3b596fa4a21c5fe09f6ecdae770c71e9aa7c71
+trace efce4f92acda557b16ec7c6410451e233335407ac602247bf9a6eec595021b49
+1024-byte snapshot differences []
+bare MAXALLOC T 10886 ALLOC T 8110007
+bare 47 operations T 15332397 invalid selector T 2305
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest 9ae9bf2079dc57d3db24f8a4e012e54bb7082664f081e8488d990e49357d84fa
+rcirq acknowledged 39116 max delay 134 max mask 3245
+rcoff tail 128 units 58 pinned 7424 returned 8960 max 8372736 matching bulk rows 27
+share.bin f3b07c67a923b30768a1acae799a59491204d7254c35367e67c40b08ce592bc2
+log ca625d94634c162d402b787e5b3b596fa4a21c5fe09f6ecdae770c71e9aa7c71
+trace cdbaeaf2cc61fd4fd4c273c132694ea4498f56700dbf5db01c3776d480581172
+1024-byte snapshot differences []
+bare MAXALLOC T 10871 ALLOC T 8109992
+bare 47 operations T 15331722 invalid selector T 2301
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest 8e6abc2b99b04052afa05efc60e7bba95e301e71d84aca37361b463b89c289b6
+rcoff acknowledged 0 max delay 0 max mask 102939571
+cpirq tail 129 units 59 pinned 7552 returned 25216 max 8372608 matching bulk rows 27
+share.bin 72069362457962df03d68ab1f9b2f7a097180ca19313fed9599450f325020947
+log 7140d154571b20f871975ee91a925f0f71c44eee306493d5c304ca6101d9d370
+trace 116ff0b379b263cebd86abd027d8d37d61b80219c32e518826ef8d4e2b863e5e
+1024-byte snapshot differences [('0xfed6', 8), ('0xff0b', 8), ('0xff4b', 4)]
+bare MAXALLOC T 10681 ALLOC T 8265154
+bare 47 operations T 15730484 invalid selector T 1950
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest ffd368a58aaa648036d7f76baf3f8e814dcfbd742c2123b368521cb9362f3695
+cpirq acknowledged 47139 max delay 3718 max mask 3676
+cpoff tail 129 units 59 pinned 7552 returned 25216 max 8372608 matching bulk rows 27
+share.bin edcf79e07b9aca982465062ee3d40dbf5acf4fe183b42484fe4e881df3240a30
+log f2cf6680cf9f16854a415dbab824e9b876ab6e8917f5c1bde45c5b6f05e353ed
+trace ed01f222e40d09fd50998c29500de10f7ae2e0cc550e9e340e285de113c5b70a
+1024-byte snapshot differences [('0xfed6', 8), ('0xff0b', 8), ('0xff4b', 4)]
+bare MAXALLOC T 10666 ALLOC T 8265139
+bare 47 operations T 15729809 invalid selector T 1946
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest f504ba56695257c63a0d545ce22e2bf49e697a8efb1054f56c15487d8f2bd666
+cpoff acknowledged 0 max delay 0 max mask 123026149
+rcirq tail 129 units 59 pinned 7552 returned 8832 max 8372608 matching bulk rows 27
+share.bin 17bf6af1ce7d6327b71d14ca6d4310391dd611b3fe1de9c9ec05ac9983ff8130
+log ca625d94634c162d402b787e5b3b596fa4a21c5fe09f6ecdae770c71e9aa7c71
+trace ba503b730f234fafecdf0511f0aa7f477acb62245e526cb1bd03feb102a840d9
+1024-byte snapshot differences []
+bare MAXALLOC T 10886 ALLOC T 8110127
+bare 47 operations T 15332435 invalid selector T 2305
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest 1963d34565b88dc2ef69f1774ea748905f5e4ee56d62133fc7a3ee7b7e769556
+rcirq acknowledged 39116 max delay 125 max mask 3245
+rcoff tail 129 units 59 pinned 7552 returned 8832 max 8372608 matching bulk rows 27
+share.bin 99469a0969a823ad281c007f7fcbdfeb4286900993496d12d6e886a782cc16dd
+log ca625d94634c162d402b787e5b3b596fa4a21c5fe09f6ecdae770c71e9aa7c71
+trace 69c7942fad92e9f021920f131b97c269390bca693285686e25acde4880b4daad
+1024-byte snapshot differences []
+bare MAXALLOC T 10871 ALLOC T 8110112
+bare 47 operations T 15331760 invalid selector T 2301
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest 8e6abc2b99b04052afa05efc60e7bba95e301e71d84aca37361b463b89c289b6
+rcoff acknowledged 0 max delay 0 max mask 102939571
+cpirq tail 1025 units 66 pinned 8448 returned 24320 max 8371712 matching bulk rows 27
+share.bin f45a40d493cab337838432dd95872e24f9498b5ac3f2aff1f925fbaffc4fa477
+log 7140d154571b20f871975ee91a925f0f71c44eee306493d5c304ca6101d9d370
+trace cf8318302fd284e7061b7b7a68cbd9c9b0f181c38ef23506d07464dc77a406e3
+1024-byte snapshot differences [('0xfed6', 8), ('0xff0b', 8), ('0xff4b', 4)]
+bare MAXALLOC T 10681 ALLOC T 8265975
+bare 47 operations T 15730712 invalid selector T 1950
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest ffd368a58aaa648036d7f76baf3f8e814dcfbd742c2123b368521cb9362f3695
+cpirq acknowledged 47139 max delay 3718 max mask 3676
+cpoff tail 1025 units 66 pinned 8448 returned 24320 max 8371712 matching bulk rows 27
+share.bin da566bc650191f186b5c1e4ce88f050738334cfa52a641dd7dedb949f0ce3ebc
+log f2cf6680cf9f16854a415dbab824e9b876ab6e8917f5c1bde45c5b6f05e353ed
+trace ea9b0fe883d8547a0a6159191ef011a61520b28a49f4489531a35636aea4cfbf
+1024-byte snapshot differences [('0xfed6', 8), ('0xff0b', 8), ('0xff4b', 4)]
+bare MAXALLOC T 10666 ALLOC T 8265960
+bare 47 operations T 15730037 invalid selector T 1946
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest f504ba56695257c63a0d545ce22e2bf49e697a8efb1054f56c15487d8f2bd666
+cpoff acknowledged 0 max delay 0 max mask 123026149
+rcirq tail 1025 units 66 pinned 8448 returned 7936 max 8371712 matching bulk rows 27
+share.bin f30d9bcf824c57ba797526e6b449eab9b17ff3256eb0c29398d9417297011a3c
+log ca625d94634c162d402b787e5b3b596fa4a21c5fe09f6ecdae770c71e9aa7c71
+trace 20795b12167092ba800fa3527e9fe4d4310977544faabf86fca5e360b67fd068
+1024-byte snapshot differences []
+bare MAXALLOC T 10886 ALLOC T 8110948
+bare 47 operations T 15332663 invalid selector T 2305
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest 14d67d465bd01bad3d6db66d3a09ce32eb8148d580895374e3a70ee7fa978848
+rcirq acknowledged 39116 max delay 125 max mask 3245
+rcoff tail 1025 units 66 pinned 8448 returned 7936 max 8371712 matching bulk rows 27
+share.bin a415335190aa8b776eedeab6410123f2248773faa46c8c290d4e3841a0469cca
+log ca625d94634c162d402b787e5b3b596fa4a21c5fe09f6ecdae770c71e9aa7c71
+trace 006ad52a7f9bb7b756ed1dd2dbc41059994d38553323e4510a777c0cc08d865d
+1024-byte snapshot differences []
+bare MAXALLOC T 10871 ALLOC T 8110933
+bare 47 operations T 15331988 invalid selector T 2301
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+events digest 8e6abc2b99b04052afa05efc60e7bba95e301e71d84aca37361b463b89c289b6
+rcoff acknowledged 0 max delay 0 max mask 102939571
+PASS

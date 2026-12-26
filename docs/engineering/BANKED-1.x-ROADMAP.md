@@ -269,12 +269,13 @@ MMS and the shared system-information interface are required for
 architectural completion. The supporting work below extends the storage
 reporting and recovery facilities shipped in 1.1.
 
-**MMS integration.** Identify a safe memory pool on each supported
-profile, including stock RomWBW. Account for RAM disk ownership and
-verify safe refusal when no space is available. The prototype uses
-XSUB's Bank 0 allocation. Before adopting that layout, provide a working
-home for XSUB and verify that SUBMIT scripts can still supply application
-input. Leave the choice of implementation open.
+**MMS integration.** The [63 KiB source profile](../../src/banked/mms/README.md)
+now links MMS and relocated XSUB. The emulator campaign covers bank access,
+warm cleanup, batch input, refusal and restart on both targets. The 512 KiB
+RomWBW profile requires explicit MD0 reclamation on disposable media. Reserve
+8 KiB for the directory. Physical qualification, the deployment policy for
+MD0 and any release assignment remain open. The shared system-information
+interface is a separate item.
 
 **Recovery console design review.** Use the existing raw console to answer
 “What failed, which settings will this boot use, and what can I safely try?”

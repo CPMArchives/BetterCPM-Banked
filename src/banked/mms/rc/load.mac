@@ -1,0 +1,97 @@
+        ASEG
+        ORG 49152
+        CALL BOUNDS
+        JP C,FAILR
+        LD A,49
+        OUT (120),A
+        LD HL,RES
+        LD DE,039CH
+        LD BC,BODYLEN
+        LDIR
+        LD DE,02000H
+        LD BC,(TLEN)
+        LDIR
+        LD HL,01600H
+        LD DE,01600H+1
+        LD BC,1535
+        LD (HL),0
+        LDIR
+        LD HL,01F00H
+        LD DE,01F01H
+        LD BC,127
+        LD (HL),0
+        LDIR
+        LD HL,7680
+        LD DE,7681
+        LD BC,223
+        LD (HL),0
+        LDIR
+        LD HL,IRQT
+        LD DE,01E07H
+        LD BC,109
+        LDIR
+        LD HL,(TLEN)
+        LD DE,02000H+127
+        ADD HL,DE
+        ADD HL,HL
+        LD A,H
+        SUB 7
+        LD B,A
+        ADD A,66
+        LD L,A
+        LD H,0
+        JR NC,NOCARRY
+        INC H
+NOCARRY: LD (METACT),HL
+        EX DE,HL
+        LD HL,2048
+        OR A
+        SBC HL,DE
+        LD (FREEU),HL
+        LD (EMPTYCT),HL
+        LD HL,8048
+        LD A,128
+NEXTBIT: LD C,A
+        OR (HL)
+        LD (HL),A
+        LD A,C
+        RLCA
+        JR NC,SAME
+        INC HL
+SAME:   DJNZ NEXTBIT
+        LD HL,STUB
+        LD DE,64908
+        LD BC,6
+        LDIR
+        LD HL,64908+5
+        LD (64851),HL
+        LD HL,0C99FH
+        LD (64916),HL
+        LD A,52
+        OUT (120),A
+        OR A
+        RET
+BOUNDS: LD A,D
+        CP 0FDH
+        CCF
+        RET C
+        EX DE,HL
+        LD DE,RES+BODYLEN
+        OR A
+        SBC HL,DE
+        RET C
+        LD (TLEN),HL
+        LD DE,TAILSIZE
+        SBC HL,DE
+        RET C
+        LD HL,8192
+        LD DE,(TLEN)
+        SBC HL,DE
+        RET
+TLEN:   DW 0
+FAILR:  SCF
+        RET
+STUB:   DB 243,62,49,211,120,233
+IRQT:   DS 109,0
+RES:    DB 0
+        END

@@ -1,0 +1,45 @@
+        ASEG
+        ORG 0100H
+        DI
+        LD SP,0B000H
+        LD A,1
+        LD (0AA00H),A
+        LD HL,(6)
+        LD (OLD+1),HL
+        LD HL,OLD
+        LD (6),HL
+        LD A,10
+        CALL REQUEST
+        JR NZ,FAIL
+        LD HL,DROP
+        LD (6),HL
+        LD A,10
+        CALL REQUEST
+        JR @DROP,FAIL
+        LD HL,REPLACE
+        LD (6),HL
+        LD A,255
+        CALL REQUEST
+        JR @SUB,FAIL
+        LD DE,GOOD
+        JR EXIT
+FAIL:   LD DE,BAD
+EXIT:   LD HL,(OLD+1)
+        LD (6),HL
+        LD C,9
+        CALL 5
+        JP 0
+DROP:   LD B,255
+        JR OLD
+REPLACE:LD B,10
+OLD:    JP 0
+REQUEST:
+        @SELECT
+        LD C,190
+        LD DE,0AA00H
+        CALL 5
+        OR A
+        RET
+GOOD:   DB 'WRAP @TEXT$'
+BAD:    DB 'WRAP FAIL$'
+        END

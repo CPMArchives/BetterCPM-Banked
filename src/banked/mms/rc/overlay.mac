@@ -1,0 +1,65 @@
+META EQU 49
+PORT EQU 120
+SYSTEM EQU 50
+APP EQU 52
+WINDOW EQU 65073
+GATE EQU 64908
+OVERLAY EQU 65073
+        ASEG
+        ORG 65073
+; Borrowed switcher workspace, saved and restored by the dispatcher.
+KA:     PUSH AF
+        CALL HOME
+        POP AF
+        CALL 05603H
+        JR BACK
+KF:     PUSH AF
+        CALL HOME
+        POP AF
+        CALL 05606H
+        JR BACK
+KI:     CALL HOME
+        CALL 0560FH
+        JR BACK
+KW:     SCF
+        JR UNIT
+KR:     OR A
+UNIT:   PUSH AF
+        PUSH AF
+        CALL HOME
+        POP AF
+        CALL 05609H
+POST:   POP BC
+        JR NC,XFER
+BACK:   LD A,META
+        OUT (PORT),A
+        RET
+HOME:   LD A,SYSTEM
+        OUT (PORT),A
+        RET
+; Temporarily alias the service page at 4000h for direct LDIR.
+XFER:   LD A,META
+        OUT (121),A
+        SET 6,D
+        LD A,L
+        ADD A,A
+        LD A,H
+        RLA
+        ADD A,34
+        OUT (120),A
+MAPPED: LD H,L
+        RES 7,H
+        LD L,0
+        SRL H
+        RR L
+        BIT 0,C
+        JR Z,GO
+        EX DE,HL
+GO:     LD BC,128
+        LDIR
+        LD A,51
+        OUT (121),A
+        OR A
+        JR BACK
+
+        END

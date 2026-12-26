@@ -1,0 +1,82 @@
+        ASEG
+        ORG 0FD00H
+START:  LD A,B
+        CP 255
+        JP NZ,0F40FH
+        EXX
+        LD A,C
+        CP 190
+        JR NZ,SKIP
+        LD A,D
+        CP 0A2H
+        JR NZ,SKIP
+        LD A,(DE)
+        INC DE
+        LD A,(DE)
+        DEC DE
+        AND 0FEH
+        CP 4
+        JR NZ,SKIP
+        LD (USERSP),SP
+        LD SP,0FC22H
+        LD A,I
+        LD (RESTI+1),A
+        LD A,(0F412H)
+        OUT (122),A
+        LD A,1
+        LD (0BDC6H),A
+        LD (FLAG),A
+        LD A,62
+        OUT (122),A
+        LD A,0FDH
+        LD I,A
+        IM 2
+        EI
+SKIP:   EXX
+        JP 0F40FH
+SAVE:   LD (0FBFBH),SP
+        LD A,(FLAG)
+        OR A
+        JP Z,0F44AH
+        PUSH HL
+        LD HL,(USERSP)
+        LD (0FBFBH),HL
+        POP HL
+        JP 0F44AH
+STOP:   DI
+        PUSH AF
+        LD A,(FLAG)
+        OR A
+        JR Z,DONE
+        XOR A
+        LD (FLAG),A
+        IM 1
+RESTI:  LD A,0
+        LD I,A
+DONE:   POP AF
+        LD SP,(0FBFDH)
+        JP 0F4A9H
+FLAG:   DB 0
+USERSP: DW 0
+        DS 0FD78H-$,0
+        DW 0F61BH
+ISR:    PUSH AF
+        PUSH HL
+        LD A,(0F412H)
+        OUT (122),A
+        LD HL,(0BDC6H)
+        LD H,0BEH
+        IN A,(129)
+        LD (HL),A
+        LD A,L
+        CP 11H
+        JR Z,ENDRX
+        INC A
+        LD (0BDC6H),A
+ENDRX:  LD A,62
+        OUT (122),A
+        POP HL
+        POP AF
+        EI
+        RETI
+        END

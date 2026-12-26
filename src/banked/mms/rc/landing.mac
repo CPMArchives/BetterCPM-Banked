@@ -1,0 +1,67 @@
+; System page after OUT (7Bh). The entry at FD8Ch also serves the warm path.
+        ASEG
+        ORG 0FD00H
+        EXX
+        LD A,C
+        CP 190
+        JR NZ,ORDINARY
+        JR ACTIVATE
+        DS 0FD1AH-$,0
+ACTIVATE:
+        LD (0FBFBH),SP
+        LD SP,0FC22H
+        LD A,I
+        LD (0FD6AH),A
+        LD A,(0F412H)
+        OUT (07AH),A
+        LD A,1
+        LD (0BDC6H),A
+        LD (ACTIVE),A
+        LD A,62
+        OUT (07AH),A
+        LD A,0FDH
+        LD I,A
+        IM 2
+        EI
+ORDINARY:
+        EXX
+        JP 0F40FH
+SAVE:   LD A,(ACTIVE)
+        OR A
+        JR NZ,SAVED
+        LD (0FBFBH),SP
+SAVED:  JP 0F44AH
+RESTORE:EX AF,AF'
+        LD A,(ACTIVE)
+        OR A
+        JR NZ,RESTORED
+        LD SP,(0FBFDH)
+RESTORED:JP 0F4AAH
+LEAVE:  LD A,(ACTIVE)
+        DEC A
+        JR NZ,NORMAL
+        LD (ACTIVE),A
+        DI
+        IM 1
+        LD A,0
+        LD I,A
+        LD SP,(0FBFDH)
+NORMAL: LD A,(0F412H)
+        JP 0FD90H
+ACTIVE: DB 0
+        DW 0F61BH
+ARRIVE: LD A,0
+        JP PO,DISABLED
+        INC A
+DISABLED:LD (ENABLED),A
+        LD A,B
+        INC A
+        JP NZ,0F40FH
+        JP 0FD00H
+ENABLED:DB 0
+        JP ARRIVE
+        DS 0FD90H-$
+        OUT (07BH),A
+        DS 0FD94H-$
+        OUT (07BH),A
+        END

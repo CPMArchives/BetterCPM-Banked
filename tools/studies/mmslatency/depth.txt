@@ -1,0 +1,10 @@
+cp old control: FD80h pair comparison failed
+cp irq 16 byte area, observed depths 6 8 10
+cp irq 48 byte area, observed depths 4 28 30 34
+cp off 16 byte area, observed depths 6 8 10
+cp off 48 byte area, observed depths 4 28 30 34
+rc old control: FD80h pair comparison failed
+rc irq 16 byte area, observed depths 6 8 10
+rc irq 48 byte area, observed depths 4 28 30 34
+rc off 16 byte area, observed depths 6 8 10
+rc off 48 byte area, observed depths 4 28 30 34

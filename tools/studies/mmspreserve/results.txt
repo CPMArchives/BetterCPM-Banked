@@ -1,0 +1,133 @@
+p2cpirq MASKED 12 phases, 7 injected errors guest d4c9342ba8216a8a587ef35482a2cada30a095220292651f7feb1e9ad8ef4e5d
+log/trace SHA256 58dbae0fd35febcbbe97b04f12f11a2d548539529af1406c76517c0c0c1102d4 e62571809fb635a6a5c8731ace65e7858789c93117609f22bd8b99b5f47b86eb
+linked minimum 68 actual tail 68 body hash 942997c150c2e63eb8340bc7ee102036cb4fbfb074438746c68e852f8f4347b3
+size 512
+end before prep 0x15a0 dispatch 0x4a3
+difference from pre-wide body 503 remaining 24
+shared helper 68 max 8372736 pinned 7424 verified shared bytes 25344
+1024-byte snapshot differences [('0xfed6', 8), ('0xff0b', 8), ('0xff4b', 4)]
+bare 47 operations T 15730689 invalid selector T 1950
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+FILL 0 0 0 1048576 55531785 0 3673 6778 3716
+FILL 0 0 0 1048576 55531785 0 3673 6778 3716
+COPY 0 0 0 1048576 124244392 0 3676 15166 3717
+cpirq acknowledged 47139 max delay 3718 max mask 3676
+p2cpoff MASKED 12 phases, 7 injected errors guest 44c0c586681aa6dd5077ad48c3c90df83eaf8c4dd48d60a9a7b3067c3fc8f24e
+log/trace SHA256 ab3def70bd70909330ddb7c52a1f010cb7d289e69d43e50bbf435bd2e9cb1773 6c4435c8d545dd14773996ee785aa0703dfb8ca37585cb619bf38fdfd6210fec
+linked minimum 68 actual tail 68 body hash 1112bb39a4d92181438fe741e35bd471e653e1438475c3f95133df32ca424c71
+size 512
+end before prep 0x1590 dispatch 0x4a3
+difference from pre-wide body 487 remaining 40
+shared helper 68 max 8372736 pinned 7424 verified shared bytes 25344
+1024-byte snapshot differences [('0xfed6', 8), ('0xff0b', 8), ('0xff4b', 4)]
+bare 47 operations T 15730014 invalid selector T 1946
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+FILL 0 0 0 1048576 54983798 1 54983798 0 0
+FILL 0 0 0 1048576 54983798 1 54983798 0 0
+COPY 0 0 0 1048576 123026149 1 123026149 0 0
+cpoff acknowledged 0 max delay 0 max mask 123026149
+p2rcirq MASKED 12 phases, 7 injected errors guest 007611ebdaef4aa8f1fd7dcef061554ce4449566a3c6ba7b23526e5cee772d5d
+log/trace SHA256 577e4cd00d7e8b5d92b1c9eb7748a52a593447e65d8b6a8bc9bc2b5ea8817e5b f7d5517e263cc4330bf8f5c8be5c600af93298779fc7272abe8998c3bd7c1ec3
+linked minimum 76 actual tail 76 body hash 370215c9e83a881c3e671768c591fb0d2785fc42be9a0213c4186cf42bc6a04e
+size 492
+end before prep 0x15cd dispatch 0x4a3
+difference from pre-wide body 503 remaining 51
+shared helper 76 max 8372736 pinned 7424 verified shared bytes 8960
+1024-byte snapshot differences []
+bare 47 operations T 15332640 invalid selector T 2305
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+FILL 0 0 0 1048576 45320174 0 2850 5532 114
+FILL 0 0 0 1048576 45320174 0 2850 5532 123
+COPY 0 0 0 1048576 103903581 0 3016 12683 124
+rcirq acknowledged 39116 max delay 124 max mask 3245
+p2rcoff MASKED 12 phases, 7 injected errors guest d8b25d286dd4dae2035f32aa053c97534efe960cca114c3d8e04bd96e30166ad
+log/trace SHA256 577e4cd00d7e8b5d92b1c9eb7748a52a593447e65d8b6a8bc9bc2b5ea8817e5b 927ebdc81704ef33773fd708bd647ef6c396797ce31f093549b5811e2493d3e4
+linked minimum 76 actual tail 76 body hash e01e4c26b371db501f7f736595922c8e3dec6ae9a07a71ab240c11fec3b6ead1
+size 492
+end before prep 0x15bd dispatch 0x4a3
+difference from pre-wide body 487 remaining 67
+shared helper 76 max 8372736 pinned 7424 verified shared bytes 8960
+1024-byte snapshot differences []
+bare 47 operations T 15331965 invalid selector T 2301
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+FILL 0 0 0 1048576 44899651 1 44899640 0 0
+FILL 0 0 0 1048576 44899651 1 44899640 0 0
+COPY 0 0 0 1048576 102939582 1 102939571 0 0
+rcoff acknowledged 0 max delay 0 max mask 102939571
+p3cpirq OK 12 phases, 7 injected errors guest 1c4e6941e262d71c9eb826ea9e795ac4effd347178ddc4df2d3abc4cab85b5d1
+log/trace SHA256 5cfbdbf00f8415734663f9dd4682a3662acd8428af689df5fff67fac9a6a17f6 c54bf04c3b9fd56d8b16cc849dcf6298e110184863f61314dfc2e55c13b6f69e
+linked minimum 95 actual tail 95 body hash ec8140a1cbfb0f4699853ea3aadca449e993a728a2ba2dc2803b364f465b3823
+size 512
+end before prep 0x15aa dispatch 0x4a3
+difference from pre-wide body 513 remaining 14
+shared helper 95 max 8372736 pinned 7424 verified shared bytes 25344
+1024-byte snapshot differences [('0xfed6', 8), ('0xff0b', 8), ('0xff4b', 4)]
+bare 47 operations T 15741421 invalid selector T 1974
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+FILL 0 0 0 1048576 55531829 0 3673 6778 3715
+FILL 0 0 0 1048576 55531829 0 3673 6778 3715
+COPY 0 0 0 1048576 124244436 0 3676 15166 3719
+cpirq acknowledged 47139 max delay 3720 max mask 3676
+p3cpoff OK 12 phases, 7 injected errors guest c7a5da430060afd6f3fb44b3b8c4ff2bf763b4e0130d20fe2612e01b5a462ad5
+log/trace SHA256 7604cb0060e4e6ba21c7ab3a9beec91e8eabf80de6aa420cf9df43940272f475 81eeec64903f9d5c54d3f05d6a91ac64b37578419368a785e2e848e50f22a524
+linked minimum 95 actual tail 95 body hash d4d3de0f00024394045c97cdf921de580aad0cef65fa3d496288fdc7cf431fa5
+size 512
+end before prep 0x159a dispatch 0x4a3
+difference from pre-wide body 497 remaining 30
+shared helper 95 max 8372736 pinned 7424 verified shared bytes 25344
+1024-byte snapshot differences [('0xfed6', 8), ('0xff0b', 8), ('0xff4b', 4)]
+bare 47 operations T 15740746 invalid selector T 1970
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+FILL 0 0 0 1048576 54983842 1 54983842 0 0
+FILL 0 0 0 1048576 54983842 1 54983842 0 0
+COPY 0 0 0 1048576 123026193 1 123026193 0 0
+cpoff acknowledged 0 max delay 0 max mask 123026193
+p3rcirq OK 12 phases, 7 injected errors guest 5cf0a9b4e2db6a8b00aa6ddc6d3c9592cc2fd1e61fdf8f82e8cefc789925f002
+log/trace SHA256 0971f80beb7032be2da03abf7701afba0d3ca4afa5eb63552f277c9d5bedcf40 73eef290d2b149513e1204d9087cf864f7b17cd7d73d71dae618cbfe77ef2d15
+linked minimum 103 actual tail 103 body hash de2bdb1f0a3b406bd976413cc8cc42e2f01e8e921c8130fa721f4c4ad9ec47bd
+size 492
+end before prep 0x15d7 dispatch 0x4a3
+difference from pre-wide body 513 remaining 41
+shared helper 103 max 8372736 pinned 7424 verified shared bytes 8960
+1024-byte snapshot differences []
+bare 47 operations T 15343372 invalid selector T 2329
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+FILL 0 0 0 1048576 45320218 0 2874 5532 100
+FILL 0 0 0 1048576 45320218 0 2874 5532 100
+COPY 0 0 0 1048576 103903625 0 3040 12683 126
+rcirq acknowledged 39116 max delay 126 max mask 3269
+p3rcoff OK 12 phases, 7 injected errors guest 9c8a666aeb1d49bc468266e93767fa88093184199e95d587cda2b2b4ae9a10a3
+log/trace SHA256 0971f80beb7032be2da03abf7701afba0d3ca4afa5eb63552f277c9d5bedcf40 84f3cfdc5cc6d25b792ce6382adec01f70a1e82e7030790723cea19454a87e62
+linked minimum 103 actual tail 103 body hash 3d93b0e92a6e4d2b8b25e3d9fd35d9e7e7d27ef3a08c27c419b9bbfb636d6aa4
+size 492
+end before prep 0x15c7 dispatch 0x4a3
+difference from pre-wide body 497 remaining 57
+shared helper 103 max 8372736 pinned 7424 verified shared bytes 8960
+1024-byte snapshot differences []
+bare 47 operations T 15342697 invalid selector T 2325
+MMS WIDE PASS. Bytes verified 1748576. Rejections 9
+FILL 0 0 0 1048576 44899695 1 44899684 0 0
+FILL 0 0 0 1048576 44899695 1 44899684 0 0
+COPY 0 0 0 1048576 102939626 1 102939615 0 0
+rcoff acknowledged 0 max delay 0 max mask 102939615
+p4DRcp OK 12 phases, 7 injected errors guest b1d31f6dd3ef53a17f2998278156f364eeba9107e11cba99ada7e54d41f10ba0
+log/trace SHA256 35cf4da8d79063408e745a1b7ee5313b480f90eb0288738df10f5237f57ef8ce 90473614df2b85fdc3134b06d9813ae8e9aa4fbde3ec9f72246852b7a3c03405
+p4DRrc OK 12 phases, 7 injected errors guest 451f0d4c94488da016042d66840dd6abce50b686350ccfa2b68ff32ab424de86
+log/trace SHA256 b50e3016d9997a8b1b48a246fa4290da93d301fe0fb239f486bc029f038c9bca 1a3cb9a3214091bca6bf973ed99e8cab2735692e1148fcc8e8f3f37135c85f4c
+p4ERcp OK 12 phases, 7 injected errors guest d13aa8019eabeaa7df4e3043fc6af1efe720d2b4664567d97b30c94aed421d2f
+log/trace SHA256 35cf4da8d79063408e745a1b7ee5313b480f90eb0288738df10f5237f57ef8ce a5c3c47fe336f9feedc9fde2fca9b617aa5ba5f6f062bae159d7b97f0b678097
+p4ERrc OK 12 phases, 7 injected errors guest 3d06c436cbe1da9cb2ac0c56c9d26a4ee9dcd76782e7478dc7c3986656141c52
+log/trace SHA256 b50e3016d9997a8b1b48a246fa4290da93d301fe0fb239f486bc029f038c9bca c5884cc3293b1d1a31fa8b7e7088346092b06cc5fc44cb1d88dc6085429d98da
+p4BRcp OK 12 phases, 7 injected errors guest a09e031fb490ff1721801bca712332aec42bbdcf3948e90dbcdd83029c3e26b7
+log/trace SHA256 35cf4da8d79063408e745a1b7ee5313b480f90eb0288738df10f5237f57ef8ce 328568c6c6b73121062c13970a6f54c958d2bc168a8932916aaed1d22eb13cbc
+p4BRrc OK 12 phases, 7 injected errors guest b74efa2cc60db1edb7bdbfd4ab5f2b608d1763fc378628de01644a76fd525cf1
+log/trace SHA256 b50e3016d9997a8b1b48a246fa4290da93d301fe0fb239f486bc029f038c9bca 6819ac7b016d7dfc7a3f1c3fa260f07b01a821eba793c489b4c5c0ea274a0bee
+p4EWcp OK 12 phases, 7 injected errors guest 371e0b2a6c826ad465156be78df8fd5fe8269ed64629f0ecd5d77e9742a2013f
+log/trace SHA256 35cf4da8d79063408e745a1b7ee5313b480f90eb0288738df10f5237f57ef8ce 81e20f5a292e9710b63dd6c4912940324f35ab412656f19ccba7383c2d688fd9
+p4EWrc OK 12 phases, 7 injected errors guest 7496eaa6657f727597cd93c1df8f94adcddb1829d1b66b5f58fce1a7d57d119f
+log/trace SHA256 b50e3016d9997a8b1b48a246fa4290da93d301fe0fb239f486bc029f038c9bca e00e5f5286f390637b93d223cdbb6a374db94e73866033e4f74790d0f69db1a2
+p4BWcp OK 12 phases, 7 injected errors guest 56ed8fe0cd21593ca5c087838d4424ec9aedec2a591160ff735c0ec8982d8792
+log/trace SHA256 35cf4da8d79063408e745a1b7ee5313b480f90eb0288738df10f5237f57ef8ce f3b7c53ba5673aa8355bcdb8024f5a930d8fe9996681ba5a9d43dfe96a1164ce
+p4BWrc OK 12 phases, 7 injected errors guest 51cb93398c08f228f505bf57a917bec416724e455d91c72431c2684f1c19b943
+log/trace SHA256 b50e3016d9997a8b1b48a246fa4290da93d301fe0fb239f486bc029f038c9bca e8f2de49c70ff8b86879dab26792fd6d6ea66f92ddf81227ebd8cd2ff83995f1
+Control false success reproduced 4/4. Guarded full 4/4 and focused 10/10 passed.

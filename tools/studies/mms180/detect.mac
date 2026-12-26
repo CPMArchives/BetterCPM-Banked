@@ -1,0 +1,32 @@
+        ASEG
+        ORG 0100H
+        LD SP,0BE00H
+        LD C,180
+        LD DE,04D53H
+        LD HL,0
+        CALL 5
+        LD BC,04D4DH
+        OR A
+        SBC HL,BC
+        JR NZ,NO
+        LD A,D
+        CP 1
+        JR NZ,OTHER
+        LD A,E
+        OR A
+        JR NZ,MINOR
+        LD DE,OK
+        JR PRINT
+MINOR:  LD DE,LATER
+        JR PRINT
+OTHER:  LD DE,BAD
+        JR PRINT
+NO:     LD DE,NONE
+PRINT:  LD C,9
+        CALL 5
+        JP 0
+OK:     DB 'DISC API 1.0$'
+LATER: DB 'DISC API 1.x$'
+BAD:    DB 'DISC unsupported major$'
+NONE:   DB 'DISC unavailable$'
+        END

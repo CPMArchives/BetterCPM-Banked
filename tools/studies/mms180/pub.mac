@@ -1,0 +1,22 @@
+PUBLISH:LD A,{system}
+        OUT ({port}),A
+        LD HL,0C000H+PATCH-PUBLISH
+        LD DE,013E8H
+        LD BC,24
+        LDIR
+        LD A,{app}
+        OUT ({port}),A
+        RET
+PATCH:  CP 180
+        JR NZ,OLD
+        LD HL,0B2ADH
+        ADD HL,DE
+        LD A,H
+        OR L
+        JR NZ,OLD
+        LD HL,04D4DH
+        LD DE,0100H
+        RET
+OLD:    LD C,38
+        JP 06000H
+PUBEND:

@@ -1,0 +1,34 @@
+PRECHECK:
+        LD A,C
+        AND 0FEH
+        CP 2
+        LD HL,0AA00H
+        JR NZ,PACK
+        LD A,D
+        CP 090H
+        RET C
+        LD HL,191
+        ADD HL,DE
+        RET C
+        LD A,H
+        CP 0FDH
+        CCF
+        RET C
+        LD (PKLAST+1),HL
+        EX DE,HL
+PACK:   LD (PACKET+1),HL
+        LD DE,48
+        ADD HL,DE
+        LD (KEYA+1),HL
+        LD (KEYB+1),HL
+        LD (KEYD+1),HL
+        INC HL
+        INC HL
+        LD (KEYC+1),HL
+        LD (KEYE+1),HL
+        LD DE,14
+        ADD HL,DE
+        LD (BUFWR+1),HL
+        LD (BUFRD+1),HL
+        OR A
+        RET

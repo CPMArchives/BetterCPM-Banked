@@ -1,0 +1,93 @@
+pc11cp
+boot-study-cp63 input 1d2464c13bc7e60fd7e4533e6c544ee2b6706faa74a5602a70acc6a6d3cb4e44 sim 951269397e744c7af5463749ce24a4465530f32ec0845f40eab309ab326ab8bd
+size 512
+XSUB 510 0xc00 0xc4e 0xc5e
+end before prep 0x1567 dispatch 0x4a3
+irq banked size 217 end 0x1ee0
+pinned 8576
+linked minimum 1237 actual tail 1237 body hash 7a4f779935e383b8637faae5280e811c77607207e81fe897400705b58328d860
+bank 4608 overlay 106 install 7145 client 1556
+resident.mac d495adc31ea25c97e017457c24173421670a8ee0de7a020ecb2fc2e192c8cf40
+boot-study-cp63.log 690afa0cdabb07bf6980513bb223be43221efe176744affdc79ef51e7ab5b37c
+events 423ccc35e3d20c7753fd8dac01b117da6d14df375353e50c4b4a79baa04d0f92
+depth 9aa6eae8dbcc2fa662bb5738bbd834736937aa32d4f2dc8dfcc5ad0f2ab496ef
+QC PASS 6
+PHASE PASS 3
+PRES OK 1
+MMS WIDE PASS 1
+MMS unavailable 4
+Free bytes 007FBE80h 2
+MMS PASS 3
+PASS 64512 through FCFFh 4
+NO SLOT 1
+01 counter 1
+validation masked on cpmsim
+interruptible depth 30 + 16 of 48
+7 fault injections, 12 BIOS stack probes, 27 loan comparisons
+ordered console bytes 96 overruns 0, peak send-to-receiver T 71757 timer stimuli 5253
+PASS
+
+pc11rc
+boot-study-rc63 input b432da306c56dd50de4365fa2ec1c3f1153b7871361f98a63fa64eb205957436 sim 786a151eecbc8a999f1daf456dbef0cbae8aa84f78d169bdad68f9e2b5809fe6
+size 492
+XSUB 510 0xc00 0xc4e 0xc5e
+with pre-save and scratch 506
+end before prep 0x159d dispatch 0x4a3
+irq banked size 109 end 0x1e74
+pinned 8576
+linked minimum 1270 actual tail 1270 body hash 56d4a2236089d8fe1808bf66f6101787c1e180b9eaac8eddd2439fb42b655bfc
+bank 4509 overlay 98 install 6967 client 1556
+resident.mac 30b9bcd2bd9f526011b0f72fa5161075f7063065892051ca57cc06e38c3fc630
+boot-study-rc63.log a1ae978508f4397470714579bee4282047525d9fca95e95f56b899280da226ed
+events 1237cd15211a6a1754994d1706f7067479c948ded77607e38efd2e6de0f5cace
+depth 4c9443bfe5c61ea4ce8a6317359e1eea1fb68daf5d9af9ea5e00d0224a1fce3e
+QC PASS 6
+PHASE PASS 3
+PRES OK 1
+MMS WIDE PASS 1
+MMS unavailable 4
+Free bytes 007FBE80h 2
+MMS PASS 3
+PASS 64512 through FCFFh 4
+NO SLOT 1
+01 counter 1
+interruptible depth 6 + 16 of 22
+interruptible depth 30 + 16 of 48
+7 fault injections, 12 BIOS stack probes, 27 loan comparisons
+ordered console bytes 96 overruns 0, peak send-to-receiver T 418 timer stimuli 0
+28 RomWBW handoffs, all 205 T to enabled fetch
+2134 terminal MMS dispatches
+PASS
+
+pc12rc
+boot-study-rc63 input b432da306c56dd50de4365fa2ec1c3f1153b7871361f98a63fa64eb205957436 sim 786a151eecbc8a999f1daf456dbef0cbae8aa84f78d169bdad68f9e2b5809fe6
+size 492
+XSUB 510 0xc00 0xc4e 0xc5e
+with pre-save and scratch 506
+end before prep 0x159d dispatch 0x4a3
+irq banked size 109 end 0x1e74
+pinned 8576
+linked minimum 1270 actual tail 1270 body hash 56d4a2236089d8fe1808bf66f6101787c1e180b9eaac8eddd2439fb42b655bfc
+bank 4509 overlay 98 install 6967 client 1556
+resident.mac 30b9bcd2bd9f526011b0f72fa5161075f7063065892051ca57cc06e38c3fc630
+boot-study-rc63.log a1ae978508f4397470714579bee4282047525d9fca95e95f56b899280da226ed
+events 1744d3085f27d16562f5cb8a04fccf4749033a2a8379f7497fc3e7d2cbf49ade
+depth 4c9443bfe5c61ea4ce8a6317359e1eea1fb68daf5d9af9ea5e00d0224a1fce3e
+QC PASS 6
+PHASE PASS 3
+PRES OK 1
+MMS WIDE PASS 1
+MMS unavailable 4
+Free bytes 007FBE80h 2
+MMS PASS 3
+PASS 64512 through FCFFh 4
+NO SLOT 1
+01 counter 1
+interruptible depth 6 + 16 of 22
+interruptible depth 30 + 16 of 48
+7 fault injections, 12 BIOS stack probes, 27 loan comparisons
+ordered console bytes 140 overruns 0, peak send-to-receiver T 506 timer stimuli 0
+28 RomWBW handoffs, all 205 T to enabled fetch
+2134 terminal MMS dispatches
+PASS
+
