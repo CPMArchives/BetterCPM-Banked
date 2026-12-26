@@ -1,0 +1,43 @@
+        ASEG
+        ORG 100H
+        LD DE,5400H
+        CALL REQUEST
+        OR A
+        JR NZ,ABSENT
+        LD DE,5018H
+        OR A
+        SBC HL,DE
+        JR NZ,FAIL
+        LD DE,5402H
+        CALL REQUEST
+        LD C,'X'
+        LD HL,(1)
+        LD DE,9
+        ADD HL,DE
+        CALL VEC
+        LD E,'Y'
+        LD C,2
+        CALL 5
+        LD DE,5404H
+        CALL REQUEST
+        LD DE,MESSAGE
+        LD C,9
+        CALL 5
+        LD DE,5405H
+        CALL REQUEST
+        LD DE,ENDMSG
+        JR PRINT
+ABSENT: LD DE,NO
+        JR PRINT
+FAIL:   LD DE,BAD
+PRINT:  LD C,9
+        CALL 5
+        JP 0
+VEC:    JP (HL)
+REQUEST:LD BC,0DF0H
+        JP 5
+MESSAGE:DB 'Z',27,'[8;14HW$'
+ENDMSG: DB 'PAIRED$'
+NO:     DB 'ABSENT$'
+BAD:    DB 'FAILED$'
+        END
