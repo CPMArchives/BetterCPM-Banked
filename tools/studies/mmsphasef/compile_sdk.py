@@ -41,7 +41,7 @@ def build(compiler, simulator, drive, out):
                 local.write_bytes(source.read_text().replace('\n','\r\n').encode('ascii')+b'\x1a')
                 copy(local,'0:'+local.name)
         terminal=Terminal(simulator,work,command=[str(simulator)])
-        prompt=r'ROOT\]> _ \rA0 \[ROOT\]> '
+        prompt=r'ROOT\]>  \rA0 \[ROOT\]> '
 
         def execute(line, expect=None):
             start=len(terminal.data)
