@@ -3,7 +3,21 @@
         CALL TR_BEGIN
         OR A
         JP NZ,FAIL
-        LD A,(TR_ID)
+        ; The optional adapter refuses out-of-range strokes. Ordinary
+        ; monitors continue to reject the entire private selector.
+        LD C,9
+        CALL TR_GLYPH
+        LD B,A
+        LD A,(TR_GRAPH)
+        OR A
+        LD A,B
+        JR Z,NOGRAPH
+        CP 3
+        JP NZ,FAIL
+        JR BOUND
+NOGRAPH: CP 255
+        JP NZ,FAIL
+BOUND:  LD A,(TR_ID)
         LD (ROOTID),A
         CALL TR_POP
         CP 4
