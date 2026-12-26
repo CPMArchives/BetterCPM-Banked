@@ -20,6 +20,47 @@ def stage_sources(tree, *, rc):
         check(text.count(old) == count, f'MMS layout changed in {path.name}: {old}')
         path.write_text(text.replace(old, new))
 
+    # The one-shot runs before either command buffer is live. Preserve
+    # both labels and the aggregate footprint, including all later data.
+    early = 'MRECOVER' if rc else 'MMSINIT'
+    guard = (SRC/'guard.inc').read_text().replace('@FCB@',early.ljust(8)+'COM')
+    guard = guard.replace('@CMD@',early).replace('@TAG@','MFR1' if rc else 'MFC1')
+    ccp = tree/'src/ccp/ccp.mac'
+    text = ccp.read_text()
+    start = text.index('CCP_DATA:')
+    end = text.index('CCP_MCL:',start)
+    edit(ccp, text[start:end], 'CCP_DATA:\n'+guard+
+         'CCP_RAW EQU CCP_DATA+127\nCCP_PBUF EQU CCP_RAW\n        DS CCP_DATA+254-$,0\n')
+    sdk = tree/'sdk/banked/mms'
+    api = (sdk/'mms.inc').read_text()+(sdk/'calls.inc').read_text()
+    client = api + (SRC/'report.inc').read_text()
+    stat = bank/'stat-log.inc'
+    edit(stat, '        LD DE,BMBODY\n        CALL PRINT',
+         '        LD DE,BMBODY\n        CALL PRINT\n        CALL MXREPORT')
+    stat.write_text(stat.read_text()+'\n'+client.replace('; @detail@',(SRC/'detail.inc').read_text()))
+    edit(builder, 'LGOTHER: CALL    ISMEM', """LGOTHER: LD DE,MXKEY
+        LD C,10
+        CALL ISEXACT
+        JR NZ,MXNORMAL
+        LD A,1
+        LD (MXMODE),A
+        JP MEMREPORT
+MXNORMAL: CALL    ISMEM""")
+    config = bank/'romwbw/volume-config.inc'
+    edit(config, '        JP NZ,VROW\n        JP CFRETURN',
+         '        JP NZ,VROW\n        CALL MXREPORT\n        JP CFRETURN')
+    if rc:
+        edit(config, '        LD DE,VRAMID', '''        PUSH HL
+        PUSH BC
+        CALL MXINFO
+        POP BC
+        POP HL
+        LD DE,MXBUSY
+        JP Z,DONE
+        LD A,3
+        LD DE,VRAMID''')
+        client += "\nMXBUSY: DB 'MD0 in use by MMS. Assignment unchanged.',13,10,'$'\n"
+    config.write_text(config.read_text()+'\n'+client)
     adapter = bank/'ndr-adapter.inc'
     for number in (1, 2, 3):
         edit(adapter, f'        CP {number}\n', '        DEC A\n')
@@ -118,4 +159,64 @@ def system_commands(work, *, rc, transform=None):
     if rc:
         check(labels['PUBEND']-labels['WSTUB'] <= 40, 'RC warm stub size')
     commands['mmsinit.com'] = installer[:labels['IMAGE']-256] + image
+    import binascii
+    key = 'mrecover.com' if rc else 'mmsinit.com'
+    payload = commands[key]
+    check(len(payload)+6 <= 63*128, "MMS startup exceeds cold reader limit")
+    payload += bytes((-len(payload)-6)%128) + (b'MFR1' if rc else b'MFC1')
+    commands[key] = payload + struct.pack('>H',binascii.crc_hqx(payload,0))
     return commands
+
+
+def verify_media(path, rc):
+    """Read back the final filesystem, including the shared dual-layout directory."""
+    from hashlib import sha256
+    from tempfile import TemporaryDirectory
+    import subprocess
+    from romwbw_media import DISKDEFS, SIZE
+
+    with TemporaryDirectory() as tmp:
+        w = Path(tmp)
+        with path.open('rb') as stream:
+            stream.seek(1024 if rc else 0)
+            disk = stream.read(SIZE)
+        check(len(disk) == SIZE, 'Incomplete MMS volume')
+        # These are the fixed links used by the one-shot and the CCP guard.
+        ccp = disk[0xf180:]
+        check(ccp[9:13] == b'BCP1' and ccp[128:131] == bytes.fromhex('cd fc 1e')
+              and ccp[0x1ef8:0x1efe] == bytes.fromhex('21 fc 1e 22 81 1e'),
+              'Cold command hook and CCP disagree')
+        (w/'boot.img').write_bytes(disk)
+        (w/'diskdefs').write_text(DISKDEFS)
+        commands = system_commands(w, rc=rc)
+        manifest = []
+        for name in [*commands, 'config.com', 'stat.com']:
+            subprocess.run(['cpmcp','-T','raw','-f','bettercpm-romwbw',
+                            'boot.img','0:'+name,name],cwd=w,check=True)
+            data = (w/name).read_bytes()
+            if name in commands:
+                raw = commands[name]
+                check(data[:len(raw)] == raw and len(data) == (len(raw)+127)//128*128,
+                      'Wrong system command on '+path.name+': '+name)
+            check(0 < len(data) < 0x6f00, 'Transient size outside packing budget')
+            manifest.append(f'{sha256(data).hexdigest()}  {name}')
+        return '\n'.join(manifest)+'\n'
+
+
+def package(output, linear, romwbw):
+    import subprocess
+    import sys
+    from zipfile import ZipFile, ZIP_DEFLATED
+
+    sdk = ROOT/'sdk/banked/mms'
+    subprocess.run([sys.executable, sdk/'generate.py', '--check'],check=True)
+    (output/'MMS.txt').write_bytes((ROOT/'docs/user/MMS.md').read_bytes())
+    if linear:
+        (output/'MMS-cpmsim.sha256').write_text(verify_media(output/'disks/drivea.dsk',False))
+    if romwbw:
+        (output/'MMS-RomWBW.sha256').write_text(verify_media(output/'Banked-USB.ide',True))
+    with ZipFile(output/'MMS-SDK.zip','x',ZIP_DEFLATED) as bundle:
+        for path in sorted(sdk.iterdir()):
+            if path.is_file() and path.suffix in {'.md','.as','.c','.mac','.inc','.h','.py','.in'}:
+                bundle.write(path,path.name)
+        bundle.write(ROOT/'specifications/MMS-Q10-INTERFACE.md','MMS-Q10-INTERFACE.md')

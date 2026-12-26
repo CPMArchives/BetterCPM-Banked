@@ -119,7 +119,7 @@ def combine(w, portable, enhanced, firmware, dest):
         shutil.copyfileobj(f, out)
 
 
-def boot_media(output):
+def boot_media(output, *, mms=False):
     """Export native sectors only. Never open a user device for writing."""
     ide = output/'Banked-USB.ide'
     image = output/'Banked-Boot.img'
@@ -136,6 +136,8 @@ def boot_media(output):
     with (output/'SHA256SUMS').open('x') as out:
         out.write(hashlib.sha256(image.read_bytes()).hexdigest()+'  '+image.name+'\n')
     with (output/'INSTALL.txt').open('xb') as out:
+        if mms:
+            out.write((ROOT/'docs/user/MMS.md').read_bytes()+b'\n')
         out.write((ROOT/'docs/user/INSTALL-ROMWBW.md').read_bytes())
     with ZipFile(output/'BetterCPM-Banked-RomWBW-Preview.zip', 'x', ZIP_DEFLATED) as package:
         for name in (image.name, 'SHA256SUMS', 'INSTALL.txt'):
@@ -152,7 +154,7 @@ def build_romwbw(w, kit, output, firmware=None, *, mms=False):
                     w/'high', '--build', kit, '--budget', w/'63.json'], check=True)
     combine(w, portable, w/'high/Banked-USB.ide', firmware,
             output/'Banked-USB.ide')
-    boot_media(output)
+    boot_media(output, mms=mms)
     from build_banked_slices import export
     export(output)
     budget = {key: json.loads((w/(key+'.json')).read_text()) for key in ('62', '63')}
@@ -187,6 +189,9 @@ def main():
                             kit, output/'disks/drivea.dsk'], check=True)
         if args.rom:
             build_romwbw(w, kit, output, args.rom.read_bytes(), mms=args.mms)
+        if args.mms:
+            from banked_mms import package
+            package(output, args.linear, bool(args.rom))
 
 
 if __name__ == '__main__':

@@ -1,0 +1,24 @@
+31e4506cae96238de64a1b34b9146bc111e2b5933364ded45a17aa245c104d5b
+98eb567dc6f1f2e3ee168b5651d2ac4a2583dd17d032d7bc68d83cd8db0596f1
+a04b67695622c9ce3f75c0834c3be08104c5bb0a24189992b9d3179ae3cea3e3
+00c77a82971e719e1b3225208221d47b6ca668127e1257915aeab3f6b505e8ce
+d05ce96c8d36dcf3b599a6c36c2b698c56198a7d54708f2d64e856b4f6bbd5cb
+1d06a007e2211e3628d7c25c9cfed37f5376ae180ee3471cd65f6cbd2dbc52e9
+452174c4c4644dab35fa3a0acf50018f25c769ad9e9831f7e146286aa9941015
+4116027753cb97612bbfdb8ff894a089d86fd69638ad2b7e028207a0962510a9
+cp ((0, 131072, 122240, 128, 8704, 0, 0), (2, 131072, 19200, 384, 8704, 256, 102528), (0, 131072, 122240, 128, 8704, 0, 0), 121984, (1, 102528, 1, 256))
+rc ((0, 253952, 244992, 256, 8704, 0, 0), (2, 253952, 141952, 512, 8704, 256, 102528), (0, 253952, 244992, 256, 8704, 0, 0), 244736, (1, 102528, 1, 256))
+cp-base unavailable, full TPA
+rc-base unavailable, full TPA
+cp-missing refused, startup restored, BIG passed
+rc-missing refused, startup restored, BIG passed
+cp-truncated refused, startup restored, BIG passed
+rc-truncated refused, startup restored, BIG passed
+cp-mismatch refused, startup restored, BIG passed
+rc-mismatch refused, startup restored, BIG passed
+cp-corrupt refused, startup restored, BIG passed
+rc-corrupt refused, startup restored, BIG passed
+cp-empty refused, startup restored, BIG passed
+rc-empty refused, startup restored, BIG passed
+cp-oversize refused, startup restored, BIG passed
+rc-oversize refused, startup restored, BIG passed

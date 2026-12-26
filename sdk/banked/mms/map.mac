@@ -1,0 +1,66 @@
+; Assemble with z80asm -fb -omap.com map.mac in this directory.
+; Keep the entire mapped interval high, including the release stub.
+        ASEG
+        ORG 0100H
+        INCLUDE mms.inc
+        LD SP,0F000H
+        JP HIGH
+        DS 09000H-$,0
+HIGH:   CALL MMS_DISCOVER
+        OR A
+        JP NZ,ABSENT
+        LD DE,GETOBJ
+        CALL MMS_CALL
+        OR A
+        JR NZ,ERROR
+        LD HL,GETOBJ+MSALHAND
+        LD DE,VIEW+MSMPHAND
+        LD BC,4
+        LDIR
+        LD DE,VIEW
+        CALL MMS_CALL
+        OR A
+        JR NZ,ERROR
+        LD A,42
+        LD (DE),A
+        CALL MMS_RELEASE
+        OR A
+        JR NZ,STOPHIGH
+        LD HL,GETOBJ+MSALHAND
+        LD DE,FETCH+MSRDHAND
+        LD BC,4
+        LDIR
+        LD DE,FETCH
+        CALL MMS_CALL
+        OR A
+        JR NZ,ERROR
+        LD A,(TARGET)
+        CP 42
+        JR NZ,ERROR
+        LD DE,CLEAN
+        CALL MMS_CALL
+        OR A
+        JR NZ,ERROR
+        LD DE,PASS
+        JR SAY
+STOPHIGH:JR STOPHIGH
+ABSENT: LD DE,NONE
+        JR SAY
+ERROR:  LD DE,FAIL
+SAY:    LD C,9
+        CALL 5
+        JP 0
+GETOBJ: DB MSALLEN,MSALLOC
+        DW 1,0,0,0
+VIEW:   DB MSMPLEN,MSMAP
+        DW 0,0,0,0,1,0
+FETCH:  DB MSRDLEN,MSREAD
+        DW 0,0,0,0,1,TARGET
+        DS MSRDLEN-14,0
+CLEAN:  DB MSFALEN,MSFRALL
+TARGET: DB 0
+PASS:   DB 'ASM SDK PASS$'
+NONE:   DB 'No MMS$'
+FAIL:   DB 'ASM SDK FAIL$'
+        INCLUDE calls.inc
+        END

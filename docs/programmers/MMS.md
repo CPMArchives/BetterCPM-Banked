@@ -4,7 +4,7 @@ MMS is selectable at build time. A running system can have the gateway installed
 
 ## Discovery and first call
 
-The [MMSFREE source](../../src/banked/mms/free.mac) is a small working example on both targets. It uses a private stack and a 34-byte writable request. Its A000h buffer is a choice made by the example. Allocate space inside your own program for the request and keep it separate from live code, data and stack.
+The [MMSFREE source](../../src/banked/mms/free.mac) is a small working example on both targets. It uses a private stack and a 34-byte writable request. Its A000h buffer is a choice made by the example. Reserve the entire request and any owner report within 9000h–FCFFh, disjoint from live code, data and stack. READ and WRITE payloads may lie anywhere in 0100h–FCFFh. The [MMS SDK](../../sdk/banked/mms/README.md) supplies assembly and HI-TECH C examples and bindings.
 
 1. Before installing any page-zero wrapper, call BDOS 12 and require HL=0022h. Check for C3h 00h FDh at 0005h and ASCII BCPB at FFF8h. Stop discovery on any mismatch.
 2. Call 0005h with C=180 decimal, DE=4D53h and HL=0. Require HL=4D4Dh and D=1. E carries the minor version. A signature alone does not establish availability.
