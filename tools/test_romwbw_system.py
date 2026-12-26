@@ -41,8 +41,8 @@ class Terminal:
                 if match:
                     self.cursor += positions[match.end()-1]
                     return match.group()
-            if self.process.poll() is not None:
-                raise AssertionError('emulator exited before '+pattern+'\n'+text[-2000:])
+            # The process may have exited while its final output is queued.
+            # Drain the PTY before treating exit as a missing marker.
             if select.select([self.master],[],[],0.1)[0]:
                 try:
                     chunk = os.read(self.master,65536)
@@ -51,6 +51,8 @@ class Terminal:
                 if not chunk:
                     raise AssertionError('console closed before '+pattern+'\n'+text[-2000:])
                 self.data.extend(chunk)
+            elif self.process.poll() is not None and not select.select([self.master],[],[],0)[0]:
+                raise AssertionError('emulator exited before '+pattern+'\n'+text[-2000:])
         raise AssertionError('timeout waiting for '+pattern+'\n'+self.data.decode('latin1')[-2500:])
 
     def prompt(self, drive='A'):
