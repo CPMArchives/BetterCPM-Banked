@@ -3,7 +3,9 @@
         ASEG
         ORG 01C00H
         JP INPUT
-        JP LAUNCH
+        CALL LAUNCH
+        LD A,(CMDLEN)
+        RET
 LOOK:   LD DE,REQUEST
         CALL 01400H
         OR A
@@ -21,7 +23,16 @@ SLOT:   INC A
         JR C,MISS
         JR NZ,SLOT
         LD (CALLX+1),A
-        XOR A
+        ; Retire stale work on the first successful lookup after an I/O error.
+        LD A,(011BAH)
+        OR A
+        RET Z
+        LD A,134
+        CALL SEND
+        RET NZ
+        OR A
+        RET NZ
+        LD (011BAH),A
         RET
 MISS:   LD A,1
         OR A

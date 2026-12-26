@@ -62,11 +62,11 @@ def link(builder, kernel, gates, reader):
         source = (SRC/(name+'.mac')).read_text()
         return builder.assemble('sh'+name, address, source, **symbols)[0]
 
-    stub = assemble('reader', 0x11b8, HINIT=c['CCP_HINIT'], CMDLEN=c['CCP_CMDLEN'],
+    stub = assemble('reader', 0x11b8, HINIT=c['CCP_HINIT'], RESTORE=c['CCP_LURST'],
                     CHECK=reader['CRC16'])
     builder.place('shell-reader', 0x11b8, 0x1200, stub)
     code = assemble('overlay', 0x1c00, SLOT0=gates['S0'], STRIDE=gates['S1']-gates['S0'],
-                    ROUTE=kernel['ROUTEX'], HINIT=c['CCP_HINIT'], FCB=c['CCP_FCB'],
+                    ROUTE=kernel['ROUTEX'], HINIT=c['CCP_HINIT'], FCB=c['CCP_FCB'], CMDLEN=c['CCP_CMDLEN'],
                     LOADCOM=c['CCP_LOAD'], COUNT=c['CCP_COUNT'], DATA=c['CCP_DATA'],
                     DATALOW=c['CCP_DATA'] % 256, PENDING=c['MP07'])
     if len(code) > 510:

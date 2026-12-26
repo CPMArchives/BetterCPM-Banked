@@ -27,6 +27,6 @@ Keep MENU.CFG in the current directory. Each line is a command. Use printable AS
 
 Existing SUBMIT records and pending commands run before the next shell action. An unavailable parent, an interrupted registration or a return without a claim cancels the chain. **Shell cancelled** reports this at the CCP. A refused fourth registration leaves the other three levels available. If a shell cannot start, check **RSX LIST** for SHLL 1.0 and confirm that the matching shell-enabled system disk is in use.
 
-**Shell IO** reports a failed read or checksum of the CCP helper. Restore the matching boot media and clear stale state with SHCLEAR or a cold restart. Keep shell executables and their disks in place until exit. The CCP remembers the drive, user area and COM name. It cannot distinguish another file substituted under the same name.
+**SH IO** reports a failed read or checksum of the CCP helper. The CCP refuses COM launches until the matching boot media is readable again. The first successful shell lookup after repair discards the interrupted stack, including paused work. Enter MENU to start again. Keep shell executables and their disks in place until exit. The CCP remembers the drive, user area and COM name. It cannot distinguish another file substituted under the same name.
 
 MMS is optional to a shell client. The high layouts retain the MMS facilities described in [MMS.md](MMS.md). The 62K fallback runs these shells without MMS. Testing used emulators and disposable media.

@@ -236,7 +236,7 @@ try:
         prompt()
         send('xchain','Push 1','XSUB record verified','READEND','Pop 1')
         send('rsx unload shll','RSX updated')
-    assert b'FAILED' not in t.data and b'Shell IO' not in t.data
+    assert b'FAILED' not in t.data and b'SH IO' not in t.data
     assert t.data.count(b'Shell cancelled')==1+3*args.extended+2*bool(args.dri)
     print('PASS',k)
 finally:

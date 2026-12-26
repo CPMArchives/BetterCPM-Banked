@@ -1,11 +1,12 @@
 ; Bank 0 call sites. The 512-byte overlay borrows V_EDIT only after expansion.
         ASEG
         ORG 011B8H
-        JP INPUT
+        JR INPUT
+FAULT:  DB 0
         CALL FETCH
-        CALL Z,01C03H
-        LD A,(CMDLEN)
-        RET
+        JP Z,01C03H
+        CALL RESTORE
+        RST 0
 INPUT:  CALL FETCH
         JP NZ,HINIT
         JP 01C00H
@@ -25,6 +26,7 @@ IOERR:  LD DE,BROKEN
         LD C,9
         CALL 5
         OR 1
+        LD (FAULT),A
         RET
-BROKEN: DB 'Shell IO',13,10,'$'
+BROKEN: DB 'SH IO',13,10,'$'
         END

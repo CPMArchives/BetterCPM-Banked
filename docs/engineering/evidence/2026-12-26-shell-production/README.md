@@ -1,5 +1,9 @@
 # Nested shells for Banked 1.3 · engineering review
 
+[Follow-up assurance and corrected images](assurance.md) · [Corrected guest results](assurance-results.txt)
+
+The report below describes the original draft at 8b4463d1 before the helper recovery fix.
+
 26 December 2026. Base tree 74a92d2c362a0265cac965de136162d7aa8b0fc0 at Banked main 8a38b347 after PRs #37 and #58. The owner authorized the three-level programme. The implementation and tests below are the author's work. Independent review is open.
 
 [Selected console output](results.txt) · [Candidate decision](../../decisions/pending/2026-12-26-shell-production.md) · [Operator guide](../../../user/SHELLS.md) · [SDK](../../../../sdk/banked/shell/README.md) · [Flowchart](../../../user/SHELLS.svg)

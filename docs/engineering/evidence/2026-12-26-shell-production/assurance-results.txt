@@ -1,0 +1,370 @@
+cpmsim 62K integrated
+Input SHA256 81fe3e1c58980e2d8a9a079562027e77f0b219161395bb83b83a5b7df56752b6
+Console SHA256 3de74120a72a57f039c54bbfd377c6df373ca643e3212477ed55a7b572bc3889
+  TPA available: 62K
+  Shell unavailable or depth limit
+  RSX updated
+  Shell request refused
+  Limits and stale token passed
+  A0 [ROOT]> Shell cancelled
+  DRI-END
+  A0 [ROOT]> 62 KiB COM passed
+  Pop 3
+  Pop 2
+  Pop 1
+  Limits and stale token passed
+  A0 [ROOT]> Shell cancelled
+  A0 [ROOT]> 62 KiB COM passed
+  Pop 3
+  Pop 2
+  Pop 1
+  A0 [ROOT]> Shell cancelled
+  A0 [ROOT]> RSX rejected
+  A0 [ROOT]> 62 KiB COM passed
+  Pop 3
+  Pop 2
+  Pop 1
+  A0 [ROOT]> RSX rejected
+  A0 [ROOT]> 62 KiB COM passed
+  Pop 3
+  Pop 2
+  Pop 1
+  BATCHDONE
+  A0 [ROOT]> 62 KiB COM passed
+  Pop 3
+  Pop 2
+  Pop 1
+  A0 [ROOT]> Shell unavailable or depth limit
+  Pop 3
+  Pop 2
+  Pop 1
+  Pop 1
+  A0 [ROOT]> *1 ADMTST.COM
+  RSX rejected
+  A0 [ROOT]> *1 ADMTST.COM
+  Shell request refused
+  RSX updated
+  62 KiB COM passed
+  TPA available: 62K
+  RSX updated
+  65535 grants, rollover refused
+  RSX updated
+  RSX updated
+  Held, copy refused, callback delivered once
+  A0 [ROOT]> Shell cancelled
+  RSX rejected
+  A0 [ROOT]> 62 KiB COM passed
+  Pop 3
+  Pop 2
+  Pop 1
+  A0 [ROOT]> Shell cancelled
+  A0 [ROOT]> Shell cancelled
+  XSUB record verified
+  READEND
+  Pop 1
+  RSX updated
+PASS 62
+
+cpmsim 62K ECP fixture
+Input SHA256 3b0e12c2732d059289a21797b7613c492c4f8f7bb3da157aef8aa2674f0a7b66
+Console SHA256 e1ad06105d35d73ba286fa35630e7f30b03e1689dc5bd49a65dc4dd098f9adf8
+  TPA available: 62K
+  Shell unavailable or depth limit
+  RSX updated
+  Shell request refused
+  Limits and stale token passed
+  A0 [ROOT]> Shell cancelled
+  A0 [ROOT]> RESOLVER>RUNMAX
+  62 KiB COM passed
+  Pop 3
+  Pop 2
+  Pop 1
+  RSX updated
+PASS ECP 62
+
+Media recovery c62
+Paused 62
+Stale return refused 62
+PASS helper 62 62 KiB COM passed
+
+cpmsim 63K integrated
+Input SHA256 1137dad2638f4437b4ed55a715191dbbc4bd91fb2bea22c1bafe4292b85eff2c
+Console SHA256 194dcb0019db848aeeac21379d0d804910a538d8a631cbda6abe763ae1f0f981
+  MMS active
+  TPA available: 63K
+  Free bytes 0001DD80h
+  Shell unavailable or depth limit
+  RSX updated
+  Shell request refused
+  Limits and stale token passed
+  A0 [ROOT]> Shell cancelled
+  DRI-END
+  PASS 64512 through FCFFh
+  Pop 3
+  Pop 2
+  Pop 1
+  Limits and stale token passed
+  A0 [ROOT]> Shell cancelled
+  PASS 64512 through FCFFh
+  Pop 3
+  Pop 2
+  Pop 1
+  A0 [ROOT]> Shell cancelled
+  A0 [ROOT]> RSX rejected
+  PASS 64512 through FCFFh
+  Pop 3
+  Pop 2
+  Pop 1
+  A0 [ROOT]> RSX rejected
+  PASS 64512 through FCFFh
+  Pop 3
+  Pop 2
+  Pop 1
+  BATCHDONE
+  PASS 64512 through FCFFh
+  Pop 3
+  Pop 2
+  Pop 1
+  A0 [ROOT]> Shell unavailable or depth limit
+  Pop 3
+  Pop 2
+  Pop 1
+  Pop 1
+  A0 [ROOT]> *1 ADMTST.COM
+  RSX rejected
+  A0 [ROOT]> *1 ADMTST.COM
+  Shell request refused
+  RSX updated
+  PASS 64512 through FCFFh
+  TPA available: 63K
+  Free bytes 0001DD80h
+  RSX updated
+  65535 grants, rollover refused
+  RSX updated
+  RSX updated
+  Held, copy refused, callback delivered once
+  A0 [ROOT]> Shell cancelled
+  RSX rejected
+  PASS 64512 through FCFFh
+  Pop 3
+  Pop 2
+  Pop 1
+  A0 [ROOT]> Shell cancelled
+  A0 [ROOT]> Shell cancelled
+  XSUB record verified
+  READEND
+  Pop 1
+  RSX updated
+PASS 63
+
+cpmsim 63K ECP fixture
+Input SHA256 cb4bce355aefda9fe9828ec7e71d8faef26f350624e4e72073bc9d769769c2c4
+Console SHA256 6ba012b70554e1909ab7d7f97dbefc5c860224b9c1127f9b0167c5584c555401
+  MMS active
+  TPA available: 63K
+  Free bytes 0001DD80h
+  Shell unavailable or depth limit
+  RSX updated
+  Shell request refused
+  Limits and stale token passed
+  A0 [ROOT]> Shell cancelled
+  A0 [ROOT]> RESOLVER>RUNMAX
+  PASS 64512 through FCFFh
+  Pop 3
+  Pop 2
+  Pop 1
+  RSX updated
+  Free bytes 0001DD80h
+PASS ECP 63
+
+Media recovery c63
+Paused 63
+Stale return refused 63
+PASS helper 63 PASS 64512 through FCFFh
+PASS missing 63 PASS 64512 through FCFFh
+
+RomWBW 62K integrated
+Input SHA256 446a6460271c0adefe018b5ef158c5c59b650587272e3bfc15f60501a100f9c0
+Console SHA256 50792af402c05a18bcbff3c97209b23f91a72060e93e00065ec5211eca9a2f17
+  TPA available: 62K
+  MMS unavailable
+  Shell unavailable or depth limit
+  RSX updated
+  Shell request refused
+  Limits and stale token passed
+  A0 [ROOT]> Shell cancelled
+  DRI-END
+  A0 [ROOT]> 62 KiB COM passed
+  Pop 3
+  Pop 2
+  Pop 1
+  Limits and stale token passed
+  A0 [ROOT]> Shell cancelled
+  A0 [ROOT]> 62 KiB COM passed
+  Pop 3
+  Pop 2
+  Pop 1
+  A0 [ROOT]> Shell cancelled
+  A0 [ROOT]> RSX rejected
+  A0 [ROOT]> 62 KiB COM passed
+  Pop 3
+  Pop 2
+  Pop 1
+  A0 [ROOT]> RSX rejected
+  A0 [ROOT]> 62 KiB COM passed
+  Pop 3
+  Pop 2
+  Pop 1
+  BATCHDONE
+  A0 [ROOT]> 62 KiB COM passed
+  Pop 3
+  Pop 2
+  Pop 1
+  A0 [ROOT]> Shell unavailable or depth limit
+  Pop 3
+  Pop 2
+  Pop 1
+  Pop 1
+  A0 [ROOT]> *1 ADMTST.COM
+  RSX rejected
+  A0 [ROOT]> *1 ADMTST.COM
+  Shell request refused
+  RSX updated
+  62 KiB COM passed
+  TPA available: 62K
+  RSX updated
+  65535 grants, rollover refused
+  RSX updated
+  RSX updated
+  Held, copy refused, callback delivered once
+  A0 [ROOT]> Shell cancelled
+  RSX rejected
+  A0 [ROOT]> 62 KiB COM passed
+  Pop 3
+  Pop 2
+  Pop 1
+  A0 [ROOT]> Shell cancelled
+  A0 [ROOT]> Shell cancelled
+  XSUB record verified
+  READEND
+  Pop 1
+  RSX updated
+PASS 62
+
+RomWBW 62K ECP fixture
+Input SHA256 de17cf88cc28ceb7fce317be9848d786a1b810dcef27cef39b29e8032e2667df
+Console SHA256 1db0377a5e8abcde307e155b3095262373098d674a547442316d1a5e44faf000
+  TPA available: 62K
+  MMS unavailable
+  Shell unavailable or depth limit
+  RSX updated
+  Shell request refused
+  Limits and stale token passed
+  A0 [ROOT]> Shell cancelled
+  A0 [ROOT]> RESOLVER>RUNMAX
+  62 KiB COM passed
+  Pop 3
+  Pop 2
+  Pop 1
+  RSX updated
+PASS ECP 62
+
+Media recovery r62
+Paused 62
+Stale return refused 62
+PASS helper 62 62 KiB COM passed
+
+RomWBW 63K integrated
+Input SHA256 446a6460271c0adefe018b5ef158c5c59b650587272e3bfc15f60501a100f9c0
+Console SHA256 4264725674748e9e64f5d7ac2a4f579fb7785ecccf21c7ff6e86bf3fe87ce3fe
+  TPA available: 63K
+  MMS active
+  Free bytes 0003BD00h
+  Shell unavailable or depth limit
+  RSX updated
+  Shell request refused
+  Limits and stale token passed
+  A0 [ROOT]> Shell cancelled
+  DRI-END
+  PASS 64512 through FCFFh
+  Pop 3
+  Pop 2
+  Pop 1
+  Limits and stale token passed
+  A0 [ROOT]> Shell cancelled
+  PASS 64512 through FCFFh
+  Pop 3
+  Pop 2
+  Pop 1
+  A0 [ROOT]> Shell cancelled
+  A0 [ROOT]> RSX rejected
+  PASS 64512 through FCFFh
+  Pop 3
+  Pop 2
+  Pop 1
+  A0 [ROOT]> RSX rejected
+  PASS 64512 through FCFFh
+  Pop 3
+  Pop 2
+  Pop 1
+  BATCHDONE
+  PASS 64512 through FCFFh
+  Pop 3
+  Pop 2
+  Pop 1
+  A0 [ROOT]> Shell unavailable or depth limit
+  Pop 3
+  Pop 2
+  Pop 1
+  Pop 1
+  A0 [ROOT]> *1 ADMTST.COM
+  RSX rejected
+  A0 [ROOT]> *1 ADMTST.COM
+  Shell request refused
+  RSX updated
+  PASS 64512 through FCFFh
+  TPA available: 63K
+  Free bytes 0003BD00h
+  RSX updated
+  65535 grants, rollover refused
+  RSX updated
+  RSX updated
+  Held, copy refused, callback delivered once
+  A0 [ROOT]> Shell cancelled
+  RSX rejected
+  PASS 64512 through FCFFh
+  Pop 3
+  Pop 2
+  Pop 1
+  A0 [ROOT]> Shell cancelled
+  A0 [ROOT]> Shell cancelled
+  XSUB record verified
+  READEND
+  Pop 1
+  RSX updated
+PASS 63
+
+RomWBW 63K ECP fixture
+Input SHA256 de17cf88cc28ceb7fce317be9848d786a1b810dcef27cef39b29e8032e2667df
+Console SHA256 f8562e63949075930fe994e5ee39df3dc988030c729922bcc7acbc71eb44dd47
+  TPA available: 63K
+  MMS active
+  Free bytes 0003BD00h
+  Shell unavailable or depth limit
+  RSX updated
+  Shell request refused
+  Limits and stale token passed
+  A0 [ROOT]> Shell cancelled
+  A0 [ROOT]> RESOLVER>RUNMAX
+  PASS 64512 through FCFFh
+  Pop 3
+  Pop 2
+  Pop 1
+  RSX updated
+  Free bytes 0003BD00h
+PASS ECP 63
+
+Media recovery r63
+Paused 63
+Stale return refused 63
+PASS helper 63 PASS 64512 through FCFFh
