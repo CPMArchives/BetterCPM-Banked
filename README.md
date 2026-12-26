@@ -1,10 +1,8 @@
-# BetterCP/M Banked 1.1
+# BetterCP/M Banked 1.3
 
-**[Banked 1.3 candidate](docs/releases/BANKED-1.3.md)** adds three-level shells and CONFIG file associations. Choose the 63K MMS profile for the selectable TCAP console and window demo. The published downloads remain unchanged.
+Open files by extension with CONFIG associations and return through three levels of nested shells. Run `sh Start.command mms` in the cpmsim kit for memory beyond the 63K TPA and the TCAP window demo. See the [qualification results](docs/engineering/evidence/2026-12-27-banked-13/README.md).
 
-**[Banked 1.2 candidate](docs/releases/BANKED-1.2.md)** — Optional memory management with a 63K TPA, a Z80 and C SDK, and safer RomWBW upgrades. The downloads below remain the published versions.
-
-[Try It Live!](https://cpmarchives.github.io/BetterCPM-Banked/) · [Release guide](docs/releases/BANKED-1.1.md) · [Downloads and checksums](https://github.com/CPMArchives/BetterCPM-Banked/releases/tag/banked-v1.1)
+[Try It Live!](https://cpmarchives.github.io/BetterCPM-Banked/) · [Release guide](docs/releases/BANKED-1.3.md) · [Downloads and checksums](https://github.com/CPMArchives/BetterCPM-Banked/releases/tag/banked-v1.3)
 
 BetterCP/M Banked runs CP/M 2.2 applications on bank-switched Z80 systems.
 The 63 KiB profile gives programs **64,512 bytes**. A 62 KiB profile
@@ -12,7 +10,7 @@ provides 63,488 bytes. Both support sixteen logical drives, A: through P:,
 and 32 user areas per drive.
 
 > [!IMPORTANT]
-> **Deliberate departure from CP/M 2.2 in the development build.**
+> **Deliberate departure from CP/M 2.2 in Banked 1.3.**
 > After a file is deleted, stock CP/M can recreate a later extent when a
 > program retries a random write through a stale file control block.
 > BetterCP/M returns `03h` and refuses the repeated extent switch, keeping
@@ -22,11 +20,13 @@ and 32 user areas per drive.
 
 | Package | Use it to | Instructions |
 | --- | --- | --- |
-| [cpmsim](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.1/BetterCPM-Banked-1.1-cpmsim.zip) | Run Banked in Terminal on macOS | [Mac setup](#start-on-macos) |
-| [Slices](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.1/BetterCPM-Banked-1.1-Slices.zip) | Add Banked to a standard RomWBW HD1K or HD512 Combo image | [Offline installer and native upgrades](docs/user/INSTALL-SLICES.md) |
-| [Standalone](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.1/BetterCPM-Banked-1.1-Standalone.zip) | Boot a dedicated spare device with sixteen HD512 slices | [Whole-device installation](docs/user/INSTALL-ROMWBW.md) |
+| [cpmsim](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3/BetterCPM-Banked-1.3-cpmsim.zip) | Run Banked in Terminal on macOS | [Mac setup](#start-on-macos) |
+| [Slices](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3/BetterCPM-Banked-1.3-Slices.zip) | Add Banked to a standard RomWBW HD1K or HD512 Combo image | [Offline installer and native upgrades](docs/user/INSTALL-SLICES.md) |
+| [Standalone](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3/BetterCPM-Banked-1.3-Standalone.zip) | Boot a dedicated spare device with sixteen HD512 slices | [Whole-device installation](docs/user/INSTALL-ROMWBW.md) |
 
-Check your ZIP against [SHA256SUMS](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.1/SHA256SUMS).
+For developers, download the [SDK](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3/BetterCPM-Banked-1.3-SDK.zip). Use the [Slices MMS](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3/BetterCPM-Banked-1.3-Slices-MMS.zip) and [Standalone MMS](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3/BetterCPM-Banked-1.3-Standalone-MMS.zip) variants only on disposable RomWBW emulator media. Activating MMS destroys MD0 contents.
+
+Check your ZIP against [SHA256SUMS](https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3/SHA256SUMS).
 The GitHub source archives omit the ready-to-run kits.
 
 Both RomWBW packages require working firmware. Testing used an emulated
@@ -42,14 +42,14 @@ Downloads. With the original folder name, paste this into Terminal
 from any directory to verify the contents and start Banked.
 
 ```sh
-(cd "$HOME/Downloads/BetterCPM-Banked-1.1-cpmsim" && shasum -a 256 -c SHA256SUMS && sh Start.command 63)
+(cd "$HOME/Downloads/BetterCPM-Banked-1.3-cpmsim" && shasum -a 256 -c SHA256SUMS && sh Start.command 63)
 ```
 
 The launcher builds the simulator on first use. Press Return to boot
 or R for recovery. Change the final argument to 62 to use the fallback.
 Each profile keeps its own working disk. Use `EXIT` before backing up
 the working files. Keep earlier floppy kits separate and follow the
-[transfer instructions](docs/releases/BANKED-1.1.md#cpmsim-on-macos).
+[transfer instructions](docs/releases/BANKED-1.3.md#cpmsim-on-macos).
 
 ## First checks
 

@@ -1,4 +1,4 @@
-# Try It Live! · BetterCP/M Banked 1.1
+# Try It Live! · BetterCP/M Banked 1.3
 
 Select **Try It Live!** to boot the 63 KiB cpmsim system. At the A0 [ROOT]
 prompt, use **BIG** to run a 64,512-byte program. **Boot 62K** starts the
@@ -41,8 +41,8 @@ E5 padding. Both paths reconstruct the exact cpmsim factory disk.
 From the repository root, use Python 3 and Node 22 or newer.
 
 ```sh
-python3 tools/pack_banked_11_live.py build/1.1/BetterCPM-Banked-1.1-cpmsim.zip
-node tools/check_banked_11_live.mjs
+python3 tools/pack_banked_13_live.py build/1.3/BetterCPM-Banked-1.3-cpmsim.zip
+node tools/check_banked_13_live.mjs
 python3 tools/preview_banked_live.py
 ```
 
