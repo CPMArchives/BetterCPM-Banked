@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1008" height="624" viewBox="0 0 1008 624">
+<title>TDEMO on Banked, File menu with nested Help</title>
+<rect width="1008" height="624" fill="#102420"/>
+<g font-family="monospace" font-size="20" xml:space="preserve">
+<rect x="48" y="24" width="468" height="24" fill="#ceefc5"/>
+<text x="48" y="43" fill="#102420" textLength="468" lengthAdjust="spacingAndGlyphs"> BetterCP/M Banked   /   Terminal desk </text>
+<text x="24" y="67" fill="#ceefc5" textLength="960" lengthAdjust="spacingAndGlyphs">  [F] File     [Q] Quit                                                         </text>
+<rect x="72" y="72" width="336" height="24" fill="#ceefc5"/>
+<text x="72" y="91" fill="#102420" textLength="336" lengthAdjust="spacingAndGlyphs">+ File --------------------+</text>
+<text x="24" y="115" fill="#ceefc5" textLength="384" lengthAdjust="spacingAndGlyphs">    |                          |</text>
+<rect x="408" y="96" width="156" height="24" fill="#ceefc5"/>
+<text x="408" y="115" fill="#102420" textLength="156" lengthAdjust="spacingAndGlyphs">      RECORDS</text>
+<text x="24" y="139" fill="#ceefc5" textLength="960" lengthAdjust="spacingAndGlyphs">    |  H    Help               |-------------                                   </text>
+<text x="24" y="163" fill="#ceefc5" textLength="216" lengthAdjust="spacingAndGlyphs">    |  Esc  Close </text>
+<rect x="240" y="144" width="360" height="24" fill="#ceefc5"/>
+<text x="240" y="163" fill="#102420" textLength="360" lengthAdjust="spacingAndGlyphs">+ Terminal help -------------+</text>
+<text x="24" y="187" fill="#ceefc5" textLength="960" lengthAdjust="spacingAndGlyphs">    |  Q    Quit  |  Esc restores one layer.   |                                </text>
+<rect x="72" y="192" width="168" height="24" fill="#ceefc5"/>
+<text x="72" y="211" fill="#102420" textLength="168" lengthAdjust="spacingAndGlyphs">+-------------</text>
+<text x="240" y="211" fill="#ceefc5" textLength="744" lengthAdjust="spacingAndGlyphs">|  Q closes every layer.     |                                </text>
+<text x="24" y="235" fill="#ceefc5" textLength="960" lengthAdjust="spacingAndGlyphs">                  |  Try Esc twice.            |                                </text>
+<rect x="240" y="240" width="360" height="24" fill="#ceefc5"/>
+<text x="240" y="259" fill="#102420" textLength="360" lengthAdjust="spacingAndGlyphs">+----------------------------+</text>
+<text x="24" y="283" fill="#ceefc5" textLength="960" lengthAdjust="spacingAndGlyphs">    Sample listing. Open File and press H for help.                             </text>
+<rect x="48" y="552" width="480" height="24" fill="#ceefc5"/>
+<text x="48" y="571" fill="#102420" textLength="480" lengthAdjust="spacingAndGlyphs"> Ready   |   F opens File   |   Q exits </text>
+</g></svg>
