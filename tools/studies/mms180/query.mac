@@ -1,0 +1,53 @@
+        ASEG
+        ORG 0100H
+        LD SP,0BE00H
+        LD A,235
+        OUT (115),A
+        LD IX,CASES
+NEXT:   LD C,(IX+0)
+        LD A,C
+        OR A
+        JP Z,FINISH
+        LD E,(IX+1)
+        LD D,(IX+2)
+        PUSH IX
+        LD B,0A5H
+        LD HL,0CCDDH
+        CALL 5
+        CALL HEX
+        LD A,B
+        CALL HEX
+        LD A,H
+        CALL HEX
+        LD A,L
+        CALL HEX
+        LD A,D
+        CALL HEX
+        LD A,E
+        CALL HEX
+        POP IX
+        INC IX
+        INC IX
+        INC IX
+        JR NEXT
+HEX:    PUSH AF
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL NIBBLE
+        POP AF
+NIBBLE: AND 15
+        ADD A,216
+        OUT (115),A
+        RET
+FINISH: LD A,236
+        OUT (115),A
+        LD DE,MSG
+        LD C,9
+        CALL 5
+        JP 0
+MSG:    DB 'CHECK DONE$'
+CASES:  DB 12,0,0,180,0,0,180,83,77,180,82,77,180,83,76
+        DB 180,255,255,183,83,77,181,0,0,25,0,0,0
+        END

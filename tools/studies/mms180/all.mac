@@ -1,0 +1,66 @@
+        ASEG
+        ORG 0100H
+        LD SP,0BE00H
+        LD DE,0
+        LD A,(80H)
+        OR A
+        JR Z,NEXT
+        LD A,1
+        LD (READY),A
+NEXT:   PUSH DE
+        LD HL,0CCDDH
+        LD BC,0A5B4H
+        CALL 5
+        LD (ANS),HL
+        LD (VER),DE
+        LD (ALIAS),A
+        LD A,B
+        LD (ALIAS+1),A
+        POP DE
+        LD HL,04D53H
+        OR A
+        SBC HL,DE
+        JR NZ,OLD
+        LD A,(READY)
+        OR A
+        JR Z,OLD
+        LD HL,(ANS)
+        LD BC,04D4DH
+        OR A
+        SBC HL,BC
+        JR NZ,FAIL
+        LD HL,(VER)
+        LD BC,0100H
+        OR A
+        SBC HL,BC
+        JR NZ,FAIL
+        JR ADVANCE
+OLD:    LD HL,(ALIAS)
+        LD A,H
+        OR L
+        JR NZ,FAIL
+        LD HL,(ANS)
+        LD A,H
+        OR L
+        JR NZ,FAIL
+        LD HL,(VER)
+        OR A
+        SBC HL,DE
+        JR NZ,FAIL
+ADVANCE:INC DE
+        LD A,D
+        OR E
+        JR NZ,NEXT
+        LD DE,OK
+        JR PRINT
+FAIL:   LD DE,BAD
+PRINT:  LD C,9
+        CALL 5
+        JP 0
+READY:  DB 0
+ANS:    DW 0
+VER:    DW 0
+ALIAS:  DW 0
+OK:     DB 'SWEEP PASS$'
+BAD:    DB 'SWEEP FAIL$'
+        END
