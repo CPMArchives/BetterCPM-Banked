@@ -1,0 +1,30 @@
+#######  #####    ###            #####    ###   #     #
+#  #     #  #   #          #     #    #    ##   ##
+#   #     # #     #         #          #    # # # #
+#     #####  #     #  #####   #####     #    #  #  #
+#     #     # #     #               #    #    #     #
+#      #     #  #   #          #     #    #    #     #
+#######  #####    ###            #####    ###   #     #
+Release 1.39, Copyright (C) 1987-2025 by Udo Munk and others
+CPU speed is unlimited, CPU executes undocumented instructions
+Booting...
+R: recovery  Enter: boot
+BetterCP/M Banked 1.1 cpmsim linear
+Boot drive: A:
+MMSINIT.COM missing or invalid. MMS unavailable.
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   cpmsim
+TPA available: 63K
+A0 [ROOT]> mmsfree
+MMS unavailable
+A0 [ROOT]> big
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+A0 [ROOT]>
