@@ -1054,6 +1054,17 @@ def main() -> None:
     cpu.run(entries[3])
     require(cpu.a == 0x41, "CONIN did not clear parity")
 
+    # Model 4 has no reader provider. Only CRT can consume console input.
+    saved_iobyte = cpu.mem[3]
+    for route in range(256):
+        cpu.mem[3] = route
+        cpu.run(entries[3])
+        expected = 0x41 if (route & 3) == 1 else 0x1A
+        require(cpu.a == expected, f"CONIN routing failed for IOBYTE {route:02X}")
+        cpu.run(entries[7])
+        require(cpu.a == 0x1A, f"READER failed for IOBYTE {route:02X}")
+    cpu.mem[3] = saved_iobyte
+
     platform_conout = console_symbol('M4_SCROLL_OUT')
 
     scroll_cpu = Z80(data)
