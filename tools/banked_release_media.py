@@ -1,4 +1,4 @@
-"""Build the 1.1 user-facing files shared by the two TPA profiles."""
+"""Build the 1.2 user-facing files shared by the two TPA profiles."""
 from pathlib import Path
 import shutil
 import struct
@@ -51,11 +51,11 @@ def prepare(work, files, linear):
         if cmd == 'VER':
             program = program.replace('cpmsim',platform)
         program = program.replace('        INCLUDE tpa.inc',(src/'tpa.inc').read_text())
-        code = frontend(tree,cmd,program).replace('1.0.3','1.1')
+        code = frontend(tree,cmd,program).replace('1.0.3','1.2')
         binary = assemble(work,shutil.which('z80asm'),cmd.lower()+'11',code,256)[0]
         (files/(cmd.lower()+'.com')).write_bytes(binary)
     check(b'1.0.3' not in (files/'config.com').read_bytes(),'stale CONFIG version')
-    note = ['BetterCP/M Banked 1.1 - '+platform,'VER /V reports the active TPA. STAT MEM shows memory use.',
+    note = ['BetterCP/M Banked 1.2 - '+platform,'VER /V reports the active TPA. STAT MEM shows memory use.',
             'CONFIG /SHOW lists drives. CONFIG /SAVE saves assignments.',
             'Mount image files again after boot. See HELP MOUNT and HELP DUP.']
     if not linear:
