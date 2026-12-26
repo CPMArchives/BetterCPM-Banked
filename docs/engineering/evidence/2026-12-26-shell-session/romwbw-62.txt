@@ -1,0 +1,100 @@
+\x00\x80Z\x00\x80Z\x00\x80Z\x00\x80Z
+RomWBW HBIOS v3.6.0, 2026-03-28
+RCBus [RCZ80_std] Z80 @ 7.372MHz
+0 MEM W/S, 1 I/O W/S, INT MODE 1, Z2 MMU
+512KB ROM, 512KB RAM, HEAP=0x285E
+ROM VERIFY: 00 00 00 00 PASS
+LCD: IO=0xDA NOT PRESENT
+ACIA0: IO=0x80 ACIA MODE=115200,8,N,1
+DSRTC: MODE=STD IO=0xC0 NOT PRESENT
+MD: UNITS=2 ROMDISK=384KB RAMDISK=256KB
+FD: MODE=RCWDC IO=0x50 NOT PRESENT
+IDE: IO=0x10 MODE=RC
+IDE0: ATA 8-BIT LBA BLOCKS=0x00041000 SIZE=130MB
+IDE1: NO MEDIA
+PPIDE: IO=0x20 PPI NOT PRESENT
+SD: MODE=PIO IO=0x69 DEVICES=1
+SD0: NO MEDIA
+CH0: IO=0x3E NOT PRESENT
+CH1: IO=0x3C NOT PRESENT
+FP: IO=0x00 SWITCHES=0x78
+Unit        Device      Type              Capacity/Mode
+----------  ----------  ----------------  --------------------
+Char 0      ACIA0:      RS-232            115200,8,N,1
+Disk 0      MD0:        RAM Disk          256KB,LBA
+Disk 1      MD1:        ROM Disk          384KB,LBA
+Disk 2      IDE0:       Hard Disk         130MB,LBA
+Disk 3      IDE1:       Hard Disk         --
+Disk 4      SD0:        SD Card           --
+RCBus [RCZ80_std] Boot Loader
+FP Switches = 0x78
+Boot [H=Help]: 2
+Booting Disk Unit 2, Slice 0, Sector 0x00000000...
+Volume "BETTERCPM HBIOS " [0x1000-0x1200, entry @ 0x1000]...
+6 = force 62K, Enter = auto
+62K / manual
+R: recovery  Enter: boot
+BetterCP/M Banked 1.1 HBIOS study
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   RomWBW HBIOS
+TPA available: 62K
+A0 [ROOT]> mmsfree
+MMS unavailable
+A0 [ROOT]> rsx load one
+RSX updated
+A0 [ROOT]> first
+FIRST CHECKED
+A0 [ROOT]> rsx unload xone
+RSX rejected
+A0 [ROOT]> next
+NEXT CHECKED
+A0 [ROOT]> rsx unload xone
+RSX rejected
+A0 [ROOT]> drop
+DROP CHECKED
+A0 [ROOT]> last
+LAST CHECKED
+A0 [ROOT]> rsx unload xone
+RSX rejected
+A0 [ROOT]> free
+FREE CHECKED
+A0 [ROOT]> menu;rsx unload xone
+MENU SAVED 1 LINE 8
+A0 [ROOT]> RSX rejected
+A0 [ROOT]> FILES SAVED 2 LINE 7
+A0 [ROOT]> COPY REFUSED
+STALE REFUSED CALLBACK 3
+VIEW SAVED 3 LINE 125
+A0 [ROOT]> 62 KiB COM passed
+A0 [ROOT]> Ab7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xZZZ
+A0 [ROOT]> VIEW VERIFIED 36 POP 2
+A0 [ROOT]> FILES VERIFIED 36 POP 1
+A0 [ROOT]> MENU VERIFIED 36 POP 0
+A0 [ROOT]> rsx unload xone
+RSX updated
+A0 [ROOT]> rsx load one
+RSX updated
+A0 [ROOT]> again
+AGAIN CHECKED
+A0 [ROOT]> rsx unload xone
+RSX updated
+A0 [ROOT]> rsx load plain
+RSX updated
+A0 [ROOT]> test
+ORDINARY COPY PASS
+A0 [ROOT]> rsx unload xtst
+RSX updated
+A0 [ROOT]> max62
+62 KiB COM passed
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   RomWBW HBIOS
+TPA available: 62K
+A0 [ROOT]>

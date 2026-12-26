@@ -1,0 +1,129 @@
+#######  #####    ###            #####    ###   #     #
+#  #     #  #   #          #     #    #    ##   ##
+#   #     # #     #         #          #    # # # #
+#     #####  #     #  #####   #####     #    #  #  #
+#     #     # #     #               #    #    #     #
+#      #     #  #   #          #     #    #    #     #
+#######  #####    ###            #####    ###   #     #
+Release 1.39, Copyright (C) 1987-2025 by Udo Munk and others
+CPU speed is unlimited, CPU executes undocumented instructions
+Booting...
+R: recovery  Enter: boot
+BetterCP/M Banked 1.1 cpmsim linear
+Boot drive: A:
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   cpmsim
+TPA available: 63K
+A0 [ROOT]> rsx load one
+RSX updated
+A0 [ROOT]> begin
+BEGIN OK
+A0 [ROOT]> rsx unload xone
+RSX rejected
+A0 [ROOT]> clean
+CLEAN OK
+A0 [ROOT]> clean
+CLEAN OK
+A0 [ROOT]> rsx unload xone
+RSX updated
+A0 [ROOT]> rsx load one
+RSX updated
+A0 [ROOT]> gapin
+GAPIN OK
+A0 [ROOT]> rsx unload xone
+RSX rejected
+A0 [ROOT]> clean
+CLEAN OK
+A0 [ROOT]> clean
+CLEAN OK
+A0 [ROOT]> rsx unload xone
+RSX rejected
+A0 [ROOT]> free
+FREE OK
+A0 [ROOT]> rsx unload xone
+RSX updated
+A0 [ROOT]> rsx load one
+RSX updated
+A0 [ROOT]> gapout
+GAPOUT OK
+A0 [ROOT]> rsx unload xone
+RSX rejected
+A0 [ROOT]> clean
+CLEAN OK
+A0 [ROOT]> clean
+CLEAN OK
+A0 [ROOT]> rsx unload xone
+RSX rejected
+A0 [ROOT]> free
+FREE OK
+A0 [ROOT]> rsx unload xone
+RSX updated
+A0 [ROOT]> rsx load one
+RSX updated
+A0 [ROOT]> extra
+EXTRA OK
+A0 [ROOT]> begin
+BEGIN OK
+A0 [ROOT]> clean
+CLEAN OK
+A0 [ROOT]> clean
+CLEAN OK
+A0 [ROOT]> rsx unload xone
+RSX rejected
+A0 [ROOT]> free
+FREE OK
+A0 [ROOT]> rsx unload xone
+RSX updated
+A0 [ROOT]> rsx load one
+RSX updated
+A0 [ROOT]> noack
+NOACK OK
+A0 [ROOT]> UNCLAIMED
+A0 [ROOT]> clean
+CLEAN OK
+A0 [ROOT]> clean
+CLEAN OK
+A0 [ROOT]> empty
+EMPTY PASS
+A0 [ROOT]> part
+PART OK
+A0 [ROOT]> clean
+CLEAN OK
+A0 [ROOT]> clean
+CLEAN OK
+A0 [ROOT]> empty
+EMPTY PASS
+A0 [ROOT]> menu;rsx unload xone
+MENU SAVED 1 LINE 8
+A0 [ROOT]> RSX rejected
+A0 [ROOT]> FILES SAVED 2 LINE 7
+A0 [ROOT]> COPY REFUSED
+VIEW SAVED 3 LINE 125
+A0 [ROOT]> FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+A0 [ROOT]> Ab7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xAb7xZ
+A0 [ROOT]> VIEW VERIFIED 36 POP 2
+A0 [ROOT]> FILES VERIFIED 36 POP 1
+A0 [ROOT]> MENU VERIFIED 36 POP 0
+A0 [ROOT]> rsx unload xone
+RSX updated
+A0 [ROOT]> rsx load plain
+RSX updated
+A0 [ROOT]> test
+ORDINARY COPY PASS
+A0 [ROOT]> rsx unload xtst
+RSX updated
+A0 [ROOT]> big
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   cpmsim
+TPA available: 63K
+A0 [ROOT]>
