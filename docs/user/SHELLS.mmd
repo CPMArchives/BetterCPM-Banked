@@ -1,0 +1,10 @@
+flowchart TD
+    Start["Ordinary CCP"] --> Menu["MENU"]
+    Menu --> Files["FILES"]
+    Files --> Editor["Editor with full TPA"]
+    Editor --> Return["FILES resumes"]
+    Return -->|X| Back["MENU resumes"]
+    Back -->|X| End["Ordinary CCP"]
+    Files -->|P| Temp["Temporary CCP prompt"]
+    Temp -->|WAKE| Return
+    Temp -->|SHCLEAR| End

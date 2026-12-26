@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 580" role="img" aria-labelledby="title desc">
+<title id="title">Returning through nested shells</title>
+<desc id="desc">From the ordinary CCP, MENU launches FILES. An editor uses the full TPA. After the editor exits, FILES resumes, then MENU, then the CCP. FILES can also pause at a temporary CCP prompt until WAKE or SHCLEAR.</desc>
+<defs>
+  <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#174757"/></marker>
+</defs>
+<rect width="840" height="580" fill="#fff"/>
+<g font-family="Helvetica,Arial,sans-serif" font-size="19" fill="#153b47" text-anchor="middle">
+  <g fill="#e7f3f2" stroke="#174757" stroke-width="2">
+    <rect x="45" y="28" width="290" height="62" rx="11"/>
+    <rect x="45" y="150" width="290" height="62" rx="11"/>
+    <rect x="45" y="272" width="290" height="62" rx="11"/>
+    <rect x="45" y="484" width="290" height="62" rx="11" fill="#174757"/>
+    <rect x="505" y="272" width="290" height="62" rx="11"/>
+    <rect x="505" y="150" width="290" height="62" rx="11"/>
+    <rect x="505" y="28" width="290" height="62" rx="11"/>
+    <rect x="302" y="378" width="290" height="62" rx="11" fill="#fff0d1"/>
+  </g>
+  <g fill="none" stroke="#174757" stroke-width="2.5" marker-end="url(#tip)">
+    <path d="M190 90V148"/><path d="M190 212V270"/><path d="M190 334V482"/>
+    <path d="M335 515H650V336"/><path d="M650 272V214"/><path d="M650 150V92"/>
+    <path d="M335 303H390V376"/><path d="M550 378V336"/>
+    <path d="M447 378V59H503" stroke-dasharray="6 5"/>
+  </g>
+  <text x="190" y="66">Ordinary CCP</text><text x="650" y="66">Ordinary CCP</text>
+  <g font-weight="bold">
+    <text x="190" y="188">MENU</text><text x="190" y="310">FILES</text>
+    <text x="190" y="522" fill="#fff">Editor with full TPA</text>
+    <text x="650" y="310">FILES resumes</text><text x="650" y="188">MENU resumes</text>
+  </g>
+  <text x="447" y="416">Temporary CCP prompt</text>
+  <g font-size="17" font-weight="bold" text-anchor="start">
+    <text x="666" y="127">X</text><text x="666" y="249">X</text>
+    <text x="667" y="442">Exit editor</text><text x="357" y="348">P</text>
+    <text x="562" y="363">WAKE</text>
+    <text transform="translate(433 247) rotate(-90)">SHCLEAR</text>
+  </g>
+</g>
+</svg>

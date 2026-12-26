@@ -1,0 +1,49 @@
+        ASEG
+        ORG 100H
+        CALL SHOPEN
+        JP C,FAIL
+        JR NZ,BACK
+        LD A,(SHDEPTH)
+        LD HL,SHSTATE
+        LD B,26
+FILL:   LD (HL),A
+        INC HL
+        ADD A,29
+        DJNZ FILL
+        LD DE,PUSHMSG
+        CALL PRINT
+        LD A,(SHDEPTH)
+        CP 3
+        LD HL,CHILD
+        JR NZ,START
+        LD HL,EDGE
+START:  CALL SHRUN
+FAIL:   LD DE,ERROR
+        CALL PRINT
+        JP 0
+BACK:   LD A,(SHDEPTH)
+        LD HL,SHSTATE
+        LD B,26
+TEST:   CP (HL)
+        JR NZ,FAIL
+        INC HL
+        ADD A,29
+        DJNZ TEST
+        LD DE,POPMSG
+        CALL PRINT
+        CALL SHEXIT
+        JR FAIL
+PRINT:  LD C,9
+        CALL 5
+        LD A,(SHDEPTH)
+        ADD A,'0'
+        LD E,A
+        LD C,2
+        JP 5
+ERROR:  DB 13,10,'NEST FAILED $'
+PUSHMSG: DB 13,10,'Push $'
+POPMSG: DB 13,10,'Pop $'
+CHILD:  DB 4,'NEST'
+EDGE:   DB 3,'BIG'
+        INCLUDE shell.inc
+        END

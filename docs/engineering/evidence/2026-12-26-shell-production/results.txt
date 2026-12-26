@@ -1,0 +1,544 @@
+cpmsim 62K
+Input SHA256 175dfebd5fd388fefcd90cc9a82d2acba8a01800faf3e43eac9e9166cf180cbc
+Console SHA256 3de74120a72a57f039c54bbfd377c6df373ca643e3212477ed55a7b572bc3889
+Full TPA passes 7
+  TPA available: 62K
+  Shell unavailable or depth limit
+  RSX updated
+  Shell request refused
+  Limits and stale token passed
+  A0 [ROOT]> Shell cancelled
+  Push 1
+  A0 [ROOT]> ECHO DRI-END
+  DRI-END
+  Push 2
+  Push 3
+  A0 [ROOT]> 62 KiB COM passed
+  Pop 3
+  Pop 2
+  Pop 1
+  Limits and stale token passed
+  A0 [ROOT]> Shell cancelled
+  Push 1
+  Push 2
+  Push 3
+  A0 [ROOT]> 62 KiB COM passed
+  Pop 3
+  Pop 2
+  Pop 1
+  Ctrl-C now
+  A0 [ROOT]> Shell cancelled
+  Push 1
+  A0 [ROOT]> RSX rejected
+  Push 2
+  Push 3
+  A0 [ROOT]> 62 KiB COM passed
+  Pop 3
+  Pop 2
+  Pop 1
+  Push 1
+  A0 [ROOT]> RSX rejected
+  Push 2
+  Push 3
+  A0 [ROOT]> 62 KiB COM passed
+  Pop 3
+  Pop 2
+  Pop 1
+  Push 1
+  A0 [ROOT]> ECHO BATCHDONE
+  BATCHDONE
+  Push 2
+  Push 3
+  A0 [ROOT]> 62 KiB COM passed
+  Pop 3
+  Pop 2
+  Pop 1
+  Push 1
+  Push 2
+  Push 3
+  Pop 3
+  Pop 2
+  Pop 1
+  Push 1
+  A0 [ROOT]> LONGLINEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+  Pop 1
+  Menu (number, P pause, X exit) 1
+  Files (number, P pause, X exit) 1
+  A0 [ROOT]> *1 ADMTST.COM
+  Files (number, P pause, X exit) p
+  RSX rejected
+  A0 [ROOT]> *1 ADMTST.COM
+  Files (number, P pause, X exit) x
+  Menu (number, P pause, X exit) p
+  Shell request refused
+  RSX updated
+  62 KiB COM passed
+  TPA available: 62K
+  RSX updated
+  65535 grants, rollover refused
+  RSX updated
+  RSX updated
+  Held, copy refused, callback delivered once
+  A0 [ROOT]> Shell cancelled
+  RSX rejected
+  Push 1
+  Push 2
+  Push 3
+  A0 [ROOT]> 62 KiB COM passed
+  Pop 3
+  Pop 2
+  Pop 1
+  Push 1
+  A0 [ROOT]> Shell cancelled
+  Push 1
+  A0 [ROOT]> A0:VANISH.COM - Erase? Y/N Y
+  A0 [ROOT]> Shell cancelled
+  Push 1
+  XSUB record verified
+  A0 [ROOT]> ECHO READEND
+  READEND
+  Pop 1
+  RSX updated
+PASS 62
+
+RomWBW 62K
+Input SHA256 e3978a4fa723ed629cd40b917a9ccc3e406ed37ca59ffcb9624e92d0e3b1e190
+Console SHA256 f2433b42c8a84257724ec35955e617805b96229639ad5c278df1f2833c4db1d7
+Full TPA passes 4
+  TPA available: 62K
+  MMS unavailable
+  Shell unavailable or depth limit
+  RSX updated
+  Shell request refused
+  Limits and stale token passed
+  A0 [ROOT]> Shell cancelled
+  Push 1
+  A0 [ROOT]> RSX rejected
+  Push 2
+  Push 3
+  A0 [ROOT]> 62 KiB COM passed
+  Pop 3
+  Pop 2
+  Pop 1
+  Push 1
+  A0 [ROOT]> ECHO BATCHDONE
+  BATCHDONE
+  Push 2
+  Push 3
+  A0 [ROOT]> 62 KiB COM passed
+  Pop 3
+  Pop 2
+  Pop 1
+  Push 1
+  Push 2
+  Push 3
+  Pop 3
+  Pop 2
+  Pop 1
+  Push 1
+  A0 [ROOT]> LONGLINEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+  Pop 1
+  Menu (number, P pause, X exit) 1
+  Files (number, P pause, X exit) 1
+  A0 [ROOT]> *1 ADMTST.COM
+  Files (number, P pause, X exit) p
+  RSX rejected
+  A0 [ROOT]> *1 ADMTST.COM
+  Files (number, P pause, X exit) x
+  Menu (number, P pause, X exit) p
+  Shell request refused
+  RSX updated
+  62 KiB COM passed
+  TPA available: 62K
+  RSX updated
+  65535 grants, rollover refused
+  RSX updated
+  RSX updated
+  Held, copy refused, callback delivered once
+  A0 [ROOT]> Shell cancelled
+  RSX rejected
+  Push 1
+  Push 2
+  Push 3
+  A0 [ROOT]> 62 KiB COM passed
+  Pop 3
+  Pop 2
+  Pop 1
+  Push 1
+  A0 [ROOT]> Shell cancelled
+  Push 1
+  A0 [ROOT]> A0:VANISH.COM - Erase? Y/N Y
+  A0 [ROOT]> Shell cancelled
+  Push 1
+  XSUB record verified
+  A0 [ROOT]> ECHO READEND
+  READEND
+  Pop 1
+  RSX updated
+PASS 62
+
+RomWBW DRI 62K
+Input SHA256 e3978a4fa723ed629cd40b917a9ccc3e406ed37ca59ffcb9624e92d0e3b1e190
+Console SHA256 7a7b7309063833b1017e43b0623397bf4cd6e5828a27cb114d66e65634e5e3df
+Full TPA passes 3
+  TPA available: 62K
+  MMS unavailable
+  Shell unavailable or depth limit
+  RSX updated
+  Shell request refused
+  Limits and stale token passed
+  A0 [ROOT]> Shell cancelled
+  Push 1
+  A0 [ROOT]> ECHO DRI-END
+  DRI-END
+  Push 2
+  Push 3
+  A0 [ROOT]> 62 KiB COM passed
+  Pop 3
+  Pop 2
+  Pop 1
+  Limits and stale token passed
+  A0 [ROOT]> Shell cancelled
+  Push 1
+  Push 2
+  Push 3
+  A0 [ROOT]> 62 KiB COM passed
+  Pop 3
+  Pop 2
+  Pop 1
+  Ctrl-C now
+  A0 [ROOT]> Shell cancelled
+  Push 1
+  A0 [ROOT]> RSX rejected
+  Push 2
+  Push 3
+  A0 [ROOT]> 62 KiB COM passed
+  Pop 3
+  Pop 2
+  Pop 1
+  RSX updated
+PASS DRI 62
+
+cpmsim ECP 62K
+Input SHA256 2bc6357db47c4f8f5889858ab03b18d23e284c81a0b04dfd87714553e42e4399
+Console SHA256 e1ad06105d35d73ba286fa35630e7f30b03e1689dc5bd49a65dc4dd098f9adf8
+Full TPA passes 1
+  TPA available: 62K
+  Shell unavailable or depth limit
+  RSX updated
+  Shell request refused
+  Limits and stale token passed
+  A0 [ROOT]> Shell cancelled
+  CONTROL OK
+  Push 1
+  Push 2
+  Push 3
+  A0 [ROOT]> RESOLVER>RUNMAX
+  62 KiB COM passed
+  Pop 3
+  Pop 2
+  Pop 1
+  CONTROL OK
+  RSX updated
+PASS ECP 62
+
+RomWBW ECP 62K
+Input SHA256 100872cad31eb8c62279d0ffd1b93bb94ba8b9e799d1d916e1dd2b9370f92a3a
+Console SHA256 1db0377a5e8abcde307e155b3095262373098d674a547442316d1a5e44faf000
+Full TPA passes 1
+  TPA available: 62K
+  MMS unavailable
+  Shell unavailable or depth limit
+  RSX updated
+  Shell request refused
+  Limits and stale token passed
+  A0 [ROOT]> Shell cancelled
+  CONTROL OK
+  Push 1
+  Push 2
+  Push 3
+  A0 [ROOT]> RESOLVER>RUNMAX
+  62 KiB COM passed
+  Pop 3
+  Pop 2
+  Pop 1
+  CONTROL OK
+  RSX updated
+PASS ECP 62
+
+cpmsim 63K
+Input SHA256 76f435cca9abef1959f60c83ed5977c92d3a912f524c973e8464f5d4b6b2249d
+Console SHA256 194dcb0019db848aeeac21379d0d804910a538d8a631cbda6abe763ae1f0f981
+Full TPA passes 7
+  TPA available: 63K
+  Free bytes 0001DD80h
+  Shell unavailable or depth limit
+  RSX updated
+  Shell request refused
+  Limits and stale token passed
+  A0 [ROOT]> Shell cancelled
+  Push 1
+  A0 [ROOT]> ECHO DRI-END
+  DRI-END
+  Push 2
+  Push 3
+  PASS 64512 through FCFFh
+  Pop 3
+  Pop 2
+  Pop 1
+  Limits and stale token passed
+  A0 [ROOT]> Shell cancelled
+  Push 1
+  Push 2
+  Push 3
+  PASS 64512 through FCFFh
+  Pop 3
+  Pop 2
+  Pop 1
+  Ctrl-C now
+  A0 [ROOT]> Shell cancelled
+  Push 1
+  A0 [ROOT]> RSX rejected
+  Push 2
+  Push 3
+  PASS 64512 through FCFFh
+  Pop 3
+  Pop 2
+  Pop 1
+  Push 1
+  A0 [ROOT]> RSX rejected
+  Push 2
+  Push 3
+  PASS 64512 through FCFFh
+  Pop 3
+  Pop 2
+  Pop 1
+  Push 1
+  A0 [ROOT]> ECHO BATCHDONE
+  BATCHDONE
+  Push 2
+  Push 3
+  PASS 64512 through FCFFh
+  Pop 3
+  Pop 2
+  Pop 1
+  Push 1
+  Push 2
+  Push 3
+  Pop 3
+  Pop 2
+  Pop 1
+  Push 1
+  A0 [ROOT]> LONGLINEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+  Pop 1
+  Menu (number, P pause, X exit) 1
+  Files (number, P pause, X exit) 1
+  A0 [ROOT]> *1 ADMTST.COM
+  Files (number, P pause, X exit) p
+  RSX rejected
+  A0 [ROOT]> *1 ADMTST.COM
+  Files (number, P pause, X exit) x
+  Menu (number, P pause, X exit) p
+  Shell request refused
+  RSX updated
+  PASS 64512 through FCFFh
+  TPA available: 63K
+  Free bytes 0001DD80h
+  RSX updated
+  65535 grants, rollover refused
+  RSX updated
+  RSX updated
+  Held, copy refused, callback delivered once
+  A0 [ROOT]> Shell cancelled
+  RSX rejected
+  Push 1
+  Push 2
+  Push 3
+  PASS 64512 through FCFFh
+  Pop 3
+  Pop 2
+  Pop 1
+  Push 1
+  A0 [ROOT]> Shell cancelled
+  Push 1
+  A0 [ROOT]> A0:VANISH.COM - Erase? Y/N Y
+  A0 [ROOT]> Shell cancelled
+  Push 1
+  XSUB record verified
+  A0 [ROOT]> ECHO READEND
+  READEND
+  Pop 1
+  RSX updated
+PASS 63
+
+RomWBW 63K
+Input SHA256 e3978a4fa723ed629cd40b917a9ccc3e406ed37ca59ffcb9624e92d0e3b1e190
+Console SHA256 e6a3df437d4b0e8ed6ed0ed7d6e3df514d0c1cae7dff724d5b47e372dbdfc3d4
+Full TPA passes 4
+  TPA available: 63K
+  MMS active
+  Free bytes 0003BD00h
+  Shell unavailable or depth limit
+  RSX updated
+  Shell request refused
+  Limits and stale token passed
+  A0 [ROOT]> Shell cancelled
+  Push 1
+  A0 [ROOT]> RSX rejected
+  Push 2
+  Push 3
+  PASS 64512 through FCFFh
+  Pop 3
+  Pop 2
+  Pop 1
+  Push 1
+  A0 [ROOT]> ECHO BATCHDONE
+  BATCHDONE
+  Push 2
+  Push 3
+  PASS 64512 through FCFFh
+  Pop 3
+  Pop 2
+  Pop 1
+  Push 1
+  Push 2
+  Push 3
+  Pop 3
+  Pop 2
+  Pop 1
+  Push 1
+  A0 [ROOT]> LONGLINEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+  Pop 1
+  Menu (number, P pause, X exit) 1
+  Files (number, P pause, X exit) 1
+  A0 [ROOT]> *1 ADMTST.COM
+  Files (number, P pause, X exit) p
+  RSX rejected
+  A0 [ROOT]> *1 ADMTST.COM
+  Files (number, P pause, X exit) x
+  Menu (number, P pause, X exit) p
+  Shell request refused
+  RSX updated
+  PASS 64512 through FCFFh
+  TPA available: 63K
+  Free bytes 0003BD00h
+  RSX updated
+  65535 grants, rollover refused
+  RSX updated
+  RSX updated
+  Held, copy refused, callback delivered once
+  A0 [ROOT]> Shell cancelled
+  RSX rejected
+  Push 1
+  Push 2
+  Push 3
+  PASS 64512 through FCFFh
+  Pop 3
+  Pop 2
+  Pop 1
+  Push 1
+  A0 [ROOT]> Shell cancelled
+  Push 1
+  A0 [ROOT]> A0:VANISH.COM - Erase? Y/N Y
+  A0 [ROOT]> Shell cancelled
+  Push 1
+  XSUB record verified
+  A0 [ROOT]> ECHO READEND
+  READEND
+  Pop 1
+  RSX updated
+PASS 63
+
+RomWBW DRI 63K
+Input SHA256 e3978a4fa723ed629cd40b917a9ccc3e406ed37ca59ffcb9624e92d0e3b1e190
+Console SHA256 3aebd07e0bf133622f2bfee164237c614c47116091b78fe9b571a12fcc3e0739
+Full TPA passes 3
+  TPA available: 63K
+  MMS active
+  Free bytes 0003BD00h
+  Shell unavailable or depth limit
+  RSX updated
+  Shell request refused
+  Limits and stale token passed
+  A0 [ROOT]> Shell cancelled
+  Push 1
+  A0 [ROOT]> ECHO DRI-END
+  DRI-END
+  Push 2
+  Push 3
+  PASS 64512 through FCFFh
+  Pop 3
+  Pop 2
+  Pop 1
+  Limits and stale token passed
+  A0 [ROOT]> Shell cancelled
+  Push 1
+  Push 2
+  Push 3
+  PASS 64512 through FCFFh
+  Pop 3
+  Pop 2
+  Pop 1
+  Ctrl-C now
+  A0 [ROOT]> Shell cancelled
+  Push 1
+  A0 [ROOT]> RSX rejected
+  Push 2
+  Push 3
+  PASS 64512 through FCFFh
+  Pop 3
+  Pop 2
+  Pop 1
+  RSX updated
+PASS DRI 63
+
+cpmsim ECP 63K
+Input SHA256 dc9710de0d4f54f2d2d3077206f78feb64b6e4daf95204848fd9cb3e493e2d58
+Console SHA256 6ba012b70554e1909ab7d7f97dbefc5c860224b9c1127f9b0167c5584c555401
+Full TPA passes 1
+  TPA available: 63K
+  Free bytes 0001DD80h
+  Shell unavailable or depth limit
+  RSX updated
+  Shell request refused
+  Limits and stale token passed
+  A0 [ROOT]> Shell cancelled
+  CONTROL OK
+  Push 1
+  Push 2
+  Push 3
+  A0 [ROOT]> RESOLVER>RUNMAX
+  PASS 64512 through FCFFh
+  Pop 3
+  Pop 2
+  Pop 1
+  CONTROL OK
+  RSX updated
+  Free bytes 0001DD80h
+PASS ECP 63
+
+RomWBW ECP 63K
+Input SHA256 100872cad31eb8c62279d0ffd1b93bb94ba8b9e799d1d916e1dd2b9370f92a3a
+Console SHA256 f8562e63949075930fe994e5ee39df3dc988030c729922bcc7acbc71eb44dd47
+Full TPA passes 1
+  TPA available: 63K
+  MMS active
+  Free bytes 0003BD00h
+  Shell unavailable or depth limit
+  RSX updated
+  Shell request refused
+  Limits and stale token passed
+  A0 [ROOT]> Shell cancelled
+  CONTROL OK
+  Push 1
+  Push 2
+  Push 3
+  A0 [ROOT]> RESOLVER>RUNMAX
+  PASS 64512 through FCFFh
+  Pop 3
+  Pop 2
+  Pop 1
+  CONTROL OK
+  RSX updated
+  Free bytes 0003BD00h
+PASS ECP 63
