@@ -531,9 +531,9 @@ Expand TED with larger documents, multiple buffers, undo and redo, split views
 and a persistent clipboard.
 
 HELP already supports direct topic lookup and STAT paging guidance.
-Repair the 1.3 cpmsim `HELP ASSOC` topic, which reported damaged or
-unreadable data on fresh 62K, 63K and MMS disks while `HELP STAT` opened.
-Verify the repair against [the association guide](../user/ASSOCIATIONS.md).
+The `HELP ASSOC` heading fix passed on fresh 62K, 63K and MMS disks for
+the cpmsim refresh. The original 1.3 ZIP still needs the
+[association guide](../user/ASSOCIATIONS.md).
 Expand subject browsing and cross-references across the Banked reference.
 Cover resident commands, utilities, named
 directories, startup and recovery. Give each command its syntax, options,

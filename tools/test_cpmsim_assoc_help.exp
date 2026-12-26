@@ -1,0 +1,41 @@
+# Run with expect from a freshly extracted cpmsim kit, once per profile.
+# Usage: expect /path/to/test_cpmsim_assoc_help.exp [62|63|mms]
+set timeout 60
+proc until {what} {
+    expect -exact $what {} -exact "Damaged or unreadable" {exit 4} timeout {
+        puts stderr "Timeout waiting for $what"
+        exit 2
+    } eof {exit 3}
+}
+if {[llength $argv] > 1 || ([llength $argv] && [lindex $argv 0] ni {62 63 mms})} {
+    error "Expected one launcher profile or no argument"
+}
+spawn sh Start.command {*}$argv
+if {[llength $argv]} {
+    until "(state/[lindex $argv 0])"
+} else {
+    until "(state/mms)"
+}
+until "Enter: boot"
+send "\r"
+until "A0:PATH A0:"
+until "ROOT]>"
+after 300
+foreach topic {assoc stat assoc} {
+    send "help $topic\r"
+    if {$topic eq "assoc"} {
+        until "ASSOC - File associations"
+        until "CONFIG /ASSOC TXT C"
+        until "CONFIG /ASSOC SUB S SUBMIT"
+        until "resolve ambiguity."
+    } else {
+        until "STAT - Banked storage and memory"
+    }
+    until "Choice (< > Q):"
+    send "q"
+    until "ROOT]>"
+    after 150
+}
+send "exit\r"
+until "System halted"
+expect eof
