@@ -1,0 +1,8 @@
+        ASEG
+        ORG 100H
+        LD DE,MSG
+        LD C,9
+        CALL 5
+        JP 0
+MSG:    DB 'DECOY HIT',13,10,'$'
+        END

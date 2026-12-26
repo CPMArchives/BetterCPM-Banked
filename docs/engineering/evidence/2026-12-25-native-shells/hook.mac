@@ -1,0 +1,57 @@
+        ASEG
+        ORG 03CF6H
+        LD DE,REQ
+        CALL 01400H
+        OR A
+        JR NZ,EDIT
+        LD BC,(03C1H)
+        OR A
+        SBC HL,BC
+        LD BC,(03C9H)
+        XOR A
+SLOT:   INC A
+        CP 8
+        JR NC,EDIT
+        OR A
+        SBC HL,BC
+        JR C,EDIT
+        JR NZ,SLOT
+        LD B,A
+        LD E,5
+        LD A,4
+        CALL 04EAH
+        OR A
+        JR NZ,EDIT
+        LD A,L
+        OR A
+        JR Z,EDIT
+        CP 10
+        JR NC,EDIT
+        LD HL,TABLE
+SCAN:   DEC A
+        JR Z,SEND
+        LD E,(HL)
+        LD D,0
+        INC HL
+        ADD HL,DE
+        JR SCAN
+SEND:   LD C,(HL)
+        INC C
+        LD B,0
+        LD DE,01D01H
+        LDIR
+        RET
+EDIT:   CALL 02490H
+        JP 01F6FH
+REQ:    DB 1,20,0,0,'XNSH',1,0
+        DS 10,0
+TABLE:  DB 8,'A0:FILES'
+        DB 6,'A0:BIG'
+        DB 7,'NOSUCHX'
+        DB 18,'A0:RSX UNLOAD XNSH'
+        DB 7,'A0:COLD'
+        DB 9,'A0:MENU R'
+        DB 10,'A0:FILES R'
+        DB 10,'A0:LOSTX R'
+        DB 8,'A0:MAX62'
+        END

@@ -1,0 +1,910 @@
+\x00\x80Z\x00\x80Z\x00\x80Z\x00\x80Z
+
+RomWBW HBIOS v3.6.0, 2026-03-28
+
+RCBus [RCZ80_std] Z80 @ 7.372MHz
+0 MEM W/S, 1 I/O W/S, INT MODE 1, Z2 MMU
+512KB ROM, 512KB RAM, HEAP=0x285E
+ROM VERIFY: 00 00 00 00 PASS
+
+LCD: IO=0xDA NOT PRESENT
+ACIA0: IO=0x80 ACIA MODE=115200,8,N,1
+DSRTC: MODE=STD IO=0xC0 NOT PRESENT
+MD: UNITS=2 ROMDISK=384KB RAMDISK=256KB
+FD: MODE=RCWDC IO=0x50 NOT PRESENT
+IDE: IO=0x10 MODE=RC
+IDE0: ATA 8-BIT LBA BLOCKS=0x00041000 SIZE=130MB
+IDE1: NO MEDIA
+PPIDE: IO=0x20 PPI NOT PRESENT
+SD: MODE=PIO IO=0x69 DEVICES=1
+SD0: NO MEDIA
+CH0: IO=0x3E NOT PRESENT
+CH1: IO=0x3C NOT PRESENT
+FP: IO=0x00 SWITCHES=0x78
+
+Unit        Device      Type              Capacity/Mode
+----------  ----------  ----------------  --------------------
+Char 0      ACIA0:      RS-232            115200,8,N,1
+Disk 0      MD0:        RAM Disk          256KB,LBA
+Disk 1      MD1:        ROM Disk          384KB,LBA
+Disk 2      IDE0:       Hard Disk         130MB,LBA
+Disk 3      IDE1:       Hard Disk         --
+Disk 4      SD0:        SD Card           --
+
+
+RCBus [RCZ80_std] Boot Loader
+FP Switches = 0x78
+
+Boot [H=Help]: 2
+
+Booting Disk Unit 2, Slice 0, Sector 0x00000000...
+
+Volume "BETTERCPM HBIOS " [0x1000-0x1200, entry @ 0x1000]...
+6 = force 62K, Enter = auto
+63K / qualified RCZ80
+
+R: recovery  Enter: boot
+BetterCP/M Banked 1.1 HBIOS study
+Boot drive: A:
+
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> v_
+A0 [ROOT]> v
+A0 [ROOT]> ve_
+A0 [ROOT]> ve
+A0 [ROOT]> ver_
+A0 [ROOT]> ver
+A0 [ROOT]> ver _
+A0 [ROOT]> ver
+A0 [ROOT]> ver /_
+A0 [ROOT]> ver /
+A0 [ROOT]> ver /v_
+A0 [ROOT]> ver /v
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   RomWBW HBIOS
+
+TPA available: 63K
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> v_
+A0 [ROOT]> v
+A0 [ROOT]> va_
+A0 [ROOT]> va
+A0 [ROOT]> var_
+A0 [ROOT]> var
+A0 [ROOT]> var _
+A0 [ROOT]> var
+A0 [ROOT]> var t_
+A0 [ROOT]> var t
+A0 [ROOT]> var ta_
+A0 [ROOT]> var ta
+A0 [ROOT]> var tag_
+A0 [ROOT]> var tag
+A0 [ROOT]> var tag=_
+A0 [ROOT]> var tag=
+A0 [ROOT]> var tag=M_
+A0 [ROOT]> var tag=M
+A0 [ROOT]> var tag=Mi_
+A0 [ROOT]> var tag=Mi
+A0 [ROOT]> var tag=MiX_
+A0 [ROOT]> var tag=MiX
+A0 [ROOT]> var tag=MiXe_
+A0 [ROOT]> var tag=MiXe
+A0 [ROOT]> var tag=MiXeD_
+A0 [ROOT]> var tag=MiXeD
+A0 [ROOT]> var tag=MiXeD;_
+A0 [ROOT]> var tag=MiXeD;
+A0 [ROOT]> var tag=MiXeD;e_
+A0 [ROOT]> var tag=MiXeD;e
+A0 [ROOT]> var tag=MiXeD;ec_
+A0 [ROOT]> var tag=MiXeD;ec
+A0 [ROOT]> var tag=MiXeD;ech_
+A0 [ROOT]> var tag=MiXeD;ech
+A0 [ROOT]> var tag=MiXeD;echo_
+A0 [ROOT]> var tag=MiXeD;echo
+A0 [ROOT]> var tag=MiXeD;echo _
+A0 [ROOT]> var tag=MiXeD;echo
+A0 [ROOT]> var tag=MiXeD;echo %_
+A0 [ROOT]> var tag=MiXeD;echo %
+A0 [ROOT]> var tag=MiXeD;echo %t_
+A0 [ROOT]> var tag=MiXeD;echo %t
+A0 [ROOT]> var tag=MiXeD;echo %ta_
+A0 [ROOT]> var tag=MiXeD;echo %ta
+A0 [ROOT]> var tag=MiXeD;echo %tag_
+A0 [ROOT]> var tag=MiXeD;echo %tag
+A0 [ROOT]> var tag=MiXeD;echo %tag%_
+A0 [ROOT]> var tag=MiXeD;echo %tag%
+A0 [ROOT]> var tag=MiXeD;echo %tag%
+
+A0 [ROOT]> MiXeD
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> s_
+A0 [ROOT]> s
+A0 [ROOT]> su_
+A0 [ROOT]> su
+A0 [ROOT]> sub_
+A0 [ROOT]> sub
+A0 [ROOT]> subm_
+A0 [ROOT]> subm
+A0 [ROOT]> submi_
+A0 [ROOT]> submi
+A0 [ROOT]> submit_
+A0 [ROOT]> submit
+A0 [ROOT]> submit _
+A0 [ROOT]> submit
+A0 [ROOT]> submit s_
+A0 [ROOT]> submit s
+A0 [ROOT]> submit so_
+A0 [ROOT]> submit so
+A0 [ROOT]> submit sol_
+A0 [ROOT]> submit sol
+A0 [ROOT]> submit solo_
+A0 [ROOT]> submit solo
+A0 [ROOT]> submit solo
+
+A0 [ROOT]> ECHO SOLODONE
+SOLODONE
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> b_
+A0 [ROOT]> b
+A0 [ROOT]> bi_
+A0 [ROOT]> bi
+A0 [ROOT]> big_
+A0 [ROOT]> big
+A0 [ROOT]> big
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> r_
+A0 [ROOT]> r
+A0 [ROOT]> rs_
+A0 [ROOT]> rs
+A0 [ROOT]> rsx_
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx _
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx l_
+A0 [ROOT]> rsx l
+A0 [ROOT]> rsx lo_
+A0 [ROOT]> rsx lo
+A0 [ROOT]> rsx loa_
+A0 [ROOT]> rsx loa
+A0 [ROOT]> rsx load_
+A0 [ROOT]> rsx load
+A0 [ROOT]> rsx load _
+A0 [ROOT]> rsx load
+A0 [ROOT]> rsx load s_
+A0 [ROOT]> rsx load s
+A0 [ROOT]> rsx load sh_
+A0 [ROOT]> rsx load sh
+A0 [ROOT]> rsx load shs_
+A0 [ROOT]> rsx load shs
+A0 [ROOT]> rsx load shst_
+A0 [ROOT]> rsx load shst
+A0 [ROOT]> rsx load shsta_
+A0 [ROOT]> rsx load shsta
+A0 [ROOT]> rsx load shstac_
+A0 [ROOT]> rsx load shstac
+A0 [ROOT]> rsx load shstack_
+A0 [ROOT]> rsx load shstack
+A0 [ROOT]> rsx load shstack
+RSX updated
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> r_
+A0 [ROOT]> r
+A0 [ROOT]> rs_
+A0 [ROOT]> rs
+A0 [ROOT]> rsx_
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx _
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx l_
+A0 [ROOT]> rsx l
+A0 [ROOT]> rsx li_
+A0 [ROOT]> rsx li
+A0 [ROOT]> rsx lis_
+A0 [ROOT]> rsx lis
+A0 [ROOT]> rsx list_
+A0 [ROOT]> rsx list
+A0 [ROOT]> rsx list
+NDR  2.0
+XNSH 1.0
+
+TPA available: 63K
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> g_
+A0 [ROOT]> g
+A0 [ROOT]> gu_
+A0 [ROOT]> gu
+A0 [ROOT]> gua_
+A0 [ROOT]> gua
+A0 [ROOT]> guar_
+A0 [ROOT]> guar
+A0 [ROOT]> guard_
+A0 [ROOT]> guard
+A0 [ROOT]> guard
+GUARD PASS four frames overflow underflow wrong owner
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> m_
+A0 [ROOT]> m
+A0 [ROOT]> me_
+A0 [ROOT]> me
+A0 [ROOT]> men_
+A0 [ROOT]> men
+A0 [ROOT]> menu_
+A0 [ROOT]> menu
+A0 [ROOT]> menu
+MENU PUSH depth 1
+
+A0 [ROOT]> FILES PUSH depth 2
+
+A0 [ROOT]> FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+
+A0 [ROOT]> FILES RESUME state verified; POP depth 1
+
+A0 [ROOT]> MENU RESUME state verified; POP depth 0
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> m_
+A0 [ROOT]> m
+A0 [ROOT]> me_
+A0 [ROOT]> me
+A0 [ROOT]> men_
+A0 [ROOT]> men
+A0 [ROOT]> menu_
+A0 [ROOT]> menu
+A0 [ROOT]> menu
+MENU PUSH depth 1
+
+A0 [ROOT]> FILES PUSH depth 2
+
+A0 [ROOT]> FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+
+A0 [ROOT]> FILES RESUME state verified; POP depth 1
+
+A0 [ROOT]> MENU RESUME state verified; POP depth 0
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> m_
+A0 [ROOT]> m
+A0 [ROOT]> me_
+A0 [ROOT]> me
+A0 [ROOT]> men_
+A0 [ROOT]> men
+A0 [ROOT]> menu_
+A0 [ROOT]> menu
+A0 [ROOT]> menu;_
+A0 [ROOT]> menu;
+A0 [ROOT]> menu;v_
+A0 [ROOT]> menu;v
+A0 [ROOT]> menu;ve_
+A0 [ROOT]> menu;ve
+A0 [ROOT]> menu;ver_
+A0 [ROOT]> menu;ver
+A0 [ROOT]> menu;ver _
+A0 [ROOT]> menu;ver
+A0 [ROOT]> menu;ver /_
+A0 [ROOT]> menu;ver /
+A0 [ROOT]> menu;ver /v_
+A0 [ROOT]> menu;ver /v
+A0 [ROOT]> menu;ver /v
+MENU PUSH depth 1
+
+A0 [ROOT]> BetterCP/M Banked 1.1   RomWBW HBIOS
+
+TPA available: 63K
+
+A0 [ROOT]> FILES PUSH depth 2
+
+A0 [ROOT]> FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+
+A0 [ROOT]> FILES RESUME state verified; POP depth 1
+
+A0 [ROOT]> MENU RESUME state verified; POP depth 0
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> s_
+A0 [ROOT]> s
+A0 [ROOT]> su_
+A0 [ROOT]> su
+A0 [ROOT]> sub_
+A0 [ROOT]> sub
+A0 [ROOT]> subm_
+A0 [ROOT]> subm
+A0 [ROOT]> submi_
+A0 [ROOT]> submi
+A0 [ROOT]> submit_
+A0 [ROOT]> submit
+A0 [ROOT]> submit _
+A0 [ROOT]> submit
+A0 [ROOT]> submit j_
+A0 [ROOT]> submit j
+A0 [ROOT]> submit jo_
+A0 [ROOT]> submit jo
+A0 [ROOT]> submit joi_
+A0 [ROOT]> submit joi
+A0 [ROOT]> submit join_
+A0 [ROOT]> submit join
+A0 [ROOT]> submit join
+
+A0 [ROOT]> MENU
+MENU PUSH depth 1
+
+A0 [ROOT]> ECHO BATCHDONE
+BATCHDONE
+
+A0 [ROOT]> FILES PUSH depth 2
+
+A0 [ROOT]> FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+
+A0 [ROOT]> FILES RESUME state verified; POP depth 1
+
+A0 [ROOT]> MENU RESUME state verified; POP depth 0
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> s_
+A0 [ROOT]> s
+A0 [ROOT]> su_
+A0 [ROOT]> su
+A0 [ROOT]> sub_
+A0 [ROOT]> sub
+A0 [ROOT]> subm_
+A0 [ROOT]> subm
+A0 [ROOT]> submi_
+A0 [ROOT]> submi
+A0 [ROOT]> submit_
+A0 [ROOT]> submit
+A0 [ROOT]> submit _
+A0 [ROOT]> submit
+A0 [ROOT]> submit j_
+A0 [ROOT]> submit j
+A0 [ROOT]> submit jo_
+A0 [ROOT]> submit jo
+A0 [ROOT]> submit joi_
+A0 [ROOT]> submit joi
+A0 [ROOT]> submit join_
+A0 [ROOT]> submit join
+A0 [ROOT]> submit join;_
+A0 [ROOT]> submit join;
+A0 [ROOT]> submit join;v_
+A0 [ROOT]> submit join;v
+A0 [ROOT]> submit join;ve_
+A0 [ROOT]> submit join;ve
+A0 [ROOT]> submit join;ver_
+A0 [ROOT]> submit join;ver
+A0 [ROOT]> submit join;ver _
+A0 [ROOT]> submit join;ver
+A0 [ROOT]> submit join;ver /_
+A0 [ROOT]> submit join;ver /
+A0 [ROOT]> submit join;ver /v_
+A0 [ROOT]> submit join;ver /v
+A0 [ROOT]> submit join;ver /v
+
+A0 [ROOT]> MENU
+MENU PUSH depth 1
+
+A0 [ROOT]> ECHO BATCHDONE
+BATCHDONE
+
+A0 [ROOT]> BetterCP/M Banked 1.1   RomWBW HBIOS
+
+TPA available: 63K
+
+A0 [ROOT]> FILES PUSH depth 2
+
+A0 [ROOT]> FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+
+A0 [ROOT]> FILES RESUME state verified; POP depth 1
+
+A0 [ROOT]> MENU RESUME state verified; POP depth 0
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> a_
+A0 [ROOT]> a
+A0 [ROOT]> a1_
+A0 [ROOT]> a1
+A0 [ROOT]> a1:_
+A0 [ROOT]> a1:
+A0 [ROOT]> a1:;_
+A0 [ROOT]> a1:;
+A0 [ROOT]> a1:;a_
+A0 [ROOT]> a1:;a
+A0 [ROOT]> a1:;a0_
+A0 [ROOT]> a1:;a0
+A0 [ROOT]> a1:;a0:_
+A0 [ROOT]> a1:;a0:
+A0 [ROOT]> a1:;a0:m_
+A0 [ROOT]> a1:;a0:m
+A0 [ROOT]> a1:;a0:me_
+A0 [ROOT]> a1:;a0:me
+A0 [ROOT]> a1:;a0:men_
+A0 [ROOT]> a1:;a0:men
+A0 [ROOT]> a1:;a0:menu_
+A0 [ROOT]> a1:;a0:menu
+A0 [ROOT]> a1:;a0:menu
+
+A1> MENU PUSH depth 1
+
+A1> FILES PUSH depth 2
+
+A1> FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+
+A1> FILES RESUME state verified; POP depth 1
+
+A1> MENU RESUME state verified; POP depth 0
+
+A1>
+A1> _
+A1>
+A1> a_
+A1> a
+A1> a0_
+A1> a0
+A1> a0:_
+A1> a0:
+A1> a0:
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> e_
+A0 [ROOT]> e
+A0 [ROOT]> er_
+A0 [ROOT]> er
+A0 [ROOT]> err_
+A0 [ROOT]> err
+A0 [ROOT]> erro_
+A0 [ROOT]> erro
+A0 [ROOT]> error_
+A0 [ROOT]> error
+A0 [ROOT]> error
+MENU PUSH depth 1
+
+A0 [ROOT]>
+?
+A0 [ROOT]> MENU RESUME state verified; POP depth 0
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> l_
+A0 [ROOT]> l
+A0 [ROOT]> lo_
+A0 [ROOT]> lo
+A0 [ROOT]> los_
+A0 [ROOT]> los
+A0 [ROOT]> lost_
+A0 [ROOT]> lost
+A0 [ROOT]> lost
+MENU PUSH depth 1
+
+A0 [ROOT]>
+?
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> g_
+A0 [ROOT]> g
+A0 [ROOT]> gu_
+A0 [ROOT]> gu
+A0 [ROOT]> gua_
+A0 [ROOT]> gua
+A0 [ROOT]> guar_
+A0 [ROOT]> guar
+A0 [ROOT]> guard_
+A0 [ROOT]> guard
+A0 [ROOT]> guard
+GUARD PASS four frames overflow underflow wrong owner
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> d_
+A0 [ROOT]> d
+A0 [ROOT]> dr_
+A0 [ROOT]> dr
+A0 [ROOT]> dro_
+A0 [ROOT]> dro
+A0 [ROOT]> drop_
+A0 [ROOT]> drop
+A0 [ROOT]> drop
+MENU PUSH depth 1
+
+A0 [ROOT]> RSX updated
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> v_
+A0 [ROOT]> v
+A0 [ROOT]> ve_
+A0 [ROOT]> ve
+A0 [ROOT]> ver_
+A0 [ROOT]> ver
+A0 [ROOT]> ver _
+A0 [ROOT]> ver
+A0 [ROOT]> ver /_
+A0 [ROOT]> ver /
+A0 [ROOT]> ver /v_
+A0 [ROOT]> ver /v
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   RomWBW HBIOS
+
+TPA available: 63K
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> r_
+A0 [ROOT]> r
+A0 [ROOT]> rs_
+A0 [ROOT]> rs
+A0 [ROOT]> rsx_
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx _
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx l_
+A0 [ROOT]> rsx l
+A0 [ROOT]> rsx lo_
+A0 [ROOT]> rsx lo
+A0 [ROOT]> rsx loa_
+A0 [ROOT]> rsx loa
+A0 [ROOT]> rsx load_
+A0 [ROOT]> rsx load
+A0 [ROOT]> rsx load _
+A0 [ROOT]> rsx load
+A0 [ROOT]> rsx load s_
+A0 [ROOT]> rsx load s
+A0 [ROOT]> rsx load sh_
+A0 [ROOT]> rsx load sh
+A0 [ROOT]> rsx load shs_
+A0 [ROOT]> rsx load shs
+A0 [ROOT]> rsx load shst_
+A0 [ROOT]> rsx load shst
+A0 [ROOT]> rsx load shsta_
+A0 [ROOT]> rsx load shsta
+A0 [ROOT]> rsx load shstac_
+A0 [ROOT]> rsx load shstac
+A0 [ROOT]> rsx load shstack_
+A0 [ROOT]> rsx load shstack
+A0 [ROOT]> rsx load shstack
+RSX updated
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> g_
+A0 [ROOT]> g
+A0 [ROOT]> gu_
+A0 [ROOT]> gu
+A0 [ROOT]> gua_
+A0 [ROOT]> gua
+A0 [ROOT]> guar_
+A0 [ROOT]> guar
+A0 [ROOT]> guard_
+A0 [ROOT]> guard
+A0 [ROOT]> guard
+GUARD PASS four frames overflow underflow wrong owner
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> m_
+A0 [ROOT]> m
+A0 [ROOT]> me_
+A0 [ROOT]> me
+A0 [ROOT]> men_
+A0 [ROOT]> men
+A0 [ROOT]> menu_
+A0 [ROOT]> menu
+A0 [ROOT]> menu
+MENU PUSH depth 1
+
+A0 [ROOT]> FILES PUSH depth 2
+
+A0 [ROOT]> FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+
+A0 [ROOT]> FILES RESUME state verified; POP depth 1
+
+A0 [ROOT]> MENU RESUME state verified; POP depth 0
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> r_
+A0 [ROOT]> r
+A0 [ROOT]> rs_
+A0 [ROOT]> rs
+A0 [ROOT]> rsx_
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx _
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx u_
+A0 [ROOT]> rsx u
+A0 [ROOT]> rsx un_
+A0 [ROOT]> rsx un
+A0 [ROOT]> rsx unl_
+A0 [ROOT]> rsx unl
+A0 [ROOT]> rsx unlo_
+A0 [ROOT]> rsx unlo
+A0 [ROOT]> rsx unloa_
+A0 [ROOT]> rsx unloa
+A0 [ROOT]> rsx unload_
+A0 [ROOT]> rsx unload
+A0 [ROOT]> rsx unload _
+A0 [ROOT]> rsx unload
+A0 [ROOT]> rsx unload x_
+A0 [ROOT]> rsx unload x
+A0 [ROOT]> rsx unload xn_
+A0 [ROOT]> rsx unload xn
+A0 [ROOT]> rsx unload xns_
+A0 [ROOT]> rsx unload xns
+A0 [ROOT]> rsx unload xnsh_
+A0 [ROOT]> rsx unload xnsh
+A0 [ROOT]> rsx unload xnsh
+RSX updated
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> b_
+A0 [ROOT]> b
+A0 [ROOT]> bi_
+A0 [ROOT]> bi
+A0 [ROOT]> big_
+A0 [ROOT]> big
+A0 [ROOT]> big
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> r_
+A0 [ROOT]> r
+A0 [ROOT]> rs_
+A0 [ROOT]> rs
+A0 [ROOT]> rsx_
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx _
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx l_
+A0 [ROOT]> rsx l
+A0 [ROOT]> rsx lo_
+A0 [ROOT]> rsx lo
+A0 [ROOT]> rsx loa_
+A0 [ROOT]> rsx loa
+A0 [ROOT]> rsx load_
+A0 [ROOT]> rsx load
+A0 [ROOT]> rsx load _
+A0 [ROOT]> rsx load
+A0 [ROOT]> rsx load s_
+A0 [ROOT]> rsx load s
+A0 [ROOT]> rsx load sh_
+A0 [ROOT]> rsx load sh
+A0 [ROOT]> rsx load shs_
+A0 [ROOT]> rsx load shs
+A0 [ROOT]> rsx load shst_
+A0 [ROOT]> rsx load shst
+A0 [ROOT]> rsx load shsta_
+A0 [ROOT]> rsx load shsta
+A0 [ROOT]> rsx load shstac_
+A0 [ROOT]> rsx load shstac
+A0 [ROOT]> rsx load shstack_
+A0 [ROOT]> rsx load shstack
+A0 [ROOT]> rsx load shstack
+RSX updated
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> r_
+A0 [ROOT]> r
+A0 [ROOT]> re_
+A0 [ROOT]> re
+A0 [ROOT]> res_
+A0 [ROOT]> res
+A0 [ROOT]> rese_
+A0 [ROOT]> rese
+A0 [ROOT]> reset_
+A0 [ROOT]> reset
+A0 [ROOT]> reset
+MENU PUSH depth 1
+
+A0 [ROOT]>
+R: recovery  Enter: boot
+BetterCP/M Banked 1.1 HBIOS study
+Boot drive: A:
+
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+
+A0 [ROOT]> A0:INFO
+Banked 1.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> v_
+A0 [ROOT]> v
+A0 [ROOT]> ve_
+A0 [ROOT]> ve
+A0 [ROOT]> ver_
+A0 [ROOT]> ver
+A0 [ROOT]> ver _
+A0 [ROOT]> ver
+A0 [ROOT]> ver /_
+A0 [ROOT]> ver /
+A0 [ROOT]> ver /v_
+A0 [ROOT]> ver /v
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   RomWBW HBIOS
+
+TPA available: 63K
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> r_
+A0 [ROOT]> r
+A0 [ROOT]> rs_
+A0 [ROOT]> rs
+A0 [ROOT]> rsx_
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx _
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx l_
+A0 [ROOT]> rsx l
+A0 [ROOT]> rsx lo_
+A0 [ROOT]> rsx lo
+A0 [ROOT]> rsx loa_
+A0 [ROOT]> rsx loa
+A0 [ROOT]> rsx load_
+A0 [ROOT]> rsx load
+A0 [ROOT]> rsx load _
+A0 [ROOT]> rsx load
+A0 [ROOT]> rsx load s_
+A0 [ROOT]> rsx load s
+A0 [ROOT]> rsx load sh_
+A0 [ROOT]> rsx load sh
+A0 [ROOT]> rsx load shs_
+A0 [ROOT]> rsx load shs
+A0 [ROOT]> rsx load shst_
+A0 [ROOT]> rsx load shst
+A0 [ROOT]> rsx load shsta_
+A0 [ROOT]> rsx load shsta
+A0 [ROOT]> rsx load shstac_
+A0 [ROOT]> rsx load shstac
+A0 [ROOT]> rsx load shstack_
+A0 [ROOT]> rsx load shstack
+A0 [ROOT]> rsx load shstack
+RSX updated
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> g_
+A0 [ROOT]> g
+A0 [ROOT]> gu_
+A0 [ROOT]> gu
+A0 [ROOT]> gua_
+A0 [ROOT]> gua
+A0 [ROOT]> guar_
+A0 [ROOT]> guar
+A0 [ROOT]> guard_
+A0 [ROOT]> guard
+A0 [ROOT]> guard
+GUARD PASS four frames overflow underflow wrong owner
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> r_
+A0 [ROOT]> r
+A0 [ROOT]> rs_
+A0 [ROOT]> rs
+A0 [ROOT]> rsx_
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx _
+A0 [ROOT]> rsx
+A0 [ROOT]> rsx u_
+A0 [ROOT]> rsx u
+A0 [ROOT]> rsx un_
+A0 [ROOT]> rsx un
+A0 [ROOT]> rsx unl_
+A0 [ROOT]> rsx unl
+A0 [ROOT]> rsx unlo_
+A0 [ROOT]> rsx unlo
+A0 [ROOT]> rsx unloa_
+A0 [ROOT]> rsx unloa
+A0 [ROOT]> rsx unload_
+A0 [ROOT]> rsx unload
+A0 [ROOT]> rsx unload _
+A0 [ROOT]> rsx unload
+A0 [ROOT]> rsx unload x_
+A0 [ROOT]> rsx unload x
+A0 [ROOT]> rsx unload xn_
+A0 [ROOT]> rsx unload xn
+A0 [ROOT]> rsx unload xns_
+A0 [ROOT]> rsx unload xns
+A0 [ROOT]> rsx unload xnsh_
+A0 [ROOT]> rsx unload xnsh
+A0 [ROOT]> rsx unload xnsh
+RSX updated
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
+A0 [ROOT]> v_
+A0 [ROOT]> v
+A0 [ROOT]> ve_
+A0 [ROOT]> ve
+A0 [ROOT]> ver_
+A0 [ROOT]> ver
+A0 [ROOT]> ver _
+A0 [ROOT]> ver
+A0 [ROOT]> ver /_
+A0 [ROOT]> ver /
+A0 [ROOT]> ver /v_
+A0 [ROOT]> ver /v
+A0 [ROOT]> ver /v
+BetterCP/M Banked 1.1   RomWBW HBIOS
+
+TPA available: 63K
+
+A0 [ROOT]>
+A0 [ROOT]> _
+A0 [ROOT]>
