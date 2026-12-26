@@ -1,0 +1,107 @@
+        ASEG
+        ORG 100H
+        LD SP,0F000H
+; lookup
+        LD E,0
+        CALL DO
+        OR A
+        JP NZ,MISS
+        LD DE,1850H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD E,27
+        CALL DO
+        LD A,H
+        CP 2
+        JP NZ,FAIL
+        LD E,'X'
+        CALL DO
+        LD A,H
+        CP 255
+        JP NZ,FAIL
+        LD E,27
+        CALL DO
+        LD E,'H'
+        CALL DO
+        CALL DRAW
+        LD E,1
+        CALL DO
+        CALL DRAW
+        LD DE,START
+        LD C,9
+        CALL 5
+        LD HL,0EF00H
+        LD DE,0EF01H
+        LD BC,255
+        LD (HL),0AAH
+        LDIR
+LOOP:   LD E,'R'
+        CALL DO
+        OR A
+        JP NZ,FAIL
+        LD A,L
+        CP 'R'
+        JP NZ,FAIL
+        LD HL,(COUNT)
+        DEC HL
+        LD (COUNT),HL
+        LD A,H
+        OR L
+        JR NZ,LOOP
+        LD HL,0EF00H
+SCAN:   LD A,(HL)
+        CP 0AAH
+        JR NZ,FOUND
+        INC HL
+        LD A,H
+        CP 0F0H
+        JP Z,FAIL
+        JR SCAN
+FOUND:  XOR A
+        SUB L
+        PUSH AF
+        LD DE,FIN
+        LD C,9
+        CALL 5
+        POP AF
+        PUSH AF
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL DIG
+        POP AF
+        CALL DIG
+        JP 0
+DIG:    AND 15
+        ADD A,90H
+        DAA
+        ADC A,40H
+        DAA
+        LD E,A
+        LD C,2
+        JP 5
+DRAW:   LD DE,100H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD DE,HOME
+        LD C,9
+        JP 5
+MISS:   LD DE,ABSENT
+        JR PRINT
+FAIL:   LD DE,BAD
+PRINT:  LD C,9
+        CALL 5
+        JP 0
+; dispatch
+COUNT:  DW 4096
+REQ:    DB 1,20,0,0,'TPRV',1,0
+        DS 10,0
+HOME:   DB 27,'[H$'
+START:  DB 'QSTART$'
+FIN:    DB 'QDONE$'
+ABSENT: DB 'QABSENT$'
+BAD:    DB 'QFAIL$'
+        END
