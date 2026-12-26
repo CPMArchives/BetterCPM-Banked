@@ -1,0 +1,48 @@
+NOHIGH: LD HL,(POS)
+        LD A,(MODE)
+        CP 2
+        JR Z,REPEATB
+        JR NC,LOCAL
+        LD A,H
+        CP THRESH
+        JR NC,LOCAL
+        CALL INSTALLM
+        LD A,(MODE)
+        OR A
+        JR Z,FROMEXT
+        PUSH DE
+        PUSH BC
+        LD A,(PACKET+2)
+        LD D,A
+        LD E,64
+        PUSH DE
+        CALL BRIDGE
+        LD (POS),HL
+        POP HL
+        POP BC
+        POP DE
+        LDIR
+        JR STOREX
+FROMEXT:EX DE,HL
+        PUSH DE
+        PUSH BC
+        LD A,(PACKET+2)
+        LD D,A
+        LD E,64
+        PUSH DE
+        LDIR
+        POP HL
+        POP BC
+        POP DE
+        CALL BRIDGE
+        JR GOTPOS
+LOCAL:  LD A,(MODE)
+        RRA
+        JR C,LOCALW
+        EX DE,HL
+        LDIR
+GOTPOS: LD (POS),DE
+        JR IOLOOP
+LOCALW: LDIR
+SAVEPOS:LD (POS),HL
+        JR STOREX
