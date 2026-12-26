@@ -2,6 +2,7 @@
 from pathlib import Path
 import base64
 import html
+import xml.etree.ElementTree as ET
 import sys
 import tempfile
 import zlib
@@ -15,7 +16,7 @@ def view(cells):
     parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="1008" height="624" viewBox="0 0 1008 624">',
              '<title>TDEMO on Banked, File menu with nested Help</title>',
              f'<rect width="1008" height="624" fill="{background}"/>',
-             '<g font-family="monospace" font-size="20" xml:space="preserve">']
+             '<g font-family="Menlo, Consolas, monospace" font-size="20" xml:space="preserve">']
     for y in range(24):
         row = cells[y*80:y*80+80]
         i = 0
@@ -27,12 +28,34 @@ def view(cells):
             x,top,width = 24+i*12,24+y*24,(j-i)*12
             if reverse:
                 parts.append(f'<rect x="{x}" y="{top}" width="{width}" height="24" fill="{ink}"/>')
-            text = html.escape(''.join(chr(b&127) for b in row[i:j]))
-            if text.strip():
-                color = background if reverse else ink
-                parts.append(f'<text x="{x}" y="{top+19}" fill="{color}" textLength="{width}" lengthAdjust="spacingAndGlyphs">{text}</text>')
+            # Some SVG readers discard padded spaces before applying textLength.
+            # Anchor each visible glyph to its own terminal cell.
+            color = background if reverse else ink
+            for column in range(i,j):
+                char = chr(row[column]&127)
+                if char != ' ':
+                    left = 24+column*12
+                    parts.append(f'<text x="{left}" y="{top+19}" fill="{color}">{html.escape(char)}</text>')
             i = j
     return '\n'.join(parts+['</g></svg>',''])
+
+def check_grid(svg,cells):
+    """Check what survives SVG whitespace normalization, including inverse spaces."""
+    screen = bytearray(b' '*1920)
+    for item in ET.fromstring(svg).iter():
+        if item.tag.endswith('rect') and item.get('fill')=='#ceefc5':
+            start = (int(item.get('y'))-24)//24*80+(int(item.get('x'))-24)//12
+            for pos in range(start,start+int(item.get('width'))//12):
+                screen[pos] |= 128
+        elif item.tag.endswith('text'):
+            assert len(item.text.strip())==1 and 'textLength' not in item.attrib
+            x,y = int(item.get('x'))-24,int(item.get('y'))-43
+            assert x%12==y%24==0 and 0<=x<960 and 0<=y<576
+            pos = y//24*80+x//12
+            assert item.get('fill')==('#102420' if screen[pos]&128 else '#ceefc5')
+            assert screen[pos] & 127 == 32
+            screen[pos] = (screen[pos] & 128) | ord(item.text)
+    assert screen==cells, [(i,a,b) for i,(a,b) in enumerate(zip(screen,cells)) if a!=b][:6]
 
 if not __debug__:
     raise SystemExit('Use assertions')
@@ -47,10 +70,13 @@ for target in ('cp','r'):
                 (folder/name).write_bytes(zlib.decompress(base64.b64decode(rows[name],validate=True)))
             frames = {}
             text = replay(folder,mode,frames)
+            check_grid(view(frames['help'][0]),frames['help'][0])
             if reference is None:
                 reference = text
                 preview = view(frames['help'][0])
             assert reference==text
+if len(sys.argv)==1:
+    assert (HERE/'help.svg').read_text()==preview, 'Regenerate the checked-in preview'
 if len(sys.argv)==2:
     Path(sys.argv[1]).write_text(preview)
 print('PASS both captured displays, both personalities, all frames')
