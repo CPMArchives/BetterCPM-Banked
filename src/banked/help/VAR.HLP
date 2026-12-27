@@ -1,0 +1,17 @@
+# VAR - Session command variables
+
+VAR lists variables and aliases. VAR NAME shows one entry.
+
+VAR NAME=value sets a value. Use %NAME% in a command.
+VAR NAME= deletes the entry. VAR /D NAME does the same.
+VAR /E NAME creates or replaces NAME with an empty value.
+
+Try VAR /E TAG and then ECHO A%TAG%B. The result is AB.
+After VAR TAG= the same command reports VAR undefined.
+
+Names use 1-8 letters, digits or underscores and cannot start
+with a digit. Spaces after = count as part of the value.
+
+VAR /SAVE WORK saves variables and aliases in WORK.VAR.
+VAR /LOAD WORK replaces the table. VAR /MERGE WORK updates it.
+VAR /CLEAR clears the table in memory. See also HELP ALIAS.

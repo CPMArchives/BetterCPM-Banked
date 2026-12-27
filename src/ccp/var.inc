@@ -92,9 +92,7 @@ VR_RECORD:
         JP NZ,V_CORRUPT
 VR_NBOUND:
         LD HL,(V_NAME)
-        PUSH BC
         CALL V_IDENT
-        POP BC
         JP C,V_CORRUPT
         LD DE,V_KEY
 VR_CANON:
@@ -106,27 +104,8 @@ VR_CANON:
         DJNZ VR_CANON
         LD HL,(V_CUR)
         CALL V_TEXT
-        IF V_ALIASES EQ 1
-        JR Z,VR_PLAIN
-        PUSH HL
-        PUSH BC
-        CALL V_ALIASOK
-        POP BC
-        POP HL
+        CALL V_CHECKTEXT
         JP C,V_CORRUPT
-VR_PLAIN:
-        ENDIF
-        LD A,B
-        OR A
-        JR Z,VR_ORDER
-VR_VALUE:
-        LD A,(HL)
-        CP 32
-        JP C,V_CORRUPT
-        CP 127
-        JP NC,V_CORRUPT
-        INC HL
-        DJNZ VR_VALUE
 VR_ORDER:
         LD HL,(V_PREV)
         LD A,H
@@ -176,8 +155,7 @@ VR_RESET:
         JP V_ERROR
 V_FATAL:
         LD DE,V_MFATAL
-        LD C,9
-        CALL BDOS
+        CALL V_ERROR
 VF_STOP: JR VF_STOP
 ; Validate/fold HL/B name into KEY, preserving HL/B. Carry means invalid.
 V_IDENT:
@@ -261,7 +239,7 @@ VC_KEYEND:
         SCF
         JR VC_RETURN
 VC_GREATER:
-        LD A,1
+        LD A,B                         ; key still has bytes
         OR A
 VC_RETURN:
         POP HL
@@ -337,6 +315,32 @@ V_RESERVED:
         DB 4,0,'POKE',4,0,'SAVE',2,0,'GO',0
 
         ENDIF
+; HL/B is a value, NZ marks an alias. Validate edits and snapshots alike.
+V_CHECKTEXT:
+        IF V_ALIASES EQ 1
+        JR Z,VC_PLAIN
+        PUSH HL
+        PUSH BC
+        CALL V_ALIASOK
+        POP BC
+        POP HL
+        RET C
+VC_PLAIN:
+        ENDIF
+        LD A,B
+        OR A
+        RET Z
+VC_CHAR:
+        LD A,(HL)
+        SUB 32
+        RET C
+        CP 95
+        CCF
+        RET C
+        INC HL
+        DJNZ VC_CHAR
+        RET
+
 ; Expand selected raw text once; do not publish a partial command on failure.
 V_EXPAND:
         CALL V_READY
@@ -349,6 +353,9 @@ V_EXPAND:
         LD (V_OUT),HL
         XOR A
         LD (V_OLEN),A
+        IF V_ALIASES EQ 1
+        LD (V_KIND),A                  ; default expansion diagnostics to VAR
+        ENDIF
         LD HL,CCP_DATA
         LD A,(CCP_COUNT)
         LD B,A
@@ -358,22 +365,19 @@ V_EXPAND:
         CALL CCP_PSKIP
         PUSH HL
         LD C,0
-AL_SCAN:
         LD A,B
         OR A
         JR Z,AL_WORD
+AL_CHAR:
         LD A,(HL)
         CP ' '
         JR Z,AL_WORD
         INC HL
         INC C
-        DEC B
-        JR AL_SCAN
+        DJNZ AL_CHAR
 AL_WORD:
-        POP DE
-        PUSH HL
+        EX (SP),HL
         PUSH BC
-        EX DE,HL
         LD B,C
         CALL V_IDENT
         JR C,AL_MISS
@@ -381,6 +385,7 @@ AL_WORD:
         JR Z,AL_MISS
         CALL V_TEXT
         JR Z,AL_MISS
+        LD (V_KIND),A                  ; V_TEXT returned nonzero alias length
         CALL CCP_PSKIP                 ; leading spaces are not part of the first word
         JR VE_INSERT
 AL_MISS:
@@ -399,6 +404,7 @@ VE_NEXT:
         DEC B
         CP '%'
         JR Z,VE_PERCENT
+VE_LITERAL:
         CALL V_PUT
         RET C
         JR VE_NEXT
@@ -411,9 +417,7 @@ VE_PERCENT:
         JR NZ,VE_NAME
         INC HL
         DEC B
-        CALL V_PUT
-        RET C
-        JR VE_NEXT
+        JR VE_LITERAL
 VE_NAME:
         LD (V_TOKEN),HL
         LD C,0
@@ -476,8 +480,7 @@ VE_DONE:
         LD B,0
         LD HL,V_EXPBUF
         LD DE,CCP_DATA
-        LDIR
-        OR A
+        LDIR                           ; preserves carry cleared above
         RET
 V_PUT:
         PUSH HL
@@ -499,21 +502,20 @@ VP_FULL:
         POP AF
         POP HL
         LD DE,V_MOVER
-        JP V_ERROR
+        JP V_DIAG
 ; Called after UPPER preserves the original spelling in CCP_RAW.
-V_KVAR: DB 'VAR'
         IF V_ALIASES EQ 1
-V_KALIAS: DB 'ALIAS'
 V_KIND: DB 0                         ; 0 = VAR, 80h = ALIAS
         ENDIF
 V_COMMAND:
-        LD DE,V_KVAR
+        ; Match the command names at the start of the diagnostic strings.
+        LD DE,V_MINVALID
         LD C,3
         CALL CCP_WORD
         IF V_ALIASES EQ 1
         LD A,0
         JR Z,VA_MATCH
-        LD DE,V_KALIAS
+        LD DE,V_TAG
         LD C,5
         CALL CCP_WORD
         LD A,128
@@ -533,7 +535,7 @@ VA_MATCH:
         LD A,D
         OR E
         LD DE,V_MOFF
-        JP Z,VA_ERROR
+        JP Z,VA_LOCAL
         CALL CCP_PSKIP
         JP Z,VA_LIST
         XOR A
@@ -548,36 +550,44 @@ VA_MATCH:
         JP C,VA_INVALID
         LD A,(HL)
         AND 0DFH
+        IF V_ALIASES EQ 1
+        CP 'E'
+        JR NZ,VA_D
+        LD A,(V_KIND)
+        ADD A,2                        ; VAR mode 2, ALIAS retains bit 7
+        JP M,VA_INVALID
+        JR VA_MODE
+VA_D:
+        ENDIF
         CP 'D'
         JP NZ,VA_INVALID
+        LD A,1
+VA_MODE:
+        LD (V_DELETE),A
         INC HL
         DEC B
         LD A,(HL)
         CP ' '
         JP NZ,VA_INVALID
         CALL CCP_PSKIP
-        LD A,1
-        LD (V_DELETE),A
 VA_NAME:
-        LD (V_TOKEN),HL
+        PUSH HL
         LD C,0
-VA_SCAN:
         LD A,B
         OR A
         JR Z,VA_KEY
+VA_CHAR:
         LD A,(HL)
         CP ' '
         JR Z,VA_KEY
         CP '='
         JR Z,VA_KEY
         INC HL
-        DEC B
         INC C
-        JR VA_SCAN
+        DJNZ VA_CHAR
 VA_KEY:
-        PUSH HL
+        EX (SP),HL
         PUSH BC
-        LD HL,(V_TOKEN)
         LD B,C
         CALL V_IDENT
         POP BC
@@ -592,12 +602,21 @@ VA_KEY:
         CALL CCP_PSKIP
         JP NZ,VA_INVALID
 VA_QUERY:
+        IF V_ALIASES EQ 1
+        LD A,(V_DELETE)
+        SUB 2
+        JR NZ,VA_LOOK
+        LD (V_DELETE),A
+        LD (V_VLEN),A
+        JR VS_OK
+VA_LOOK:
+        ENDIF
         CALL V_FIND
         LD DE,V_MUNDEF
-        JP Z,VA_ERROR
+        JP Z,VA_LOCAL
         IF V_ALIASES EQ 1
         CALL V_VISIBLE
-        JP Z,VA_ERROR
+        JP Z,VA_LOCAL
         ENDIF
         LD A,(V_DELETE)
         OR A
@@ -611,32 +630,22 @@ VA_SET:
         JP NZ,VA_INVALID
         INC HL
         DEC B
+        IF V_ALIASES EQ 1
+        JR NZ,VA_VALUE
+        INC A                          ; NAME= follows /D, including visibility
+        LD (V_DELETE),A
+        JR VA_LOOK
+VA_VALUE:
+        ENDIF
         LD (V_VALUE),HL
         LD A,B
         LD (V_VLEN),A
         IF V_ALIASES EQ 1
         LD A,(V_KIND)
         OR A
-        JR Z,VS_PLAIN
-        PUSH HL
-        PUSH BC
-        CALL V_ALIASOK
-        POP BC
-        POP HL
-        JP C,VA_INVALID
-VS_PLAIN:
         ENDIF
-        LD A,B
-        OR A
-        JR Z,VS_OK
-VS_CHAR:
-        LD A,(HL)
-        CP 32
+        CALL V_CHECKTEXT
         JP C,VA_INVALID
-        CP 127
-        JP NC,VA_INVALID
-        INC HL
-        DJNZ VS_CHAR
 VS_OK:
         CALL V_FIND
 VA_EDIT:
@@ -646,23 +655,34 @@ VA_EDIT:
         DEC BC
         LD (HL),0
         LDIR
+        ; Copy the unchanged prefix into scratch. Keep the destination
+        ; and suffix on the stack until the entire new length passes.
         LD HL,(V_SLOT)
         LD DE,(V_FIRST)
         OR A
         SBC HL,DE
-        LD (V_PREFIX),HL
+        LD B,H
+        LD C,L
+        EX DE,HL
+        LD DE,V_EDIT+2
+        CALL V_COPY
+        PUSH DE
         LD A,(V_FOUND)
         OR A
         LD HL,(V_SLOT)
         CALL NZ,V_ADVANCE
-        LD (V_SUFFIX),HL
+        POP BC
+        PUSH HL
         EX DE,HL
         LD HL,(V_END)
         OR A
         SBC HL,DE
-        LD (V_TAIL),HL
-        LD DE,(V_PREFIX)
-        ADD HL,DE
+        PUSH HL
+        ADD HL,BC
+        PUSH BC
+        LD DE,V_EDIT+2
+        OR A
+        SBC HL,DE
         LD A,(V_DELETE)
         OR A
         JR NZ,VA_SIZE
@@ -675,21 +695,20 @@ VA_EDIT:
         LD D,0
         ADD HL,DE
 VA_SIZE:
-        LD (V_USED),HL
+        LD (V_EDIT),HL
         INC HL
         INC HL
         EX DE,HL
         LD HL,(V_CAP)
         OR A
         SBC HL,DE
+        POP DE
+        JR NC,VA_FITS
+        POP BC
+        POP HL
         LD DE,V_MFULL
-        JP C,VA_ERROR
-        LD HL,(V_USED)
-        LD (V_EDIT),HL
-        LD HL,(V_FIRST)
-        LD DE,V_EDIT+2
-        LD BC,(V_PREFIX)
-        CALL V_COPY
+        JP VA_LOCAL
+VA_FITS:
         LD A,(V_DELETE)
         OR A
         JR NZ,VA_SUFFIX
@@ -715,8 +734,8 @@ VA_SIZE:
         LD HL,(V_VALUE)
         CALL V_COPY
 VA_SUFFIX:
-        LD HL,(V_SUFFIX)
-        LD BC,(V_TAIL)
+        POP BC
+        POP HL
         CALL V_COPY
         LD HL,V_EDIT
         LD DE,(V_OWNER)
@@ -752,7 +771,7 @@ VL_DONE:
 V_VISIBLE:
         ; Ordinary VAR sees everything. ALIAS only sees marked records.
         LD A,(V_KIND)
-        XOR 128
+        CPL
         INC HL
         OR (HL)
         DEC HL
@@ -770,9 +789,7 @@ V_PRINT:
         AND 128
         JR Z,VL_DATA
         PUSH HL
-        LD DE,V_TAG
-        LD C,9
-        CALL BDOS
+        CALL V_PRINTTAG
         POP HL
 VL_DATA:
         ENDIF
@@ -797,19 +814,40 @@ VL_DATA:
         JP BDOS
 VA_INVALID:
         LD DE,V_MINVALID
-VA_ERROR:
+VA_LOCAL:
+        CALL V_DIAG
+        JR VA_CANCEL
+VA_ERROR:                               ; helper already supplies a complete message
         CALL V_ERROR
+VA_CANCEL:
         CALL CCP_VCANCEL
         SCF
         RET
 V_INVALID:
         LD DE,V_MINVALID
+V_DIAG:
+        IF V_ALIASES EQ 1
+        ; Replace the shared four-byte "VAR " prefix for an alias.
+        LD A,(V_KIND)
+        OR A
+        JR Z,V_ERROR
+        PUSH DE
+        CALL V_PRINTTAG
+        POP DE
+        INC DE
+        INC DE
+        INC DE
+        INC DE
+        ENDIF
 V_ERROR:
         LD C,9
         CALL BDOS
         SCF
         RET
         IF V_ALIASES EQ 1
+V_PRINTTAG:
+        LD DE,V_TAG
+        JR V_ERROR
 V_TAG: DB 'ALIAS $'
         ENDIF
 V_MINVALID: DB 'VAR invalid.',13,10,'$'

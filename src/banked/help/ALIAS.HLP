@@ -1,0 +1,13 @@
+# ALIAS - Command shortcuts
+
+ALIAS lists shortcuts. ALIAS NAME shows one shortcut.
+
+ALIAS TEXT=DIR *.TXT defines TEXT. Type TEXT to list text files.
+ALIAS TEXT= deletes it. ALIAS /D TEXT does the same.
+ALIAS /CLEAR removes all aliases and keeps ordinary variables.
+
+An alias needs a command. VAR /E NAME defines an empty variable.
+ALIAS NAME= leaves an ordinary variable alone and reports
+ALIAS undefined.
+
+VAR /SAVE and VAR /LOAD include aliases. See HELP VAR.
