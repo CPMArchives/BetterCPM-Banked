@@ -5,7 +5,7 @@ Category: Language feasibility
 History: Accepted
 Implementation: Unimplemented
 Assessment: Unassessed
-Record: 27 December 2026. The owner accepted structured BASIC as the working model and set the usability goal. The owner also accepted the three IF forms. Other syntax and comparison methods remain proposed. PR #100 covers naming.
+Record: 27 December 2026. The owner accepted structured BASIC as the working model and set the usability goal. The owner subsequently required ENDIF for every IF, reversing the earlier inline exception. Other syntax and comparison methods remain proposed. PR #100 covers naming.
 Related: EDR-0080, EDR-0322
 
 ## Context
@@ -18,11 +18,11 @@ The owner wants people who can use either language to prefer BUB when writing ne
 
 Start with structured BASIC as the working model for BUB control flow. The owner chose it because users may already recognize its conventions. Ordinary CP/M commands remain the actions in the script. This choice makes no promise to run BASIC programs.
 
-Support IF condition THEN command and IF condition THEN command ELSE command on a single line. Neither takes ENDIF. When THEN ends the line, open a block that requires ENDIF. The owner accepted all three forms on 27 December 2026.
+Every IF requires a matching ENDIF, including a conditional written on one line. ELSE selects the alternate branch of the innermost open IF. Neither a semicolon nor a line ending closes an IF. The owner adopted this rule on 27 December 2026, superseding the earlier decision that single-line forms with or without ELSE omitted ENDIF. Keep inline and multiline layouts available.
 
-The owner illustrated the intended grouping with IF EXIST TEST.COM THEN TEST; ECHO Finished. ELSE ECHO Failed. The semicolon separates commands within the THEN branch. ELSE ends that list and begins the false branch. The existence test selects the branch once. Failure of a launched program cannot select the false branch. Whether execution continues after an error is a separate question.
+In IF EXIST TEST.COM THEN TEST; ECHO Finished. ENDIF both commands belong to the true branch. In IF EXIST TEST.COM THEN TEST ENDIF; ECHO Finished. the echo is outside the conditional. Adding ELSE before ENDIF leaves preceding statements in their original branch. A program failure cannot select the alternate branch. Error handling remains a separate question.
 
-For symmetry the implementer proposes allowing semicolon-separated commands in either branch until the matching ELSE or end of the logical line. Compare the example with a block containing TEST and ECHO Finished. on separate lines in the true branch. Check both outcomes and a warm return from TEST before the second command.
+For discussion, distinguish a block spanning lines from a single statement split across lines. A complete command can end at a newline while the IF remains open. The implementer proposes testing a standalone trailing underscore outside quotes and remarks to continue a statement. Join adjacent pieces with one space, preserve the source line numbers and reject a dangling marker. No continuation syntax or limit has been selected.
 
 For evaluation, the implementer proposes comparing equivalent tasks. Ask a user to read an unfamiliar build script, add a branch for another source type and diagnose a missing block terminator. Observe where the user consults a manual, makes mistakes or has trouble recovering. Ask which version they would keep and why. Include the cost of typing a short command at the prompt.
 
@@ -30,16 +30,18 @@ For blocks, consider ELSEIF and ELSE on separate lines. Match complete keywords 
 
 ## Alternatives
 
-Unix shell conventions offer familiarity to shell users. C-style braces offer compact blocks at the cost of extra punctuation around CP/M commands. ZEX-style IF and FI reduce typing. Familiarity alone gives them no preference in BUB. Requiring blocks everywhere simplifies parsing but makes a one-command test take three lines. Omitting inline ELSE avoids ambiguity but forces a block for a short two-way choice. Indentation can replace terminators but gives whitespace semantic weight. Ending the conditional at the first semicolon would leave the following ELSE unmatched in the example. Literal semicolons would pass the second command to TEST as arguments.
+Unix shell conventions offer familiarity to shell users. C-style braces offer compact blocks at the cost of extra punctuation around CP/M commands. ZEX-style IF and FI reduce typing. Familiarity alone gives them no preference in BUB. Requiring separate physical lines for all blocks makes a one-command test take three lines. Optional ENDIF saves typing but makes a line ending significant to scope. Omitting inline ELSE avoids ambiguity but forces a block for a short two-way choice. Indentation can replace terminators but gives whitespace semantic weight. Ending the conditional at the first semicolon would leave the following ELSE unmatched in the example. Literal semicolons would pass the second command to TEST as arguments.
+
+For continuation, compare no wrapping, a trailing backslash, a standalone underscore, implicit continuation within incomplete expressions and a hybrid. An explicit marker may collide with a literal argument. Contextual continuation avoids markers but can join a following command after a typo. A trailing semicolon already separates statements.
 
 ## Reason
 
-A literal opening keyword and explicit terminator let the flow provider track nesting in a skipped block. Requiring THEN costs five characters with its preceding space but marks the end of the condition and leaves room for future syntax. For multiple commands on one line, diagnostics may also need a column.
+Explicit closure costs six extra keystrokes on a short line but permits an unconditional command after ENDIF on that same line. A literal opening keyword and explicit terminator let the flow provider track nesting in a skipped block. Requiring THEN costs five characters with its preceding space but marks the end of the condition and leaves room for future syntax. For multiple commands on one line, diagnostics may also need a column.
 
 ## Consequences
 
-Check keyword collisions with ordinary programs and aliases, quoted arguments, false branches containing missing names, unmatched clauses, and existing command length limits before adoption. Define how to distinguish a literal ELSE in a command tail from the alternate branch. Test quoted text, an argument expanding to ELSE and nested conditions. Predicate grammar, literal separator handling, continuation and interactive flow remain open. No changes to SUBMIT, XSUB, the CCP or the dynamic CPX prerequisite.
+Check keyword collisions with ordinary programs and aliases, quoted arguments, false branches containing missing names, unmatched clauses, and existing command length limits before adoption. Define how to distinguish a literal ELSE or ENDIF in a command tail from the alternate branch. Keep expanded commands within the limits of the selected dispatch path even if BUB reads a longer source statement. Test quoted text, an argument expanding to ELSE and nested conditions. Predicate grammar, literal separator handling, continuation and interactive flow remain open. No changes to SUBMIT, XSUB, the CCP or the dynamic CPX prerequisite.
 
 ## Evidence
 
-Compare the shared sources src/ccp/ccp.mac at CCP_REM and CCP_DISPATCH, src/ccp/var.inc at V_EXPAND, and src/help/MCL.HLP. Banked PR #97 covers early flow dispatch. No BUB implementation, runtime measurements or user preference results are claimed.
+Compare the shared sources src/ccp/ccp.mac at CCP_REM and CCP_DISPATCH, src/ccp/var.inc at V_EXPAND, and src/help/MCL.HLP. See docs/user/ASSOCIATIONS.md for the limits of the current shell and handler. Banked PR #97 covers early flow dispatch. Commit 6878fdbe07ec46c3eadc4edf110d5a3bca4d94da preserves the superseded rule. No BUB implementation, runtime measurements or user preference results are claimed.
