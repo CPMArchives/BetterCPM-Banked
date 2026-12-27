@@ -1,0 +1,90 @@
+[
+  {
+    "case": "128",
+    "bytes": 278,
+    "sha256": "abf7a4ada4b6741439b793a61f2c4ac14aa50f53805ca68fc88afc709eeeed6e",
+    "args": [
+      "-m4",
+      "-mem",
+      "128",
+      "-batch",
+      "-turbo",
+      "-d0",
+      "map.dmk",
+      "-itime",
+      "12000",
+      "-iw",
+      "MAP PASS",
+      "-it",
+      "-ix"
+    ],
+    "status": "unconfirmed",
+    "exit": -6
+  },
+  {
+    "case": "128-duplicate",
+    "bytes": 278,
+    "sha256": "18fb83efe1aba794d6fcf79309ee6260f6c7d0704c20b7d27730f4250717e9bd",
+    "args": [
+      "-m4",
+      "-mem",
+      "128",
+      "-batch",
+      "-turbo",
+      "-d0",
+      "map.dmk",
+      "-itime",
+      "12000",
+      "-iw",
+      "MAP FAIL",
+      "-it",
+      "-ix"
+    ],
+    "status": "unconfirmed",
+    "exit": -6
+  },
+  {
+    "case": "hyper-1024",
+    "bytes": 278,
+    "sha256": "82e6179d1a5ba779ef24ef687583da6b17ab0b4cf371d096222d0c3264e87fd5",
+    "args": [
+      "-m4",
+      "-mem",
+      "hyper:1024",
+      "-batch",
+      "-turbo",
+      "-d0",
+      "map.dmk",
+      "-itime",
+      "12000",
+      "-iw",
+      "MAP PASS",
+      "-it",
+      "-ix"
+    ],
+    "status": "unconfirmed",
+    "exit": -6
+  },
+  {
+    "case": "hyper-1024-duplicate",
+    "bytes": 278,
+    "sha256": "604279b413d583e1027e188c174dd653a43f098ce0cebfc55943055e72efd2ff",
+    "args": [
+      "-m4",
+      "-mem",
+      "hyper:1024",
+      "-batch",
+      "-turbo",
+      "-d0",
+      "map.dmk",
+      "-itime",
+      "12000",
+      "-iw",
+      "MAP FAIL",
+      "-it",
+      "-ix"
+    ],
+    "status": "unconfirmed",
+    "exit": -6
+  }
+]

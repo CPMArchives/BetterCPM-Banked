@@ -1,0 +1,120 @@
+; Sector 3 arrives at 5000h. Relocate before changing the low half.
+        ASEG
+        ORG 09000H
+        DI
+        LD HL,05000H
+        LD DE,09000H
+        LD BC,512
+        LDIR
+        JP START
+START:  LD SP,0E000H
+        XOR A
+        OUT (0E4H),A
+        OUT (0E0H),A
+        LD A,7
+        OUT (084H),A
+        LD A,055H
+        LD (08000H),A
+        LD (0FFFFH),A
+        LD B,COUNT
+WRITE:  CALL SELECT
+        LD A,B
+        LD (0),A
+        CPL
+        LD (07FFFH),A
+        DJNZ WRITE
+        LD B,COUNT
+CHECK:  CALL SELECT
+        LD A,(0)
+        CP B
+        JR NZ,BAD
+        LD A,(07FFFH)
+        CPL
+        CP B
+        JR NZ,BAD
+        LD A,(08000H)
+        CP 055H
+        JR NZ,BAD
+        LD A,(0FFFFH)
+        CP 055H
+        JR NZ,BAD
+        DJNZ CHECK
+; Exercise the actual relocated fixed-kernel forward copy.
+        XOR A
+        OUT (090H),A
+        LD A,077H
+        OUT (084H),A
+        LD HL,04000H
+        LD B,128
+FILL:   LD (HL),B
+        INC HL
+        DJNZ FILL
+        LD A,067H
+        OUT (084H),A
+        LD HL,MOVER
+        LD DE,0FF4FH
+        LD BC,15
+        LDIR
+        LD HL,04000H
+        LD DE,0FD00H
+        LD BC,128
+        LD A,077H
+        CALL 0FF4FH
+        LD A,(0)
+        CP 2
+        JR NZ,BAD
+        LD HL,0FD00H
+        LD B,128
+TEST:   LD A,(HL)
+        CP B
+        JR NZ,BAD
+        INC HL
+        DJNZ TEST
+        LD DE,GOOD
+        JR HOME
+BAD:    LD DE,FAIL
+HOME:   LD A,7
+        OUT (084H),A
+        XOR A
+        OUT (090H),A
+        LD SP,07000H
+        JP LOW-04000H
+SELECT: LD A,B
+        CP 1
+        JR Z,BASE
+        SUB 2
+        AND MASK
+        LD C,A
+        AND 01EH
+        OUT (090H),A
+        BIT 0,C
+        LD A,067H
+        JR Z,SWITCH
+        LD A,077H
+        JR SWITCH
+BASE:   LD A,7
+SWITCH: OUT (084H),A
+        RET
+LOW:    LD A,08EH
+        OUT (084H),A
+        LD A,(0F401H)
+        LD A,041H
+        LD (0FFFFH),A
+        LD A,7
+        OUT (084H),A
+        LD A,(0FFFFH)
+        CP 055H
+        JR Z,SHOW
+        LD DE,LOST
+SHOW:   LD A,08EH
+        OUT (084H),A
+        EX DE,HL
+        LD DE,0F800H
+        LD BC,8
+        LDIR
+STOP:   JR STOP
+MOVER:  DB @mover@
+GOOD:   DB 'MAP PASS'
+FAIL:   DB 'MAP FAIL'
+LOST:   DB 'RAM LOST'
+        END

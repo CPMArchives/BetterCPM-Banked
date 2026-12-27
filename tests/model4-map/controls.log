@@ -1,0 +1,16 @@
+cpmsim 63 disk.img SHA-256 7b986d5d9ad8533ed2f7ca760c61e0a4cf6655875f74471c5328e047e90d3261
+split 0x9000 common 0xfd00
+big.com 64512 PASS 64512 through FCFFh
+over.com 64640 FILE WILL NOT FIT
+cpmsim 62 disk.img SHA-256 cbe277976ffad3ebcad5d95d1fd066497f1bd78fc92c0bac5901667621ed140b
+split 0x8000 common 0xf900
+big.com 63488 62 KiB COM passed
+over.com 63616 FILE WILL NOT FIT
+romwbw 63 disk.img SHA-256 5b2aa400447df19a190c25e5b823823dbe86c893e285d253640bfb271b4b7226
+split 0x8000 common 0xfd00
+big.com 64512 PASS 64512 through FCFFh
+over.com 64640 FILE WILL NOT FIT
+romwbw 62 disk.img SHA-256 a75dab70e04572407614c211dc30dec5f1011a957773f23b1fd20e1c6afa34f3
+split 0x8000 common 0xf900
+big.com 63488 62 KiB COM passed
+over.com 63616 FILE WILL NOT FIT
