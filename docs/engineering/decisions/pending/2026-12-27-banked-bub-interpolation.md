@@ -1,11 +1,11 @@
-# Compare BUB interpolation and script arguments
+# Define BUB interpolation and script arguments
 
 Subject: BetterCP/M Banked native scripting
 Category: Language feasibility
-History: Proposed
+History: Accepted
 Implementation: Unimplemented
 Assessment: Unassessed
-Record: 27 December 2026. Implementer proposal for discussion. No choice of interpolation syntax, scope, parameter limit or calling convention approved.
+Record: 27 December 2026. Owner acceptance of BUB interpolation and argument semantics. Variable types, scope, resource limits and implementation remain open.
 Related: EDR-0074, EDR-0092, EDR-0093, EDR-0094, EDR-0095, EDR-0098, EDR-0293
 
 ## Context
@@ -14,13 +14,13 @@ The existing CCP expands percent names once when variables are enabled. Its alia
 
 ## Decision
 
-For review, compare automatic interpolation in native double-quoted strings with literal strings plus concatenation and an explicit interpolated string prefix. Prefer automatic interpolation for ordinary script messages and visible percent-name and dollar-number references in command text. In BUB expressions, consider bare identifiers for values and explicit references for inserting text. Reserve dollar-name and dollar-bracket-name forms for the separate deferred design. Do not silently implement deferred evaluation as another substitution pass.
+Automatically interpolate %NAME% and positional arguments in BUB strings and command text. Support bare names in expressions and string concatenation. Preserve $NAME and $[NAME] for the separate deferred lookup design. Do not silently implement deferred evaluation as another substitution pass.
 
 Evaluate when the selected statement runs, never when the whole script is read. Identify source structure and escapes before substitution. Insert each value once. A replacement containing a percent reference, semicolon, quote, ELSE or backslash escape must not change BUB grammar. Receiving applications still parse their own tails. Coordinate ownership with the CCP so the same reference cannot expand twice.
 
-Compare one-digit positions, longest decimal positions and explicit delimiters. For BUB only, test $0 for the script name, $1 onward for arguments, $10 for the tenth, and $[1]0 for argument one followed by zero. The bracketed numeric spelling is a proposal distinct from deferred named lookup. Consider $# as the argument count excluding the script. Keep a literal tail distinct from rejoining parsed values. No maximum or support for forwarding is implied.
+Use $0 for the script name, $1 onward for arguments, $10 for the tenth and $[1]0 for argument one followed by zero. Consume the full decimal position unless delimited. Use $# and ARGCOUNT for the count excluding the script. ARG$(expression) selects an argument dynamically. Use $* for the complete argument tail available to BUB, retaining spacing and quotes rather than reconstructing it from values. No fixed maximum is selected.
 
-For review, group quoted words as one argument and retain explicit empty arguments. Compare returning empty for a missing position with an error or a guarded lookup. Prefer a count guard and a diagnostic for an unguarded missing position. Keep empty values distinct from undefined names. Test backslash escaping of currency and percent signs, a doubled percent for existing prompt compatibility, and prose containing an unpaired percent in a native string. Preserve interactive rules outside BUB.
+Group quoted words as one argument and remove grouping quotes from individual values. Preserve an explicitly empty argument as present. Referencing a missing argument or undefined variable in an evaluated statement is an error. Permit count and DEFINED guards without evaluating absent values. Do not expand inactive branches or recursively expand inserted text. Test currency and percent escaping separately. Preserve interactive rules outside BUB.
 
 ## Alternatives
 
