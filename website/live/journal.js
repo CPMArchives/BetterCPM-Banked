@@ -132,9 +132,9 @@ function Machine(images,emit){
  else if(cmd===1){writes++;for(let i=0;i<len;i++)img[pos+i]=read(dma+i)}
  else return 7;return 0
  }
- // cpmsim linear block service. The browser exposes only two in-memory files.
+ // cpmsim linear block service. The browser exposes only the system disk and two named floppies.
  const slots = new Map();
- const work = images[1];
+ const floppies = new Map([['WORK.DSK',images[1]],['DEMO.DSK',images[2]]]);
  function linear(op) {
    const m = 0xfe80, word = a => read(a) + 256*read(a+1);
    const number = a => word(a) + 65536*word(a+2);
@@ -148,9 +148,10 @@ function Machine(images,emit){
      if (unit === 255) {
        if (slot) return;
      } else {
-       if (!work || dma > 65536-9) return;
-       const name = Array.from('WORK.DSK', (_,i) => read(dma+i));
-       if (String.fromCharCode(...name) !== 'WORK.DSK' || read(dma+8)) return;
+       if (dma > 65536-9 || read(dma+8)) return;
+       const name = String.fromCharCode(...Array.from({length:8}, (_,i) => read(dma+i)));
+       const work = floppies.get(name);
+       if (!work) return;
        for (const [id, other] of slots)
          if (id !== unit && other.disk === work) return;
        disk = work;

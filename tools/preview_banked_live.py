@@ -5,22 +5,22 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 site = root/'website'
 html = (site/'index.html').read_text()
-html = html.replace('<link rel="stylesheet" href="live/console.css">',
+html = html.replace('<link rel="stylesheet" href="live/console.css?v=examples2">',
                     '<style>'+(site/'live/console.css').read_text()+'</style>')
 scripts = []
-for profile in (63, 62):
+for profile in (63, 62, 'mms', 'rom'):
     for suffix in ('bin', 'raw'):
         path = f'live/banked-1.3-{profile}.{suffix}'
         data = b64encode((site/path).read_bytes()).decode()
         scripts.append(f'<script type="application/octet-stream" id="{path}">data:application/octet-stream;base64,{data}</script>')
-for name in ('journal', 'console'):
+for name in ('journal', 'romwbw', 'console'):
     scripts.append('<script>'+(site/f'live/{name}.js').read_text()+'</script>')
 
-html = html.replace('<script src="live/console.js?v=1.3" defer></script>', '\n'.join(scripts))
+html = html.replace('<script src="live/console.js?v=examples2" defer></script>', '\n'.join(scripts))
 out = root/'build/Banked-1.3-Live.html'
 out.parent.mkdir(exist_ok=True)
 # Keep the direct-to-console preview and provide a separate site preview.
-out.write_text(html.replace('</body>', "<script>document.getElementById('try-live').click()</script></body>"))
+out.write_text(html.replace('</body>', "<script>document.getElementById('expand-console').click()</script></body>"))
 repo = 'https://github.com/CPMArchives/BetterCPM-Banked'
 html = html.replace(repo+'/releases/download/banked-v1.3/', '1.3/')
 html = html.replace(repo+'/blob/main/docs/', '../docs/')
