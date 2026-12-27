@@ -26,6 +26,12 @@ def subjects(files, linear):
     for directory in (common,common/('cpmsim' if linear else 'romwbw')):
         for topic in directory.glob('*.HLP'):
             shutil.copyfile(topic,folder/topic.name)
+    index = folder/'_INDEX.HLP'
+    entries = index.read_text().splitlines()
+    if not any('[ALIAS]' in line for line in entries):
+        pos = next(i for i, line in enumerate(entries) if '[VAR]' in line)
+        entries.insert(pos, '- [ALIAS](ALIAS.HLP) Command shortcuts.')
+        index.write_text('\n'.join(entries) + '\n')
     if not linear:
         (folder/'EXIT.HLP').unlink(missing_ok=True)
     (files/'help.lbr').write_bytes(help_library(folder))

@@ -1,0 +1,112 @@
+# Run from a freshly assembled disposable cpmsim kit, once per profile.
+# This test clears the session table and writes VATEST.VAR.
+set timeout 15
+if {[llength $argv] != 1 || [lindex $argv 0] ni {62 63 mms}} {
+    error "Expected 62, 63 or mms"
+}
+set prompt {A0 [ROOT]>}
+set checks 0
+proc until {text} {
+    expect -exact $text {return $expect_out(buffer)} timeout {
+        error "Timeout waiting for $text"
+    } eof {error "Unexpected exit waiting for $text"}
+}
+proc cmd {line {wanted ""}} {
+    global checks prompt
+    send -- "$line\r"
+    until "\r\n"
+    set output [until $prompt]
+    set result [string trim [string range $output 0 end-[string length $prompt]]]
+    if {$result ne $wanted} {error "$line returned <$result>, expected <$wanted>"}
+    incr checks
+}
+spawn sh Start.command {*}$argv
+match_max 40000
+until "(state/[lindex $argv 0])"
+until "Enter: boot"
+send "\r"
+until "Try BIG,"
+until $prompt
+after 200
+foreach {topic title snippet} {
+    var {VAR - Session command variables} {VAR /E NAME}
+    alias {ALIAS - Command shortcuts} {ALIAS /D TEXT}
+} {
+    send "help $topic\r"
+    until $title
+    until $snippet
+    until "Choice (< > Q):"
+    send "q"
+    until $prompt
+    after 100
+    send "$topic /help\r"
+    until "name="
+    until "/D name"
+    if {$topic eq "var"} {until "VAR /E name"}
+    until $prompt
+}
+cmd "var /clear"
+cmd "alias text=dir *.txt"
+cmd "alias TEXT" "TEXT=dir *.txt"
+cmd "alias text="
+cmd "alias text" "ALIAS undefined."
+cmd "alias text=" "ALIAS undefined."
+cmd "var text=Keep"
+cmd "alias text=" "ALIAS undefined."
+cmd "alias /d text" "ALIAS undefined."
+cmd "var text" "TEXT=Keep"
+cmd "var text="
+cmd "var text" "VAR undefined."
+cmd "var text=" "VAR undefined."
+cmd "var /e x"
+cmd "var x" "X="
+cmd "echo A%X%B" "AB"
+cmd "var x=old"
+cmd "VAR /E X"
+cmd "var /e x=bad" "VAR invalid."
+cmd "var /e 1bad" "VAR invalid."
+cmd "var /e" "VAR invalid."
+cmd "alias /e x" "ALIAS invalid."
+cmd "alias 1bad=DIR" "ALIAS invalid."
+cmd "alias echo=DIR" "ALIAS invalid."
+cmd "alias hi=ECHO Hello"
+cmd "alias hi=   " "ALIAS invalid."
+cmd "alias hi=REM bad" "ALIAS invalid."
+cmd "hi again" "Hello again"
+cmd "var /save vatest"
+cmd "var /clear"
+cmd "var /load vatest"
+cmd "echo A%X%B" "AB"
+cmd "hi again" "Hello again"
+cmd "var /d x"
+cmd "echo A%X%B" "VAR undefined."
+cmd "alias /d hi"
+cmd "alias hi" "ALIAS undefined."
+cmd "var /merge vatest"
+cmd "var x" "X="
+cmd "alias hi" "HI=ECHO Hello"
+cmd "var /e hi"
+cmd "alias hi" "ALIAS undefined."
+cmd "var hi" "HI="
+cmd "var /clear"
+cmd "var a=First"
+cmd "alias b=echo Middle"
+cmd "var c=Last"
+cmd "alias b="
+cmd "var a" "A=First"
+cmd "var c" "C=Last"
+cmd "var /e b"
+cmd "var b" "B="
+cmd "var c" "C=Last"
+cmd "alias bigcmd=echo [string repeat x 60]"
+cmd "bigcmd [string repeat y 70]" "ALIAS expansion exceeds 127."
+cmd "var long=[string repeat x 80]"
+cmd "echo %LONG% %LONG%" "VAR expansion exceeds 127."
+cmd "alias b=[string repeat z 100]" "ALIAS full."
+cmd "var b" "B="
+cmd "var c" "C=Last"
+cmd "var /clear"
+send "exit\r"
+until "System halted"
+expect eof
+puts "PASS [lindex $argv 0] ($checks commands and both forms of help)"

@@ -12185,13 +12185,27 @@ See [Appendix E](Users-Guide.md#appendix-e) for additional guidance on compatibi
 Commands are indexed by function above. Each entry contains its own syntax and invocation examples. For memory commands, P is an alias for PEEK. User/drive navigation such as B3: is performed directly by the CCP.
 
 
-## VAR (1.3 command environment)
+## VAR and ALIAS (Banked command environment)
 
-VAR is a built-in CCP command when enabled through CONFIG F/C and a cold boot.
-Storage defaults to Off; enabled capacities are 128/256/512 bytes. `VAR` lists
-sorted assignments, `VAR NAME` queries, `VAR NAME=value` defines/replaces, and
-`VAR /D NAME` deletes. Undefined queries/deletes are errors. An empty assignment
-is a defined empty string. Names have 1–8 case-insensitive ASCII characters:
+`VAR` lists all entries. `ALIAS` lists only shortcuts. Both commands accept
+a name to display one entry. They share a table, so assigning an existing
+name replaces its previous value and type.
+
+| Action | Variable | Shortcut |
+| --- | --- | --- |
+| Define or replace | `VAR TAG=Lab` | `ALIAS TEXT=DIR *.TXT` |
+| Delete | `VAR TAG=` or `VAR /D TAG` | `ALIAS TEXT=` or `ALIAS /D TEXT` |
+| Define an empty value | `VAR /E TAG` | A shortcut requires a command. |
+| Clear | `VAR /CLEAR` removes all entries | `ALIAS /CLEAR` removes only shortcuts |
+
+An undefined query or deletion reports an error. `ALIAS` treats an ordinary
+variable as undefined for lookup and deletion. `VAR` can delete either kind.
+`VAR /E TAG` creates a defined value that contributes zero characters to
+`%TAG%`. In scripts written for Banked 1.3, replace `VAR TAG=` with
+`VAR /E TAG` wherever an empty value was intended. Saved .VAR files remain
+compatible. `VAR /SAVE`, `VAR /LOAD` and `VAR /MERGE` include both kinds of entry.
+
+Names have 1–8 case-insensitive ASCII characters:
 first a letter or underscore, then letters, digits or underscores. Assignment
 requires an immediate equals sign; everything after it, including spaces,
 quotes and further equals signs, is the value. No quote stripping is performed.
@@ -12205,7 +12219,4 @@ the existing table. Startup/submitted commands expand consistently; program and
 XSUB input remain literal. Session values survive WBOOT and reset on cold boot.
 No program-visible environment API or derived system variables are provided.
 
-VAR code and scratch are reclaimable CCP memory. This stage increases standing
-CCP space by 2048 bytes, reducing GET/POKE's editable area; maximum loadable COM
-capacity remains unchanged at default settings. Each enabled VAR allocation
-reduces COM capacity by the configured persistent bytes, as CONFIG/STAT report.
+See `HELP VAR` and `HELP ALIAS` for examples at the command prompt.

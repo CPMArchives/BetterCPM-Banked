@@ -231,11 +231,16 @@ cancellation discard them. A program that prints its own error and returns
 normally still continues the sequence. CONFIG menu F, choice B enables MCL for
 the next cold boot; its 128-byte cost is shown before saving.
 
-Use CONFIG F, choice C to choose 128, 256 or 512 bytes for variables; save and
-cold boot to enable them. `VAR` lists assignments, `VAR NAME` queries one,
-`VAR NAME=value` defines or replaces one, and `VAR /D NAME` deletes one.
-Names are case-insensitive, 1–8 letters/digits/underscores, beginning with a
-letter or underscore. `VAR EMPTY=` defines an empty value. Values keep their
+In Banked, `VAR` lists variables and aliases. Use `VAR NAME` to inspect one
+and `VAR NAME=value` to set it. Delete it with `VAR NAME=` or `VAR /D NAME`.
+For a shortcut, try `ALIAS TEXT=DIR *.TXT`. Type `TEXT` to run it and
+`ALIAS TEXT=` or `ALIAS /D TEXT` to remove it.
+
+Use `VAR /E EMPTY` to define a zero-length value. Then `ECHO A%EMPTY%B`
+prints `AB`. After `VAR EMPTY=`, the same command reports `VAR undefined.`
+
+Names are case-insensitive and contain 1–8 letters, digits or underscores.
+Start with a letter or underscore. Values keep their
 spaces, quotes and extra equals signs; write `=` immediately after the name.
 
 For example, `VAR F=B0:README.TXT` followed by `TYPE %F%` supplies the expanded
@@ -245,8 +250,7 @@ results beyond 127 characters prevent dispatch and cancel queued commands.
 With MCL, `VAR X=NEW;VAR X` queries the value just assigned. STARTUP/SUBMIT
 commands also expand variables; program input and XSUB input do not. Variables
 survive ordinary program returns and warm boots, and reset on a true cold boot.
-With variable storage off (the default), other commands keep literal percent
-characters. CONFIG and STAT MEM show the persistent memory cost.
+Use `VAR /SAVE` and `VAR /LOAD` to preserve and restore both kinds of entry.
 
 <a id="chapter-8"></a>
 

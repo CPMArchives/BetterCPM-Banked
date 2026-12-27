@@ -611,7 +611,7 @@ ALERROR: DB 'ALIAS invalid. Try ALIAS /HELP.',13,10,'$'
 ALUSAGE: DB 'ALIAS [name]         List aliases or show one',13,10
         DB 'ALIAS name=command   Define a command shortcut',13,10
         DB 'ALIAS D=DIR          Then try D *.TXT or ECHO %D%',13,10
-        DB 'ALIAS /D name        Delete one alias',13,10
+        DB 'ALIAS name=          Delete an alias (also ALIAS /D name)',13,10
         DB 'ALIAS /CLEAR         Remove aliases, keep ordinary variables',13,10
         DB 'ALIAS /HELP          Show this help',13,10
         DB 'Use VAR /SAVE and VAR /LOAD to save and restore both.',13,10,'$'
@@ -644,7 +644,8 @@ SCRATCH: DB 'Check VARSAVE.TMP and VARSAVE.BAK.',13,10,'$'
 NOSPACE: DB 'VAR full.',13,10,'$'
 USAGE:  DB 'VAR [name]           List all or show one',13,10
         DB 'VAR name=value       Set a variable. Use %name% in commands.',13,10
-        DB 'VAR /D name          Delete one',13,10
+        DB 'VAR name=            Delete a name (also VAR /D name)',13,10
+        DB 'VAR /E name          Define an empty value',13,10
         DB 'VAR /CLEAR           Clear memory only',13,10
         DB 'VAR /SAVE [file]     Save all variables',13,10
         DB 'VAR /LOAD [file]     Replace all variables',13,10

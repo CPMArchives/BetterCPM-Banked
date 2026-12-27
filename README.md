@@ -71,6 +71,13 @@ FAT12, FAT16 and FAT32. Unmount images before using FAT.COM on that
 volume. The [browser session](website/live/README.md) uses temporary
 disks and loses changes on reload.
 
+### Variables and aliases in the development build
+
+Use `VAR TAG=` or `ALIAS TEXT=` to delete a name. The older `/D NAME` form
+still works. To keep a variable defined with an empty value, use `VAR /E TAG`.
+Update scripts that used `VAR TAG=` for this purpose in Banked 1.3.
+See `HELP VAR` and `HELP ALIAS` on the rebuilt disks.
+
 ### Changing media safely
 
 Close files on every drive using the volume, switch to a different device
