@@ -1,0 +1,8 @@
+cpmsim 0x1e :1E
+cpmsim 0x1e :1E
+cpmsim 0x1d :1D
+cpmsim VER after 1E passed
+romwbw 0x1e :1E
+romwbw 0x1e :1E
+romwbw 0x1d :1D
+romwbw VER after 1E passed
