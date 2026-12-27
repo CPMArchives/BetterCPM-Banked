@@ -14,7 +14,7 @@ Developing three dialects together would couple native language design to histor
 
 ## Decision
 
-The owner prioritized native BUB. Initially retain the existing SUBMIT and XSUB facilities and target a separate ZEX.COM for distribution. Later aim to route SUBMIT and ZEX through BUB.COM using aliases once each compatibility mode is qualified. This sets direction only. It does not select a ZEX binary, remove legacy executables, authorize distribution or change the dynamic CPX dependency in PR #96.
+The owner initially considered shipping a separate ZEX.COM alongside SUBMIT and XSUB, followed by aliases to BUB.COM. On 27 December 2026 the owner narrowed current scripting work to native BUB. Continue to supply SUB files and optional application input through the existing SUBMIT.COM and XSUB.COM utilities. Defer ZEX packaging, compatibility parsers and alias migration. Native BUB does not depend on these deferred items. This sets direction only. It does not select a ZEX binary, remove legacy executables, authorize distribution or change the dynamic CPX dependency in PR #96.
 
 ## Alternatives
 
@@ -26,7 +26,7 @@ Users can continue running existing SUB files while native scripting develops. S
 
 ## Consequences
 
-Check the chosen ZEX version, redistribution terms, environment requirements, command input, flow dependencies and memory use before packaging. Do not delay BUB design for that investigation. Preserve the legacy disk queue and optional XSUB application input. Test aliases separately from direct COM launches, startup and association handlers, including disabled aliases, same-stem files and expanded command lengths. Retain both TPA profiles and the fixed MMS limit. No switch spelling or release date is set.
+If ZEX work resumes, check the chosen version, redistribution terms, environment requirements, command input, flow dependencies and memory use before packaging. Do not delay BUB design for that investigation. Preserve the legacy disk queue and optional XSUB application input. If migration resumes, test aliases separately from direct COM launches, startup and association handlers, including disabled aliases, same-stem files and expanded command lengths. Retain both TPA profiles and the fixed MMS limit. No switch spelling or release date is set.
 
 ## Evidence
 
