@@ -32,3 +32,7 @@ body:has(#live[open]){overflow:hidden}
 #expand-console:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
 @media(max-width:850px){#inline-console #live-screen,#inline-console:empty{font-size:13px}}
 @media(max-width:500px){#inline-console #live-screen,#inline-console:empty{font-size:12px}#inline-console #live-screen{padding-inline:14px}}
+
+#live-switch{font:inherit;background:var(--panel);color:var(--green);border:1px solid var(--line);border-radius:5px;padding:6px}
+#live-screen .inverse{background:var(--green);color:#142013}
+#live #live-screen{font-size:clamp(10px,min(1.76vw,calc((94dvh - 230px) / 34.6)),16px);height:34.6em}

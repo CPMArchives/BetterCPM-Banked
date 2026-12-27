@@ -9,16 +9,20 @@
   const inline = byId('inline-console'), expanded = byId('expanded-console');
   const glass = screen.parentElement, hint = byId('inline-state');
   let intro = ['VER', 'RSX LIST'];
-  let profile = 63;
+  const sessions = new Map();
+  const names = {mms:'63K MMS', 63:'63K', 62:'62K', rom:'RomWBW · SD0:'};
+  let profile = 'mms';
+  let requested = profile;
   let vm, terminal, timer, factory, loading = false, running = false, failed = false;
 
   async function loadFactory(profile) {
-    if (!window.Machine) {
+    for (const file of ['journal', ...(profile==='rom' ? ['romwbw'] : [])]) {
+      if (file==='journal' ? window.Machine : window.RomMachine) continue;
       await new Promise((resolve, reject) => {
         const script = document.createElement('script');
-        script.src = 'live/journal.js?v=1.3';
+        script.src = 'live/'+file+'.js?v=1.3';
         script.onload = resolve;
-        script.onerror = () => reject(Error('Could not load the Journal emulator.'));
+        script.onerror = () => reject(Error('Could not load '+file+'.'));
         document.head.append(script);
       });
     }
@@ -37,18 +41,25 @@
       disk.set(new Uint8Array(await reply.arrayBuffer()));
     }
     const expected = {
+      mms:'e971f257abc4fe9709efecd84f3661954e1c9e7dbf878d4807d764a5b6c3e8b9',
+      rom:'258fee3f4bea8817d3e441fe4a73c6d7b0a2775c14e396a0577bbf80d1b2f7bc',
       63:'d752f07a6ab50e9fd4310f681013b11bab482c0c7715fdacfdb00f22593a6f84',
       62:'fc0e3825ae0c88daf361b1f70c4d000469efd2cb37223b8f74b0acc366992ded'
     };
     const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', disk));
     const hex = Array.from(digest, b => b.toString(16).padStart(2,'0')).join('');
     if (hex !== expected[profile]) throw Error('Disk verification failed.');
-    return [disk, new Uint8Array(256256).fill(0xe5)];
+    return [disk, profile === 'rom' ? exampleSD() : new Uint8Array(256256).fill(0xe5)];
   }
 
   // Keep BASIC scrollback and handle the cursor and erase sequences used by TED.
   function display() {
     let lines = [''], row = 0, col = 0, escape = '', dirty = true, visible = true;
+    let inverse = false, ansi = false;
+    function down() {
+      if (++row === lines.length) lines.push('');
+      if (lines.length > 1200) { lines.shift(); row--; }
+    }
     function emit(byte) {
       const c = byte & 127, ch = String.fromCharCode(c);
       dirty = true;
@@ -58,6 +69,11 @@
         if (escape === '\x1b[' || (escape.length < 24 && /[0-9;?]/.test(ch))) return;
         const code = escape;
         escape = '';
+        if (code === '\x1bD') down();
+        if (code === '\x1b[E') { col=0; down(); }
+        if (code === '\x1b[0;7m') inverse=true;
+        if (code === '\x1b[0m') inverse=false;
+        if (code === '\x1b[1;24r') ansi=true;
         if (code === '\x1b[2J') { lines = ['']; row = col = 0; }
         if (code === '\x1b[K') lines[row] = lines[row].slice(0,col);
         if (code === '\x1b[?25l') visible = false;
@@ -73,14 +89,13 @@
       if (c === 13) col = 0;
       else if (c === 10) {
         col = 0;
-        if (++row === lines.length) lines.push('');
-        if (lines.length > 1200) { lines.shift(); row--; }
+        down();
       } else if (c === 8) col = Math.max(0,col-1);
       else if (c === 9) col = Math.min(4096,col+8-col%8);
       else if (c === 12 || c === 28) { lines = ['']; row = col = 0; }
       else if (c >= 32 && c < 127 && col < 4096) {
         const line = lines[row];
-        lines[row] = line.slice(0,col).padEnd(col) + ch + line.slice(col+1);
+        lines[row] = line.slice(0,col).padEnd(col) + (inverse ? String.fromCharCode(0xe000+c) : ch) + line.slice(col+1);
         col++;
       }
     }
@@ -95,28 +110,47 @@
       }
       return true;
     }
-    function paint(halted) {
-      if (!dirty && !halted) return;
+    // Private-use characters retain reverse video until the next repaint.
+    function styled(fragment,text) {
+      for (const part of text.split(/([\ue020-\ue07e]+)/)) {
+        if (!part) continue;
+        if (part.charCodeAt(0)<0xe000) fragment.append(part);
+        else {
+          const span=document.createElement('span');
+          span.className='inverse';
+          span.textContent=Array.from(part,c=>String.fromCharCode(c.charCodeAt(0)-0xe000)).join('');
+          fragment.append(span);
+        }
+      }
+    }
+    function paint(halted,force=false) {
+      if (!dirty && !halted && !force) return;
       dirty = false;
       const line = lines[row].padEnd(col), cursor = document.createElement('mark');
-      cursor.textContent = line[col] || ' ';
+      cursor.textContent = String.fromCharCode((line.charCodeAt(col) || 32)&127);
       const before = lines.slice(0,row).concat(line.slice(0,col)).join('\n');
       const after = [line.slice(col+1), ...lines.slice(row+1)].join('\n');
-      if (!visible || halted) screen.textContent = lines.join('\n');
+      if (!visible || halted) {
+        const all=document.createDocumentFragment();
+        styled(all,lines.join('\n'));
+        screen.replaceChildren(all);
+      }
       else {
         const fragment = document.createDocumentFragment();
         // Keep older scrollback in one text node during long sessions.
         const cut = before.lastIndexOf('\n', Math.max(0,before.length-2400)) + 1;
-        if (cut) fragment.append(before.slice(0,cut));
+        if (cut) styled(fragment,before.slice(0,cut));
         for (const part of before.slice(cut).split(/(^A\d+ \[[^\n\]]+\]> |^BetterCP\/M Banked [^\n]+|^TPA available:[^\n]+)/gm)) {
           if (/^(A\d+ \[|BetterCP\/M Banked |TPA available:)/.test(part)) {
             const span = document.createElement('span');
             span.className = part.startsWith('A') ? 'dim' : 'amber';
             span.textContent = part;
             fragment.append(span);
-          } else fragment.append(part);
+          } else styled(fragment,part);
         }
-        screen.replaceChildren(fragment,cursor,after);
+        fragment.append(cursor);
+        styled(fragment,after);
+        screen.replaceChildren(fragment);
       }
       screen.scrollTop = screen.scrollHeight;
       if (cursor.isConnected && cursor.offsetLeft > screen.scrollLeft + screen.clientWidth - 25)
@@ -125,17 +159,22 @@
       else if (cursor.isConnected && cursor.offsetLeft < screen.scrollLeft)
         screen.scrollLeft = Math.max(0,cursor.offsetLeft - 24);
     }
-    return {emit,paint,opening};
+    return {emit,paint,opening,get ansi(){return ansi}};
   }
 
   function status(label) {
     if (state.textContent !== label) state.textContent = label;
     const starting = loading || !!intro;
     const message = failed ? 'Boot failed. Expand to retry.' : starting ? 'Starting Banked…' :
-      vm?.proc.halted ? 'Halted. Expand to reset.' : 'Click to type · ' + profile + ' KiB TPA';
+      vm?.proc.halted ? 'Halted. Expand to reset.' : 'Click to type · ' + names[profile];
     if (hint.textContent !== message) hint.textContent = message;
     reset.disabled = toggle.disabled = starting;
-    toggle.textContent = 'Boot ' + (profile === 63 ? 62 : 63) + 'K';
+    toggle.value = profile;
+    const rom=profile==='rom';
+    byId('storage-note').hidden=!rom;
+    byId('cpmsim-note').hidden=rom;
+    for (const button of buttons)
+      button.hidden = !['DIR','RSX LIST','ctrl'].includes(button.dataset.run) && button.hasAttribute('data-rom')!==rom;
     recover.disabled = !vm || starting || failed;
     for (const button of buttons)
       button.disabled = starting || !vm || failed || vm.proc.halted || (running && button.dataset.run !== 'ctrl');
@@ -165,7 +204,7 @@
         } else intro = null;
       }
       if (!intro) terminal.paint(vm.proc.halted);
-      status(vm.proc.halted ? 'Halted · Reset disks to boot' : running ? 'Running…' : 'Ready · 8 MiB disk / '+profile+' KiB TPA');
+      status(vm.proc.halted ? 'Halted · Reset disks to boot' : running ? 'Running…' : 'Ready · '+names[profile]);
       if (running) timer = setTimeout(tick,0);
     } catch (error) { fail(error); }
   }
@@ -181,7 +220,7 @@
   function start(recovery) {
     clearTimeout(timer);
     terminal = display();
-    vm = Machine(disks,terminal.emit);
+    vm = (profile==='rom' ? RomMachine : Machine)(disks,terminal.emit);
     vm.queue.push(recovery ? 82 : 13);
     running = true;
     tick();
@@ -191,7 +230,7 @@
     loading = true;
     failed = false;
     vm = null;
-    screen.textContent = 'BetterCP/M Banked 1.3\nLoading the '+profile+'K system…';
+    screen.textContent = 'BetterCP/M Banked 1.3\nLoading '+names[profile]+'…';
     status('Loading…');
     try {
       factory ??= await loadFactory(profile);
@@ -199,7 +238,32 @@
       loading = false;
       start(false);
     } catch (error) { loading = false; fail(error); }
+    if (requested!==profile) selectSession(requested);
   }
+  // Switching cards never discards the other machine's disks or input.
+  async function selectSession(target) {
+    if (!Object.hasOwn(names,target)) return;
+    requested=target;
+    if (loading || profile===target) return;
+    clearTimeout(timer);
+    if (vm && !failed) sessions.set(profile,{vm,terminal,disks,factory,running,intro});
+    profile=target;
+    failed=false;
+    if (sessions.has(target)) {
+      ({vm,terminal,disks,factory,running,intro}=sessions.get(target));
+      sessions.delete(target);
+      terminal.paint(vm.proc.halted,true);
+      tick();
+    } else {
+      intro=null;
+      factory=null;
+      await boot();
+    }
+  }
+  byId('try-live').addEventListener('example', event => {
+    selectSession(event.detail);
+    byId('try-live').click();
+  });
   byId('try-live').onclick = () => {
     focus();
     // Return to the top unless the stacked layout would hide the console.
@@ -227,16 +291,12 @@
     if (confirm('Restart in recovery with the current disks? Unsaved work will be lost.')) start(true);
     focus();
   };
-  toggle.onclick = () => {
-    if (!vm || confirm('Discard temporary disks and boot the other memory profile?')) {
-      profile = profile === 63 ? 62 : 63;
-      factory = null;
-      boot();
-    }
+  toggle.onchange = () => {
+    selectSession(toggle.value);
     focus();
   };
   reset.onclick = () => {
-    if (!vm || confirm('Discard all browser disk changes and restart Banked?')) boot();
+    if (!vm || confirm('Discard this session’s disk changes and restart Banked?')) boot();
     focus();
   };
   screen.onfocus = focus;
@@ -248,6 +308,11 @@
   };
   keys.onkeydown = e => {
     if (e.altKey || e.metaKey || e.isComposing || e.key === 'Tab') return;
+    if (e.key==='Escape' && terminal?.ansi) {
+      e.preventDefault();
+      send('\x1b');
+      return;
+    }
     const special = {Enter:13,Backspace:8,Delete:127,ArrowLeft:19,ArrowRight:4,ArrowUp:11,ArrowDown:10};
     const code = special[e.key] ?? (e.key.length===1 ?
       (e.ctrlKey ? e.key.toUpperCase().charCodeAt(0)&31 : e.key.charCodeAt(0)) : null);

@@ -1,13 +1,27 @@
 # Try It Live! · BetterCP/M Banked 1.3
 
-The inline console boots the 63 KiB cpmsim system and runs VER and RSX LIST.
-Click the title or **Try It Live!** to focus the inline console. The Explore
-shortcuts return to that same prompt. Select **Expand** for a larger view
-and the disk controls. At the A0 [ROOT] prompt, use **BIG** to run a 64,512-byte program. **Boot 62K** starts the
-portable layout with its own system disk and 63,488-byte test program.
-Each profile starts with an 8 MiB CP/M volume on A:.
+The console boots the cpmsim R2 63K MMS disk. Click inside the frame or
+select **Try It Live!** and type a command. The first boot runs VER and
+RSX LIST. Use **Expand** for the 80 × 24 console and the session selector.
 
-## Try a virtual floppy
+The arrows on each Explore card reveal an example. Select **Try it live**
+on that card to focus the right session, then type the commands one line
+at a time. Wait for the prompt before entering another line. If you are in
+an editor or menu, leave it before starting another example.
+
+- [02] and [05] use the RomWBW storage demo. `ASSIGN /L` lists the IDE
+  slice. `MOUNT /HOSTS` finds the FAT12 card, and `MOUNT /DIR SD0:/`
+  lists WORK.DSK. This disk image is separate from the cpmsim floppy.
+- Other cards use cpmsim R2 with MMS. **BIG** tests all 64,512 bytes.
+  Use the selector to try the original 63K and 62K layouts as well.
+- Changing sessions pauses the previous machine and retains its temporary
+  disks. Reset affects only the active machine. Reloading the page clears all.
+- On [09], `CONFIG /ASSOC TXT C TED` saves an association on the temporary
+  disk. Use `CONFIG /ASSOC TXT -` to remove it.
+- On [13], the ANSI terminal sends Escape to Banked. Use **Return** to
+  close the expanded view. Three Esc presses dismiss both windows and the menu.
+
+## Try a virtual floppy in cpmsim
 
 Select **Mount B:** at an empty prompt or type the first command below.
 The browser supplies one writable IBM 3740 floppy named WORK.DSK.
@@ -24,12 +38,11 @@ Use **Q** to leave HELP, **Space** to continue a paged report and
 **Ctrl-K** to recall a command. For a RAM disk, try `CONFIG /SET M RAM`,
 then `PIP M:=A:BIG.COM[OV]` and `M:BIG`.
 
-- Return or Escape restores the inline view. The session keeps running.
+- Return restores the inline view. The session keeps running.
   Hiding the browser tab pauses execution until it becomes visible again.
 - Recovery restarts with the current disk images and fresh RAM. Press V
   to verify and B to boot. Remount WORK.DSK after rebooting.
-- EXIT halts the machine. Reset disks, changing profiles or reloading
-  the page discards all session changes.
+- EXIT halts cpmsim. Select **Reset disks** to start fresh.
 - The browser has no access to local image folders or host transfers.
   Use the downloadable simulator for persistent work.
 
@@ -37,9 +50,21 @@ then `PIP M:=A:BIG.COM[OV]` and `M:BIG`.
 
 The BetterJOUR/NAL Z80 interpreter in [journal.js](journal.js) implements
 cpmsim bank selection, clock reads and the port 163 linear block service.
-[console.js](console.js) loads the initial disk at page load and the other profile on request and verifies
+[console.js](console.js) loads the initial disk at page load and additional profiles on request and verifies
 SHA-256 before boot. Browsers without gzip streams restore the omitted
-E5 padding. Both paths reconstruct the exact cpmsim factory disk.
+E5 padding. Both paths reconstruct identical disk bytes.
+
+[romwbw.js](romwbw.js) supplies a subset of HBIOS services for the Z80
+storage demo. The guest runs Banked 1.3 ASSIGN and MOUNT against an HD512
+slice and a separate 4 MiB virtual SD card. The adapter implements console
+I/O, banking, device queries and sector transfers. It does not include
+RomWBW firmware or emulate every RC2014 peripheral.
+
+The four disk pairs are checked in. To reproduce the two additional pairs,
+run `python3 tools/pack_explore_media.py` with the unmodified cpmsim R2 ZIP
+and the 1.3 plain 63K RC2014 HD512 disk.img as arguments. The packer
+checks both input digests and retains the storage utilities and boot files
+on the demo slice.
 
 From the repository root, use Python 3 and Node 22 or newer.
 

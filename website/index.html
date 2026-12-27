@@ -113,7 +113,7 @@ h1 span{font-size:.78em;margin-top:.04em}.hero>div,.two>div{min-width:0}.checksu
 #start .command{padding:12px;background:var(--panel);display:block;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:6px;user-select:all;margin:10px 0 0}
 #start .tag{display:block;margin:0 0 7px}
 @media(max-width:850px){.kits,#start .two{grid-template-columns:1fr;gap:16px}.kits .button{align-self:flex-start}.kits .guide{text-align:left}}
-</style><link rel="stylesheet" href="live/console.css?v=inline1"></head><body>
+</style><link rel="stylesheet" href="live/console.css?v=examples1"></head><body>
 <!-- BetterCP/M family master outlines, 17 December 2026. The gold slash stays fixed in both themes. -->
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs><g id="bettercpm"><g transform="translate(7 -4)"><g fill="currentColor" fill-rule="evenodd" transform="matrix(1 0 -.21 1 34 0)"><path d="M3 23H64Q89 23 89 46V61Q89 78 73 85Q89 89 89 106V138Q89 162 65 162H3Q0 162 0 159V26Q0 23 3 23Z M35 54V72H46Q52 72 52 66V59Q52 54 46 54Z M35 101V125H47Q53 125 53 119V107Q53 101 47 101Z"/><path transform="translate(95)" d="M0 87Q0 61 25 61H61Q84 61 84 83V117Q84 120 81 120H34V125Q34 130 40 130H80Q84 130 84 134V158Q84 162 81 162H24Q0 162 0 139Z M34 102H52V95Q52 90 46 90H40Q34 90 34 95Z"/><path transform="translate(185)" d="M0 42Q0 39 3 39H31Q34 39 34 42V61H56Q59 61 59 64V90Q59 93 56 93H34V123Q34 128 40 128H56Q59 128 59 131V159Q59 162 56 162H25Q0 162 0 139Z"/><path transform="translate(250)" d="M0 42Q0 39 3 39H31Q34 39 34 42V61H56Q59 61 59 64V90Q59 93 56 93H34V123Q34 128 40 128H56Q59 128 59 131V159Q59 162 56 162H25Q0 162 0 139Z"/><path transform="translate(315)" d="M0 87Q0 61 25 61H61Q84 61 84 83V117Q84 120 81 120H34V125Q34 130 40 130H80Q84 130 84 134V158Q84 162 81 162H24Q0 162 0 139Z M34 102H52V95Q52 90 46 90H40Q34 90 34 95Z"/><path transform="translate(405)" d="M0 85Q0 61 25 61H56Q59 61 59 64V91Q59 94 56 94H41Q34 94 34 101V159Q34 162 31 162H3Q0 162 0 159Z"/><g transform="translate(471 0)"><path d="M0 61Q0 35 24 35H79Q82 35 82 38V68Q82 71 79 71H41Q34 71 34 78V119Q34 126 41 126H79Q82 126 82 129V159Q82 162 79 162H24Q0 162 0 137Z"/><g transform="translate(89 0)"><path d="M0 38Q0 35 3 35H63Q87 35 87 59V94Q87 119 63 119H35V159Q35 162 32 162H3Q0 162 0 159Z M35 68V90H45Q52 90 52 83V74Q52 68 46 68Z"/></g><g transform="translate(-647 0)"><path fill="#e29a08" d="M846 14Q847 12 849 12H876Q879 12 878 15L851 166Q850 169 847 169H818Q816 169 817 166Z"/></g><g transform="translate(231 0)"><path d="M0 38Q0 35 3 35H40Q43 35 44 38L62 88L80 38Q81 35 84 35H121Q124 35 124 38V159Q124 162 121 162H93Q90 162 90 159V100L73 144Q72 147 69 147H55Q52 147 51 144L34 100V159Q34 162 31 162H3Q0 162 0 159Z"/></g></g></g></g></g></defs></svg>
 <a class="skip" href="#main">Skip to content</a>
@@ -137,7 +137,7 @@ h1 span{font-size:.78em;margin-top:.04em}.hero>div,.two>div{min-width:0}.checksu
 <h2 id="explore-title">What does banking give you?</h2>
 <p class="intro">Your Z80 can address 64 KiB at a time. BetterCP/M switches memory banks to run system services, then switches back to give your program almost the entire address space.</p>
 <div class="cards">
-<article class="card feature" data-live>
+<article class="card feature" data-live="mms">
 <span class="tag">[01] MORE TPA</span>
 <div class="pages">
 <div>
@@ -151,7 +151,7 @@ h1 span{font-size:.78em;margin-top:.04em}.hero>div,.two>div{min-width:0}.checksu
 </div>
 </div>
 </article>
-<article class="card feature">
+<article class="card feature" data-live="rom">
 <span class="tag">[02] ROMWBW &amp; RC2014</span>
 <div class="pages">
 <div>
@@ -161,16 +161,16 @@ h1 span{font-size:.78em;margin-top:.04em}.hero>div,.two>div{min-width:0}.checksu
 <div class="example">
 <h3>Find your CompactFlash slices</h3>
 <pre>ASSIGN /L</pre>
-<p>On RomWBW, find the IDE unit for your card. The listing shows which slice numbers you can assign to drives.</p>
+<p>In the RomWBW demo, look for <code>IDE0:0-0</code>. The first IDE device has one slice, numbered 0.</p>
 </div>
 </div>
 </article>
-<article class="card feature" data-live>
+<article class="card feature" data-live="mms">
 <span class="tag">[03] MORE DRIVES</span>
 <div class="pages">
 <div>
 <h3>16 drives, 32 user areas each</h3>
-<p>That gives you 512 places to organize files across drives A through P. Give directories names and set a search path to find programs from any drive.</p>
+<p>Organize files in 512 directories across drives A through P. Give each project a name and jump straight to it without remembering a drive letter or user number.</p>
 </div>
 <div class="example">
 <h3>Give A7 a name</h3>
@@ -181,7 +181,7 @@ ROOT:</pre>
 </div>
 </div>
 </article>
-<article class="card feature" data-live>
+<article class="card feature" data-live="mms">
 <span class="tag">[04] MORE STORAGE</span>
 <div class="pages">
 <div>
@@ -197,7 +197,7 @@ DIR B:</pre>
 </div>
 </div>
 </article>
-<article class="card feature">
+<article class="card feature" data-live="rom">
 <span class="tag">[05] NATIVE FAT SUPPORT</span>
 <div class="pages">
 <div>
@@ -206,12 +206,13 @@ DIR B:</pre>
 </div>
 <div class="example">
 <h3>Browse images on an SD card</h3>
-<pre>MOUNT /DIR SD0:/</pre>
-<p>On RomWBW, list the images in the root of a FAT-formatted card. Use the unit name shown by <code>ASSIGN /L</code>.</p>
+<pre>MOUNT /HOSTS
+MOUNT /DIR SD0:/</pre>
+<p>In the RomWBW demo, find <code>SD0:/</code> in the host list, then look for <code>WORK.DSK</code> on the card. On hardware, use the host name shown.</p>
 </div>
 </div>
 </article>
-<article class="card feature">
+<article class="card feature" data-live="mms">
 <span class="tag">[06] MORE EXTENSIBILITY</span>
 <div class="pages">
 <div>
@@ -223,19 +224,19 @@ DIR B:</pre>
 <pre>RSX LOAD SHELL
 RSX LIST
 BIG</pre>
-<p>On 63K cpmsim, look for <code>SHLL</code> in the list. The full 64,512-byte test still passes.</p>
+<p>Skip the first line if <code>SHLL</code> is already loaded. Look for it in the list, then check that all 64,512 bytes pass.</p>
 </div>
 </div>
 </article>
 </div>
 <h2 class="release-title">Working with Banked 1.3</h2>
 <div class="cards">
-<article class="card feature" data-live>
+<article class="card feature" data-live="mms">
 <span class="tag">[07] ENHANCED COMMAND ENVIRONMENT</span>
 <div class="pages">
 <div>
 <h3>Make CP/M your own</h3>
-<p>Name your directories, customize your prompt and choose which commands run at startup. Save sets of variables and aliases, then load or merge them as you switch projects.</p>
+<p>Set the system search path to run your tools from any directory. Customize your prompt, choose your startup commands and save sets of aliases and variables for each project.</p>
 </div>
 <div class="example">
 <h3>Put a project name in the prompt</h3>
@@ -245,7 +246,7 @@ PROMPT $[PROJECT] $D$U&gt;</pre>
 </div>
 </div>
 </article>
-<article class="card feature" data-live>
+<article class="card feature" data-live="mms">
 <span class="tag">[08] ENHANCED COMMAND LINE</span>
 <div class="pages">
 <div>
@@ -256,11 +257,11 @@ PROMPT $[PROJECT] $D$U&gt;</pre>
 <h3>List files and check free space</h3>
 <pre>ALIAS D=DIR
 D *.TXT;STAT</pre>
-<p>The alias shortens DIR. The semicolon starts the next command. Press <code>Ctrl-K</code> to recall the line and edit it.</p>
+<p>The alias shortens DIR. The semicolon starts the next command. Press <code>Ctrl-K</code> or ↑ to recall the line. Press Enter to run it again.</p>
 </div>
 </div>
 </article>
-<article class="card feature">
+<article class="card feature" data-live="mms">
 <span class="tag">[09] FILE ASSOCIATIONS</span>
 <div class="pages">
 <div>
@@ -271,11 +272,11 @@ D *.TXT;STAT</pre>
 <h3>Open text files with TED</h3>
 <pre>CONFIG /ASSOC TXT C TED
 README.TXT</pre>
-<p>On the supplied A0 disk, this saves TED as the editor for TXT files, then opens README.TXT.</p>
+<p>This saves TED as the TXT editor. At <code>TED&gt;</code>, enter <code>F</code> to see the filename, then <code>EX</code> to exit.</p>
 </div>
 </div>
 </article>
-<article class="card feature">
+<article class="card feature" data-live="mms">
 <span class="tag">[10] NESTED SHELLS</span>
 <div class="pages">
 <div>
@@ -286,11 +287,11 @@ README.TXT</pre>
 <h3>Return to the file you selected</h3>
 <pre>RSX LOAD SHELL
 MENU</pre>
-<p>Choose <code>1</code> for FILES, select a file by number and enter <code>ECHO</code>. The list returns with an asterisk beside your choice.</p>
+<p>Skip the first line if SHLL is loaded. Press <code>1</code> twice without Enter, then type <code>ECHO</code> and press Enter. An asterisk marks your file. Press <code>X</code> twice to exit.</p>
 </div>
 </div>
 </article>
-<article class="card feature">
+<article class="card feature" data-live="mms">
 <span class="tag">[11] TEMPORARY PROMPT</span>
 <div class="pages">
 <div>
@@ -301,11 +302,11 @@ MENU</pre>
 <h3>Check space without leaving MENU</h3>
 <pre>STAT
 WAKE</pre>
-<p>In MENU or FILES, press <code>P</code> for a prompt. Run these commands to check free space and return to the same screen.</p>
+<p>Start <code>MENU</code> as in [10]. Press <code>P</code> without Enter, then run these commands to check free space and return. Press <code>X</code> to exit.</p>
 </div>
 </div>
 </article>
-<article class="card feature">
+<article class="card feature" data-live="mms">
 <span class="tag">[12] EXTENDED MEMORY</span>
 <div class="pages">
 <div>
@@ -319,18 +320,18 @@ WAKE</pre>
 </div>
 </div>
 </article>
-<article class="card feature">
+<article class="card feature" data-live="mms">
 <span class="tag">[13] TERMINAL SUPPORT (TCAP)</span>
 <div class="pages">
 <div>
-<h3>Try overlapping windows</h3>
-<p>Open a drop-down menu, inspect a dialog and return to the screen underneath. TCAP supports ANSI, DEC and VT52 modes, with line-drawn borders on compatible DEC displays.</p>
+<h3>Menus and overlapping windows</h3>
+<p>Pull down a menu and open two overlapping windows. Close them one at a time and watch the screen underneath reappear. TCAP adapts the display to ANSI, DEC and VT52 terminals.</p>
 </div>
 <div class="example">
-<h3>Open a menu and two windows</h3>
+<h3>Try the window demo</h3>
 <pre>MONITOR ANSI
 TDEMO</pre>
-<p>Use cpmsim R2 with 63K MMS and an 80 × 24 ANSI terminal. Press <code>T</code>, <code>Enter</code>, then <code>D</code>. Press <code>Esc</code> to uncover each layer.</p>
+<p>Select <strong>Expand</strong> for the 80 × 24 display. Run both commands, then press <code>T</code>, <code>Enter</code> and <code>D</code>. Press <code>Esc</code> three times to return.</p>
 </div>
 </div>
 </article>
@@ -447,7 +448,9 @@ MOUNT K: /U</pre><div class="termnote">Use HELP MOUNT or HELP DUP for more comma
     };
     let launch;
     if (live && card.hasAttribute('data-live')) {
-      launch = button('try-example', 'Try it live', () => live.click());
+      launch = button('try-example', 'Try it live', () => {
+        live.dispatchEvent(new CustomEvent('example', {detail:card.dataset.live}));
+      });
       launch.textContent = 'Try it live ↗';
       launch.setAttribute('aria-controls', 'inline-console');
     }
@@ -495,7 +498,12 @@ MOUNT K: /U</pre><div class="termnote">Use HELP MOUNT or HELP DUP for more comma
 })();
 </script><dialog id="live" aria-labelledby="live-title">
   <div class="controls"><strong id="live-title">BetterCP/M Banked 1.3</strong>
-    <button id="live-switch" type="button">Boot 62K</button>
+    <select id="live-switch" aria-label="Live session">
+      <option value="mms">cpmsim · 63K MMS</option>
+      <option value="63">cpmsim · 63K</option>
+      <option value="62">cpmsim · 62K</option>
+      <option value="rom">RomWBW · Storage</option>
+    </select>
     <button id="live-recovery" type="button">Recovery</button>
     <button id="live-reset" type="button">Reset disks</button>
     <button id="live-close" type="button">Return ×</button>
@@ -510,9 +518,12 @@ MOUNT K: /U</pre><div class="termnote">Use HELP MOUNT or HELP DUP for more comma
     <button type="button" data-run="HELP STAT">HELP STAT</button>
     <button type="button" data-run="RSX LIST">RSX LIST</button>
     <button type="button" data-run="SUBMIT ASK">SUBMIT ASK</button>
+    <button type="button" data-run="ASSIGN /L" data-rom>ASSIGN /L</button>
+    <button type="button" data-run="MOUNT /HOSTS" data-rom>MOUNT /HOSTS</button>
+    <button type="button" data-run="MOUNT /DIR SD0:/" data-rom>MOUNT /DIR SD0:/</button>
     <button type="button" data-run="ctrl">Ctrl-C</button>
   </div>
-  <p>BIG tests the full program area. Mount B: opens a temporary writable floppy called WORK.DSK. Press Q to leave HELP or stop paging. Close to return to the inline console. Switching profiles, resetting disks or reloading discards changes. <a target="_blank" rel="noopener" href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/website/live/README.md">Session notes &amp; source ↗</a></p>
+  <p><span id="storage-note" hidden>The RomWBW storage demo includes one IDE slice and a FAT12 card at SD0:. </span><span id="cpmsim-note">BIG tests the full program area. Mount B: opens a temporary writable floppy called WORK.DSK. Press Q to leave HELP or stop paging. </span>Switching sessions pauses your work. Reset clears the current session. Reloading clears all sessions. <a target="_blank" rel="noopener" href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/website/live/README.md">Session notes &amp; source ↗</a></p>
 </dialog>
-<script src="live/console.js?v=inline1" defer></script>
+<script src="live/console.js?v=examples1" defer></script>
 </body></html>

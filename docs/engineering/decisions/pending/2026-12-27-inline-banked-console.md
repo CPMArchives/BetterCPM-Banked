@@ -25,8 +25,12 @@ Using the guest's own output keeps the example accurate. Sharing one machine let
 
 ## Consequences
 
-The page loads a compressed disk and emulator even for readers who only want documentation. The two commands enter guest history. Closing the dialog no longer pauses execution. Profile changes and resets still discard temporary changes. Review actual loading time, focus behavior and legibility before adoption.
+The page loads a compressed disk and emulator even for readers who only want documentation. The two commands enter guest history. Closing the dialog no longer pauses execution. Switching profiles suspends the previous guest. Reset clears only the selected guest. Review actual loading time, focus behavior and legibility before adoption.
 
 ## Evidence
 
-The Banked website preview uses website/index.html and website/live/console.js. A JavaScriptCore run of the 63K browser disk showed that queuing commands before startup completed could interrupt directory loading. Sequential commands after idle returned the ROOT prompt, Banked version, NDR entry and 63K TPA. Device testing remains open.
+The Banked website preview uses website/index.html and website/live/console.js. A JavaScriptCore run of the 63K browser disk showed that queuing commands before startup completed could interrupt directory loading. Sequential commands after idle returned the ROOT prompt, Banked version, NDR entry and 63K TPA. The Node test in tools/check_banked_13_live.mjs runs the commands extracted from all 13 cards through both disk loading paths using simulated DOM controls. The RC2014 emulator also identified SD0 and listed the same WORK.DSK file. Browser layout and physical device testing remain open.
+
+## Browser example trial
+
+The owner requested working examples on the card links, including a virtual SD0 with one or two disk images. The trial uses the R2 MMS disk for cpmsim and an independent RomWBW storage guest for ASSIGN and MOUNT. These choices are experimental. Keep the original cpmsim profiles selectable. Suspend an inactive guest to retain temporary disks and the command line. A small HBIOS adapter provides block and console services to the unmodified guest commands. It does not emulate a full RC2014 or ship firmware. One FAT12 volume holds WORK.DSK. A flat cpmsim filename alone would not exercise FAT traversal. The previous browser disk rejected MONITOR ANSI and STAT MEM DETAIL, and ASSIGN /L did not enumerate the FAT host on the reference RC2014 emulator. The preview uses MOUNT /HOSTS for that purpose. The extra sessions cost memory and the additional disks load only when selected. Recheck host mappings and terminal behavior when updating guest media.
