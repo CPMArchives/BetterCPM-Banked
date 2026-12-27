@@ -2,10 +2,10 @@
 
 Subject: Banked command acquisition, FCP and advanced scripts
 Category: Interface feasibility
-History: Proposed
+History: Accepted
 Implementation: Unimplemented
 Assessment: Unassessed
-Record: 27 December 2026. Banked 1.3 design review. Implementer proposal for owner review under the dependency recorded in PR #96.
+Record: 27 December 2026. Banked 1.3 design review. The project owner selected Option A for feasibility testing. The dynamic CPX prerequisite in PR #96 remains in force.
 Related: EDR-0050, EDR-0080, EDR-0257, EDR-0322, EDR-0699, EDR-0816, EDR-0975
 
 ## Context
@@ -13,6 +13,8 @@ Related: EDR-0050, EDR-0080, EDR-0257, EDR-0322, EDR-0699, EDR-0816, EDR-0975
 An inactive branch must still recognize nesting and its closing clause. In the shared CCP source used by Banked, a drive change can finish before ordinary CPX dispatch. Calling FCP at that point could let B: change drives in a skipped branch. The experimental CPX loader also permits a missing ordinary package to be skipped and lets applications overwrite package data. Either behavior could lose a live condition.
 
 ## Decision
+
+The owner selected an early call to a specialized CPX flow package (Option A) before ordinary expansion and dispatch. Implementation awaits dynamic CPX qualification and separate authorization. The following interface, state ownership and recovery details remain implementer proposals for testing.
 
 For study, give the active CCP an early decision on each unexpanded statement from a flow-enabled source. Let a designated CPX flow provider recognize structure and evaluate active predicates. The CCP needs four distinguishable outcomes. Pass an active ordinary statement through unchanged, consume a structural statement, discard an inactive ordinary statement, or abort the affected source on error. Ordinary package lookup cannot provide this guarantee. No byte encoding, reserved command names or new OS service are proposed.
 
