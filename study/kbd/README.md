@@ -101,3 +101,7 @@ The first command replays the archived window bytes, checks the preview and veri
 ## Recommendation for Engineering Assurance
 
 Keep one owner for playback and translation. Reserve space at link time and use ordinary labelled BDOS and BIOS calls before considering a public extension ABI. Keep the viewer transient. If system-bank space shrinks, remove the optional jump table first, then reduce the literal pool or provide remapping alone. Retain both TPA profiles. Production approval would require a bypass policy that preserves Right Arrow, explicit command and raw-transfer boundaries, an escape policy per supported terminal, loader failure and coexistence checks, and a single integrated qualification run. No version or release date is proposed.
+
+## Follow-up requirement for implementation
+
+KBD /SAVE and KBD /LOAD should let users save and restore the layout, remaps and macro definitions. The feasibility prototype has no profile file support. The [decision candidate](../../docs/engineering/decisions/pending/2026-12-27-banked-kbd-profiles.md) leaves the format and filename conventions open.
