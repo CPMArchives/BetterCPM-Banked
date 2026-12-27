@@ -67,6 +67,7 @@ h1 span{font-size:.78em;margin-top:.04em}.hero>div,.two>div{min-width:0}.checksu
 
 #explore .release-title{margin-top:48px}
 #explore .roadmap{grid-column:1 / -1}
+@media(min-width:501px){#explore .roadmap{grid-column:2 / -1}}
 #explore .roadmap a{display:inline-block;margin-top:14px;font-size:14px}
 .kits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:28px 0 20px}
 .kits article{display:flex;flex-direction:column;align-items:stretch;min-width:0}
@@ -151,36 +152,41 @@ NDR  2.0
 <div class="cards">
 <article class="card">
 <span class="tag">[07] ENHANCED COMMAND ENVIRONMENT</span>
-<h3>Customize your environment</h3>
-<p>Command history, named directories, variables, aliases and a customizable command prompt give you amazing control over your working environment.</p>
+<h3>Make CP/M your own</h3>
+<p>Name your directories, customize your prompt and define your own variables and aliases. Save a set of variables and aliases with <code>VAR /SAVE WORK.VAR</code> and bring it back with <code>VAR /LOAD WORK.VAR</code>.</p>
 </article>
 <article class="card">
-<span class="tag">[08] FILE ASSOCIATIONS</span>
+<span class="tag">[08] ENHANCED COMMAND LINE</span>
+<h3>Less typing, more done</h3>
+<p>Press <code>Ctrl-K</code> to recall and edit a command. Run several commands on one line with a semicolon. Try <code>ALIAS D=DIR</code>, then <code>D *.TXT;STAT</code> to list text files and check free space.</p>
+</article>
+<article class="card">
+<span class="tag">[09] FILE ASSOCIATIONS</span>
 <h3>Type a filename to open it</h3>
 <p>Use <code>CONFIG /ASSOC</code> to pair <code>.TXT</code> with your editor and <code>.SUB</code> with <code>SUBMIT</code>. Then type <code>NOTES.TXT</code> to edit a document or <code>JOB.SUB TEST</code> to run a script with an argument.</p>
 </article>
 <article class="card">
-<span class="tag">[09] NESTED SHELLS</span>
+<span class="tag">[10] NESTED SHELLS</span>
 <h3>Pick up where you left off</h3>
 <p>Open a file list from a menu, choose a text file and read it with <code>TYPE</code>. When you return, the list marks your selection. Banked supports three shell levels while giving the foreground program the full TPA.</p>
 </article>
 <article class="card">
-<span class="tag">[10] TEMPORARY PROMPT</span>
+<span class="tag">[11] TEMPORARY PROMPT</span>
 <h3>Run a command from a menu</h3>
 <p>Run <code>RSX LOAD SHELL</code>, then <code>MENU</code>. Press <code>P</code> for a temporary prompt. Check free space with <code>STAT</code> or list another drive with <code>DIR B:</code>. Type <code>WAKE</code> to return to the menu.</p>
 </article>
 <article class="card">
-<span class="tag">[11] EXTENDED MEMORY</span>
+<span class="tag">[12] EXTENDED MEMORY</span>
 <h3>One memory pool, up to 8 MiB</h3>
 <p>The Memory Management System (MMS) combines banked RAM into one pool. Programs can request space across several banks and still keep the full 63 KiB TPA. The 8 MiB design limit was tested on expanded emulators.</p>
 </article>
 <article class="card">
-<span class="tag">[12] TERMINAL SUPPORT (TCAP)</span>
+<span class="tag">[13] TERMINAL SUPPORT (TCAP)</span>
 <h3>Try overlapping windows</h3>
 <p>Start cpmsim with <code>sh Start.command mms</code> in an 80 × 24 ANSI terminal. Run <code>MONITOR ANSI</code>, then <code>TDEMO</code>. Press <code>T</code>, <code>Enter</code> and <code>D</code>, then use <code>Esc</code> to uncover each layer.</p>
 </article>
 <article class="card roadmap">
-<span class="tag">[13] MORE TO COME</span>
+<span class="tag">[14] MORE TO COME</span>
 <h3>What if you could switch between programs?</h3>
 <p>Imagine leaving your editor open, switching to another console to run a compiler, then returning to the same line. Task switching and virtual consoles are under investigation for a future release.</p>
 <a class="mono" href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/docs/engineering/BANKED-1.x-ROADMAP.md">View the Banked roadmap ↗</a>
