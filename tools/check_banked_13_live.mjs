@@ -157,8 +157,11 @@ for(const [compressed,fresh] of [[true,false],[false,true]]) {
         case '10.2':send('1');send(out().match(/(\d) BANKED.TXT/)[1]);cmd('TYPE');expect(/BetterCP\/M Banked 1.3 - cpmsim[\s\S]*\*\d BANKED.TXT/);send('XX');break;
         case '11.1':expect(/Space:[\s\S]*WAKE[\s\S]*Menu \(number/);send('X');break;
         case '11.2':expect(/RSX updated[\s\S]*NDR  2.0/);assert.ok(!out().includes('SHLL 1.0'));break;
-        case '12.1':expect(/Free bytes [0-9A-F]+h/);break;
-        case '12.2':expect(/Free bytes [0-9]+[\s\S]*MAXALLOC/);break;
+        case '12.1':
+          expect(/576 KiB banked \+ 28 KiB shared = 604 KiB total/);
+          expect(/Managed +128 KiB \(131,072 bytes\)[\s\S]*Free +119\.375 KiB \(122,240 bytes\)/);
+          break;
+        case '12.2':expect(/Free +119\.375 KiB[\s\S]*MAXALLOC +119\.125 KiB \(121,984 bytes\)/);break;
         case '13.1':check('ANSI console, TCAP 2.0');check('Basic console');break;
         case '13.2':check('T Tools');press('T');check('System status');press('Escape');press('Q');assert.match(text(),/A0 \[ROOT\]> *$/);break;
         case '13.3':check('T Tools');press('T');check('System status');press('Enter');check('System information');
@@ -215,4 +218,3 @@ for(const [compressed,fresh] of [[true,false],[false,true]]) {
     console.log('PASS',profile,compressed?'gzip':'E5 padding');
   }
 }
-

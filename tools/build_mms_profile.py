@@ -41,7 +41,10 @@ def build(w, factory, rom=None, *, mode='clean'):
     pos=directory+4096*number
     a[pos:pos+4096]=chunk[k:k+4096].ljust(4096,bytes(1))
 
- if not clean:put(b'SPAN    COM',asm('span',256)[0].ljust(64512,b'Z'))
+ assert all(a[i:i+12] != b'\0MMSFREE COM' for i in range(directory,off,32))
+ if not clean:
+  put(b'MMSFREE COM',asm('free',256)[0])
+  put(b'SPAN    COM',asm('span',256)[0].ljust(64512,b'Z'))
 
  active=rc and mode.startswith('mms')
  if mode in ('extensions','mmsextensions'):
@@ -78,7 +81,6 @@ def build(w, factory, rom=None, *, mode='clean'):
   assert actual[:len(data)]==data and a[row+15]==(len(data)+127)//128
  if fault:
   for filename,data in system_commands(w,rc=True,transform=interruption(mode)).items():
-   if filename=='mmsfree.com':continue
    name=filename.split('.')[0].upper().ljust(8).encode()+b'COM'
    a[entry(name)]=229
    put(name,data)

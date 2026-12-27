@@ -10,6 +10,8 @@ Always test the status before consuming results. Zero indicates success. Discove
 
 ## Assembly
 
+The packaged SDK includes `free.mac`. Build it with `z80asm -fb -ommsfree.com free.mac`. This diagnostic prints the exact free byte count in hexadecimal. Install it on a test disk if needed. Factory A0 provides `STAT MEM` and `STAT MEM DETAIL`.
+
 Use Udo Munk's z80asm. Include mms.inc before your code and calls.inc in an executable part of the COM. Call MMS_DISCOVER and test A. DE returns the version on success. For the fourteen request operations, put the exact length and selector in the first two bytes, load DE with the block address, then call MMS_CALL. Test A explicitly. See the Q10 table for semantics. Labels in mms.inc are deliberately short for the assembler's eight significant characters. The generator maps descriptive C names to those labels.
 
 Build the complete example with `z80asm -fb -omap.com map.mac`. The padding places the example at 9000h. MAP returns a borrowed pointer in DE. While mapped, keep code, stack, return paths, helper routines and other live data high. Never call BDOS through page zero then. Use MMS_RELEASE directly. Release failure leaves no safe low return. These demos stop high for a reset in that case. Production applications should use their controlled recovery path.

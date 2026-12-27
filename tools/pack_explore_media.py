@@ -1,4 +1,4 @@
-"""Build the Explore disks from cpmsim R2 and the Banked 1.3 RC2014 63K HD512 build."""
+"""Build the Explore disks from cpmsim 1.3 and the Banked 1.3 RC2014 63K HD512 build."""
 import gzip, hashlib, sys
 from pathlib import Path
 from zipfile import ZipFile
@@ -8,8 +8,8 @@ kit, source = map(Path, sys.argv[1:])
 with ZipFile(kit) as archive:
     mms = archive.read(kit.stem+'/factory/mms/drivea.dsk')
 rom = source.read_bytes()
-if hashlib.sha256(mms).hexdigest() != 'e971f257abc4fe9709efecd84f3661954e1c9e7dbf878d4807d764a5b6c3e8b9':
-    raise ValueError('Expected cpmsim R2 MMS factory disk')
+if hashlib.sha256(mms).hexdigest() != '40416e0da7a0dc5737cedfafe1dbd09827f6899072e0af6443b2f71a80e34cfe':
+    raise ValueError('Expected the cpmsim 1.3 MMS factory disk with the STAT memory summary')
 if hashlib.sha256(rom).hexdigest() != '0384878b6415b1f4edc7d7cfb18f439e5face476353e1d48b88b25ecb29ff139':
     raise ValueError('Expected 1.3 RC2014 plain 63K hd512 slice')
 # Copy only the storage demo files. Repack allocation blocks after the

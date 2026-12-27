@@ -192,8 +192,8 @@ try:
             test('assign m:=md0:', 'M:=MD0:0')
             test('assign m:=', 'M:=')
             test('mmsinit', 'MMS active')
-        free = 'Free bytes ' + ('0003BD00h' if rom else '0001DD80h')
-        test('mmsfree', free)
+        free = '239.25 KiB' if rom else '119.375 KiB'
+        test('stat mem', free)
         test('monitor dec', 'DEC console, TCAP 2.0')
     test('config /help','/ASSOC')
     test('config /show','A:')
@@ -212,7 +212,7 @@ try:
     if args.display:
         test('monitor', 'DEC')
         test('monitor basic', 'Basic console')
-        test('mmsfree', free)
+        test('stat mem', free)
 
     print('PASS',args.platform,k)
 finally:

@@ -43,6 +43,11 @@ print('Input SHA256',hashlib.sha256(args.image.read_bytes()).hexdigest(),flush=T
 def cpm(*args):
     subprocess.run([args[0],'-T','raw','-f','bettercpm-romwbw','boot.img',*args[1:]],cwd=w,check=True)
 
+if rom and k==62:
+    from banked_mms import module
+    (w/'mmsfree.com').write_bytes(module(w,'free',256)[0])
+    cpm('cpmcp','mmsfree.com','0:mmsfree.com')
+
 edge = 'MAX62' if rom and k==62 else 'BIG'
 cpm('cpmcp','0:'+edge+'.COM','edge.bin')
 assert (w/'edge.bin').stat().st_size == k*1024
@@ -156,9 +161,9 @@ try:
         send('assign m:=md0:','M:=MD0:0')
         send('assign m:=','M:=')
         send('mmsinit','MMS active')
-    memory='Free bytes %08Xh'%(244992 if rom else 122240)
+    memory='239.25 KiB' if rom else '119.375 KiB'
     if k==63:
-        send('mmsfree',memory)
+        send('stat mem',memory)
     elif rom:
         send('mmsfree','MMS unavailable')
     send('menu','Shell unavailable')
@@ -173,7 +178,7 @@ try:
         send('off','CONTROL OK')
         send('rsx unload shll','RSX updated')
         if k==63:
-            send('mmsfree',memory)
+            send('stat mem',memory)
         assert t.data.count(b'RESOLVER>')==1
         assert t.data.count(b'Shell cancelled')==1
         print('PASS ECP',k)
@@ -218,7 +223,7 @@ try:
     send(edge.lower(),big)
     send('ver /v',version)
     if k==63:
-        send('mmsfree',memory)
+        send('stat mem',memory)
     if args.extended:
         send('rsx load shell','RSX updated')
         send('limit','65535 grants, rollover refused')

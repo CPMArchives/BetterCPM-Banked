@@ -87,7 +87,9 @@ def run(w):
         if line=='rsx list':
             for service in (b'TCAP 2.0',b'MCON 1.0',b'NDR  ',*[('ZZZ'+i+' 1.0').encode() for i in 'ABCDEFG']):
                 assert service in clean, (service, clean[-600:])
-        if line=='stat mem' or line=='config /show':
+        if line=='stat mem':
+            assert free.encode() in clean
+        if line=='config /show':
             assert ('Free bytes %d' % (244992 if rc else 122240)).encode() in clean
         if line=='tquery' and active:
             plain=b.replace(b'\x1b[0m',b'')
@@ -115,8 +117,8 @@ def run(w):
             send('mmsinit','MD0 assigned')
             send('assign m:=','M:=')
             send('mmsinit','MMS active')
-        free='%08Xh' % (244992 if rc else 122240)
-        send('mmsfree',free)
+        free='239.25 KiB' if rc else '119.375 KiB'
+        send('stat mem',free)
         send('tquery','ABSENT')
         send('monitor xyz','MONITOR [BASIC|ANSI|DEC|VT52]')
         send('monitor ansi','ANSI console, TCAP 2.0')
@@ -157,7 +159,7 @@ def run(w):
         send('tquery','PAIRED ANSI',True)
         send('monitor basic','Basic console')
         send('tquery','ABSENT')
-        send('mmsfree',free)
+        send('stat mem',free)
         send('monitor','Basic console')
         print('PASS',case,mode)
     finally:

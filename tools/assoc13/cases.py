@@ -136,7 +136,7 @@ try:
         test('assign m:=md0:','MD0','A0')
         test('assign m:=','','A0')
         test('mmsinit','MMS active','A0')
-    if k=='63':test('mmsfree','Free bytes','A0')
+    if k=='63':test('stat mem','Free      ','A0')
     if not rc and not fault:
         test('config /set b host mmi008','Drive changed','A0')
         test('mount b: doc.dsk','read/write','A0')
@@ -201,7 +201,7 @@ try:
     test('a0:whoami','HERE=A4')
     test('a0:',du='A0')
     test('rsx unload shll','RSX updated','A0')
-    if k=='63':test('mmsfree','Free bytes','A0')
+    if k=='63':test('stat mem','Free      ','A0')
     print('COMPLETE',flush=True)
 finally:
     t.close()

@@ -464,14 +464,14 @@ RSX LIST</pre>
 <p>The Memory Management System (MMS) combines banked RAM into one pool. Programs can request space across several banks and still keep the full 63 KiB TPA. The 8 MiB design limit was tested on expanded emulators.</p>
 </div>
 <div class="example">
-<h3>Check free extended memory</h3>
-<pre>MMSFREE</pre>
-<p>Read the free space in hexadecimal. The trailing <code>h</code> indicates base 16. This memory is separate from the 63 KiB program area.</p>
+<h3>How much memory is free?</h3>
+<pre>STAT MEM</pre>
+<p>Look for <code>RAM banks</code> near the end. This session has 576 KiB of banked RAM plus 28 KiB shared. MMS manages 128 KiB of that total. At startup, 119.375 KiB is free for programs to request.</p>
 </div>
 <div class="example">
 <h3>Inspect the memory map</h3>
 <pre>STAT MEM DETAIL</pre>
-<p>Compare free bytes with <code>MAXALLOC</code>, the largest single request the memory manager can grant. Look above them to see where the system lives.</p>
+<p>Compare <code>Free</code> with <code>MAXALLOC</code>, the largest single request MMS can grant. At startup the difference is 256 bytes. MMS needs that space to keep track of the new allocation.</p>
 </div>
 </div>
 </article>

@@ -1,6 +1,6 @@
 # Try It Live! · BetterCP/M Banked 1.3
 
-The console boots the cpmsim R2 63K MMS disk. Click inside the frame or
+The console boots the cpmsim 1.3 63K MMS disk. Click inside the frame or
 select **Try It Live!** and type a command. The first boot runs VER and
 RSX LIST. Use **Expand** for the 80 × 24 console and the session selector.
 
@@ -12,7 +12,7 @@ an editor or menu, leave it before starting another example.
 - [02] and [05] use the RomWBW storage demo. `ASSIGN /L` lists the IDE
   slice. `MOUNT /HOSTS` finds the FAT12 card, and `MOUNT /DIR SD0:/`
   lists WORK.DSK. This disk image is separate from the cpmsim floppy.
-- Other cards use cpmsim R2 with MMS. **BIG** tests all 64,512 bytes.
+- Other cards use cpmsim 1.3 with MMS. **BIG** tests all 64,512 bytes.
   Use the selector to try the original 63K and 62K layouts as well.
 - Changing sessions pauses the previous machine and retains its temporary
   disks. Reset affects only the active machine. Reloading the page clears all.
@@ -62,7 +62,7 @@ I/O, banking, device queries and sector transfers. It does not include
 RomWBW firmware or emulate every RC2014 peripheral.
 
 The four disk pairs are checked in. To reproduce the two additional pairs,
-run `python3 tools/pack_explore_media.py` with the unmodified cpmsim R2 ZIP
+run `python3 tools/pack_explore_media.py` with the matching cpmsim 1.3 ZIP (including the updated STAT utility)
 and the 1.3 plain 63K RC2014 HD512 disk.img as arguments. The packer
 checks both input digests and retains the storage utilities and boot files
 on the demo slice.

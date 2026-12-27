@@ -34,9 +34,15 @@ def stage_sources(tree, *, rc):
     sdk = tree/'sdk/banked/mms'
     api = (sdk/'mms.inc').read_text()+(sdk/'calls.inc').read_text()
     client = api + (SRC/'report.inc').read_text()
+    # Display live totals next to the pool, including when MMS declined.
+    edit(driver, 'KiB mapped RAM', 'KiB core RAM')
+    edit(driver, r'        CALL HBBANKS\n        LD DE,BMLOW', '        LD DE,BMLOW')
+    if not rc:
+        edit(driver, r"'\nHBBANKS: RET\n'",
+             r"'\n'+(ROOT/'src/banked/mms/banks.inc').read_text()")
     stat = bank/'stat-log.inc'
     edit(stat, '        LD DE,BMBODY\n        CALL PRINT',
-         '        LD DE,BMBODY\n        CALL PRINT\n        CALL MXREPORT')
+         '        LD DE,BMBODY\n        CALL PRINT\n        CALL HBBANKS\n        CALL MXREPORT')
     stat.write_text(stat.read_text()+'\n'+client.replace('; @detail@',(SRC/'detail.inc').read_text()))
     edit(builder, 'LGOTHER: CALL    ISMEM', """LGOTHER: LD DE,MXKEY
         LD C,10
@@ -60,7 +66,7 @@ MXNORMAL: CALL    ISMEM""")
         LD A,3
         LD DE,VRAMID''')
         client += "\nMXBUSY: DB 'MD0 in use by MMS. Assignment unchanged.',13,10,'$'\n"
-    config.write_text(config.read_text()+'\n'+client)
+    config.write_text(config.read_text()+'\n'+client.replace('; @detail@', (SRC/'summary.inc').read_text()))
     adapter = bank/'ndr-adapter.inc'
     for number in (1, 2, 3):
         edit(adapter, f'        CP {number}\n', '        DEC A\n')
@@ -129,7 +135,7 @@ def system_commands(work, *, rc, transform=None):
     def link(name, address, **values):
         return module(work, name, address, rc=rc, transform=transform, **values)
 
-    commands = {'mmsfree.com': module(work, 'free', 256)[0]}
+    commands = {}
     code, _ = link('overlay', 0xfe31 if rc else 0xff65)
     raw, symbols = link('resident', 924)
     irq = raw[0x1e07-924:symbols['IRQLIMIT']-924]
@@ -188,6 +194,8 @@ def verify_media(path, rc):
               'Cold command hook and CCP disagree')
         (w/'boot.img').write_bytes(disk)
         (w/'diskdefs').write_text(DISKDEFS)
+        check(not any(disk[i:i+12] == b'\0MMSFREE COM' for i in range(131072,147456,32)),
+              'SDK example found on A0')
         commands = system_commands(w, rc=rc)
         manifest = []
         for name in [*commands, 'config.com', 'stat.com']:
@@ -219,4 +227,5 @@ def package(output, linear, romwbw):
         for path in sorted(sdk.iterdir()):
             if path.is_file() and path.suffix in {'.md','.as','.c','.mac','.inc','.h','.py','.in'}:
                 bundle.write(path,path.name)
+        bundle.write(SRC/'free.mac', 'free.mac')
         bundle.write(ROOT/'specifications/MMS-Q10-INTERFACE.md','MMS-Q10-INTERFACE.md')
