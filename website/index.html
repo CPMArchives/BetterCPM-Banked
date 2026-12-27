@@ -82,6 +82,7 @@ h1 span{font-size:.78em;margin-top:.04em}.hero>div,.two>div{min-width:0}.checksu
 #explore .pager .arrow:enabled:hover{background:var(--bg)}
 #explore .pager .try-example{margin-right:auto;padding:10px 0;text-align:left}
 #explore .try-example:hover{text-decoration:underline}
+#explore .page-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #explore .release-title{margin-top:48px}
 #explore .roadmap{grid-column:1 / -1}
 @media(min-width:501px){#explore .roadmap{grid-column:2 / -1}}
@@ -449,10 +450,11 @@ MOUNT K: /U</pre><div class="termnote">Use HELP MOUNT or HELP DUP for more comma
       launch.setAttribute('aria-haspopup', 'dialog');
     }
     const previous = button('arrow previous', 'Show overview', () => show(false));
-    const count = document.createElement('span');
-    count.setAttribute('aria-live', 'polite');
-    count.setAttribute('aria-atomic', 'true');
-    pager.append(count);
+    const status = document.createElement('span');
+    status.className = 'page-status';
+    status.setAttribute('aria-live', 'polite');
+    status.setAttribute('aria-atomic', 'true');
+    pager.append(status);
     const next = button('arrow next', 'Show example', () => show(true));
     function show(second) {
       const focused = pager.contains(document.activeElement);
@@ -461,7 +463,7 @@ MOUNT K: /U</pre><div class="termnote">Use HELP MOUNT or HELP DUP for more comma
       previous.disabled = !second;
       next.disabled = second;
       if (launch) launch.hidden = !second;
-      count.textContent = second ? '2 / 2' : '1 / 2';
+      status.textContent = second ? 'Example' : 'Overview';
       if (focused) (second ? previous : next).focus({preventScroll:true});
     }
     show(false);
