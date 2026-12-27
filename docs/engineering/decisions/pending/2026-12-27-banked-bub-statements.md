@@ -5,7 +5,7 @@ Category: Language feasibility
 History: Accepted
 Implementation: Unimplemented
 Assessment: Unassessed
-Record: 27 December 2026. The owner accepted structured BASIC as the working model and set the usability goal. The owner subsequently required ENDIF for every IF, reversing the earlier inline exception. Other syntax and comparison methods remain proposed. PR #100 covers naming.
+Record: 27 December 2026. The owner accepted structured BASIC as the working model and set the usability goal. The owner subsequently required ENDIF for every IF, reversing the earlier inline exception. The owner also accepted REM and standalone apostrophe comments. Block comments and continuation remain proposals. PR #100 covers naming.
 Related: EDR-0080, EDR-0322
 
 ## Context
@@ -28,7 +28,9 @@ For evaluation, the implementer proposes comparing equivalent tasks. Ask a user 
 
 For blocks, consider ELSEIF and ELSE on separate lines. Match complete keywords without regard to ASCII case. Allow indentation for readability. Keep ordinary command text in its existing command path. Ignore blank lines and full-line REM remarks before substitution. Do not generate new structural statements by substitution.
 
-For discussion, the owner suggested doubling an apostrophe to output one in BUB source. Compare mandatory escaping in Don''t with keeping ordinary contractions literal. The owner also proposed an apostrophe followed by a space as the delimiter. This preserves a leading apostrophe in 'Tis but would truncate the text in ECHO The users' files. The implementer recommends testing both boundaries together. Outside double quotes, require an apostrophe at the start of a line or after whitespace and a space immediately after it. This leaves 'comment without a space as ordinary text. Whether a following tab also qualifies remains open. If doubling is supported, recognize a pair before deciding whether a comment starts. Test a leading apostrophe in ECHO ''Tis ready. Keep substitutions out of comment recognition. This proposal does not change interactive ECHO.
+On 27 December 2026 the owner accepted REM as a remark command and a standalone apostrophe for full-line and inline BUB comments. Outside double-quoted text, the apostrophe starts a comment at the beginning of a line or after whitespace when followed by whitespace. Leave contractions, leading apostrophes in words and trailing possessives intact. This decision does not require doubling and does not change interactive ECHO.
+
+For discussion, the implementer recommends COMMENT and ENDCOMMENT on lines of their own, ignoring indentation and trailing whitespace. Recognize the opener between statements, outside a pending continuation. Inside a block examine only whole-line delimiters, including nested pairs. Skip ordinary text before interpreting quotes, expansions, continuation markers or flow commands, even in an inactive branch. Report stray closers, depth overflow and end of file with an unmatched opener. Keep source line numbers. No block syntax, nesting limit or storage has been approved.
 
 ## Alternatives
 
@@ -36,7 +38,9 @@ Unix shell conventions offer familiarity to shell users. C-style braces offer co
 
 For continuation, compare no wrapping, a trailing backslash, a standalone underscore, implicit continuation within incomplete expressions and a hybrid. An explicit marker may collide with a literal argument. Contextual continuation avoids markers but can join a following command after a typo. Each extra marker reserves another possible final argument. Compare ECHO A & followed by DIR with a deliberately wrapped message. A join inserts a space, never a command separator. A trailing semicolon already separates statements.
 
-Mandatory doubling allows an apostrophe to begin a comment anywhere but can silently truncate a pasted contraction. Global pair replacement can also alter literal arguments intended for an application. Compare limiting the escape to comment positions with using a separate comment statement such as REM after a semicolon.
+An apostrophe followed by a space alone truncates The users' files. Testing only the preceding boundary truncates 'Tis. Mandatory doubling allows an apostrophe to begin a comment anywhere but can silently truncate a pasted contraction. Global pair replacement can also alter literal arguments intended for an application. Compare limiting the escape to comment positions with using a separate comment statement such as REM after a semicolon.
+
+Repeating REM or an apostrophe avoids any block parser but takes edits on every line. REM BEGIN would reinterpret an existing remark. Paired slash-star delimiters are compact and can be restricted to whole lines. Recognizing them anywhere would also require handling literal delimiters inside command arguments. Dedicated keywords take longer to type and can collide with bare command names. Nesting permits wrapping a section that already contains comments but requires depth tracking and explicit overflow handling.
 
 ## Reason
 
