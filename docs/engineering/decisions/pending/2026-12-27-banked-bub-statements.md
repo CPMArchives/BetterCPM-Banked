@@ -28,11 +28,15 @@ For evaluation, the implementer proposes comparing equivalent tasks. Ask a user 
 
 For blocks, consider ELSEIF and ELSE on separate lines. Match complete keywords without regard to ASCII case. Allow indentation for readability. Keep ordinary command text in its existing command path. Ignore blank lines and full-line REM remarks before substitution. Do not generate new structural statements by substitution.
 
+For discussion, the owner suggested doubling an apostrophe to output one in BUB source. Compare mandatory escaping in Don''t with keeping ordinary contractions literal. The implementer favors recognizing a comment at the beginning of a line or after whitespace outside double quotes. If doubling is supported, recognize a pair before deciding whether a comment starts. Test a leading apostrophe in ECHO ''Tis ready. Keep substitutions out of comment recognition. This proposal does not change interactive ECHO.
+
 ## Alternatives
 
 Unix shell conventions offer familiarity to shell users. C-style braces offer compact blocks at the cost of extra punctuation around CP/M commands. ZEX-style IF and FI reduce typing. Familiarity alone gives them no preference in BUB. Requiring separate physical lines for all blocks makes a one-command test take three lines. Optional ENDIF saves typing but makes a line ending significant to scope. Omitting inline ELSE avoids ambiguity but forces a block for a short two-way choice. Indentation can replace terminators but gives whitespace semantic weight. Ending the conditional at the first semicolon would leave the following ELSE unmatched in the example. Literal semicolons would pass the second command to TEST as arguments.
 
 For continuation, compare no wrapping, a trailing backslash, a standalone underscore, implicit continuation within incomplete expressions and a hybrid. An explicit marker may collide with a literal argument. Contextual continuation avoids markers but can join a following command after a typo. Each extra marker reserves another possible final argument. Compare ECHO A & followed by DIR with a deliberately wrapped message. A join inserts a space, never a command separator. A trailing semicolon already separates statements.
+
+Mandatory doubling allows an apostrophe to begin a comment anywhere but can silently truncate a pasted contraction. Global pair replacement can also alter literal arguments intended for an application. Compare limiting the escape to comment positions with using a separate comment statement such as REM after a semicolon.
 
 ## Reason
 
@@ -44,4 +48,4 @@ Check keyword collisions with ordinary programs and aliases, quoted arguments, f
 
 ## Evidence
 
-Compare the shared sources src/ccp/ccp.mac at CCP_REM and CCP_DISPATCH, src/ccp/var.inc at V_EXPAND, and src/help/MCL.HLP. See docs/user/ASSOCIATIONS.md for the limits of the current shell and handler. Banked PR #97 covers early flow dispatch. Commit 6878fdbe07ec46c3eadc4edf110d5a3bca4d94da preserves the superseded rule. No BUB implementation, runtime measurements or user preference results are claimed.
+Compare the shared sources src/ccp/ccp.mac at CCP_ECHO, CCP_REM and CCP_DISPATCH, src/ccp/var.inc at V_EXPAND, and src/help/MCL.HLP. See docs/user/ASSOCIATIONS.md for the limits of the current shell and handler. Banked PR #97 covers early flow dispatch. Commit 6878fdbe07ec46c3eadc4edf110d5a3bca4d94da preserves the superseded rule. No BUB implementation, runtime measurements or user preference results are claimed.
