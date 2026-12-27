@@ -1,8 +1,9 @@
 # Try It Live! · BetterCP/M Banked 1.3
 
 The inline console boots the 63 KiB cpmsim system and runs VER and RSX LIST.
-Click inside it and type a command, or select **Try It Live!** to expand the
-same session. At the A0 [ROOT] prompt, use **BIG** to run a 64,512-byte program. **Boot 62K** starts the
+Click the title or **Try It Live!** to focus the inline console. The Explore
+shortcuts return to that same prompt. Select **Expand** for a larger view
+and the disk controls. At the A0 [ROOT] prompt, use **BIG** to run a 64,512-byte program. **Boot 62K** starts the
 portable layout with its own system disk and 63,488-byte test program.
 Each profile starts with an 8 MiB CP/M volume on A:.
 

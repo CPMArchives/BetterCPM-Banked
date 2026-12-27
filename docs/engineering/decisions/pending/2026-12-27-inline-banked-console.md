@@ -13,7 +13,7 @@ The opening panel showed a sample session. The interactive machine ran only in a
 
 ## Decision
 
-For the preview, start the existing 63K emulator at page load without moving keyboard focus. Run VER and RSX LIST at successive idle prompts on the first boot. Move the same terminal into the expanded view and back. Closing that view returns to the inline session. These implementation choices are provisional. Keep both factory images as in EDR-0235.
+For the preview, start the existing 63K emulator at page load without moving keyboard focus. Run VER and RSX LIST at successive idle prompts on the first boot. At the owner’s request, the main Try It Live button and the Explore shortcuts focus the inline terminal. Only Expand moves that terminal into the larger view. Closing that view returns to the inline session. These implementation choices are provisional. Keep both factory images as in EDR-0235.
 
 ## Alternatives
 

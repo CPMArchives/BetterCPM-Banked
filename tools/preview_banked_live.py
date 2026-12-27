@@ -20,7 +20,7 @@ html = html.replace('<script src="live/console.js?v=inline1" defer></script>', '
 out = root/'build/Banked-1.3-Live.html'
 out.parent.mkdir(exist_ok=True)
 # Keep the direct-to-console preview and provide a separate site preview.
-out.write_text(html.replace('</body>', "<script>document.getElementById('try-live').click()</script></body>"))
+out.write_text(html.replace('</body>', "<script>document.getElementById('expand-console').click()</script></body>"))
 repo = 'https://github.com/CPMArchives/BetterCPM-Banked'
 html = html.replace(repo+'/releases/download/banked-v1.3/', '1.3/')
 html = html.replace(repo+'/blob/main/docs/', '../docs/')

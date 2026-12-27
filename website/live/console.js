@@ -1,7 +1,7 @@
 // BetterJOUR/NAL session adapter for the Banked website. GPL-2.0-or-later.
 (() => {
   const byId = id => document.getElementById(id);
-  const open = byId('try-live'), dialog = byId('live'), screen = byId('live-screen');
+  const dialog = byId('live'), screen = byId('live-screen');
   const keys = byId('live-keys'), state = byId('live-state'), reset = byId('live-reset');
   const recover = byId('live-recovery');
   const buttons = [...dialog.querySelectorAll('[data-run]')];
@@ -200,7 +200,15 @@
       start(false);
     } catch (error) { loading = false; fail(error); }
   }
-  open.onclick = () => {
+  byId('try-live').onclick = () => {
+    focus();
+    // Return to the top unless the stacked layout would hide the console.
+    const frame = inline.parentElement;
+    if (frame.getBoundingClientRect().bottom + window.scrollY <= window.innerHeight)
+      window.scrollTo({top:0});
+    else frame.scrollIntoView({block:'center'});
+  };
+  byId('expand-console').onclick = () => {
     expanded.append(glass);
     dialog.showModal();
     screen.scrollTop = screen.scrollHeight;
@@ -209,7 +217,6 @@
     else tick();
   };
   byId('live-close').onclick = () => dialog.close();
-  byId('expand-console').onclick = open.onclick;
   dialog.onclose = () => {
     if (dialog.open) return;
     inline.append(glass);
