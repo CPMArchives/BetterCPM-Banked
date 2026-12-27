@@ -1,0 +1,28 @@
+image 71d3259abaad4f9a85ecc1d9f97f3af2be1c749456e55470f8f9bd0d3d75a0fd common 63744
+register bytes 275 end 0x62fb leaf bytes 2044
+gateway 40
+aliases 143
+policy 140
+printer 122
+driver-register 275
+ROM d05ce96c8d36dcf3b599a6c36c2b698c56198a7d54708f2d64e856b4f6bbd5cb
+RUN 'stat mem'
+'ateway continuation\r\r\n70B4-72FF    588  Bank 0 history, MCL, VAR and header\r\r\n5000-55FF   1536  Bank 0 drive tables\r\r\n45F0-45FF     16  Bank 0 drive selectors\r\r\n7E00-7EAC    173  Bank 0 drive configuration\r\r\nMaximum loadable COM: 63488 bytes\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'62 KiB COM passed\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+BOOT '\r\r\nRoute 4\r\r\nA0 [ROOT]> A0:RSX LOAD TWO\r\r\nRSX updated\r\r\nA0 [ROOT]> A0:RSX LOAD BOTH\r\r\nRSX updated\r\r\nA0 [ROOT]> A0:NAMEB\r\r\nRoute 2\r\r\nA0 [ROOT]> A0:ATTACH\r\r\nRoute 4\r\r\nA0 [ROOT]> A0:LIST\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> \rA0 [ROOT]> s \rA0 [ROOT]> s\rA0 [ROOT]> st \rA0 [ROOT]> st\rA0 [ROOT]> sta \rA0 [ROOT]> sta\rA0 [ROOT]> stat \rA0 [ROOT'
+RUN 'clock'
+'Route 4\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'resolve'
+'Route 2\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'printer'
+'Route 2\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'write'
+'Cc done\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'auto'
+'Route 2\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'namea'
+'Route 1\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'write'
+'Bb done\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+REPLAY COMPLETE
