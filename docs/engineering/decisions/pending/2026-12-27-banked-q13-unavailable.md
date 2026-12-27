@@ -2,10 +2,10 @@
 
 Subject: Banked RSX 2.0 Q1.3 on cpmsim and RomWBW
 Category: Architecture and feasibility
-History: Proposed
+History: Accepted
 Implementation: Experimental
 Assessment: Unassessed
-Record: 2026-12-27, Banked 1.3 development, owner conditionally accepted Option E for Q1.3 and Q1.3.1 for isolated feasibility testing
+Record: 2026-12-27, Banked 1.3 development, owner conditionally accepted Option E for Q1.3 and Q1.3.1 for isolated feasibility testing. On 2026-12-28 the owner accepted Q1.3.1 only. Overall Q1.3 remains conditional.
 
 ## Context
 
@@ -15,7 +15,7 @@ The Q1.2 experiment allowed removal of a controller while LIST still selected it
 
 Conditionally adopt Option E for Q1.3. Prevent planned removal from breaking live dependencies. Handle unexpected loss separately with explicit native errors and legacy recovery through an independent console path. Avoid silent discard and arbitrary substitution. An explicit NUL assignment remains legitimate. Distinguish temporary delay from uncertain completion before retrying.
 
-Q1.3.1 conditionally protects standing routes through aliases, actual claims, outstanding operations and existing RSX dependencies across all units of the provider. A saved preference or dormant name alone would not prevent removal. A temporary IOBYTE change would not release a standing assignment. Final adoption awaits evidence.
+Q1.3.1 protects standing routes through aliases, actual claims, outstanding operations and existing RSX dependencies across all units of the provider. A saved preference or dormant name alone would not prevent removal. A temporary IOBYTE change would not release a standing assignment. Busy state must remain independent of transfer storage. Acquired devices retain their resolved provider until release. Apply current selection policy to new acquisitions.
 
 The implementer wrapped the shared RSX idle check for the isolated study and retained the existing import graph checks. An explicit printer target is a standing assignment until cleared. A single occupied channel protects the controller. The experiment uses RSX holds for claims and a separate busy byte per ordinal for simulated hardware status. These mechanisms are experimental and do not define a production interface.
 
@@ -31,7 +31,7 @@ The first design placed a timer flag in driver state. A cpmsim 62K counterexampl
 
 ## Consequences
 
-The proposal needs a reliable distinction between standing assignments and transient selectors, safe driver shutdown and diagnostics identifying blockers. Readiness limits, legacy and unattended recovery, emergency console availability and native error details remain open. No resident space increase is authorized. A second clock can make AUTO ambiguous despite a hold on the first. The implementer recommends retaining the chosen provider identity for existing users while applying lookup policy to new requests. This refinement remains open.
+The proposal needs a reliable distinction between standing assignments and transient selectors, safe driver shutdown and diagnostics identifying blockers. Readiness limits, legacy and unattended recovery, emergency console availability and native error details remain open. No resident space increase is authorized. A second clock can make AUTO ambiguous despite a hold on the first. The hold demonstrated removal protection. Stable dispatch through an acquired identity still needs implementation and verification.
 
 ## Evidence
 
