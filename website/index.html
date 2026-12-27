@@ -65,8 +65,27 @@ h1 span{font-size:.78em;margin-top:.04em}.hero>div,.two>div{min-width:0}.checksu
 #try-live::before{border-left-color:#e29a08}
 @media(max-width:560px){.hero .actions{gap:8px}.hero .button{padding:11px 12px}}
 
+#explore .feature{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere;padding-bottom:10px}
+#explore .feature h3{line-height:1.3}
+#explore .example pre{padding:8px 12px;margin:0 0 9px;background:var(--bg);border-left:2px solid var(--green);font-size:13px;line-height:1.45}
+#explore .pages{display:grid;min-width:0}
+#explore .pages>div{min-width:0}
+#explore .pages>div[aria-hidden]{grid-area:1/1}
+#explore .pages [aria-hidden="true"]{visibility:hidden}
+#explore .pager{display:flex;align-items:center;justify-content:flex-end;margin:auto -12px 0 0;padding-top:4px;font:12px ui-monospace,monospace;color:var(--muted)}
+#explore .pager button{appearance:none;background:none;border:0;color:var(--green);cursor:pointer;font:inherit}
+#explore .pager button:focus-visible{outline:2px solid var(--amber);outline-offset:-3px}
+#explore .pager .arrow{display:grid;align-items:center;justify-items:start;padding:0 4.5px;width:44px;height:44px;box-sizing:border-box;flex:none;border-radius:4px}
+#explore .arrow::before{content:"";border-block:6px solid transparent;border-left:9px solid currentColor}
+#explore .arrow.previous::before{justify-self:end;transform:rotate(180deg)}
+#explore .pager .arrow:disabled{color:#747874;cursor:default}
+#explore .pager .arrow:enabled:hover{color:var(--amber)}
+#explore .pager .try-example{margin-right:auto;padding:10px 0;text-align:left}
+#explore .try-example:hover{text-decoration:underline}
+#explore .page-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #explore .release-title{margin-top:48px}
 #explore .roadmap{grid-column:1 / -1}
+@media(min-width:501px){#explore .roadmap{grid-column:2 / -1}}
 #explore .roadmap a{display:inline-block;margin-top:14px;font-size:14px}
 .kits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:28px 0 20px}
 .kits article{display:flex;flex-direction:column;align-items:stretch;min-width:0}
@@ -116,71 +135,205 @@ NDR  2.0
 <h2 id="explore-title">What does banking give you?</h2>
 <p class="intro">Your Z80 can address 64 KiB at a time. BetterCP/M switches memory banks to run system services, then switches back to give your program almost the entire address space.</p>
 <div class="cards">
-<article class="card">
+<article class="card feature" data-live>
 <span class="tag">[01] MORE TPA</span>
+<div class="pages">
+<div>
 <h3>Up to 63 KiB for your program</h3>
-<p>That’s 64,512 bytes for a single CP/M application. Run <code>BIG</code> in the browser to test the full program area, right up to address FCFFh.</p>
+<p>That’s 64,512 bytes for a single CP/M application. Give a compiler more room for source code or keep a larger document in memory.</p>
+</div>
+<div class="example">
+<h3>Test all 63 KiB</h3>
+<pre>BIG</pre>
+<p>On the 63K profile, look for <code>PASS 64512 through FCFFh</code>. The test program filled the entire TPA.</p>
+</div>
+</div>
 </article>
-<article class="card">
+<article class="card feature">
 <span class="tag">[02] ROMWBW &amp; RC2014</span>
+<div class="pages">
+<div>
 <h3>Put your hardware to work</h3>
 <p>Use RomWBW’s HBIOS to access CompactFlash storage and a RAM disk. Add Banked to an existing Combo card or boot it from a dedicated card.</p>
+</div>
+<div class="example">
+<h3>Find your CompactFlash slices</h3>
+<pre>ASSIGN /L</pre>
+<p>On RomWBW, find the IDE unit for your card. The listing shows which slice numbers you can assign to drives.</p>
+</div>
+</div>
 </article>
-<article class="card">
+<article class="card feature" data-live>
 <span class="tag">[03] MORE DRIVES</span>
+<div class="pages">
+<div>
 <h3>16 drives, 32 user areas each</h3>
 <p>That gives you 512 places to organize files across drives A through P. Give directories names and set a search path to find programs from any drive.</p>
+</div>
+<div class="example">
+<h3>Give A7 a name</h3>
+<pre>NDR NOTES A7:
+NOTES:
+ROOT:</pre>
+<p>Switch to user area 7 on A, then return to the supplied ROOT directory. The new name lasts for this session.</p>
+</div>
+</div>
 </article>
-<article class="card">
+<article class="card feature" data-live>
 <span class="tag">[04] MORE STORAGE</span>
+<div class="pages">
+<div>
 <h3>Up to 512 MiB per volume</h3>
 <p>Mount a floppy image, copy files to a hard disk or RAM disk, then swap images without rebooting. Use the same CP/M commands throughout.</p>
+</div>
+<div class="example">
+<h3>Copy a file to a floppy</h3>
+<pre>MOUNT B: WORK.DSK
+PIP B:=A:BANKED.TXT
+DIR B:</pre>
+<p>In the browser, mount the supplied work disk at B, copy the file and check the directory.</p>
+</div>
+</div>
 </article>
-<article class="card">
+<article class="card feature">
 <span class="tag">[05] NATIVE FAT SUPPORT</span>
+<div class="pages">
+<div>
 <h3>Share disks with a modern PC</h3>
-<p>On RomWBW, mount CP/M images directly from FAT12, FAT16 or FAT32 volumes. Unmount images on that volume before using <code>FAT.COM</code> to transfer individual files.</p>
+<p>On RomWBW, mount CP/M disk images directly from FAT12, FAT16 or FAT32 volumes. Unmount all images on the volume before transferring individual files with <code>FAT.COM</code>.</p>
+</div>
+<div class="example">
+<h3>Browse images on an SD card</h3>
+<pre>MOUNT /DIR SD0:/</pre>
+<p>On RomWBW, list the images in the root of a FAT-formatted card. Use the unit name shown by <code>ASSIGN /L</code>.</p>
+</div>
+</div>
 </article>
-<article class="card">
+<article class="card feature">
 <span class="tag">[06] MORE EXTENSIBILITY</span>
+<div class="pages">
+<div>
 <h3>Keep your TPA intact</h3>
 <p>Resident system extensions (RSXs) run in a separate memory bank. Load an extension and your program still has the same amount of memory available.</p>
+</div>
+<div class="example">
+<h3>Measure the TPA with an RSX loaded</h3>
+<pre>RSX LOAD SHELL
+RSX LIST
+BIG</pre>
+<p>On 63K cpmsim, look for <code>SHLL</code> in the list. The full 64,512-byte test still passes.</p>
+</div>
+</div>
 </article>
 </div>
 <h2 class="release-title">Working with Banked 1.3</h2>
 <div class="cards">
-<article class="card">
+<article class="card feature" data-live>
 <span class="tag">[07] ENHANCED COMMAND ENVIRONMENT</span>
-<h3>Customize your environment</h3>
-<p>Command history, named directories, variables, aliases and a customizable prompt give you amazing control over your command line, from a personalized prompt to alias commands and environment variables.</p>
+<div class="pages">
+<div>
+<h3>Make CP/M your own</h3>
+<p>Name your directories, customize your prompt and choose which commands run at startup. Save sets of variables and aliases, then load or merge them as you switch projects.</p>
+</div>
+<div class="example">
+<h3>Put a project name in the prompt</h3>
+<pre>VAR PROJECT=GAMES
+PROMPT $[PROJECT] $D$U&gt;</pre>
+<p>At A0 the prompt now reads <code>GAMES A0&gt;</code>. Type <code>PROMPT</code> by itself to restore the default.</p>
+</div>
+</div>
 </article>
-<article class="card">
-<span class="tag">[08] FILE ASSOCIATIONS</span>
+<article class="card feature" data-live>
+<span class="tag">[08] ENHANCED COMMAND LINE</span>
+<div class="pages">
+<div>
+<h3>Less typing, more done</h3>
+<p>Recall previous commands and edit them a word at a time with WordStar keys. Use variables to fill in repeated text, pass arguments to aliases and run multiple commands on one line.</p>
+</div>
+<div class="example">
+<h3>List files and check free space</h3>
+<pre>ALIAS D=DIR
+D *.TXT;STAT</pre>
+<p>The alias shortens DIR. The semicolon starts the next command. Press <code>Ctrl-K</code> to recall the line and edit it.</p>
+</div>
+</div>
+</article>
+<article class="card feature">
+<span class="tag">[09] FILE ASSOCIATIONS</span>
+<div class="pages">
+<div>
 <h3>Type a filename to open it</h3>
-<p>Use <code>CONFIG /ASSOC</code> to pair <code>.TXT</code> with your editor and <code>.SUB</code> with <code>SUBMIT</code>. Then type <code>NOTES.TXT</code> to edit a document or <code>JOB.SUB TEST</code> to run a script with an argument.</p>
+<p>Choose which programs open your documents and run your scripts. Type a filename at the prompt and Banked starts the right program for you.</p>
+</div>
+<div class="example">
+<h3>Open text files with TED</h3>
+<pre>CONFIG /ASSOC TXT C TED
+README.TXT</pre>
+<p>On the supplied A0 disk, this saves TED as the editor for TXT files, then opens README.TXT.</p>
+</div>
+</div>
 </article>
-<article class="card">
-<span class="tag">[09] NESTED SHELLS</span>
+<article class="card feature">
+<span class="tag">[10] NESTED SHELLS</span>
+<div class="pages">
+<div>
 <h3>Pick up where you left off</h3>
 <p>Open a file list from a menu, choose a text file and read it with <code>TYPE</code>. When you return, the list marks your selection. Banked supports three shell levels while giving the foreground program the full TPA.</p>
+</div>
+<div class="example">
+<h3>Return to the file you selected</h3>
+<pre>RSX LOAD SHELL
+MENU</pre>
+<p>Choose <code>1</code> for FILES, select a file by number and enter <code>ECHO</code>. The list returns with an asterisk beside your choice.</p>
+</div>
+</div>
 </article>
-<article class="card">
-<span class="tag">[10] TEMPORARY PROMPT</span>
+<article class="card feature">
+<span class="tag">[11] TEMPORARY PROMPT</span>
+<div class="pages">
+<div>
 <h3>Run a command from a menu</h3>
-<p>Run <code>RSX LOAD SHELL</code>, then <code>MENU</code>. Press <code>P</code> for a temporary prompt. Check free space with <code>STAT</code> or list another drive with <code>DIR B:</code>. Type <code>WAKE</code> to return to the menu.</p>
+<p>Pause a menu or file selector to work at the command prompt. When you’re finished, resume the screen you left without navigating back through the menus.</p>
+</div>
+<div class="example">
+<h3>Check space without leaving MENU</h3>
+<pre>STAT
+WAKE</pre>
+<p>In MENU or FILES, press <code>P</code> for a prompt. Run these commands to check free space and return to the same screen.</p>
+</div>
+</div>
 </article>
-<article class="card">
-<span class="tag">[11] EXTENDED MEMORY</span>
+<article class="card feature">
+<span class="tag">[12] EXTENDED MEMORY</span>
+<div class="pages">
+<div>
 <h3>One memory pool, up to 8 MiB</h3>
 <p>The Memory Management System (MMS) combines banked RAM into one pool. Programs can request space across several banks and still keep the full 63 KiB TPA. The 8 MiB design limit was tested on expanded emulators.</p>
+</div>
+<div class="example">
+<h3>See how much memory is free</h3>
+<pre>STAT MEM DETAIL</pre>
+<p>On 63K MMS, compare free bytes with <code>MAXALLOC</code>, the largest single request the memory manager can grant.</p>
+</div>
+</div>
 </article>
-<article class="card">
-<span class="tag">[12] TERMINAL SUPPORT (TCAP)</span>
+<article class="card feature">
+<span class="tag">[13] TERMINAL SUPPORT (TCAP)</span>
+<div class="pages">
+<div>
 <h3>Try overlapping windows</h3>
-<p>Start cpmsim with <code>sh Start.command mms</code> in an 80 × 24 ANSI terminal. Run <code>MONITOR ANSI</code>, then <code>TDEMO</code>. Press <code>T</code>, <code>Enter</code> and <code>D</code>, then use <code>Esc</code> to uncover each layer.</p>
+<p>Open a drop-down menu, inspect a dialog and return to the screen underneath. TCAP supports ANSI, DEC and VT52 modes, with line-drawn borders on compatible DEC displays.</p>
+</div>
+<div class="example">
+<h3>Open a menu and two windows</h3>
+<pre>MONITOR ANSI
+TDEMO</pre>
+<p>Use cpmsim R2 with 63K MMS and an 80 × 24 ANSI terminal. Press <code>T</code>, <code>Enter</code>, then <code>D</code>. Press <code>Esc</code> to uncover each layer.</p>
+</div>
+</div>
 </article>
 <article class="card roadmap">
-<span class="tag">[13] MORE TO COME</span>
+<span class="tag">[14] MORE TO COME</span>
 <h3>What if you could switch between programs?</h3>
 <p>Imagine leaving your editor open, switching to another console to run a compiler, then returning to the same line. Task switching and virtual consoles are under investigation for a future release.</p>
 <a class="mono" href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/docs/engineering/BANKED-1.x-ROADMAP.md">View the Banked roadmap ↗</a>
@@ -273,6 +426,71 @@ MOUNT K: /U</pre><div class="termnote">Use HELP MOUNT or HELP DUP for more comma
 <div><div class="eyebrow">06 / Related projects</div><h2>The family.</h2><div class="links"><a href="https://cpmarchives.github.io/BetterCPM/">BetterCP/M Standard ↗</a><a href="https://cpmarchives.github.io/cpmimage/">BetterW/B · CP/M Image Workbench ↗</a><a href="https://github.com/CPMArchives/BetterCPM/releases/tag/banked-v1.0">Original Banked 1.0 release ↗</a></div></div></div></section></main>
 <footer><div class="wrap foot"><div><a class="brand" href="#main" aria-label="BetterCP/M Banked"><svg class="wordmark" aria-hidden="true" focusable="false" viewBox="0 0 868 172"><use href="#bettercpm"/></svg><span>Banked</span></a><p>Maintained by CPMArchives · Original software GPL-2.0-or-later</p><p>Documentation CC BY 4.0 · Third-party works retain their own licenses.</p></div><div><a href="https://github.com/CPMArchives/BetterCPM-Banked">Source on GitHub ↗</a><br><a href="https://github.com/CPMArchives/BetterCPM-Banked/issues">Report an issue ↗</a></div></div></footer><script>
 (()=>{const root=document.documentElement,button=document.querySelector('.theme-toggle');let saved=null;try{saved=localStorage.getItem('bettercpm-theme')}catch{}const setTheme=theme=>{root.dataset.theme=theme;const light=theme==='light';button.textContent=light?'Dark theme':'Light theme';button.setAttribute('aria-label',`Switch to ${light?'dark':'light'} theme`)};setTheme(saved==='dark'?'dark':'light');button.addEventListener('click',()=>{const theme=root.dataset.theme==='light'?'dark':'light';setTheme(theme);try{localStorage.setItem('bettercpm-theme',theme)}catch{}})})();
+(() => {
+  const live = document.getElementById('try-live');
+  for (const card of document.querySelectorAll('#explore .feature')) {
+    const pages = card.querySelector('.pages');
+    const [overview, example] = pages.children;
+    const title = overview.querySelector('h3').textContent;
+    const pager = document.createElement('div');
+    pager.className = 'pager';
+    const button = (style, label, action) => {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = style;
+      el.setAttribute('aria-label', label + ' — ' + title);
+      el.addEventListener('click', action);
+      pager.append(el);
+      return el;
+    };
+    let launch;
+    if (live && card.hasAttribute('data-live')) {
+      launch = button('try-example', 'Try it live', () => live.click());
+      launch.textContent = 'Try it live ↗';
+      launch.setAttribute('aria-haspopup', 'dialog');
+    }
+    const previous = button('arrow previous', 'Show overview', () => show(false));
+    const status = document.createElement('span');
+    status.className = 'page-status';
+    status.setAttribute('aria-live', 'polite');
+    status.setAttribute('aria-atomic', 'true');
+    pager.append(status);
+    const next = button('arrow next', 'Show example', () => show(true));
+    function show(second) {
+      const focused = pager.contains(document.activeElement);
+      overview.setAttribute('aria-hidden', String(second));
+      example.setAttribute('aria-hidden', String(!second));
+      previous.disabled = !second;
+      next.disabled = second;
+      if (launch) launch.hidden = !second;
+      status.textContent = second ? 'Example' : 'Overview';
+      if (focused) (second ? previous : next).focus({preventScroll:true});
+    }
+    show(false);
+    card.append(pager);
+    pager.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        show(event.key === 'ArrowRight');
+      }
+    });
+    let start;
+    card.addEventListener('touchstart', event => {
+      start = event.touches.length === 1 ? event.touches[0] : null;
+    }, {passive:true});
+    card.addEventListener('touchcancel', () => { start = null; });
+    card.addEventListener('touchend', event => {
+      if (!start) return;
+      const end = event.changedTouches[0];
+      const dx = end.clientX - start.clientX;
+      const dy = end.clientY - start.clientY;
+      start = null;
+      if (Math.abs(dx) > Math.max(48, Math.abs(dy) * 1.5) && !window.getSelection()?.toString()) {
+        show(dx < 0);
+      }
+    }, {passive:true});
+  }
+})();
 </script><dialog id="live" aria-labelledby="live-title">
   <div class="controls"><strong id="live-title">BetterCP/M Banked 1.3</strong>
     <button id="live-switch" type="button">Boot 62K</button>
