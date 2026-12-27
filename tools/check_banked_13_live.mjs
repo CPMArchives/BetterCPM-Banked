@@ -137,7 +137,16 @@ for(const [compressed,fresh] of [[true,false],[false,true]]) {
         case '7.5':expect(/\nPROJECT=TOOLS\n/);break;
         case '7.6':expect(/A0:PATH A0:[\s\S]*Enter: boot/);press('Enter');check('LAB A0>');
           cmd('CONFIG /PROMPT');cmd('PROMPT');assert.match(text(),/A0 \[ROOT\]> *$/);break;
-        case '8.1':ctrl('k');assert.match(text(),/ECHO SECOND *$/);press('Enter');expect(/\nSECOND\n[\s\S]*\nSECOND\n/);break;
+        case '8.1':
+          ctrl('k');assert.match(text(),/ECHO SECOND *$/);
+          ctrl('k');assert.match(text(),/ECHO FIRST *$/);
+          ctrl('j');assert.match(text(),/ECHO SECOND *$/);
+          press('ArrowUp');assert.match(text(),/ECHO FIRST *$/);
+          press('ArrowDown');assert.match(text(),/ECHO SECOND *$/);
+          press('Enter');expect(/\nSECOND\n[\s\S]*\nSECOND\n/);
+          send('ECHO LF\nECHO CRLF\r\n');
+          expect(/\nLF\n[\s\S]*\nCRLF\n/);
+          break;
         case '8.2':expect(/\nONE THREE\n/);break;
         case '8.3':expect(/README +TXT[\s\S]*At A0: run SUBMIT ASK/);break;
         case '8.4':expect(/\nHELLO WORLD\n/);break;
