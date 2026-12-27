@@ -5,7 +5,7 @@ Category: Language feasibility
 History: Accepted
 Implementation: Unimplemented
 Assessment: Unassessed
-Record: 27 December 2026. The owner accepted structured BASIC as the working model and set the usability goal. The owner subsequently required ENDIF for every IF, reversing the earlier inline exception. The owner also accepted REM and standalone apostrophe comments. Block comments and continuation remain proposals. PR #100 covers naming.
+Record: 27 December 2026. The owner accepted structured BASIC as the working model and set the usability goal. The owner subsequently required ENDIF for every IF, reversing the earlier inline exception. The owner also accepted REM and standalone apostrophe comments. The owner accepted nested block comments with an apostrophe prefix. Continuation and embedded help remain proposals. PR #100 covers naming.
 Related: EDR-0080, EDR-0322
 
 ## Context
@@ -30,7 +30,11 @@ For blocks, consider ELSEIF and ELSE on separate lines. Match complete keywords 
 
 On 27 December 2026 the owner accepted REM as a remark command and a standalone apostrophe for full-line and inline BUB comments. Outside double-quoted text, the apostrophe starts a comment at the beginning of a line or after whitespace when followed by whitespace. Leave contractions, leading apostrophes in words and trailing possessives intact. This decision does not require doubling and does not change interactive ECHO.
 
-The owner found COMMENT and ENDCOMMENT visually heavy and proposed mirrored delimiters `{'` and `'}`. The implementer initially preferred the symmetry of this pair to the earlier `'{` and `'}` proposal. The earlier spelling gives both markers a common prefix. The mirrored spelling puts the braces outside and the apostrophes next to the enclosed text. Neither apostrophe is standalone. The owner then highlighted how the common prefix could support more comment types. For comparison, use `'{` and `'}` for nesting and let tools read documentation from ordinary remarks such as `' @usage BUILD name`. This keeps documentation inert even for readers that do not understand the tag. A dedicated `'?` marker would be shorter but requires new recognition rules. The mirrored form could also support documentation tags. Avoid treating arbitrary apostrophe prefixes as comments because that would consume words such as 'Tis. This comparison selects no spelling or extension. Compare both on lines of their own, ignoring indentation and trailing whitespace. Recognize the opener between statements, outside a pending continuation. Inside a block examine only whole-line delimiters, including nested pairs. Skip ordinary text before interpreting quotes, expansions, continuation markers or flow commands, even in an inactive branch. Report stray closers, depth overflow and end of file with an unmatched opener. Keep source line numbers. No block syntax, nesting limit or storage has been approved.
+On 27 December 2026 the owner accepted the leading apostrophe convention with nested BUB block comments. Use `'{` to open and `'}` to close. Each delimiter occupies its own line apart from indentation and trailing whitespace. Only the outermost close returns to normal processing. A standalone apostrophe remains a line comment. Do not consume arbitrary apostrophe-prefixed words such as 'Tis.
+
+The owner found COMMENT and ENDCOMMENT visually heavy. Mirrored braces with inward apostrophes offered symmetry. The selected form gives both delimiters the same recognizable prefix and leaves room for dedicated comment types. A help marker is under discussion separately.
+
+For qualification, recognize the opener between statements. Inside a block examine only whole-line delimiters, even in an inactive branch. Skip all other text before interpreting quotes, help lines, expansions, continuation markers or flow commands. Test an outer block enclosing an already commented section. No command inside either block should run. Report stray closers, depth overflow and end of file with an unmatched opener. Preserve source line numbers. Nesting limits, storage and interaction with a pending continuation remain open.
 
 ## Alternatives
 
