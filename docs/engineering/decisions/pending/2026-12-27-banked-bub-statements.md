@@ -5,7 +5,7 @@ Category: Language feasibility
 History: Accepted
 Implementation: Unimplemented
 Assessment: Unassessed
-Record: 27 December 2026. The owner accepted structured BASIC as the working model and set the usability goal. The owner subsequently required ENDIF for every IF, reversing the earlier inline exception. The owner also accepted REM and standalone apostrophe comments. The owner accepted nested block comments with an apostrophe prefix. Continuation and embedded help remain proposals. PR #100 covers naming.
+Record: 27 December 2026. The owner accepted structured BASIC as the working model and set the usability goal. The owner subsequently required ENDIF for every IF, reversing the earlier inline exception. The owner also accepted REM and standalone apostrophe comments. The owner accepted nested block comments with an apostrophe prefix. The owner confirmed whole-line block placement and reserved `'?` for embedded help. Continuation and HELP behavior remain proposals. PR #100 covers naming.
 Related: EDR-0080, EDR-0322
 
 ## Context
@@ -32,13 +32,15 @@ On 27 December 2026 the owner accepted REM as a remark command and a standalone 
 
 On 27 December 2026 the owner accepted the leading apostrophe convention with nested BUB block comments. Use `'{` to open and `'}` to close. The initial layout put each delimiter on its own line apart from indentation and trailing whitespace. Only the outermost close returns to normal processing. A standalone apostrophe remains a line comment. Do not consume arbitrary apostrophe-prefixed words such as 'Tis.
 
-The owner found COMMENT and ENDCOMMENT visually heavy. Mirrored braces with inward apostrophes offered symmetry. The selected form gives both delimiters the same recognizable prefix and leaves room for dedicated comment types. A help marker is under discussion separately.
+The owner found COMMENT and ENDCOMMENT visually heavy. Mirrored braces with inward apostrophes offered symmetry. The selected form gives both delimiters the same recognizable prefix and leaves room for dedicated comment types. The owner reserved `'?` for embedded help. Extraction, display and integration with HELP remain under discussion separately.
 
 The owner subsequently proposed comments starting midline, including nested block comments between a predicate and its operand or after THEN across physical lines. The owner confirmed that `}'` was a typo for `'}`. No spelling change was made. The owner then questioned the value of splitting an expression and illustrated two ways to put the entire comment before the statement.
 
-The implementer now recommends allowing both layouts between complete statements. The outer opener is the first nonblank text on its line and the matching close is the last nonblank text on its line. Comment text may share either delimiter line. This keeps a predicate and its operand together without spending two extra lines on short comments. It also avoids implicitly joining pieces of an ordinary command. The earlier alternative treated an inline block as whitespace anywhere between tokens. That is more flexible but requires resuming a partially parsed statement after the comment. Placement remains under review. Keep physical line numbers for diagnostics. A standalone apostrophe consumes the rest of the physical line. Compare REM at a statement boundary with treating REM as a delimiter anywhere, which could truncate ECHO REM. Consider allowing inline help remarks while restricting automatic help extraction to the header of a script. Keep the proposed help reader and script parser consistent about nested comments.
+On 27 December 2026 the owner accepted both block layouts between statements. The opening delimiter is the first nonblank text on its line and the matching closing delimiter is the last nonblank text on its line. Comment text may share either delimiter line. Blocks may nest. Defer inline blocks within expressions and command tails. A trailing apostrophe comment can explain a constant without interrupting an expression or requiring the parser to resume a partially read command.
 
-For qualification, compare whole-line and inline markers, including in inactive branches. Skip all other text before interpreting quotes, help lines, expansions, continuation markers or flow commands. Test an outer block enclosing an already commented section. No command inside either block should run. Report stray closers, depth overflow and end of file with an unmatched opener. Preserve source line numbers. Nesting limits, storage and interaction with a pending continuation remain open.
+REM introduces a remark at the start of a statement. A standalone apostrophe introduces a full-line or trailing comment through the end of the physical line. Treating REM as a delimiter anywhere could truncate ECHO REM.
+
+For qualification, test whole-line blocks and ensure inline markers cannot silently remove command text, including in inactive branches. Skip all other text before interpreting quotes, help lines, expansions, continuation markers or flow commands. Test an outer block enclosing an already commented section. No command inside either block should run. Report stray closers, depth overflow and end of file with an unmatched opener. Preserve source line numbers. Nesting limits, storage and interaction with a pending continuation remain open.
 
 ## Alternatives
 
