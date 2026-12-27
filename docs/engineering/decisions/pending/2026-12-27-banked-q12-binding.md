@@ -1,11 +1,11 @@
-# Evaluate OS-controlled binding and optional logical device names
+# Adopt OS-controlled binding and optional logical device names
 
 Subject: Banked RSX 2.0 Q1.2 on cpmsim and RomWBW
 Category: Architecture and feasibility
-History: Experimental
+History: Accepted
 Implementation: Experimental
 Assessment: Unassessed
-Record: 2026-12-27, Banked 1.3 development, owner conditionally accepted D with E as a complementary enhancement for isolated testing
+Record: 2026-12-27, Banked 1.3 development, owner approved the Q1.2 architecture after conditional acceptance and isolated testing
 
 ## Context
 
@@ -13,7 +13,7 @@ Q1.1 controls registration. Binding determines which registered unit receives a 
 
 ## Decision
 
-The owner conditionally selected OS-controlled defaults with explicit overrides and optional named bindings. The implementer tested opt-in clock selection on a unique match, refusal to substitute for a missing explicit clock, explicit-only LIST routing and a two-entry device name table. The console is outside automatic selection. Trial selector values, resource identities, name lengths and management operations are private choices. No final policy for missing output devices is approved.
+Following the conditional trial the owner adopted Option D for OS-controlled defaults with explicit overrides and Option E for optional named bindings. Explicit assignments take precedence. Automatic selection requires OS policy and an unambiguous match. Driver load order cannot decide a binding. The implementer tested opt-in clock selection on a unique match, refusal to substitute for a missing explicit clock, explicit-only LIST routing and a two-entry device name table. The console is outside automatic selection. Trial selector values, resource identities, name lengths and management operations are private choices. Q1.3 remains open. Approval excludes the experimental suppression of output, any specific recovery policy and production deployment.
 
 ## Alternatives
 
@@ -29,4 +29,4 @@ The experiment scans the live registry per request. The initial four-row registr
 
 ## Evidence
 
-See study/binding/README.md and the emulator command logs in PR #98. The tests use synthetic drivers, the Q1.1 admission path, the actual BDOS and BIOS LIST paths and disposable media. Full terminal integration, physical hardware and independent assessment remain outstanding.
+See study/binding/README.md and the emulator command logs at Banked commit 9c7a6e3f14508255b85aeaaf449a9c622f0a821f in PR #98. The tests use synthetic drivers, the Q1.1 admission path, the actual BDOS and BIOS LIST paths and disposable media. Full terminal integration, physical hardware and independent assessment remain outstanding.
