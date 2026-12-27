@@ -20,21 +20,25 @@ Start with structured BASIC as the working model for BUB control flow. The owner
 
 Support IF condition THEN command and IF condition THEN command ELSE command on a single line. Neither takes ENDIF. When THEN ends the line, open a block that requires ENDIF. The owner accepted all three forms on 27 December 2026.
 
+The owner illustrated the intended grouping with IF EXIST TEST.COM THEN TEST; ECHO Finished. ELSE ECHO Failed. The semicolon separates commands within the THEN branch. ELSE ends that list and begins the false branch. The existence test selects the branch once. Failure of a launched program cannot select the false branch. Whether execution continues after an error is a separate question.
+
+For symmetry the implementer proposes allowing semicolon-separated commands in either branch until the matching ELSE or end of the logical line. Compare the example with a block containing TEST and ECHO Finished. on separate lines in the true branch. Check both outcomes and a warm return from TEST before the second command.
+
 For evaluation, the implementer proposes comparing equivalent tasks. Ask a user to read an unfamiliar build script, add a branch for another source type and diagnose a missing block terminator. Observe where the user consults a manual, makes mistakes or has trouble recovering. Ask which version they would keep and why. Include the cost of typing a short command at the prompt.
 
-For blocks, consider ELSEIF and ELSE on separate lines. Match complete keywords without regard to ASCII case. Allow indentation for readability. Keep ordinary command text in its existing command path. Ignore blank lines and full-line REM remarks before substitution. For initial comparison, pass semicolons literally in ordinary BUB command tails. Do not generate new structural statements by substitution.
+For blocks, consider ELSEIF and ELSE on separate lines. Match complete keywords without regard to ASCII case. Allow indentation for readability. Keep ordinary command text in its existing command path. Ignore blank lines and full-line REM remarks before substitution. Do not generate new structural statements by substitution.
 
 ## Alternatives
 
-Unix shell conventions offer familiarity to shell users. C-style braces offer compact blocks at the cost of extra punctuation around CP/M commands. ZEX-style IF and FI reduce typing. Familiarity alone gives them no preference in BUB. Requiring blocks everywhere simplifies parsing but makes a one-command test take three lines. Omitting inline ELSE avoids ambiguity but forces a block for a short two-way choice. Indentation can replace terminators but gives whitespace semantic weight. Interactive semicolon splitting makes compact sequences possible but changes literal command arguments. Consider that choice separately.
+Unix shell conventions offer familiarity to shell users. C-style braces offer compact blocks at the cost of extra punctuation around CP/M commands. ZEX-style IF and FI reduce typing. Familiarity alone gives them no preference in BUB. Requiring blocks everywhere simplifies parsing but makes a one-command test take three lines. Omitting inline ELSE avoids ambiguity but forces a block for a short two-way choice. Indentation can replace terminators but gives whitespace semantic weight. Ending the conditional at the first semicolon would leave the following ELSE unmatched in the example. Literal semicolons would pass the second command to TEST as arguments.
 
 ## Reason
 
-A literal opening keyword and explicit terminator let the flow provider track nesting in a skipped block. Requiring THEN costs five characters with its preceding space but marks the end of the condition and leaves room for future syntax. One statement per line makes the source line a useful diagnostic location.
+A literal opening keyword and explicit terminator let the flow provider track nesting in a skipped block. Requiring THEN costs five characters with its preceding space but marks the end of the condition and leaves room for future syntax. For multiple commands on one line, diagnostics may also need a column.
 
 ## Consequences
 
-A multi-command prompt line may need splitting when copied into a script. Check keyword collisions with ordinary programs and aliases, quoted arguments, false branches containing missing names, unmatched clauses, and existing command length limits before adoption. Define how to distinguish a literal ELSE in a command tail from the alternate branch. Test quoted text, an argument expanding to ELSE and nested conditions. Predicate grammar, separators, continuation and interactive flow remain open. No changes to SUBMIT, XSUB, the CCP or the dynamic CPX prerequisite.
+Check keyword collisions with ordinary programs and aliases, quoted arguments, false branches containing missing names, unmatched clauses, and existing command length limits before adoption. Define how to distinguish a literal ELSE in a command tail from the alternate branch. Test quoted text, an argument expanding to ELSE and nested conditions. Predicate grammar, literal separator handling, continuation and interactive flow remain open. No changes to SUBMIT, XSUB, the CCP or the dynamic CPX prerequisite.
 
 ## Evidence
 
