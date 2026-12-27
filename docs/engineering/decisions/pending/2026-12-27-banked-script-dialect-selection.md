@@ -5,7 +5,7 @@ Category: Command compatibility
 History: Proposed
 Implementation: Unimplemented
 Assessment: Unassessed
-Record: 27 December 2026. Implementer proposal for discussion following an owner question. No dialect, extension or lookup order approved.
+Record: 27 December 2026. Implementer proposal for discussion following an owner question. The subsequent owner selection of BUB is recorded separately in 2026-12-27-banked-bub-name.md.
 Related: EDR-0699, EDR-0816, EDR-0975
 
 ## Context
@@ -14,7 +14,7 @@ Banked 1.3 reserves script entries for SUB and ZEX. XSUB supplies application in
 
 ## Decision
 
-For review, let existing lookup select the file and its configured handler. Keep SUB on the legacy path and ZEX available for a compatible interpreter. Consider BAT for native scripts with an optional native version declaration. Do not require headers in legacy files, infer a dialect from commands or retry a failed script under another interpreter. If a native declaration is unsupported, stop before executing the first command.
+For review, let existing lookup select the file and its configured handler. Keep SUB on the legacy path and ZEX available for a compatible interpreter. Consider an optional native version declaration for BUB scripts. Do not require headers in legacy files, infer a dialect from commands or retry a failed script under another interpreter. If a native declaration is unsupported, stop before executing the first command.
 
 ## Alternatives
 
@@ -26,7 +26,7 @@ The same text can be meaningful under two dialects with different effects. ZEX t
 
 ## Consequences
 
-Preserve existing explicit commands, COM precedence and relative ZEX and SUB search order. Decide separately whether bare names should include native files, how to preserve configured BAT document handlers and whether to use a different suffix. Do not assume spare configuration bytes. Test same-stem files across PATH, disabled associations, arguments, existing mappings, queue behavior and refusal before side effects. No runtime, CPX or memory changes authorized.
+Preserve existing explicit commands, COM precedence and relative ZEX and SUB search order. Decide separately whether bare names should include native files and how to preserve existing document mappings for BUB. Do not assume spare configuration bytes. Test same-stem files across PATH, disabled associations, arguments, existing mappings, queue behavior and refusal before side effects. No runtime, CPX or memory changes authorized.
 
 ## Evidence
 
