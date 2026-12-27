@@ -2,10 +2,10 @@
 
 Subject: BetterCP/M Banked keyboard bypass
 Category: Console compatibility
-History: Proposed
+History: Accepted
 Implementation: Unimplemented
 Assessment: Unassessed
-Record: 27 December 2026, implementer recommendation in feasibility discussion, pending owner judgment
+Record: 27 December 2026, Banked feasibility discussion, owner accepted the two-level recovery policy
 
 ## Context
 
@@ -13,7 +13,7 @@ A broken printable map can prevent typing KBD U. The experimental bypass returns
 
 ## Decision
 
-Propose reserving physical 1Eh only at an interactive CCP prompt, before layout or macro lookup, with a separate cold recovery path. Suspend both features, discard the partial command and synthetic tail, clear Escape state and visibly confirm recovery. Preserve unsaved definitions for inspection. Leave application input unchanged by default. No owner choice has been made.
+Reserve Ctrl+^ (1Eh) at every interactive CCP prompt as a fixed, protected bypass, before layout or macro lookup, with a separate cold recovery path. Suspend both features, discard the partial command and synthetic tail, clear Escape state and visibly confirm recovery. Preserve unsaved definitions for inspection. Provide a separate user-configurable system-wide bypass, disabled by default. Application input keeps its existing meanings unless the user explicitly opts in. No profile may remove the CCP safeguard.
 
 ## Alternatives
 
@@ -25,7 +25,7 @@ At the prompt the CCP owns the editing buffer and can acknowledge recovery. A se
 
 ## Consequences
 
-This provides recovery at the next interactive prompt. It cannot interrupt a running application or stop a macro whose bytes have already been consumed. A bypass during playback would require physical polling and a typeahead policy. Future automatic startup loading must retain a way to start without the profile. Require separate testing of terminal key generation and the 63K and MMS budgets before adoption.
+The mandatory level provides recovery at the next interactive prompt. The optional level can act inside applications when the OS receives input. Neither can retract bytes already delivered. A bypass during playback would require physical polling and a typeahead policy. Future automatic startup loading must retain a way to start without the profile. Require separate testing of terminal key generation and the 63K and MMS budgets before deployment.
 
 ## Evidence
 
