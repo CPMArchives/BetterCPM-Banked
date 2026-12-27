@@ -1,11 +1,11 @@
-# Compare statement and block syntax for BUB
+# Start BUB language design with structured BASIC
 
 Subject: BetterCP/M Banked native script language
 Category: Language feasibility
-History: Proposed
+History: Accepted
 Implementation: Unimplemented
 Assessment: Unassessed
-Record: 27 December 2026. Implementer recommendation for owner discussion. The owner set the usability goal. Specific syntax and comparison methods remain proposed. PR #100 covers naming.
+Record: 27 December 2026. The owner accepted structured BASIC as the working model and set the usability goal. Specific syntax and comparison methods remain proposed. PR #100 covers naming.
 Related: EDR-0080, EDR-0322
 
 ## Context
@@ -16,13 +16,15 @@ Native scripts should be readable at the CP/M prompt. Interactive command sequen
 
 The owner wants people who can use either language to prefer BUB when writing new scripts. Use ZEX as a benchmark for usability. Familiarity with ZEX alone does not determine BUB spelling. PR #102 defers ZEX delivery.
 
-For discussion, start with structured BASIC-style blocks and compare equivalent tasks. Ask a user to read an unfamiliar build script, add a branch for another source type and diagnose a missing block terminator. Observe where the user consults a manual, makes mistakes or has trouble recovering. Ask which version they would keep and why. Include the cost of typing a short command at the prompt.
+Start with structured BASIC as the working model for BUB control flow. The owner chose it because users may already recognize its conventions. Ordinary CP/M commands remain the actions in the script. This choice makes no promise to run BASIC programs and leaves the exact grammar open.
+
+For evaluation, the implementer proposes comparing equivalent tasks. Ask a user to read an unfamiliar build script, add a branch for another source type and diagnose a missing block terminator. Observe where the user consults a manual, makes mistakes or has trouble recovering. Ask which version they would keep and why. Include the cost of typing a short command at the prompt.
 
 Consider a line-oriented native syntax with explicit IF condition THEN, ELSEIF condition THEN, ELSE and ENDIF on separate lines. Match complete keywords without regard to ASCII case. Allow indentation for readability. Keep ordinary command text in its existing command path. Ignore blank lines and full-line REM remarks before substitution. For initial comparison, pass semicolons literally in ordinary BUB command tails. Do not generate new structural statements by substitution.
 
 ## Alternatives
 
-ZEX-style IF and FI reduce typing. Familiarity alone gives them no preference in BUB. A single-line conditional saves space but needs a rule separating the expression, command tail and alternate arm. Indentation can replace terminators but gives whitespace semantic weight. Interactive semicolon splitting makes compact sequences possible but changes literal command arguments. Consider that choice separately.
+Unix shell conventions offer familiarity to shell users. C-style braces offer compact blocks at the cost of extra punctuation around CP/M commands. ZEX-style IF and FI reduce typing. Familiarity alone gives them no preference in BUB. A single-line conditional saves space but needs a rule separating the expression, command tail and alternate arm. Indentation can replace terminators but gives whitespace semantic weight. Interactive semicolon splitting makes compact sequences possible but changes literal command arguments. Consider that choice separately.
 
 ## Reason
 
