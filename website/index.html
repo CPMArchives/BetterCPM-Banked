@@ -63,8 +63,10 @@ h1 span{font-size:.78em;margin-top:.04em}.hero>div,.two>div{min-width:0}.checksu
 :root[data-theme="light"] .terminal :is(.dim,.termnote){color:#b6ccb9}
 :root[data-theme="light"] .terminal .cursor{color:#004625}
 #try-live::before{border-left-color:#e29a08}
-.hero .termbar{align-items:center;flex-wrap:wrap;gap:5px 12px}
-.hero .termbar .live-title{color:var(--green);font-weight:600;white-space:nowrap}
+.hero .termbar{align-items:center;flex-wrap:wrap;gap:5px 12px;padding-block:6px}
+.hero .termbar .live-title{display:inline-flex;align-items:center;gap:.65em;background:var(--green);color:#142013;font-size:13px;font-weight:700;line-height:17px;padding:5px 10px;border-radius:5px;white-space:nowrap;cursor:pointer}
+.hero .termbar .live-title::before{content:"";border:solid transparent;border-width:5px 0 5px 8px;border-left-color:currentColor}
+.hero .termbar .live-title:hover{filter:brightness(1.12)}
 .hero .termbar span:last-child{margin-left:auto}
 .hero .termbar .lights{margin-right:auto}
 @media(max-width:560px){.hero .actions{gap:8px}.hero .button{padding:11px 12px}}
@@ -124,7 +126,7 @@ h1 span{font-size:.78em;margin-top:.04em}.hero>div,.two>div{min-width:0}.checksu
 <p class="lede">Give your program 63 KiB of a Z80’s 64 KiB address space. BetterCP/M keeps the operating system in separate memory banks so familiar CP/M 2.2 programs have room to run.</p>
 <div class="actions"><button class="button primary" type="button" id="try-live" aria-haspopup="dialog" aria-controls="live">Try It Live!</button><a class="button" href="#download">Download</a><a class="button" href="#explore">Explore</a></div>
 <p class="notice">63 KiB by default on supported systems · 62 KiB fallback</p></div>
-<div class="terminal"><div class="termbar"><span class="lights" aria-hidden="true">●●●</span><span class="live-title">Try BetterCP/M Live!</span><span>BANKED / SYSTEM CONSOLE</span></div><div id="inline-console">  <div class="glass">
+<div class="terminal"><div class="termbar"><span class="lights" aria-hidden="true">●●●</span><label class="live-title" for="live-keys">Try BetterCP/M Live!</label><span>BANKED / SYSTEM CONSOLE</span></div><div id="inline-console">  <div class="glass">
     <pre id="live-screen" tabindex="-1" aria-label="Z80 console output">Starting BetterCP/M Banked 1.3…</pre>
     <textarea id="live-keys" aria-label="Type a CP/M command and press Return" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off"></textarea>
   </div></div>
