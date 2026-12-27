@@ -1,0 +1,73 @@
+image b92a98544bbf066bc59b1e0506206b6fde9ac864cb869c1b67979b16e87139e7 common 63744
+register bytes 275 end 0x62fb leaf bytes 2044
+waiter 128
+budget 22
+control 91
+bios 470
+character-devices 116
+guard 121
+gateway 40
+aliases 154
+policy 157
+printer 127
+driver-register 275
+ROM d05ce96c8d36dcf3b599a6c36c2b698c56198a7d54708f2d64e856b4f6bbd5cb
+RUN 'stat mem'
+'ateway continuation\r\r\n70B4-72FF    588  Bank 0 history, MCL, VAR and header\r\r\n5000-55FF   1536  Bank 0 drive tables\r\r\n45F0-45FF     16  Bank 0 drive selectors\r\r\n7E00-7EAC    173  Bank 0 drive configuration\r\r\nMaximum loadable COM: 63488 bytes\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'62 KiB COM passed\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load tcap'
+'RSX rejected\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'ready'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'list'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'offline'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load both'
+'RSX updated\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'first'
+'Route 1\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'normal'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'write'
+'Aa done\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'checkio'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'binary'
+'\x00\t\x0e\x15\x80ÿ PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'busy'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+TIMING 1 128 12.952
+TIMING 8 128 67.819
+TIMING 1 128 13.425
+TIMING 8 128 64.481
+TIMING 1 128 13.609
+TIMING 8 128 69.688
+RUN 'retry'
+'A PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'gone'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'late'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'clear'
+'Refused\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx unload both'
+'RSX rejected\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'finish'
+'A PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'unknown'
+'A PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'async'
+'A PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'screen'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'clear'
+'Route 0\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx unload both'
+'RSX updated\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'62 KiB COM passed\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'stat mem'
+'ateway continuation\r\r\n70B4-72FF    588  Bank 0 history, MCL, VAR and header\r\r\n5000-55FF   1536  Bank 0 drive tables\r\r\n45F0-45FF     16  Bank 0 drive selectors\r\r\n7E00-7EAC    173  Bank 0 drive configuration\r\r\nMaximum loadable COM: 63488 bytes\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+COMPLETE

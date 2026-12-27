@@ -1,0 +1,80 @@
+image 5b30ce70d3a6758706786f79c5d427a985dc602da7d81af67bd294e8f811caf3 common 64768
+resident 506 slot 512 8d5ee6fb88250822852fbe042cf0500cc67c05a4ac94539180959340a70bc031
+register bytes 275 end 0x62fb leaf bytes 2044
+waiter 128
+budget 22
+control 91
+bios 466
+character-devices 116
+guard 121
+gateway 40
+aliases 154
+policy 157
+printer 127
+driver-register 275
+ROM d05ce96c8d36dcf3b599a6c36c2b698c56198a7d54708f2d64e856b4f6bbd5cb
+RUN 'assign m:=md0:'
+'M:=MD0:0\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'assign m:='
+'M:=\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'mmsinit'
+'MMS active\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'stat mem'
+'\r\nRAM banks: 16 x 32 KiB = 512 KiB total    HBIOS application banks: 3\r\r\nMMS 1.0 active   Extended memory\r\r\nManaged   248 KiB (253,952 bytes)\r\r\nFree      239.25 KiB (244,992 bytes)\r\r\nBytes: Metadata 256   Pinned 8704   Reserved 0   Payload 0\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'FD00h verified. BDOS and BIOS returned.\r\r\nPASS 64512 through FCFFh\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load tcap'
+'RSX rejected\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'ready'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'list'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'offline'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load both'
+'RSX updated\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'first'
+'Route 1\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'normal'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'write'
+'Aa done\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'checkio'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'binary'
+'\x00\t\x0e\x15\x80ÿ PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'busy'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+TIMING 1 128 15.079
+TIMING 8 128 72.489
+TIMING 1 128 15.045
+TIMING 8 128 71.604
+TIMING 1 128 14.96
+TIMING 8 128 74.155
+RUN 'retry'
+'A PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'gone'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'late'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'clear'
+'Refused\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx unload both'
+'RSX rejected\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'finish'
+'A PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'unknown'
+'A PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'async'
+'A PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'screen'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'clear'
+'Route 0\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx unload both'
+'RSX updated\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'FD00h verified. BDOS and BIOS returned.\r\r\nPASS 64512 through FCFFh\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'stat mem'
+'\r\nRAM banks: 16 x 32 KiB = 512 KiB total    HBIOS application banks: 3\r\r\nMMS 1.0 active   Extended memory\r\r\nManaged   248 KiB (253,952 bytes)\r\r\nFree      239.25 KiB (244,992 bytes)\r\r\nBytes: Metadata 256   Pinned 8704   Reserved 0   Payload 0\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+COMPLETE

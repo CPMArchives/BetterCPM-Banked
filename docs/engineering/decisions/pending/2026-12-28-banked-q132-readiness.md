@@ -3,9 +3,9 @@
 Subject: Banked RSX 2.0 Q1.3.2 on cpmsim and RomWBW
 Category: Architecture
 History: Proposed
-Implementation: Unimplemented
+Implementation: Experimental
 Assessment: Unassessed
-Record: 2026-12-28, Banked 1.3 development, implementer proposal for discussion
+Record: 2026-12-28, Banked 1.3 development, owner conditionally accepted Option E for isolated testing
 
 ## Context
 
@@ -13,7 +13,9 @@ The binding experiment routes LIST through selector 80h. The Banked integration 
 
 ## Decision
 
-Propose Option E. Drivers expose bounded, nonblocking readiness and operation steps. The OS applies operation-specific wait policies outside driver calls. Use an independent monotonic deadline where available and a finite poll budget as a backstop. Distinguish budget exhaustion from elapsed time. Permit deliberate indefinite waits for expected external input with cancellation or recovery. Preserve provider identity and outstanding work after timeout. Do not automatically repeat a possibly accepted write.
+Conditionally adopt Option E. Drivers expose bounded, nonblocking readiness and operation steps. The OS applies operation-specific wait policies outside driver calls. Use an independent monotonic deadline where available and a finite poll budget as a backstop. Distinguish budget exhaustion from elapsed time. Permit deliberate indefinite waits for expected external input with cancellation or recovery. Preserve provider identity and outstanding work after timeout. Do not automatically repeat a possibly accepted write.
+
+The implementer used a serialized Bank 0 waiter, Bank 2 synthetic SIO, injected 8-bit clock, independent poll budget and cancellation signal. Separate commands and payloads avoid conflicts with binary output. Block reassignment during pending completion. These private trial choices do not set public constants or approve a production layout.
 
 ## Alternatives
 
@@ -25,8 +27,8 @@ Waiting for a character is different from waiting for a controller response. Rea
 
 ## Consequences
 
-The OS cannot enforce an outer deadline if a driver never returns. The study must check stalled clocks, readiness transitions, late completion, legacy status and the 512-byte resident MMS limit with 63K TPA and 62K fallback. No timeout values or ABI are approved.
+The OS cannot enforce an outer deadline if a driver never returns. A fixed polling budget can expire early on a fast machine. The original 144-byte waiter exceeded its slot. Splitting out limit checks allowed a 128-byte waiter. The experiment adds 262 bytes in Bank 0 and 10 in Bank 2 including instrumentation. Full profile placement, a real monotonic clock, cancellation input, scheduling and legacy failure recovery remain open. No timeout values or ABI are approved.
 
 ## Evidence
 
-See tools/build_banked_integration.py, study/binding/link.py and study/removal/README.md in Banked PR #98 at 3b4653a996a42781617d34f733dad676cc7e5f5b. The readiness proposal has no emulator qualification yet.
+See tools/build_banked_integration.py, study/binding/link.py and study/removal/README.md in Banked PR #98 at 3b4653a996a42781617d34f733dad676cc7e5f5b. See study/readiness/README.md and four receipts in PR #98. All four profiles passed including late completion, one acceptance after retry, missing and frozen clock tests and BIOS status. Fixed MMS remained at 512 bytes on cpmsim and 506 on RomWBW with 63K TPA. Separate 62K images omit MMS. Median added polling cost ranged from 1.57 to 1.70 microseconds on cpmsim and 61.24 to 64.07 on RomWBW in accelerated host runs. No physical timing claim follows.
