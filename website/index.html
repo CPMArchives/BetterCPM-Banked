@@ -63,6 +63,10 @@ h1 span{font-size:.78em;margin-top:.04em}.hero>div,.two>div{min-width:0}.checksu
 :root[data-theme="light"] .terminal :is(.dim,.termnote){color:#b6ccb9}
 :root[data-theme="light"] .terminal .cursor{color:#004625}
 #try-live::before{border-left-color:#e29a08}
+.hero .termbar{align-items:center;flex-wrap:wrap;gap:5px 12px}
+.hero .termbar .live-title{color:var(--green);font-weight:600;white-space:nowrap}
+.hero .termbar span:last-child{margin-left:auto}
+.hero .termbar .lights{margin-right:auto}
 @media(max-width:560px){.hero .actions{gap:8px}.hero .button{padding:11px 12px}}
 
 #explore .feature{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere;padding-bottom:10px}
@@ -120,7 +124,7 @@ h1 span{font-size:.78em;margin-top:.04em}.hero>div,.two>div{min-width:0}.checksu
 <p class="lede">Give your program 63 KiB of a Z80’s 64 KiB address space. BetterCP/M keeps the operating system in separate memory banks so familiar CP/M 2.2 programs have room to run.</p>
 <div class="actions"><button class="button primary" type="button" id="try-live" aria-haspopup="dialog" aria-controls="live">Try It Live!</button><a class="button" href="#download">Download</a><a class="button" href="#explore">Explore</a></div>
 <p class="notice">63 KiB by default on supported systems · 62 KiB fallback</p></div>
-<div class="terminal"><div class="termbar"><span class="lights" aria-hidden="true">●●●</span><span>BANKED / SYSTEM CONSOLE</span></div><div id="inline-console">  <div class="glass">
+<div class="terminal"><div class="termbar"><span class="lights" aria-hidden="true">●●●</span><span class="live-title">Try BetterCP/M Live!</span><span>BANKED / SYSTEM CONSOLE</span></div><div id="inline-console">  <div class="glass">
     <pre id="live-screen" tabindex="-1" aria-label="Z80 console output">Starting BetterCP/M Banked 1.3…</pre>
     <textarea id="live-keys" aria-label="Type a CP/M command and press Return" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off"></textarea>
   </div></div>
