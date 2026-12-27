@@ -17,7 +17,7 @@ if hashlib.sha256(rom).hexdigest() != '0384878b6415b1f4edc7d7cfb18f439e5face4763
 demo = bytearray([229])*len(rom)
 base = 131072
 demo[:base] = rom[:base]
-keep = set('ASSIGN DIR INFO MOUNT NDR PATH RSX STARTUP STAT SUBMIT SYSTEM VER TYPE CONFIG DISK'.split())
+keep = set('ASSIGN PIP BANKED DIR INFO MOUNT NDR PATH RSX STARTUP STAT SUBMIT SYSTEM VER TYPE CONFIG DISK'.split())
 block = 4
 for i in range(base,base+16384,32):
     entry = bytearray(rom[i:i+32])

@@ -78,7 +78,7 @@ h1 span{font-size:.78em;margin-top:.04em}.hero>div,.two>div{min-width:0}.checksu
 #explore .pages>div{min-width:0}
 #explore .pages>div[aria-hidden]{grid-area:1/1}
 #explore .pages [aria-hidden="true"]{visibility:hidden}
-#explore .pager{display:flex;align-items:center;justify-content:flex-end;margin:auto -12px 0 0;padding-top:4px;font:12px ui-monospace,monospace;color:var(--muted)}
+#explore .pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;margin:auto -12px 0 0;padding-top:4px;font:12px ui-monospace,monospace;color:var(--muted)}
 #explore .pager button{appearance:none;background:none;border:0;color:var(--green);cursor:pointer;font:inherit}
 #explore .pager button:focus-visible{outline:2px solid var(--amber);outline-offset:-3px}
 #explore .pager .arrow{display:grid;align-items:center;justify-items:start;padding:0 4.5px;width:44px;height:44px;box-sizing:border-box;flex:none;border-radius:4px}
@@ -88,6 +88,9 @@ h1 span{font-size:.78em;margin-top:.04em}.hero>div,.two>div{min-width:0}.checksu
 #explore .pager .arrow:enabled:hover{color:var(--amber)}
 #explore .pager .try-example{margin-right:auto;padding:10px 0;text-align:left}
 #explore .try-example:hover{text-decoration:underline}
+#explore .page-dots{display:flex;flex:none;align-items:center;gap:4px;margin-inline:2px}
+#explore .page-dots span{width:5px;height:5px;border-radius:50%;background:var(--muted);opacity:.45}
+#explore .page-dots .current{background:var(--green);opacity:1}
 #explore .page-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #explore .release-title{margin-top:48px}
 #explore .roadmap{grid-column:1 / -1}
@@ -113,7 +116,7 @@ h1 span{font-size:.78em;margin-top:.04em}.hero>div,.two>div{min-width:0}.checksu
 #start .command{padding:12px;background:var(--panel);display:block;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:6px;user-select:all;margin:10px 0 0}
 #start .tag{display:block;margin:0 0 7px}
 @media(max-width:850px){.kits,#start .two{grid-template-columns:1fr;gap:16px}.kits .button{align-self:flex-start}.kits .guide{text-align:left}}
-</style><link rel="stylesheet" href="live/console.css?v=examples1"></head><body>
+</style><link rel="stylesheet" href="live/console.css?v=examples2"></head><body>
 <!-- BetterCP/M family master outlines, 17 December 2026. The gold slash stays fixed in both themes. -->
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs><g id="bettercpm"><g transform="translate(7 -4)"><g fill="currentColor" fill-rule="evenodd" transform="matrix(1 0 -.21 1 34 0)"><path d="M3 23H64Q89 23 89 46V61Q89 78 73 85Q89 89 89 106V138Q89 162 65 162H3Q0 162 0 159V26Q0 23 3 23Z M35 54V72H46Q52 72 52 66V59Q52 54 46 54Z M35 101V125H47Q53 125 53 119V107Q53 101 47 101Z"/><path transform="translate(95)" d="M0 87Q0 61 25 61H61Q84 61 84 83V117Q84 120 81 120H34V125Q34 130 40 130H80Q84 130 84 134V158Q84 162 81 162H24Q0 162 0 139Z M34 102H52V95Q52 90 46 90H40Q34 90 34 95Z"/><path transform="translate(185)" d="M0 42Q0 39 3 39H31Q34 39 34 42V61H56Q59 61 59 64V90Q59 93 56 93H34V123Q34 128 40 128H56Q59 128 59 131V159Q59 162 56 162H25Q0 162 0 139Z"/><path transform="translate(250)" d="M0 42Q0 39 3 39H31Q34 39 34 42V61H56Q59 61 59 64V90Q59 93 56 93H34V123Q34 128 40 128H56Q59 128 59 131V159Q59 162 56 162H25Q0 162 0 139Z"/><path transform="translate(315)" d="M0 87Q0 61 25 61H61Q84 61 84 83V117Q84 120 81 120H34V125Q34 130 40 130H80Q84 130 84 134V158Q84 162 81 162H24Q0 162 0 139Z M34 102H52V95Q52 90 46 90H40Q34 90 34 95Z"/><path transform="translate(405)" d="M0 85Q0 61 25 61H56Q59 61 59 64V91Q59 94 56 94H41Q34 94 34 101V159Q34 162 31 162H3Q0 162 0 159Z"/><g transform="translate(471 0)"><path d="M0 61Q0 35 24 35H79Q82 35 82 38V68Q82 71 79 71H41Q34 71 34 78V119Q34 126 41 126H79Q82 126 82 129V159Q82 162 79 162H24Q0 162 0 137Z"/><g transform="translate(89 0)"><path d="M0 38Q0 35 3 35H63Q87 35 87 59V94Q87 119 63 119H35V159Q35 162 32 162H3Q0 162 0 159Z M35 68V90H45Q52 90 52 83V74Q52 68 46 68Z"/></g><g transform="translate(-647 0)"><path fill="#e29a08" d="M846 14Q847 12 849 12H876Q879 12 878 15L851 166Q850 169 847 169H818Q816 169 817 166Z"/></g><g transform="translate(231 0)"><path d="M0 38Q0 35 3 35H40Q43 35 44 38L62 88L80 38Q81 35 84 35H121Q124 35 124 38V159Q124 162 121 162H93Q90 162 90 159V100L73 144Q72 147 69 147H55Q52 147 51 144L34 100V159Q34 162 31 162H3Q0 162 0 159Z"/></g></g></g></g></g></defs></svg>
 <a class="skip" href="#main">Skip to content</a>
@@ -145,9 +148,14 @@ h1 span{font-size:.78em;margin-top:.04em}.hero>div,.two>div{min-width:0}.checksu
 <p>That’s 64,512 bytes for a single CP/M application. Give a compiler more room for source code or keep a larger document in memory.</p>
 </div>
 <div class="example">
+<h3>Check your program space</h3>
+<pre>VER /V</pre>
+<p>Look for the Banked version, platform and available TPA. The live cpmsim session gives your program 63K.</p>
+</div>
+<div class="example">
 <h3>Test all 63 KiB</h3>
 <pre>BIG</pre>
-<p>On the 63K profile, look for <code>PASS 64512 through FCFFh</code>. The test program filled the entire TPA.</p>
+<p>Look for <code>PASS 64512 through FCFFh</code>. The test program filled the entire program area and returned to the prompt.</p>
 </div>
 </div>
 </article>
@@ -163,6 +171,11 @@ h1 span{font-size:.78em;margin-top:.04em}.hero>div,.two>div{min-width:0}.checksu
 <pre>ASSIGN /L</pre>
 <p>In the RomWBW demo, look for <code>IDE0:0-0</code>. The first IDE device has one slice, numbered 0.</p>
 </div>
+<div class="example">
+<h3>Trace a drive to its device</h3>
+<pre>ASSIGN A:</pre>
+<p>The result <code>A:=IDE0:0</code> tells you that drive A uses slice 0 on the first IDE device. Run <code>ASSIGN</code> alone to see every drive.</p>
+</div>
 </div>
 </article>
 <article class="card feature" data-live="mms">
@@ -170,14 +183,22 @@ h1 span{font-size:.78em;margin-top:.04em}.hero>div,.two>div{min-width:0}.checksu
 <div class="pages">
 <div>
 <h3>16 drives, 32 user areas each</h3>
-<p>Organize files in 512 directories across drives A through P. Give each project a name and jump straight to it without remembering a drive letter or user number.</p>
+<p>Organize files in 512 directories across drives A through P. Give each project a name and use the search path to run programs from any directory.</p>
 </div>
 <div class="example">
 <h3>Give A7 a name</h3>
 <pre>NDR NOTES A7:
 NOTES:
 ROOT:</pre>
-<p>Switch to user area 7 on A, then return to the supplied ROOT directory. The new name lasts for this session.</p>
+<p>Watch the prompt change to <code>A7 [NOTES]&gt;</code> and back to ROOT. The new name lasts for this session.</p>
+</div>
+<div class="example">
+<h3>Run a tool from another directory</h3>
+<pre>PATH
+A7:
+VER
+ROOT:</pre>
+<p>The search path includes A0. You can run its version utility from A7 without copying the program or typing its drive and user number.</p>
 </div>
 </div>
 </article>
@@ -191,9 +212,33 @@ ROOT:</pre>
 <div class="example">
 <h3>Copy a file to a floppy</h3>
 <pre>MOUNT B: WORK.DSK
-PIP B:=A:BANKED.TXT
-DIR B:</pre>
-<p>In the browser, mount the supplied work disk at B, copy the file and check the directory.</p>
+PIP B:=A:BANKED.TXT[OV]
+DIR B:
+MOUNT B: /U</pre>
+<p>Mount the work disk, copy and verify the file, then check the directory. The last command releases drive B.</p>
+</div>
+<div class="example">
+<h3>Swap disks on drive B</h3>
+<pre>MOUNT B: WORK.DSK
+MOUNT B: /U
+MOUNT B: DEMO.DSK
+DIR B:
+MOUNT B: /U</pre>
+<p>The second disk starts empty. Switching images leaves the contents of WORK.DSK intact.</p>
+</div>
+<div class="example">
+<h3>Protect a disk from changes</h3>
+<pre>MOUNT B: WORK.DSK /RO
+STAT B:
+MOUNT B: /U</pre>
+<p>Look for <code>Image mounted read-only</code>. Check the space remaining on B, then release the disk.</p>
+</div>
+<div class="example">
+<h3>Run a program from RAM</h3>
+<pre>CONFIG /SET M RAM
+PIP M:=A:BIG.COM[OV]
+M:BIG</pre>
+<p>Make M a RAM disk, copy the test program there and run it. It still has the full 63 KiB of program space.</p>
 </div>
 </div>
 </article>
@@ -208,7 +253,24 @@ DIR B:</pre>
 <h3>Browse images on an SD card</h3>
 <pre>MOUNT /HOSTS
 MOUNT /DIR SD0:/</pre>
-<p>In the RomWBW demo, find <code>SD0:/</code> in the host list, then look for <code>WORK.DSK</code> on the card. On hardware, use the host name shown.</p>
+<p>Find <code>SD0:/</code> in the host list, then look for <code>WORK.DSK</code> on the virtual FAT12 card.</p>
+</div>
+<div class="example">
+<h3>Mount an image from FAT</h3>
+<pre>CONFIG /SET K HOST IBM3740
+MOUNT K: SD0:/WORK.DSK
+DIR K:
+MOUNT K: /U</pre>
+<p>Set K to the IBM 3740 floppy format. The first time you open this image its directory is empty.</p>
+</div>
+<div class="example">
+<h3>Copy a file into the image</h3>
+<pre>CONFIG /SET K HOST IBM3740
+MOUNT K: SD0:/WORK.DSK
+PIP K:=A:BANKED.TXT[OV]
+TYPE K:BANKED.TXT
+MOUNT K: /U</pre>
+<p>Read the copy from K before unmounting. Mount the image again to see your file in the directory.</p>
 </div>
 </div>
 </article>
@@ -220,11 +282,18 @@ MOUNT /DIR SD0:/</pre>
 <p>Resident system extensions (RSXs) run in a separate memory bank. Load an extension and your program still has the same amount of memory available.</p>
 </div>
 <div class="example">
+<h3>See what’s already loaded</h3>
+<pre>RSX LIST
+NDR</pre>
+<p>Look for <code>NDR</code> in the extension list. The second command shows the directory names it manages.</p>
+</div>
+<div class="example">
 <h3>Measure the TPA with an RSX loaded</h3>
 <pre>RSX LOAD SHELL
 RSX LIST
-BIG</pre>
-<p>Skip the first line if <code>SHLL</code> is already loaded. Look for it in the list, then check that all 64,512 bytes pass.</p>
+BIG
+RSX UNLOAD SHLL</pre>
+<p>From a fresh prompt, load the shell service and look for <code>SHLL</code>. All 64,512 bytes still pass. The final command unloads it.</p>
 </div>
 </div>
 </article>
@@ -239,10 +308,49 @@ BIG</pre>
 <p>Set the system search path to run your tools from any directory. Customize your prompt, choose your startup commands and save sets of aliases and variables for each project.</p>
 </div>
 <div class="example">
-<h3>Put a project name in the prompt</h3>
+<h3>Design your prompt</h3>
+<pre>PROMPT LAB $D$U&gt;
+A7:
+ROOT:
+PROMPT</pre>
+<p>The drive and user number change as you move from <code>LAB A0&gt;</code> to <code>LAB A7&gt;</code>. The last command restores the default prompt.</p>
+</div>
+<div class="example">
+<h3>Put a variable in the prompt</h3>
 <pre>VAR PROJECT=GAMES
-PROMPT $[PROJECT] $D$U&gt;</pre>
-<p>At A0 the prompt now reads <code>GAMES A0&gt;</code>. Type <code>PROMPT</code> by itself to restore the default.</p>
+PROMPT $[PROJECT] $D$U&gt;
+VAR PROJECT=TOOLS
+PROMPT</pre>
+<p>Change the project name and watch the prompt update from GAMES to TOOLS without redefining it.</p>
+</div>
+<div class="example">
+<h3>Give a command a shorter name</h3>
+<pre>ALIAS TEXT=DIR *.TXT
+TEXT</pre>
+<p>Your new command lists the text files in the current directory. Use the same shortcut in any directory.</p>
+</div>
+<div class="example">
+<h3>Set the system search path</h3>
+<pre>PATH A0: A7:
+PATH
+PATH A0:</pre>
+<p>Search A0 and then A7 for programs. The middle command shows the search order. The last restores the factory path.</p>
+</div>
+<div class="example">
+<h3>Save a project environment</h3>
+<pre>VAR PROJECT=TOOLS
+VAR /SAVE TOOLS.VAR
+VAR PROJECT=GAMES
+VAR /LOAD TOOLS.VAR
+VAR PROJECT</pre>
+<p>The saved set restores your variables and aliases. Look for <code>PROJECT=TOOLS</code> after loading it.</p>
+</div>
+<div class="example">
+<h3>Choose a startup prompt</h3>
+<pre>TYPE STARTUP.SUB
+CONFIG /PROMPT LAB $D$U&gt;
+COLD</pre>
+<p>Inspect the startup commands, then save a new prompt. Press Enter to boot. At <code>LAB A0&gt;</code>, run <code>CONFIG /PROMPT</code> and <code>PROMPT</code> to restore the defaults.</p>
 </div>
 </div>
 </article>
@@ -254,10 +362,33 @@ PROMPT $[PROJECT] $D$U&gt;</pre>
 <p>Recall previous commands and edit them a word at a time with WordStar keys. Use variables to fill in repeated text, pass arguments to aliases and run multiple commands on one line.</p>
 </div>
 <div class="example">
-<h3>List files and check free space</h3>
-<pre>ALIAS D=DIR
-D *.TXT;STAT</pre>
-<p>The alias shortens DIR. The semicolon starts the next command. Press <code>Ctrl-K</code> or ↑ to recall the line. Press Enter to run it again.</p>
+<h3>Recall a command</h3>
+<pre>ECHO FIRST
+ECHO SECOND</pre>
+<p>Press ↑ or Ctrl-K to recall the last line. Press Enter to run it again.</p>
+</div>
+<div class="example">
+<h3>Edit a word with WordStar keys</h3>
+<pre>ECHO ONE TWO</pre>
+<p>Before pressing Enter, use Ctrl-A to move back a word and Ctrl-T to delete it. Type <code>THREE</code> and press Enter to print ONE THREE.</p>
+</div>
+<div class="example">
+<h3>Reuse a filename</h3>
+<pre>VAR FILE=README.TXT
+DIR %FILE%
+TYPE %FILE%</pre>
+<p>Banked fills in the filename twice. Change FILE once to use the same commands on another document.</p>
+</div>
+<div class="example">
+<h3>Pass arguments to an alias</h3>
+<pre>ALIAS SAY=ECHO HELLO
+SAY WORLD</pre>
+<p>The alias supplies the greeting. The word you add at the prompt completes it, producing <code>HELLO WORLD</code>.</p>
+</div>
+<div class="example">
+<h3>Run two commands on one line</h3>
+<pre>DIR *.TXT;STAT</pre>
+<p>List your text files, then check free space. The semicolon tells Banked where the next command begins.</p>
 </div>
 </div>
 </article>
@@ -274,6 +405,12 @@ D *.TXT;STAT</pre>
 README.TXT</pre>
 <p>This saves TED as the TXT editor. At <code>TED&gt;</code>, enter <code>F</code> to see the filename, then <code>EX</code> to exit.</p>
 </div>
+<div class="example">
+<h3>Run a script by name</h3>
+<pre>CONFIG /ASSOC SUB S SUBMIT
+ASK.SUB</pre>
+<p>Register SUBMIT for scripts. The supplied script answers two questions for you. Look for <code>Both lines returned.</code></p>
+</div>
 </div>
 </article>
 <article class="card feature" data-live="mms">
@@ -289,6 +426,12 @@ README.TXT</pre>
 MENU</pre>
 <p>Skip the first line if SHLL is loaded. Press <code>1</code> twice without Enter, then type <code>ECHO</code> and press Enter. An asterisk marks your file. Press <code>X</code> twice to exit.</p>
 </div>
+<div class="example">
+<h3>Read a file from the menu</h3>
+<pre>RSX LOAD SHELL
+MENU</pre>
+<p>Skip the first line if SHLL is loaded. Press <code>1</code>, then the number beside BANKED.TXT. Enter <code>TYPE</code> to read it. Press <code>X</code> twice to exit.</p>
+</div>
 </div>
 </article>
 <article class="card feature" data-live="mms">
@@ -302,7 +445,14 @@ MENU</pre>
 <h3>Check space without leaving MENU</h3>
 <pre>STAT
 WAKE</pre>
-<p>Start <code>MENU</code> as in [10]. Press <code>P</code> without Enter, then run these commands to check free space and return. Press <code>X</code> to exit.</p>
+<p>Run <code>RSX LOAD SHELL</code> if needed, then <code>MENU</code>. Press <code>P</code> without Enter, then run these commands to check free space and return. Press <code>X</code> to exit.</p>
+</div>
+<div class="example">
+<h3>Leave the entire shell stack</h3>
+<pre>SHCLEAR
+RSX UNLOAD SHLL
+RSX LIST</pre>
+<p>Run <code>RSX LOAD SHELL</code> if needed, then <code>MENU</code>. Press <code>1</code> then <code>P</code>. Clear both paused shells and unload the service. Check that SHLL has gone from the list.</p>
 </div>
 </div>
 </article>
@@ -314,9 +464,14 @@ WAKE</pre>
 <p>The Memory Management System (MMS) combines banked RAM into one pool. Programs can request space across several banks and still keep the full 63 KiB TPA. The 8 MiB design limit was tested on expanded emulators.</p>
 </div>
 <div class="example">
-<h3>See how much memory is free</h3>
+<h3>Check free extended memory</h3>
+<pre>MMSFREE</pre>
+<p>Read the free space in hexadecimal. The trailing <code>h</code> indicates base 16. This memory is separate from the 63 KiB program area.</p>
+</div>
+<div class="example">
+<h3>Inspect the memory map</h3>
 <pre>STAT MEM DETAIL</pre>
-<p>On 63K MMS, compare free bytes with <code>MAXALLOC</code>, the largest single request the memory manager can grant.</p>
+<p>Compare free bytes with <code>MAXALLOC</code>, the largest single request the memory manager can grant. Look above them to see where the system lives.</p>
 </div>
 </div>
 </article>
@@ -328,10 +483,23 @@ WAKE</pre>
 <p>Pull down a menu and open two overlapping windows. Close them one at a time and watch the screen underneath reappear. TCAP adapts the display to ANSI, DEC and VT52 terminals.</p>
 </div>
 <div class="example">
-<h3>Try the window demo</h3>
+<h3>Select a terminal</h3>
+<pre>MONITOR ANSI
+MONITOR
+MONITOR BASIC</pre>
+<p>Switch to ANSI and check the active terminal. Look for <code>ANSI console, TCAP 2.0</code>. The last command restores the basic console.</p>
+</div>
+<div class="example">
+<h3>Explore a drop-down menu</h3>
 <pre>MONITOR ANSI
 TDEMO</pre>
-<p>Select <strong>Expand</strong> for the 80 × 24 display. Run both commands, then press <code>T</code>, <code>Enter</code> and <code>D</code>. Press <code>Esc</code> three times to return.</p>
+<p>Select <strong>Expand</strong> first. Press <code>T</code> for Tools, then <code>Esc</code> to close the menu. Press <code>Q</code> to quit.</p>
+</div>
+<div class="example">
+<h3>Open two overlapping windows</h3>
+<pre>MONITOR ANSI
+TDEMO</pre>
+<p>Select <strong>Expand</strong> first. Press <code>T</code>, <code>Enter</code> and <code>D</code>. Look for <code>Popup layers: 2</code>. Press <code>Esc</code> three times to return.</p>
 </div>
 </div>
 </article>
@@ -433,8 +601,9 @@ MOUNT K: /U</pre><div class="termnote">Use HELP MOUNT or HELP DUP for more comma
   const live = document.getElementById('try-live');
   for (const card of document.querySelectorAll('#explore .feature')) {
     const pages = card.querySelector('.pages');
-    const [overview, example] = pages.children;
-    const title = overview.querySelector('h3').textContent;
+    const panels = [...pages.children];
+    const title = panels[0].querySelector('h3').textContent;
+    let current = 0;
     const pager = document.createElement('div');
     pager.className = 'pager';
     const button = (style, label, action) => {
@@ -454,29 +623,46 @@ MOUNT K: /U</pre><div class="termnote">Use HELP MOUNT or HELP DUP for more comma
       launch.textContent = 'Try it live ↗';
       launch.setAttribute('aria-controls', 'inline-console');
     }
-    const previous = button('arrow previous', 'Show overview', () => show(false));
+    const previous = button('arrow previous', 'Previous page', () => move(-1));
     const status = document.createElement('span');
     status.className = 'page-status';
     status.setAttribute('aria-live', 'polite');
     status.setAttribute('aria-atomic', 'true');
     pager.append(status);
-    const next = button('arrow next', 'Show example', () => show(true));
-    function show(second) {
-      const focused = pager.contains(document.activeElement);
-      overview.setAttribute('aria-hidden', String(second));
-      example.setAttribute('aria-hidden', String(!second));
-      previous.disabled = !second;
-      next.disabled = second;
-      if (launch) launch.hidden = !second;
-      status.textContent = second ? 'Example' : 'Overview';
-      if (focused) (second ? previous : next).focus({preventScroll:true});
+    const dots = [];
+    if (panels.length > 2) {
+      const track = document.createElement('span');
+      track.className = 'page-dots';
+      track.setAttribute('aria-hidden','true');
+      for (const panel of panels) {
+        const dot = document.createElement('span');
+        track.append(dot);
+        dots.push(dot);
+      }
+      pager.append(track);
     }
-    show(false);
+    const next = button('arrow next', 'Next page', () => move(1));
+    function move(step) {
+      const target = current + step;
+      if (target < 0 || target >= panels.length) return;
+      const focus = document.activeElement;
+      current = target;
+      panels.forEach((panel,i) => panel.setAttribute('aria-hidden',String(i !== current)));
+      dots.forEach((dot,i) => dot.className = i === current ? 'current' : '');
+      previous.disabled = current === 0;
+      next.disabled = current === panels.length - 1;
+      if (launch) launch.hidden = current === 0;
+      const heading = panels[current].querySelector('h3').textContent;
+      status.textContent = (current+1) + ' of ' + panels.length + ' — ' + heading;
+      if (pager.contains(focus) && (focus.disabled || focus.hidden))
+        (next.disabled ? previous : next).focus({preventScroll:true});
+    }
+    move(0);
     card.append(pager);
     pager.addEventListener('keydown', event => {
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
-        show(event.key === 'ArrowRight');
+        move(event.key === 'ArrowRight' ? 1 : -1);
       }
     });
     let start;
@@ -491,7 +677,7 @@ MOUNT K: /U</pre><div class="termnote">Use HELP MOUNT or HELP DUP for more comma
       const dy = end.clientY - start.clientY;
       start = null;
       if (Math.abs(dx) > Math.max(48, Math.abs(dy) * 1.5) && !window.getSelection()?.toString()) {
-        show(dx < 0);
+        move(dx < 0 ? 1 : -1);
       }
     }, {passive:true});
   }
@@ -523,7 +709,7 @@ MOUNT K: /U</pre><div class="termnote">Use HELP MOUNT or HELP DUP for more comma
     <button type="button" data-run="MOUNT /DIR SD0:/" data-rom>MOUNT /DIR SD0:/</button>
     <button type="button" data-run="ctrl">Ctrl-C</button>
   </div>
-  <p><span id="storage-note" hidden>The RomWBW storage demo includes one IDE slice and a FAT12 card at SD0:. </span><span id="cpmsim-note">BIG tests the full program area. Mount B: opens a temporary writable floppy called WORK.DSK. Press Q to leave HELP or stop paging. </span>Switching sessions pauses your work. Reset clears the current session. Reloading clears all sessions. <a target="_blank" rel="noopener" href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/website/live/README.md">Session notes &amp; source ↗</a></p>
+  <p><span id="storage-note" hidden>The RomWBW storage demo includes one IDE slice and a FAT12 card at SD0:. </span><span id="cpmsim-note">BIG tests the full program area. Mount B: opens WORK.DSK. A second temporary floppy, DEMO.DSK, is available for swapping. Press Q to leave HELP or stop paging. </span>Switching sessions pauses your work. Reset clears the current session. Reloading clears all sessions. <a target="_blank" rel="noopener" href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/website/live/README.md">Session notes &amp; source ↗</a></p>
 </dialog>
-<script src="live/console.js?v=examples1" defer></script>
+<script src="live/console.js?v=examples2" defer></script>
 </body></html>

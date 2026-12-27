@@ -20,7 +20,7 @@
       if (file==='journal' ? window.Machine : window.RomMachine) continue;
       await new Promise((resolve, reject) => {
         const script = document.createElement('script');
-        script.src = 'live/'+file+'.js?v=1.3';
+        script.src = 'live/'+file+'.js?v=examples2';
         script.onload = resolve;
         script.onerror = () => reject(Error('Could not load '+file+'.'));
         document.head.append(script);
@@ -42,14 +42,15 @@
     }
     const expected = {
       mms:'e971f257abc4fe9709efecd84f3661954e1c9e7dbf878d4807d764a5b6c3e8b9',
-      rom:'258fee3f4bea8817d3e441fe4a73c6d7b0a2775c14e396a0577bbf80d1b2f7bc',
+      rom:'36d2ad4a11f7226d4912b8dde3869f0468c2aebc93148f015cc20535f6adcedb',
       63:'d752f07a6ab50e9fd4310f681013b11bab482c0c7715fdacfdb00f22593a6f84',
       62:'fc0e3825ae0c88daf361b1f70c4d000469efd2cb37223b8f74b0acc366992ded'
     };
     const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', disk));
     const hex = Array.from(digest, b => b.toString(16).padStart(2,'0')).join('');
     if (hex !== expected[profile]) throw Error('Disk verification failed.');
-    return [disk, profile === 'rom' ? exampleSD() : new Uint8Array(256256).fill(0xe5)];
+    const blank = () => new Uint8Array(256256).fill(0xe5);
+    return profile === 'rom' ? [disk,exampleSD()] : [disk,blank(),blank()];
   }
 
   // Keep BASIC scrollback and handle the cursor and erase sequences used by TED.

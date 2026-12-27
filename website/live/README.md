@@ -4,7 +4,7 @@ The console boots the cpmsim R2 63K MMS disk. Click inside the frame or
 select **Try It Live!** and type a command. The first boot runs VER and
 RSX LIST. Use **Expand** for the 80 × 24 console and the session selector.
 
-The arrows on each Explore card reveal an example. Select **Try it live**
+Use the arrows on each Explore card to move through the examples. The bright dot shows your current page. Select **Try it live**
 on that card to focus the right session, then type the commands one line
 at a time. Wait for the prompt before entering another line. If you are in
 an editor or menu, leave it before starting another example.
@@ -24,7 +24,8 @@ an editor or menu, leave it before starting another example.
 ## Try a virtual floppy in cpmsim
 
 Select **Mount B:** at an empty prompt or type the first command below.
-The browser supplies one writable IBM 3740 floppy named WORK.DSK.
+The browser provides two temporary IBM 3740 images, WORK.DSK and DEMO.DSK.
+Use MOUNT B: /U to release the first before mounting the second.
 
 ```text
 MOUNT B: WORK.DSK
@@ -55,7 +56,7 @@ SHA-256 before boot. Browsers without gzip streams restore the omitted
 E5 padding. Both paths reconstruct identical disk bytes.
 
 [romwbw.js](romwbw.js) supplies a subset of HBIOS services for the Z80
-storage demo. The guest runs Banked 1.3 ASSIGN and MOUNT against an HD512
+storage demo. The guest runs Banked 1.3 ASSIGN, MOUNT and PIP against an HD512
 slice and a separate 4 MiB virtual SD card. The adapter implements console
 I/O, banking, device queries and sector transfers. It does not include
 RomWBW firmware or emulate every RC2014 peripheral.
@@ -73,6 +74,8 @@ python3 tools/pack_banked_13_live.py build/1.3/BetterCPM-Banked-1.3-cpmsim.zip
 node tools/check_banked_13_live.mjs
 python3 tools/preview_banked_live.py
 ```
+
+The tests read the command blocks from the 13 cards. They exercise all 37 examples in sequence with gzip media and from fresh sessions with raw media. They use the browser guest code with simulated controls.
 
 The preview embeds the same scripts and media for offline testing.
 Serve the website over HTTPS or localhost for live use.
