@@ -1,11 +1,11 @@
-# Defer advanced command scripting until dynamic CPX is functional
+# Defer advanced scripting until dynamic CPX and share the execution framework
 
 Subject: Banked command-processing extensions and automation
 Category: Requirements and direction
 History: Accepted
 Implementation: Unimplemented
 Assessment: Unassessed
-Record: 27 Dec 2026; BetterCP/M Banked 1.x; project-owner agreement on preferred investigation scope and dependency
+Record: 27 Dec 2026; BetterCP/M Banked 1.x; project-owner agreement on dependency and subsequent framework direction
 
 ## Context
 
@@ -13,11 +13,11 @@ Banked 1.3 has ECP, configured script and document associations, nesting support
 
 ## Decision
 
-The owner agreed that CPX is a natural place for advanced command processing and directed waiting until the currently unfinished dynamic CPX machinery is functional. Treat FCP-style flow control and ZEX-style script processing as a coordinated command-environment investigation to resume after a working dynamic CPX foundation, not a new core operating-system subsystem. The exact division between CCP dispatcher, special CPX flow-control role, script interpreter and shared session/MMS storage is still a proposal. In particular, ordinary CPX dispatch alone will not establish conditional execution unless the active CCP has a defined way to recognize structural commands and suppress other commands in inactive branches. Retain full advertised 63 and 62 KiB TPA and existing CP/M behavior. The owner also asked whether ZEX is fully SUBMIT-compatible; no decision to replace SUBMIT, change associations, adopt a particular script language, eliminate XSUB or merge implementations has been made.
+The owner agreed that CPX is a natural place for advanced command processing and directed waiting until the currently unfinished dynamic CPX machinery is functional. Treat FCP-style flow control and ZEX-style script processing as a coordinated command-environment investigation to resume after a working dynamic CPX foundation, not a new core operating-system subsystem. The exact division between CCP dispatcher, special CPX flow-control role, script interpreter and shared session/MMS storage is still a proposal. In particular, ordinary CPX dispatch alone will not establish conditional execution unless the active CCP has a defined way to recognize structural commands and suppress other commands in inactive branches. Retain full advertised 63 and 62 KiB TPA and existing CP/M behavior. The owner subsequently concurred with investigating a common command-execution framework for advanced scripts and legacy SUBMIT, with distinct compatibility modes, and requested a handoff to a dedicated FCP thread. Share command dispatch, execution accounting, parameter-handling machinery and session services where compatible; retain original SUBMIT/XSUB behavior and disk queue for as long as compatibility requires it. Maintain distinct SUB and ZEX semantics and first-class invocation by extension. A unified framework is accepted as design direction, not proof that a single engine can replace the legacy command source or approval of a particular script language, parser, queue adapter, placement, or retirement of SUBMIT/XSUB.
 
 ## Alternatives
 
-Implement conditional scripting immediately in the fixed CCP; deferred pending dynamic CPX so the design need not be reworked around the temporary command processor. Implement it as a new core or BDOS function; not preferred because scripting is command-level behavior, consistent with EDR-0322. Traditional separate SUBMIT/XSUB and ZEX paths, a shared execution engine with distinct compatibility front ends, and eventual substitution after qualification remain alternatives for discussion. A common engine is an implementer recommendation, not owner-approved, and must preserve distinctions of legacy SUBMIT such as original queue and application-input behavior.
+Implement conditional scripting immediately in the fixed CCP; deferred pending dynamic CPX so the design need not be reworked around the temporary command processor. Implement it as a new core or BDOS function; not preferred because scripting is command-level behavior, consistent with EDR-0322. Completely separate SUBMIT/XSUB and ZEX implementations would preserve independence but duplicate common machinery. Immediately substituting ZEX for SUBMIT would risk changes in legacy queue and application-input behavior. The owner endorsed investigating shared execution infrastructure with distinct compatibility front ends; compare sharing a dispatcher with separate command-source providers versus deeper implementation consolidation, measuring equivalent legacy behavior before any substitution. Preserve distinctions such as original queue and application-input behavior.
 
 ## Reason
 
@@ -25,7 +25,7 @@ A qualified extensible command processor should permit flow-control and scriptin
 
 ## Consequences
 
-Keep the advanced scripting implementation deferred; the independent dynamic CCP/CPX work continues in its own thread. Scope the language and legacy compatibility contract once CPX works, measure memory/placement and qualify normal commands, original SUBMIT/XSUB, native script behavior and interoperability on both platform/TPA profiles. No code change, ABI, release assignment, original SUBMIT retirement, new core requirement or independent assessment is established here.
+Keep the advanced scripting implementation deferred until dynamic CPX is functional; the independent dynamic CCP/CPX work continues in its own thread. Transfer design exploration and compatibility research to the dedicated FCP thread. Scope the language and legacy compatibility contract, compare common framework approaches once CPX works, measure memory/placement and qualify normal commands, original SUBMIT/XSUB, native script behavior and interoperability on both platform/TPA profiles. No code change, ABI, release assignment, original SUBMIT retirement, new core requirement or independent assessment is established here.
 
 ## Evidence
 
