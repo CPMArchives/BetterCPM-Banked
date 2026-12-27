@@ -1,0 +1,12 @@
+exec((P/'cases.py').read_text().split("if 'resume'")[0])
+# Cooked echo can prefetch a byte before the next raw BIOS read.
+cmd('key c');t.expect('KEY READY',15);send('~');t.expect(':76');t.expect(prompt,15)
+print('after cooked single',repr(t.data[-84:]))
+cmd('key');t.expect('KEY READY',15)
+send('q');t.expect(':71|:65',4);time.sleep(.3);send(b'\x1a');t.expect(prompt,5)
+print('after cooked exit',repr(t.data[-115:]))
+test('kbd b')
+key('&','one\rtwo\r')
+cmd('key l');t.expect('KEY READY',5);send('&');t.expect(':6F:6E:65',5);t.expect(prompt,5)
+print('after embedded CR',repr(t.data[-100:]))
+key('q','q')

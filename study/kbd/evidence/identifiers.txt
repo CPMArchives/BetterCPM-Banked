@@ -1,0 +1,13 @@
+Banked a80c44368694d5fe33a685f59ad6a42bbab68de8
+Profiles linear and rc2014 staged with optional MMS and optional TCAP + shells. 62K uses the unstaged linker.
+RomWBW RCZ80_std 3.6.0, unit 2. rc2014-usb -b -a -f -r RCZ80_std.rom -i session.ide
+cpmsim runs without arguments in an isolated directory with disks/drivea.dsk
+macOS arm64, Python 3.9, Z80/8080 Macro Assembler 2.1. SHA-256 follows.
+edc437faf8b685efe0d408aa18830d844eaf9393f6f1f030187ef720f75433fc  z80asm
+073857e735958aff4a87dd82ee99a4ed7e3b5c712d2d4603d4b9efbbc110aa28  cpmcp
+cf9879071f95837cc450dd8f6f46b3be5e784f9ac36ca3ea5afba6b367129f02  cpmsim
+847abac8ffd1a2c0c5d1c7f436347591256c6f76d5d4e459eb940f5037a2a21e  rc2014-usb
+d05ce96c8d36dcf3b599a6c36c2b698c56198a7d54708f2d64e856b4f6bbd5cb  RCZ80_std.rom
+6d2893fb50831e3beb3d12e573b40da835336c119cfd0e51f681af48bb086300  drivea.dsk
+e00e4af646bd759f26471e2753e177b4fa34a734750e09d8b246a512fd4c7be7  layout.json
+fc1b0d218fce892cda40eb07d1d4e90a66555afbcccffcf04c8d7f378e345ab5  driveb.dsk

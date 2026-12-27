@@ -1,0 +1,96 @@
+baseline ff95be8aee2d5e3d15d6d365c668c35bab7a8697d06a81113bc2c3e0b31179a0 common 64768 ccp {'name': 'default', 'used': 8694, 'stack': 28672, 'top': 28848, 'package_bytes': 8704}
+8185 {'OLDST': 1823, 'OLDIN': 1842, 'OLDW': 19645, 'OLDA': 19622, 'STATUS': 22528, 'ACTIVE': 22544, 'INPUT': 22556, 'PLAY': 22618, 'TAKE': 22621, 'EXIT': 22630, 'RESET': 22632, 'ESCAPE': 30640, 'TAIL': 30648, 'FIN': 30669, 'WARM': 30674, 'ABORT': 30683, 'NEXT': 32507, 'LEFT': 32509, 'ESCST': 32510, 'MODE': 32511, 'STUBSTATUS': 30692, 'STUBINPUT': 30695, 'STUBWARM': 30698, 'STUBABORT': 30701, 'BREAKST': 30704} OLDST EQU 1823
+OLDIN EQU 1842
+OLDW EQU 19645
+OLDA EQU 19622
+
+filter 73 tail
+75 body refused
+RUN 'stat mem'
+'nk 2 gateway continuation\r\n70B4-72FF    588  Bank 0 history, MCL, VAR and header\r\n5000-55FF   1536  Bank 0 drive tables\r\n45F0-45FF     16  Bank 0 drive selectors\r\n7E00-7EAC    173  Bank 0 drive configuration\r\nMaximum loadable COM: 64512 bytes\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'FD00h verified. BDOS and BIOS returned.\r\nPASS 64512 through FCFFh\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+unfiltered LF :0A
+RUN 'kbd b'
+'Changed\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'FD00h verified. BDOS and BIOS returned.\r\nPASS 64512 through FCFFh\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+enter key
+probe '^x' :41:42:43:78
+observed :41:42:43:78
+enter key l
+probe '~`\r' :76:65:72:78
+observed :76:65:72:78
+enter key c
+probe '`' :78
+observed :78
+enter key
+probe '@#%' :40:25:23
+observed :40:25:23
+enter key e
+probe '~' :76
+observed :76
+RUN 'kbd z'
+'Rejected\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+enter key
+probe '!' :76:65:72:0D
+observed :76:65:72:0D
+RUN 'kbd m'
+'Changed\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+enter key
+probe '~`' :76:65:72:60
+observed :76:65:72:60
+RUN 'kbd r'
+'Changed\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+enter key
+probe '~`' :7E:78
+observed :7E:78
+RUN 'kbd l'
+'Changed\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+enter key
+probe '~' :41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:0D
+observed :41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:41:0D
+RUN 'kbd d'
+'Changed\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+enter key
+probe 'jdppshello' :68:65:6C:6C:6F:64:2E:6E:6E:72
+observed :68:65:6C:6C:6F:64:2E:6E:6E:72
+enter key
+probe ' `1234567890-=qwertyuiop[]\\asdfghjkl;\'zxcvbnm,./~!@#$%^&*()_+QWERTYUIOP{}|ASDFGHJKL:"ZXCVBNM<>?' :20:60:31:32:33:34:35:36:37:38:39:30:5B:5D:27:2C:2E:70:79:66:67:63:72:6C:2F:3D:5C:61:6F:65:75:69:64:68:74:6E:73:2D:3B:71:6A:6B:78:62:6D:77:76:7A:7E:21:40:23:24:25:5E:26:2A:28:29:7B:7D:22:3C:3E:50:59:46:47:43:52:4C:3F:2B:7C:41:4F:45:55:49:44:48:54:4E:53:5F:3A:51:4A:4B:58:42:4D:57:56:5A
+observed :20:60:31:32:33:34:35:36:37:38:39:30:5B:5D:27:2C:2E:70:79:66:67:63:72:6C:2F:3D:5C:61:6F:65:75:69:64:68:74:6E:73:2D:3B:71:6A:6B:78:62:6D:77:76:7A:7E:21:40:23:24:25:5E:26:2A:28:29:7B:7D:22:3C:3E:50:59:46:47:43:52:4C:3F:2B:7C:41:4F:45:55:49:44:48:54:4E:53:5F:3A:51:4A:4B:58:42:4D:57:56:5A
+enter key
+probe '\x03\x0b\n\r\x08\x7f' :03:0B:0A:0D:08:7F
+observed :03:0B:0A:0D:08:7F
+enter key
+probe '\x1b[A\x1bOB\x1b[99~j' :1B:5B:41:1B:4F:42:1B:5B:39:39:7E:68
+observed :1B:5B:41:1B:4F:42:1B:5B:39:39:7E:68
+enter key
+probe '\x1bjj' :1B:6A:68
+observed :1B:6A:68
+enter kbd q
+enter key
+probe 'jdpps' :6A:64:70:70:73
+observed :6A:64:70:70:73
+RUN 'kbd x'
+'Changed\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+enter key
+probe 'jh' :68:65:6C:6C:6F:64
+observed :68:65:6C:6C:6F:64
+enter key
+probe 'j\x1djdpps' :68:65:6C:6C:6F:1D:6A:64:70:70:73
+observed :68:65:6C:6C:6F:1D:6A:64:70:70:73
+enter key
+probe 'jdpps' :6A:64:70:70:73
+observed :6A:64:70:70:73
+RUN 'kbd b'
+'Changed\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+enter ed demo.txt
+RUN 'type demo.txt'
+'VERX\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'submit ask'
+'A0 [ROOT]> XSUB\r\nA0 [ROOT]> ASK\r\nFirst? FROM BATCH\r\n\r\nRead back [FROM BATCH]\r\nSecond? PRICE $5\r\n\r\nRead back [PRICE $5]\r\nBoth lines returned.\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'kbd u'
+'Changed\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'FD00h verified. BDOS and BIOS returned.\r\nPASS 64512 through FCFFh\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+COMPLETE
