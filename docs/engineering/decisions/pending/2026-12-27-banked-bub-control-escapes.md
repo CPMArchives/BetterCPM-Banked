@@ -1,11 +1,11 @@
-# Compare control escapes in BUB strings and console output
+# Define BUB control escapes and distinguish CR from LF
 
 Subject: BetterCP/M Banked native BUB language
 Category: String semantics and console compatibility
-History: Proposed
+History: Accepted
 Implementation: Unimplemented
 Assessment: Unassessed
-Record: 27 December 2026. Implementer study following owner selection of backslash. No control escape repertoire, spelling or output command has been approved.
+Record: 27 December 2026. Owner acceptance of control escape semantics and staged expression support. Implementation and qualification remain separate.
 Related: EDR-0095, EDR-0322
 
 ## Context
@@ -14,13 +14,15 @@ A script author may want formatted messages, individual ASCII controls or a term
 
 ## Decision
 
-Compare a small mnemonic set with fixed-width hexadecimal escapes, BASIC-style CHR$ and a combination. Prefer testing mnemonic escapes in native double-quoted strings, with exactly two hex digits after \x for precise byte values. Consider \a for BEL, \b for BS, \t for HT, \r for CR, \n for LF and \e for ESC. In this candidate \r\n produces exactly CR LF. Compare a logical newline \n yielding CR LF against the two-byte spelling before choosing. Prefer explicit CR and LF for byte composition and a normal line ending on the proposed PRINT statement.
+Use named escapes in native BUB string literals. The accepted spellings are `\a` BEL (07h), `\b` BS (08h), `\t` HT (09h), `\n` LF (0Ah), `\v` VT (0Bh), `\f` FF (0Ch), `\r` CR (0Dh) and `\e` ESC (1Bh). `\r\n` yields exactly CR followed by LF, the CP/M text newline. Use `\xNN` with exactly two hexadecimal digits for explicit byte values. Add `CHR$(expression)` with the expression evaluator for computed values. Defer decimal escapes. Omit octal escapes and leave caret notation out of the initial native dialect.
 
-Decode once from literal source text only. Do not reinterpret inserted values, comments, documentation or ordinary program arguments. Do not convert a decoded byte into new syntax. Compare preserving unknown pairs with diagnosing a malformed recognized \x escape at the source location. Test case conventions and conflicts with a final continuation marker. Reserve decisions on embedded NUL and high bytes until string storage and output paths are qualified. A full byte range requires preserving lengths and rejecting incompatible destinations without truncation.
+Decode once from native source literals, including those in PRINT expressions and string assignments. Do not rescan substituted values. Do not decode control escapes in ordinary CCP commands, COM argument text, interactive input outside BUB, comments or embedded help. A decoded byte cannot become new BUB syntax. Use TCAP for portable terminal operations.
+
+Investigate embedded NUL and high-bit bytes during string representation design. The two-digit syntax does not by itself establish that all destinations can carry every byte. Handling of malformed escapes and letter case remains open.
 
 ## Alternatives
 
-Mnemonic-only handling is small and readable but cannot express every control. Hexadecimal alone is precise but makes routine formatting difficult to read. CHR$ can compute a value at run time but depends on expression and concatenation design. SUBMIT-style caret letters are familiar for controls but add another escape mechanism. Restricting escapes to PRINT initially would simplify storage but could give the same string different values in different expressions.
+Making \n a logical newline would save typing but make \r\n generate two carriage returns and a line feed. Distinct CR and LF allow exact composition. Decimal escapes are longer than hex and octal adds a redundant notation. Mnemonic-only handling is small and readable but cannot express every control. Hexadecimal alone is precise but makes routine formatting difficult to read. CHR$ can compute a value at run time but depends on expression and concatenation design. SUBMIT-style caret letters are familiar for controls but add another escape mechanism. Restricting escapes to PRINT initially would simplify storage but could give the same string different values in different expressions.
 
 ## Reason
 
@@ -28,7 +30,7 @@ Formatting belongs in the native language. Screen operations should use terminal
 
 ## Consequences
 
-Check resulting string length and byte values separately from displayed output. Include \r\n, repeated tabs, an escaped backslash followed by n, malformed hex, a dollar sign, NUL, 1Ah, ESC, high bytes and an inserted value containing a backslash. Verify whether control bytes affect column tracking before a tab. Include BASIC, ANSI and VT52 where available, both TPA profiles on both emulators and the 512-byte MMS limit. Do not imply raw output, binary-safe variables or a physical hardware result. No implementation is authorized by this comparison.
+Check resulting string length and byte values separately from displayed output. Include \r\n, repeated tabs, an escaped backslash followed by n, malformed hex, a dollar sign, NUL, 1Ah, ESC, high bytes and an inserted value containing a backslash. Verify whether control bytes affect column tracking before a tab. Include BASIC, ANSI and VT52 where available, both TPA profiles on both emulators and the 512-byte MMS limit. Do not imply raw output, binary-safe variables or a physical hardware result. No implementation is authorized by this design decision.
 
 ## Evidence
 
