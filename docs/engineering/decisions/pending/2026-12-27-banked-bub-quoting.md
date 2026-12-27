@@ -2,10 +2,10 @@
 
 Subject: BetterCP/M Banked BUB quoting and escaping
 Category: Language feasibility
-History: Proposed
+History: Accepted
 Implementation: Unimplemented
 Assessment: Unassessed
-Record: 27 December 2026. Implementer comparison for owner review. No spelling, expansion order or command interface change approved.
+Record: 27 December 2026. The owner selected backslash as the general BUB escape character. Specific escape tables, quoting, interpolation and command interfaces remain proposals.
 Related: EDR-0063, EDR-0095, EDR-0322
 
 ## Context
@@ -14,13 +14,15 @@ Quotes have two jobs. They can mark the boundaries of a BUB value or be characte
 
 ## Decision
 
+On 27 December 2026 the owner chose backslash as the general escape character in native BUB. This extends the earlier discussion of quote doubling to a common way of expressing literal punctuation. It does not change the interactive CCP, SUBMIT or XSUB. Control-character generation is a separate question.
+
 Consider retaining existing command text conventions for ECHO, aliases and transient calls while using BASIC-style double quotes for BUB values. The initial proposal used doubled double quotes for a literal quote. The owner raised the wider need for a general escape character. Empty quotes denote an empty string. Apostrophes, semicolons, flow words and continuation punctuation inside a string are data. Keep the apostrophe comment and nested block conventions in PR #101.
 
 For comparison, give a native PRINT expression string semantics. ECHO "A B" would retain the marks while PRINT "A B" would display A B. PRINT is illustrative. Check existing program and alias names before reserving a keyword. For a transient, preserve grouping quotes in the existing command tail and let the application interpret them. This does not confer general quoted filename or argument parsing on legacy programs.
 
 Compare expansion inside native strings using the familiar percent-name and dollar-position forms with literal strings plus explicit concatenation. For the former, compare a general escape with doubled percent and dollar signs. Identify source structure before substituting values. Expand active references only once. Substituted content must not become another BUB statement, closing keyword, comment or reference. Retain normal command dispatch and document that a receiving application may parse its own tail. Parameter syntax and whether single percent and dollar signs are legal in prose remain open.
 
-For discussion, prefer backslash before a small set of BUB punctuation over a rule that consumes every following character. Compare literal double quote, backslash, percent, dollar, semicolon and apostrophe. Preserve unknown pairs such as \Q exactly. Recognize literal punctuation while scanning the source, before splitting commands or expanding references. A protected character cannot regain syntactic force on the way to the CCP. This requires testing the handoff, especially for percent expansion. Do not apply the rule to the interactive prompt, SUBMIT or XSUB.
+For discussion, recognize backslash before a small set of BUB punctuation over a rule that consumes every following character. Compare literal double quote, backslash, percent, dollar, semicolon and apostrophe. Preserve unknown pairs such as \Q exactly. Recognize literal punctuation while scanning the source, before splitting commands or expanding references. A protected character cannot regain syntactic force on the way to the CCP. This requires testing the handoff, especially for percent expansion. Do not apply the rule to the interactive prompt, SUBMIT or XSUB.
 
 If backslash continuation is adopted, only a standalone trailing backslash outside quotes and remarks would join lines. A pair of backslashes would produce one literal backslash. Compare reserving underscore alone for explicit continuation. Leave control character generation and any extra spelling for quotes open.
 
