@@ -30,22 +30,10 @@ MXREPORT:
         JP Z,PRINT
 MXFAIL: LD DE,MXERR
         JP PRINT
-MXOK:   LD DE,MXON
-        CALL PRINT
-        LD HL,MXREQ+MSINMANA
-        CALL MXNUM
-        LD DE,MXFREE
-        CALL PRINT
-        LD HL,MXREQ+MSINFREE
-        CALL MXNUM
-        LD DE,MXEOL
-        CALL PRINT
+MXOK:
 ; @detail@
-        RET
 MXOFF:  DB 'MMS unavailable',13,10,'$'
 MXERR:  DB 'MMS report failed',13,10,'$'
-MXON:   DB 'MMS 1.0 active   Managed bytes $'
-MXFREE: DB '   Free bytes $'
 MXEOL:  DB 13,10,'$'
 ; Unsigned little-endian values. Divide a private copy by ten.
 MXNUM:  LD BC,4
@@ -55,7 +43,9 @@ MXWORD: LD BC,2
         LD (MXVAL+2),DE
 MXCONV: LD DE,MXVAL
         LDIR
-        LD DE,MXEND
+MXDEC:  CALL MXDIGITS
+        JP PRINT
+MXDIGITS: LD DE,MXEND
 MXDIV:  LD B,32
         XOR A
 MXBIT:  LD HL,MXVAL
@@ -83,7 +73,7 @@ MXSMALL:DJNZ MXBIT
         OR H
         OR L
         JR NZ,MXDIV
-        JP PRINT
+        RET
 MXVAL:  DS 4,0
         DS 10,0
 MXEND:  DB '$'

@@ -30,7 +30,7 @@ for target, free in [('cp', 122240), ('r', 244992)]:
         count(b'Monitor request rejected', 2)
         count(b'FOREIGN PRESERVED', 1)
         count(b'Basic console', 2)
-        count(('Free bytes %08Xh' % free).encode(), 2)
+        count(f'Free      {free/1024} KiB'.encode(), 3)
         count(b'64512 through FCFFh', 2 if mode == 'shells' else 1)
         if mode == 'full':
             count(b'RSX rejected', 3)

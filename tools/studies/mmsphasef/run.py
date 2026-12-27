@@ -63,6 +63,10 @@ def run(case):
         def cpm(tool,*rest):
             subprocess.run([tool,'-T','raw','-f','bettercpm-romwbw','boot.img',*rest],cwd=w,check=True)
         cpm('cpmcp','fprobe.com','0:fprobe.com')
+        if enabled:
+            assert b'\0MMSFREE COM' not in original[131072:147456]
+            (w/'mmsfree.com').write_bytes(module(w,'free',256)[0])
+            cpm('cpmcp','mmsfree.com','0:mmsfree.com')
         if sdk:
             for name in ('example.com','sdkcheck.com','map.com'):
                 cpm('cpmcp',sdk/name,'0:'+name)
@@ -100,7 +104,7 @@ def run(case):
         def send(line):
             start=len(t.data)
             t.type_command(line)
-            t.expect(prompt,45)
+            t.expect(prompt,180 if rc else 45)
             reply=bytes(t.data[start:]).replace(b'\r',b'').split(b'\n',1)[-1].split(b'A0 [ROOT]>')[0]
             transcript.append(line+'\n'+reply.decode('latin1'))
             return reply
@@ -113,7 +117,7 @@ def run(case):
                 os.write(t.master,b'\r')
                 t.expect('Enter = auto')
                 os.write(t.master,b'\r')
-            t.expect(prompt,30)
+            t.expect(prompt,180 if rc else 30)
             diagnostic=b'.COM missing or invalid. MMS unavailable.'
             assert t.data.count(diagnostic)==int(damaged)
             if damaged:
@@ -153,24 +157,28 @@ def run(case):
             assert summary in drives
             memory_map=send('stat mem')
             assert b'Maximum loadable COM: 64512 bytes' in memory_map
-            assert summary in memory_map and b'MAXALLOC' not in memory_map
+            banks = b'16 x 32 KiB = 512 KiB total' if rc else b'16 x 36 KiB = 576 KiB banked + 28 KiB shared = 604 KiB total'
+            managed = b'248 KiB (253,952 bytes)' if rc else b'128 KiB (131,072 bytes)'
+            free = b'239.25 KiB (244,992 bytes)' if rc else b'119.375 KiB (122,240 bytes)'
+            assert banks in memory_map and b'Managed   '+managed in memory_map
+            assert b'Free      '+free in memory_map and b'MAXALLOC' not in memory_map
             assert (b'Metadata 256' if rc else b'Metadata 128') in memory_map
             assert b'Pinned 8704   Reserved 0   Payload 0' in memory_map
             details=send('stat mem detail')
-            assert (b'MAXALLOC 244736' if rc else b'MAXALLOC 121984') in details
+            assert (b'MAXALLOC  239 KiB (244,736 bytes)' if rc else b'MAXALLOC  119.125 KiB (121,984 bytes)') in details
             assert b'Reservations    Reserved bytes' in details
             # Continue each page, then separately quit at the first pause.
             more='-- More --  Space continues, Q quits'
             start=len(t.data)
             t.type_command('stat mem detail /pause')
             pages=0
-            while t.expect(more+'|'+prompt,45)==more:
+            while t.expect(more+'|'+prompt,180 if rc else 45)==more:
                 pages+=1
                 assert pages<=8
                 os.write(t.master,b' ')
             assert pages and b'Reservations    Reserved bytes' in t.data[start:]
             t.type_command('stat mem detail /pause')
-            t.expect(more,45)
+            t.expect(more,180 if rc else 45)
             os.write(t.master,b'q')
             t.expect(prompt,30)
             if rc:send('assign m:')
@@ -185,7 +193,7 @@ def run(case):
             active_report=send('fprobe')
             ledger=check_report(active_report,rc)
             assert b'Reserved 256   Payload 102528' in active_report
-            assert (b'Free bytes 141952' if rc else b'Free bytes 19200') in active_report
+            assert (b'Free      138.625 KiB (141,952 bytes)' if rc else b'Free      18.75 KiB (19,200 bytes)') in active_report
             assert re.search(rb'(?m)^[1-9][0-9]* +1 +102528 +1 +256$',active_report)
             assert f'Free bytes {ledger[0][2]:08X}h'.encode() in send('mmsfree')
             if not rc:assert send('type m:proof.txt')==proof

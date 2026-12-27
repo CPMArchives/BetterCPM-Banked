@@ -48,7 +48,7 @@ def layouts(simulator, rom, source):
                    ('config /swap m n', 'Drive'), SAVED])
         second = snapshot(first, disk, 31, 42)
         boot(HIGH, [('config /show', 'N: +RAM256'), ('mmsinit', 'MD0 assigned'),
-                    ('mmsfree', 'MMS unavailable'), BIG, OVER, STAT])
+                    ('stat mem', 'MMS unavailable'), BIG, OVER, STAT])
         if reserved(disk) != second:
             raise AssertionError('Unexpected system sector changes on final boot')
 

@@ -58,7 +58,7 @@ for mode in ['helper','missing'] if args.k==63 and not args.rom else ['helper']:
                 t.expect('62K / manual' if args.k==62 else '63K / qualified RCZ80',timeout)
             t.expect(PROMPT,timeout)
             if mode=='missing':
-                send('mmsfree','MMS unavailable')
+                send('stat mem','MMS unavailable')
                 assert b'MMSINIT' in t.data
             send('rsx load shell','RSX updated')
             if mode=='helper':

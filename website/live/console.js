@@ -41,7 +41,7 @@
       disk.set(new Uint8Array(await reply.arrayBuffer()));
     }
     const expected = {
-      mms:'e971f257abc4fe9709efecd84f3661954e1c9e7dbf878d4807d764a5b6c3e8b9',
+      mms:'40416e0da7a0dc5737cedfafe1dbd09827f6899072e0af6443b2f71a80e34cfe',
       rom:'36d2ad4a11f7226d4912b8dde3869f0468c2aebc93148f015cc20535f6adcedb',
       63:'d752f07a6ab50e9fd4310f681013b11bab482c0c7715fdacfdb00f22593a6f84',
       62:'fc0e3825ae0c88daf361b1f70c4d000469efd2cb37223b8f74b0acc366992ded'

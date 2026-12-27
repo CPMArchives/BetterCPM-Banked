@@ -37,8 +37,8 @@ def verify(platform,k):
     assert raw.count(b'QUEUE BUSY')==1
     assert b'NO MATCH' not in raw
     if k=='63':
-        free=b'0003BD00h' if platform=='romwbw' else b'0001DD80h'
-        assert raw.count(b'Free bytes '+free)==2
+        free=b'239.25 KiB' if platform=='romwbw' else b'119.375 KiB'
+        assert raw.count(b'Free      '+free)==2
     before=(w/'boot.img').read_bytes()
     doc=(w/'doc.img').read_bytes()
     if platform=='romwbw':

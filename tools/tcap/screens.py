@@ -75,8 +75,8 @@ def run(w,lab,images,target,out):
             send('assign m:=md0:','M:=MD0:0')
             send('assign m:=','M:=')
             send('mmsinit','MMS active')
-        free = 'Free bytes %08Xh' % (244992 if rc else 122240)
-        send('mmsfree',free)
+        free = '239.25 KiB' if rc else '119.375 KiB'
+        send('stat mem',free)
         for mode in ['ansi','dec','vt52']:
             send('monitor '+mode,mode.upper()+' console, TCAP 2.0')
             send('regtest','REGION PASS')
@@ -114,7 +114,7 @@ def run(w,lab,images,target,out):
             t.expect(prompt,120)
         send('big','64512 through FCFFh')
         send('monitor basic','Basic console')
-        send('mmsfree',free)
+        send('stat mem',free)
         print('PASS',target,flush=True)
     finally:
         t.close()

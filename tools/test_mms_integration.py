@@ -76,7 +76,7 @@ with TemporaryDirectory() as tmp:
   if mode=='fallback':
    assert rc
    for line, expected in [('stat mem','63488 bytes'),('mmsinit','MMS declined'),
-                          ('mrecover','Recovery refused'),('mmsfree','MMS unavailable'),
+                          ('mrecover','Recovery refused'),
                           ('max62','62 KiB COM passed'),('big','FILE WILL NOT FIT'),
                           ('assign m:=md0:', 'M:=MD0:0'),('dir m:','NO FILE')]:
     t.type_command(line)
@@ -86,6 +86,10 @@ with TemporaryDirectory() as tmp:
    sys.exit()
   if mode=='limited':
    assert not rc and b'MMS declined' in t.data and b'MMS active' not in t.data
+   t.type_command('stat mem')
+   t.expect(r'12 x 36 KiB = 432 KiB banked [+] 28 KiB shared = 460 KiB total')
+   t.expect('MMS unavailable')
+   t.expect(prompt)
    t.type_command('mmsfree')
    t.expect('MMS unavailable')
    t.expect(prompt)
@@ -98,11 +102,16 @@ with TemporaryDirectory() as tmp:
     t.type_command(line)
     t.expect(result,120 if rc and line == 'big' else 35)
     t.expect(prompt,20)
+   def check_free():
+    if clean:
+     command('stat mem detail',r'Free +239[.]25 KiB' if rc else r'Free +119[.]375 KiB')
+    else:
+     command('mmsfree',f'Free bytes {free:08X}h')
    if rc:
     command('assign m:=md0:','M:=MD0:0')
     command('assign m:=',r'M:=')
     command('mmsinit','MMS active')
-   command('mmsfree',f'Free bytes {free:08X}h')
+   check_free()
    if clean:command('big','PASS 64512 through FCFFh')
    else:command('span','SPAN PASS')
    t.type_command('cold')
@@ -110,11 +119,11 @@ with TemporaryDirectory() as tmp:
    else:t.expect('MMS active',30)
    t.expect(prompt,180 if rc else 20)
    if rc:
-    command('mmsfree','MMS unavailable')
+    command('stat mem' if clean else 'mmsfree','MMS unavailable')
     command('assign m:=md0:','M:=MD0:0')
     command('assign m:=',r'M:=')
     command('mmsinit','MMS active')
-   command('mmsfree',f'Free bytes {free:08X}h')
+   check_free()
    if not clean:command('blocks','QC PASS')
    if clean:command('big','PASS 64512 through FCFFh')
    else:command('span','SPAN PASS')

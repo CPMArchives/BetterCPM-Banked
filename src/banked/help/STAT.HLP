@@ -1,0 +1,14 @@
+# STAT - Banked storage and memory
+STAT lists free disk space on logged drives. STAT P: DSK: shows usable
+geometry. CONFIG /SHOW includes reserved tracks. STAT LOG shows startup
+checks. Add /PAUSE to page a report. Space continues and Q quits.
+
+STAT MEM shows the memory map and the largest COM program that fits.
+On MMS builds, read RAM banks for total capacity. Core RAM counts three
+private banks plus the shared region once. The TPA is part of core RAM.
+
+Managed is the extended memory pool. Free is the unused part of that
+pool. Both are separate from the TPA. One KiB is 1,024 bytes.
+STAT MEM DETAIL adds MAXALLOC, the largest single request, and lists
+owners. A new allocation can need records, so MAXALLOC can be smaller
+than Free.
