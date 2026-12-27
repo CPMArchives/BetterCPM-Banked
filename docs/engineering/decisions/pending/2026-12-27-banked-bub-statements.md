@@ -5,7 +5,7 @@ Category: Language feasibility
 History: Proposed
 Implementation: Unimplemented
 Assessment: Unassessed
-Record: 27 December 2026. Implementer recommendation for owner discussion. Only the BUB naming decision in PR #100 is settled here.
+Record: 27 December 2026. Implementer recommendation for owner discussion. The owner clarified the role of ZEX familiarity. BUB syntax remains proposed. PR #100 covers naming.
 Related: EDR-0080, EDR-0322
 
 ## Context
@@ -14,11 +14,13 @@ Native scripts should be readable at the CP/M prompt. Interactive command sequen
 
 ## Decision
 
+The owner clarified that BUB need not resemble ZEX for the benefit of experienced ZEX users. The planned ZEX interpreter would serve those users. Evaluate shared spellings on their merits for BUB. This guidance does not select a grammar or guarantee a level of ZEX support.
+
 Consider a line-oriented native syntax with explicit IF condition THEN, ELSEIF condition THEN, ELSE and ENDIF on separate lines. Match complete keywords without regard to ASCII case. Allow indentation for readability. Keep ordinary command text in its existing command path. Ignore blank lines and full-line REM remarks before substitution. For initial comparison, pass semicolons literally in ordinary BUB command tails. Do not generate new structural statements by substitution.
 
 ## Alternatives
 
-ZEX-style IF and FI reduce typing and ease migration. A single-line conditional saves space but needs a rule separating the expression, command tail and alternate arm. Indentation can replace terminators but gives whitespace semantic weight. Interactive semicolon splitting makes compact sequences possible but changes literal command arguments. Consider that choice separately.
+ZEX-style IF and FI reduce typing. Familiarity alone gives them no preference in BUB. A single-line conditional saves space but needs a rule separating the expression, command tail and alternate arm. Indentation can replace terminators but gives whitespace semantic weight. Interactive semicolon splitting makes compact sequences possible but changes literal command arguments. Consider that choice separately.
 
 ## Reason
 
