@@ -1,11 +1,11 @@
-# Conditionally accept declarative registration with controlled initialization
+# Adopt declarative registration with controlled initialization
 
 Subject: Banked RSX 2.0 device registration Q1.1
 Category: Architecture and feasibility
-History: Experimental
+History: Accepted
 Implementation: Experimental
 Assessment: Unassessed
-Record: 2026-12-27, Banked 1.3 development, owner conditionally accepted Option E for isolated investigation
+Record: 2026-12-27, Banked 1.3 development, owner conditionally accepted Option E for investigation and then approved the architecture after the four-profile trial
 
 ## Context
 
@@ -13,7 +13,7 @@ EDR-0375 identifies RSX device support and EDR-0016 requires explicit binding. T
 
 ## Decision
 
-The owner conditionally accepted a versioned declaration checked by the manager, followed by resource reservation, controlled initialization, validation of the units reported and publication only on success. The implementer tested trusted single providers under serialized foreground management. A failed initializer or invalid unit mask calls an undo entry before releasing the tentative claim. Logical binding and a public binary format remain undecided.
+After initial conditional approval and the isolated trial, the owner adopted Option E for Q1.1. The architecture calls for a versioned declaration checked by the manager, followed by resource reservation, controlled initialization, validation of the units reported and publication only on success. The implementer tested trusted single providers under serialized foreground management. A failed initializer or invalid unit mask calls an undo entry before releasing the tentative claim. The implementation remains experimental. Q1.2 logical binding, default assignment, hardware ownership policy and a public binary format remain undecided. The trial's fixed resource table and capability value are experimental choices only.
 
 ## Alternatives
 
@@ -29,4 +29,4 @@ The BASIC experiment occupies 276 bytes in bank 2 with no change to the fixed MM
 
 ## Evidence
 
-See study/registration/README.md, the six guest logs and the registration sources in this change against the PR #98 baseline. The original LIST hook is excluded. Results are implementation evidence awaiting independent assessment.
+See study/registration/README.md, the six guest logs and the registration sources at Banked commit dc0844cd28538fb2b7f316c7f9034b274153055d in PR #98. The original LIST hook is excluded. Results are implementation evidence awaiting independent assessment.
