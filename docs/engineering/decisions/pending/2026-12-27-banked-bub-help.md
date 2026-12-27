@@ -5,7 +5,7 @@ Category: Command interface and help lookup
 History: Proposed
 Implementation: Unimplemented
 Assessment: Unassessed
-Record: 27 December 2026. Owner requested investigation. The marker, commands, source selection and implementation choices remain proposals.
+Record: 27 December 2026. Owner requested investigation. The owner reserved `'?` for embedded help in the BUB syntax decision. Commands, source selection and implementation choices remain proposals.
 Related: EDR-0156, EDR-0268, EDR-0975
 
 ## Context
