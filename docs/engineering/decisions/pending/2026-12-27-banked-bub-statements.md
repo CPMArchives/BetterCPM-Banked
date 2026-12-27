@@ -5,7 +5,7 @@ Category: Language feasibility
 History: Proposed
 Implementation: Unimplemented
 Assessment: Unassessed
-Record: 27 December 2026. Implementer recommendation for owner discussion. The owner clarified the role of ZEX familiarity. BUB syntax remains proposed. PR #100 covers naming.
+Record: 27 December 2026. Implementer recommendation for owner discussion. The owner set the usability goal. Specific syntax and comparison methods remain proposed. PR #100 covers naming.
 Related: EDR-0080, EDR-0322
 
 ## Context
@@ -14,7 +14,9 @@ Native scripts should be readable at the CP/M prompt. Interactive command sequen
 
 ## Decision
 
-The owner clarified that BUB need not resemble ZEX for the benefit of experienced ZEX users. The planned ZEX interpreter would serve those users. Evaluate shared spellings on their merits for BUB. This guidance does not select a grammar or guarantee a level of ZEX support.
+The owner wants people who can use either language to prefer BUB when writing new scripts. Use ZEX as a benchmark for usability. Familiarity with ZEX alone does not determine BUB spelling. PR #102 defers ZEX delivery.
+
+For discussion, start with structured BASIC-style blocks and compare equivalent tasks. Ask a user to read an unfamiliar build script, add a branch for another source type and diagnose a missing block terminator. Observe where the user consults a manual, makes mistakes or has trouble recovering. Ask which version they would keep and why. Include the cost of typing a short command at the prompt.
 
 Consider a line-oriented native syntax with explicit IF condition THEN, ELSEIF condition THEN, ELSE and ENDIF on separate lines. Match complete keywords without regard to ASCII case. Allow indentation for readability. Keep ordinary command text in its existing command path. Ignore blank lines and full-line REM remarks before substitution. For initial comparison, pass semicolons literally in ordinary BUB command tails. Do not generate new structural statements by substitution.
 
@@ -32,4 +34,4 @@ A multi-command prompt line may need splitting when copied into a script. Check 
 
 ## Evidence
 
-Compare the shared sources src/ccp/ccp.mac at CCP_REM and CCP_DISPATCH, src/ccp/var.inc at V_EXPAND, and src/help/MCL.HLP. Banked PR #97 covers early flow dispatch. No BUB implementation or runtime measurements are claimed.
+Compare the shared sources src/ccp/ccp.mac at CCP_REM and CCP_DISPATCH, src/ccp/var.inc at V_EXPAND, and src/help/MCL.HLP. Banked PR #97 covers early flow dispatch. No BUB implementation, runtime measurements or user preference results are claimed.
