@@ -1,0 +1,134 @@
+; Private feasibility profile. Entry at 61E8h from CONFIRMED.
+        ASEG
+        ORG 061E8H
+        JP CHECKDRV
+        JP GROUPTEST
+CHECKDRV:
+        LD HL,(0294AH)
+        LD DE,0DAADH
+        OR A
+        SBC HL,DE
+        JP NZ,PLAIN
+        LD A,(OP)
+        CP 7
+        JP NZ,BAD
+        LD A,(IX+5)
+        CP 76
+        JP NZ,BAD
+        LD A,(IX+0)
+        CP 039H
+        JP C,BAD
+; An exact approved resource row also excludes wrapped or partial ranges.
+        LD DE,TABLE
+        LD B,3
+ROW:    PUSH BC
+        PUSH DE
+        LD HL,0294CH
+        LD B,10
+        CALL MATCH
+        POP DE
+        POP BC
+        JR Z,VALID
+        LD HL,10
+        ADD HL,DE
+        EX DE,HL
+        DJNZ ROW
+        JP BAD
+VALID:  LD HL,(02940H)
+        LD DE,17
+        OR A
+        SBC HL,DE
+        JP NZ,BAD
+        LD A,(02952H)
+        LD C,A
+        LD A,(SERIAL)
+        OR A
+        JR Z,RESERVE
+        LD B,A
+        PUSH IX
+        LD IX,SLOTS
+SEARCH: LD A,(IX+0)
+        OR A
+        JR Z,NEXT
+        LD A,(IX+82)
+        CP 0ADH
+        JR NZ,NEXT
+        LD A,(IX+83)
+        CP 0DAH
+        JR NZ,NEXT
+        LD A,(IX+90)
+        CP C
+        JR Z,BUSY
+NEXT:   LD DE,264
+        ADD IX,DE
+        DJNZ SEARCH
+        POP IX
+        JR RESERVE
+BUSY:   POP IX
+BAD:    LD A,255
+        OR A
+        RET
+; This request is serialized. SERIAL still excludes the candidate.
+RESERVE:
+        LD A,(LEASE)
+        OR A
+        JR NZ,BAD
+        LD A,C
+        LD (LEASE),A
+        LD HL,STARTS
+        INC (HL)
+        LD L,86
+        CALL HOOK
+        OR A
+        JR Z,ROLL
+        LD C,A
+        LD A,(02954H)
+        CPL
+        AND C
+        JR NZ,ROLL
+        LD H,(IX+0)
+        INC H
+        INC H
+        LD L,0
+        LD (HL),C
+        XOR A
+        LD (LEASE),A
+PLAIN:  LD A,(IX+0)
+        CALL PAGECRC
+        XOR A
+        RET
+ROLL:   LD L,89
+        CALL HOOK
+        LD HL,ABORTS
+        INC (HL)
+        XOR A
+        LD (LEASE),A
+        JR BAD
+HOOK:   LD H,(IX+0)
+        PUSH IX
+        PUSH IY
+        CALL ENTER
+        POP IY
+        POP IX
+        RET
+; No driver in a group until hardware rollback spans the entire group.
+GROUPTEST:
+        PUSH AF
+        LD HL,(0294AH)
+        LD DE,0DAADH
+        OR A
+        SBC HL,DE
+        JR Z,NOGROUP
+        POP AF
+        JP ADDSIZE
+NOGROUP: POP AF
+        JR BAD
+TABLE:  DB 018H,14,'DR',1,1,RTCBASE,1,1,1
+        DB 018H,14,'DR',1,2,SIOBASE,4,3,3
+        DB 018H,14,'DR',1,3,CTCBASE,4,15,4
+LEASE:  DB 0
+STARTS: DB 0
+ABORTS: DB 0
+MOCK:   DB 0
+ENDREG: EQU $
+        END
