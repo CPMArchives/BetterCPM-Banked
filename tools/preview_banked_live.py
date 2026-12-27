@@ -5,7 +5,7 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 site = root/'website'
 html = (site/'index.html').read_text()
-html = html.replace('<link rel="stylesheet" href="live/console.css">',
+html = html.replace('<link rel="stylesheet" href="live/console.css?v=inline1">',
                     '<style>'+(site/'live/console.css').read_text()+'</style>')
 scripts = []
 for profile in (63, 62):
@@ -16,7 +16,7 @@ for profile in (63, 62):
 for name in ('journal', 'console'):
     scripts.append('<script>'+(site/f'live/{name}.js').read_text()+'</script>')
 
-html = html.replace('<script src="live/console.js?v=1.3" defer></script>', '\n'.join(scripts))
+html = html.replace('<script src="live/console.js?v=inline1" defer></script>', '\n'.join(scripts))
 out = root/'build/Banked-1.3-Live.html'
 out.parent.mkdir(exist_ok=True)
 # Keep the direct-to-console preview and provide a separate site preview.

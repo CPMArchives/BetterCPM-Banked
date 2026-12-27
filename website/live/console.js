@@ -6,6 +6,9 @@
   const recover = byId('live-recovery');
   const buttons = [...dialog.querySelectorAll('[data-run]')];
   const toggle = byId("live-switch");
+  const inline = byId('inline-console'), expanded = byId('expanded-console');
+  const glass = screen.parentElement, hint = byId('inline-state');
+  let intro = ['VER', 'RSX LIST'];
   let profile = 63;
   let vm, terminal, timer, factory, loading = false, running = false, failed = false;
 
@@ -81,6 +84,17 @@
         col++;
       }
     }
+    // Keep the guest's real output. Only space out the initial transcript.
+    function opening() {
+      if (!lines[row].startsWith('A0 [ROOT]>')) return false;
+      if (intro.length === 2) {
+        lines = [lines[row]];
+        row = 0;
+      } else {
+        lines.splice(row++,0,'');
+      }
+      return true;
+    }
     function paint(halted) {
       if (!dirty && !halted) return;
       dirty = false;
@@ -89,24 +103,45 @@
       const before = lines.slice(0,row).concat(line.slice(0,col)).join('\n');
       const after = [line.slice(col+1), ...lines.slice(row+1)].join('\n');
       if (!visible || halted) screen.textContent = lines.join('\n');
-      else screen.replaceChildren(before,cursor,after);
+      else {
+        const fragment = document.createDocumentFragment();
+        // Keep older scrollback in one text node during long sessions.
+        const cut = before.lastIndexOf('\n', Math.max(0,before.length-2400)) + 1;
+        if (cut) fragment.append(before.slice(0,cut));
+        for (const part of before.slice(cut).split(/(^A\d+ \[[^\n\]]+\]> |^BetterCP\/M Banked [^\n]+|^TPA available:[^\n]+)/gm)) {
+          if (/^(A\d+ \[|BetterCP\/M Banked |TPA available:)/.test(part)) {
+            const span = document.createElement('span');
+            span.className = part.startsWith('A') ? 'dim' : 'amber';
+            span.textContent = part;
+            fragment.append(span);
+          } else fragment.append(part);
+        }
+        screen.replaceChildren(fragment,cursor,after);
+      }
       screen.scrollTop = screen.scrollHeight;
       if (cursor.isConnected && cursor.offsetLeft > screen.scrollLeft + screen.clientWidth - 25)
         screen.scrollLeft = cursor.offsetLeft - screen.clientWidth + 40;
       if (col < 10) screen.scrollLeft = 0;
+      else if (cursor.isConnected && cursor.offsetLeft < screen.scrollLeft)
+        screen.scrollLeft = Math.max(0,cursor.offsetLeft - 24);
     }
-    return {emit,paint};
+    return {emit,paint,opening};
   }
 
   function status(label) {
     if (state.textContent !== label) state.textContent = label;
-    reset.disabled = toggle.disabled = loading;
+    const starting = loading || !!intro;
+    const message = failed ? 'Boot failed. Expand to retry.' : starting ? 'Starting Banked…' :
+      vm?.proc.halted ? 'Halted. Expand to reset.' : 'Click to type · ' + profile + ' KiB TPA';
+    if (hint.textContent !== message) hint.textContent = message;
+    reset.disabled = toggle.disabled = starting;
     toggle.textContent = 'Boot ' + (profile === 63 ? 62 : 63) + 'K';
-    recover.disabled = !vm || loading || failed;
+    recover.disabled = !vm || starting || failed;
     for (const button of buttons)
-      button.disabled = !vm || failed || vm.proc.halted || (running && button.dataset.run !== 'ctrl');
+      button.disabled = starting || !vm || failed || vm.proc.halted || (running && button.dataset.run !== 'ctrl');
   }
   function fail(error) {
+    intro = null;
     failed = true;
     running = false;
     status('Stopped');
@@ -115,21 +150,28 @@
   }
   function tick() {
     clearTimeout(timer);
-    if (!dialog.open || !vm || failed) return;
+    if (document.hidden || !vm || failed) return;
     try {
       const until = performance.now()+12;
       while (running && performance.now() < until) {
         const waiting = vm.run(24000);
         running = !vm.proc.halted && (!waiting || vm.queue.length > 0);
       }
-      terminal.paint(vm.proc.halted);
+      // Wait for each guest prompt. Early keystrokes interrupt STARTUP.SUB.
+      if (intro && !running) {
+        if (!vm.proc.halted && terminal.opening() && intro.length) {
+          for (const c of intro.shift()+'\r') vm.queue.push(c.charCodeAt(0));
+          running = true;
+        } else intro = null;
+      }
+      if (!intro) terminal.paint(vm.proc.halted);
       status(vm.proc.halted ? 'Halted · Reset disks to boot' : running ? 'Running…' : 'Ready · 8 MiB disk / '+profile+' KiB TPA');
       if (running) timer = setTimeout(tick,0);
     } catch (error) { fail(error); }
   }
   function focus() { keys.focus({preventScroll:true}); }
   function send(text) {
-    if (!vm || vm.proc.halted || failed || !dialog.open) return;
+    if (!vm || vm.proc.halted || failed || intro) return;
     for (const c of text.replace(/\r?\n/g,'\r').slice(0,4096))
       if (c.charCodeAt(0)<128 && vm.queue.length<4096) vm.queue.push(c.charCodeAt(0));
     running = true;
@@ -159,13 +201,21 @@
     } catch (error) { loading = false; fail(error); }
   }
   open.onclick = () => {
+    expanded.append(glass);
     dialog.showModal();
+    screen.scrollTop = screen.scrollHeight;
     focus();
-    if (!vm) boot();
+    if (!vm && !failed) boot();
     else tick();
   };
   byId('live-close').onclick = () => dialog.close();
-  dialog.onclose = () => { if (!dialog.open) clearTimeout(timer); };
+  byId('expand-console').onclick = open.onclick;
+  dialog.onclose = () => {
+    if (dialog.open) return;
+    inline.append(glass);
+    screen.scrollTop = screen.scrollHeight;
+  };
+  document.addEventListener('visibilitychange', tick);
   recover.onclick = () => {
     if (confirm('Restart in recovery with the current disks? Unsaved work will be lost.')) start(true);
     focus();
@@ -183,6 +233,7 @@
     focus();
   };
   screen.onfocus = focus;
+  inline.onclick = focus;
   screen.onclick = focus;
   for (const button of buttons) button.onclick = () => {
     focus();
@@ -202,4 +253,5 @@
   };
   keys.oninput = () => { const text = keys.value; keys.value = ''; if (text) send(text); };
   keys.onpaste = e => { e.preventDefault(); send(e.clipboardData.getData('text')); };
+  boot();
 })();

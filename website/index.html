@@ -107,7 +107,7 @@ h1 span{font-size:.78em;margin-top:.04em}.hero>div,.two>div{min-width:0}.checksu
 #start .command{padding:12px;background:var(--panel);display:block;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:6px;user-select:all;margin:10px 0 0}
 #start .tag{display:block;margin:0 0 7px}
 @media(max-width:850px){.kits,#start .two{grid-template-columns:1fr;gap:16px}.kits .button{align-self:flex-start}.kits .guide{text-align:left}}
-</style><link rel="stylesheet" href="live/console.css"></head><body>
+</style><link rel="stylesheet" href="live/console.css?v=inline1"></head><body>
 <!-- BetterCP/M family master outlines, 17 December 2026. The gold slash stays fixed in both themes. -->
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs><g id="bettercpm"><g transform="translate(7 -4)"><g fill="currentColor" fill-rule="evenodd" transform="matrix(1 0 -.21 1 34 0)"><path d="M3 23H64Q89 23 89 46V61Q89 78 73 85Q89 89 89 106V138Q89 162 65 162H3Q0 162 0 159V26Q0 23 3 23Z M35 54V72H46Q52 72 52 66V59Q52 54 46 54Z M35 101V125H47Q53 125 53 119V107Q53 101 47 101Z"/><path transform="translate(95)" d="M0 87Q0 61 25 61H61Q84 61 84 83V117Q84 120 81 120H34V125Q34 130 40 130H80Q84 130 84 134V158Q84 162 81 162H24Q0 162 0 139Z M34 102H52V95Q52 90 46 90H40Q34 90 34 95Z"/><path transform="translate(185)" d="M0 42Q0 39 3 39H31Q34 39 34 42V61H56Q59 61 59 64V90Q59 93 56 93H34V123Q34 128 40 128H56Q59 128 59 131V159Q59 162 56 162H25Q0 162 0 139Z"/><path transform="translate(250)" d="M0 42Q0 39 3 39H31Q34 39 34 42V61H56Q59 61 59 64V90Q59 93 56 93H34V123Q34 128 40 128H56Q59 128 59 131V159Q59 162 56 162H25Q0 162 0 139Z"/><path transform="translate(315)" d="M0 87Q0 61 25 61H61Q84 61 84 83V117Q84 120 81 120H34V125Q34 130 40 130H80Q84 130 84 134V158Q84 162 81 162H24Q0 162 0 139Z M34 102H52V95Q52 90 46 90H40Q34 90 34 95Z"/><path transform="translate(405)" d="M0 85Q0 61 25 61H56Q59 61 59 64V91Q59 94 56 94H41Q34 94 34 101V159Q34 162 31 162H3Q0 162 0 159Z"/><g transform="translate(471 0)"><path d="M0 61Q0 35 24 35H79Q82 35 82 38V68Q82 71 79 71H41Q34 71 34 78V119Q34 126 41 126H79Q82 126 82 129V159Q82 162 79 162H24Q0 162 0 137Z"/><g transform="translate(89 0)"><path d="M0 38Q0 35 3 35H63Q87 35 87 59V94Q87 119 63 119H35V159Q35 162 32 162H3Q0 162 0 159Z M35 68V90H45Q52 90 52 83V74Q52 68 46 68Z"/></g><g transform="translate(-647 0)"><path fill="#e29a08" d="M846 14Q847 12 849 12H876Q879 12 878 15L851 166Q850 169 847 169H818Q816 169 817 166Z"/></g><g transform="translate(231 0)"><path d="M0 38Q0 35 3 35H40Q43 35 44 38L62 88L80 38Q81 35 84 35H121Q124 35 124 38V159Q124 162 121 162H93Q90 162 90 159V100L73 144Q72 147 69 147H55Q52 147 51 144L34 100V159Q34 162 31 162H3Q0 162 0 159Z"/></g></g></g></g></g></defs></svg>
 <a class="skip" href="#main">Skip to content</a>
@@ -120,15 +120,11 @@ h1 span{font-size:.78em;margin-top:.04em}.hero>div,.two>div{min-width:0}.checksu
 <p class="lede">Give your program 63 KiB of a Z80’s 64 KiB address space. BetterCP/M keeps the operating system in separate memory banks so familiar CP/M 2.2 programs have room to run.</p>
 <div class="actions"><button class="button primary" type="button" id="try-live" aria-haspopup="dialog" aria-controls="live">Try It Live!</button><a class="button" href="#download">Download</a><a class="button" href="#explore">Explore</a></div>
 <p class="notice">63 KiB by default on supported systems · 62 KiB fallback</p></div>
-<div class="terminal"><div class="termbar"><span class="lights" aria-hidden="true">●●●</span><span>BANKED / SYSTEM CONSOLE</span></div><pre><span class="dim">A0 [ROOT]&gt; </span>VER
-<span class="amber">BetterCP/M Banked 1.3</span>
-
-<span class="dim">A0 [ROOT]&gt; </span>RSX LIST
-NDR  2.0
-
-<span class="amber">TPA available: 63K</span>
-
-<span class="dim">A0 [ROOT]&gt; </span><span class="cursor">&nbsp;</span></pre><div class="termnote">Try It Live! boots Banked 1.3 with 63 KiB of TPA.</div></div></div>
+<div class="terminal"><div class="termbar"><span class="lights" aria-hidden="true">●●●</span><span>BANKED / SYSTEM CONSOLE</span></div><div id="inline-console">  <div class="glass">
+    <pre id="live-screen" tabindex="-1" aria-label="Z80 console output">Starting BetterCP/M Banked 1.3…</pre>
+    <textarea id="live-keys" aria-label="Type a CP/M command and press Return" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off"></textarea>
+  </div></div>
+<div class="termnote"><span id="inline-state" role="status">Starting Banked…</span><button type="button" id="expand-console" aria-haspopup="dialog" aria-controls="live">Expand ↗</button></div></div></div>
 <div class="strip"><div class="wrap stats"><div class="stat"><div class="number">63 KiB</div><small>Transient program area</small></div><div class="stat"><div class="number">3</div><small>Private memory banks</small></div><div class="stat"><div class="number">16</div><small>Logical drives, A-P</small></div><div class="stat"><div class="number">32</div><small>User areas per drive</small></div></div></div>
 <section id="explore" aria-labelledby="explore-title"><div class="wrap">
 <div class="eyebrow">01 / The operating system</div>
@@ -496,12 +492,9 @@ MOUNT K: /U</pre><div class="termnote">Use HELP MOUNT or HELP DUP for more comma
     <button id="live-switch" type="button">Boot 62K</button>
     <button id="live-recovery" type="button">Recovery</button>
     <button id="live-reset" type="button">Reset disks</button>
-    <button id="live-close" type="button">Close ×</button>
+    <button id="live-close" type="button">Return ×</button>
   </div>
-  <div class="glass">
-    <pre id="live-screen" tabindex="0" aria-label="Z80 console output"></pre>
-    <textarea id="live-keys" autofocus aria-label="Type a CP/M command and press Return" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off"></textarea>
-  </div>
+  <div id="expanded-console"></div>
   <div class="controls" id="live-commands">
     <span id="live-state" role="status">Starting…</span>
     <button type="button" data-run="BIG">BIG</button>
@@ -513,7 +506,7 @@ MOUNT K: /U</pre><div class="termnote">Use HELP MOUNT or HELP DUP for more comma
     <button type="button" data-run="SUBMIT ASK">SUBMIT ASK</button>
     <button type="button" data-run="ctrl">Ctrl-C</button>
   </div>
-  <p>BIG tests the full program area. Mount B: opens a temporary writable floppy called WORK.DSK. Press Q to leave HELP or stop paging. Close to pause. Switching profiles, resetting disks or reloading discards changes. <a target="_blank" rel="noopener" href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/website/live/README.md">Session notes &amp; source ↗</a></p>
+  <p>BIG tests the full program area. Mount B: opens a temporary writable floppy called WORK.DSK. Press Q to leave HELP or stop paging. Close to return to the inline console. Switching profiles, resetting disks or reloading discards changes. <a target="_blank" rel="noopener" href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/website/live/README.md">Session notes &amp; source ↗</a></p>
 </dialog>
-<script src="live/console.js?v=1.3" defer></script>
+<script src="live/console.js?v=inline1" defer></script>
 </body></html>

@@ -1,7 +1,8 @@
 # Try It Live! · BetterCP/M Banked 1.3
 
-Select **Try It Live!** to boot the 63 KiB cpmsim system. At the A0 [ROOT]
-prompt, use **BIG** to run a 64,512-byte program. **Boot 62K** starts the
+The inline console boots the 63 KiB cpmsim system and runs VER and RSX LIST.
+Click inside it and type a command, or select **Try It Live!** to expand the
+same session. At the A0 [ROOT] prompt, use **BIG** to run a 64,512-byte program. **Boot 62K** starts the
 portable layout with its own system disk and 63,488-byte test program.
 Each profile starts with an 8 MiB CP/M volume on A:.
 
@@ -22,7 +23,8 @@ Use **Q** to leave HELP, **Space** to continue a paged report and
 **Ctrl-K** to recall a command. For a RAM disk, try `CONFIG /SET M RAM`,
 then `PIP M:=A:BIG.COM[OV]` and `M:BIG`.
 
-- Close or Escape pauses the machine. Reopen it in this tab to resume.
+- Return or Escape restores the inline view. The session keeps running.
+  Hiding the browser tab pauses execution until it becomes visible again.
 - Recovery restarts with the current disk images and fresh RAM. Press V
   to verify and B to boot. Remount WORK.DSK after rebooting.
 - EXIT halts the machine. Reset disks, changing profiles or reloading
@@ -34,7 +36,7 @@ then `PIP M:=A:BIG.COM[OV]` and `M:BIG`.
 
 The BetterJOUR/NAL Z80 interpreter in [journal.js](journal.js) implements
 cpmsim bank selection, clock reads and the port 163 linear block service.
-[console.js](console.js) loads the selected disk on demand and verifies
+[console.js](console.js) loads the initial disk at page load and the other profile on request and verifies
 SHA-256 before boot. Browsers without gzip streams restore the omitted
 E5 padding. Both paths reconstruct the exact cpmsim factory disk.
 
@@ -47,7 +49,7 @@ python3 tools/preview_banked_live.py
 ```
 
 The preview embeds the same scripts and media for offline testing.
-Serve the website over HTTPS or localhost for on-demand loading.
+Serve the website over HTTPS or localhost for live use.
 
 Original emulator code is GPL-2.0-or-later. See the [source tree](../../),
 [license](../../LICENSE) and [notices](../../NOTICE). Third-party programs
