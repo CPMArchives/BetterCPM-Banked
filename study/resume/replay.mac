@@ -1,0 +1,19 @@
+        ASEG
+        ORG 04ED4H
+; Only the actual CCP warm path ends this single foreground scope.
+        XOR A
+        LD (01BF8H),A
+        LD A,(STACK)
+        RET
+        DS 04EDCH-$,0
+        LD HL,04EF6H
+        INC (HL)
+        PUSH AF
+        LD A,(HL)
+        ADD A,L
+        LD L,A
+        POP AF
+        LD (HL),A
+        LD A,1
+        RET
+        END
