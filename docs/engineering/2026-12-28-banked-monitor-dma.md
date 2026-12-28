@@ -40,3 +40,13 @@ Build with the 1.0.3 seed and stock RCZ80_std 3.6.0 ROM. Follow the [six-profile
 The repaired parent passed the focused monitor sequence in all six emulator configurations. On the integrated cpmsim disks, additional export comparisons matched all 128 default bytes and all 7,424 bytes of a 58-record file. The checks rejected 59 and 513 records. Both association profiles and the extended 63K nested shell suite passed. The active MMS slots are byte-identical to the original CPX review images, including the six padding bytes after the 506-byte RomWBW kernel. The cpmsim kernel uses 512 bytes.
 
 A separate legacy build using build_banked_commands.py directly with the 1.0.3 seed exceeded the system slot by four bytes on both the untouched parent and this change. The supported build_banked_13.py path completed. The [subsequent standalone repair](2.0-REFERENCE-BUILD.md#current-regression-check) restored both shell builds and qualified replacement. Hardware, GO and JUMP, replacement CCPs and publication of a maintenance release remain outside this verification.
+
+## Source boundary and maintenance release, 28 December
+
+The earlier builder date identifies maintained source inclusion. The interactive prototype was already affected. On 14 December 2026, f7852861 linked the shared CCP privately and exercised CCP_LOAD directly. In 8ab1e42e the two scripted commands in docs/engineering/evidence/2.0-ccp-files/launch.mac still call CCP_LOAD directly. That adapter sets the private CALL 5 vector to UB_ENTRY.
+
+At 22:30:23 UTC+8, 1d33015f15329d02a6f0be01a0e7a3dd5aedf856 made the monitor reachable. In docs/engineering/evidence/2.0-console/console.mac, STARTCCP publishes CCP_ENTRY and jumps to it. tools/check_banked_console.py reuses the private CCP. Its system is placed at 0100h in tools/check_banked_ccp_files.py. In src/ccp/ccp.mac the command loop now reaches CCP_CORE, CCP_GET and CCP_GRLOOP, which hands the target address to Function 26 before reading. Thus 0100h refers to the system image. The flat Standard command from 446d7d97 did not itself introduce the bank mismatch.
+
+The maintained builder followed in 035a7f64. The first public Banked version with this source path was 1.0 (banked-v1.0, e210ee6a). This is a source-based attribution of reachability. It does not assert identical symptoms on every historical binary. The first observed failure of any particular command after GET depends on which overwritten routine is called next.
+
+The 1.3.1 maintenance release at e1d3aae562a7ec35d5818167692a1e64bc340a98 took the monitor correction without CPX development. See docs/releases/EA-111-01.md on that tag for its six-profile regression and asset hashes.
