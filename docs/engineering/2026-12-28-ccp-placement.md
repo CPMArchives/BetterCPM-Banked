@@ -85,3 +85,22 @@ make test-banked-replacement IMAGES="$OUT" CPMSIM="$LAB/Banked-linear/cpmsim" RC
 ```
 
 The [six offline replacement receipts](evidence/ccpbank/replacement.json) cover Mini installation, restoration and warm regression on five images. The two enabled RomWBW profiles used separate parallel runs of the same qualification driver. All five boot disks matched byte for byte across two builds. The decision validator used the GitHub connector copy of the family index through EDR-1122 because direct DNS was unavailable. Seven decision tests passed and one skipped. The [candidate](decisions/pending/2026-12-28-ccp-private-execution-probe.md) separates test results from product policy.
+
+## Follow-up on sharing Bank 2
+
+The exclusively owned 16 KiB on the 63K RomWBW layout understates the accessible service area. Page 7 also appears at 4000h–7FFFh in the service view. Its upper 3 KiB alias F400h–FFFFh, including the page switcher, gateways and firmware. Count the remaining 13 KiB once, subject to other system use. The corresponding TCAP reservation in the enabled build is D600h–DCFFh, visible at 5600h–5CFFh. cpmsim TCAP is in Bank 0. No new memory is created by the alias.
+
+| Profile | Service address span | Linked service blocks | Reserved in span | Unassigned estimate | Largest gap | Shortfall for 16,896 bytes |
+|---|---:|---:|---:|---:|---:|---:|
+| cpmsim plain | 36,864 | 4,376 | 22,067 | 14,797 | 7,168 | 2,099 |
+| cpmsim MMS | 36,864 | 4,435 | 22,066 | 14,798 | 7,168 | 2,098 |
+| cpmsim fallback | 32,768 | 4,450 | 22,067 | 10,701 | 3,072 | 6,195 |
+| RomWBW plain | 29,696 | 4,450 | 22,067 | 7,629 | 2,304 | 9,267 |
+| RomWBW MMS | 29,696 | 4,509 | 23,858 | 5,838 | 2,304 | 11,058 |
+| RomWBW fallback | 32,768 | 4,450 | 22,067 | 10,701 | 3,072 | 6,195 |
+
+Linked totals sum the leaf engine, NDR leaf, receiver, 512-byte NDR image, gateway continuation, verification and hash blocks. They include embedded data and exclude optional providers, workspace and alias charges. Reserved includes those blocks within their installed ranges. These are static address reservations for preserving the current layout across operations. They do not measure simultaneous live bytes. Unassigned includes even page zero and small gaps and has not been tested for reuse.
+
+The [address ledger](evidence/ccpbank/services.json) follows the cold copies in src/banked/bridge.mac and tools/build_banked_modules.py, the two NDR destinations in tools/build_banked.py, the slot math in src/banked/rsx-leaf.mac and src/banked/rsx-package.inc, and the alias test in tools/build_banked_tcap.py. Run python3 tools/studies/ccpbank/services.py "$OUT" after maps.py. The seven records reserve 1,848 bytes. Each ordinal selects either a 256-byte compact page or a 768-byte extended allocation. The two fixed address ranges therefore cover 7,168 bytes while active allocations can total at most 5,376. SHLL uses one extended allocation within this total. Input, carrier workspace and rollback occupy another 3,712 + 512 + 1,851 bytes for loading and recovery.
+
+An experimental repack could use seven uniform 768-byte slots and move the input stream to temporary storage outside Bank 2. The theoretical saving of 5,504 bytes would put cpmsim 63K 3,405–3,406 bytes ahead before new code, relocation, stack and staging costs. Both fallback builds would still be 691 bytes short. RomWBW 63K would still be at least 3,763 bytes short. Changing ordinal addresses requires rechecking stale gates, held references and rollback. No repack or policy change is authorized.

@@ -30,3 +30,5 @@ Automatic return in the modified Mini host tests a specific dispatcher and state
 ## Evidence
 
 See [the experiment](../../2026-12-28-ccp-placement.md), tools/studies/ccpbank and the 1.3.1 build memory budgets. No independent review has been performed.
+
+The 28 December follow-up in the same report counts the usable portion of the system-top alias once. This corrects an overly restrictive reading of the dedicated-page limit. The investigator proposes testing uniform provider slots and temporary input staging on cpmsim only as a possible follow-up. This proposal preserves seven admissions in the capacity model. The changes have not been implemented, selected or approved. Existing slot addresses, fallback requirements and provider lifetimes remain in force.
