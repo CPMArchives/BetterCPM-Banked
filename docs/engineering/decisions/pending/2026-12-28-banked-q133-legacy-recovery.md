@@ -1,0 +1,32 @@
+# Limit legacy device recovery choices by operation state
+
+Subject: Banked RSX 2.0 Q1.3.3 legacy I/O on cpmsim and RomWBW
+Category: Architecture
+History: Proposed
+Implementation: Unimplemented
+Assessment: Unassessed
+Record: 2026-12-28, Banked 1.3 development, implementer recommendation for discussion
+
+## Context
+
+BDOS LIST clears the return code. Direct BIOS callers can bypass BDOS. Console printer echo reaches LIST after display. Q1.3.1 protects the acquired provider. Q1.3.2 remains conditionally accepted. EDR-0873 addresses disk writes separately.
+
+## Decision
+
+Propose Option E for attended legacy calls. Before acceptance allow Retry or Abort. After possible acceptance allow Check or Abort without retransmission. Keep the original provider and outstanding operation protected until resolved even if the caller aborts. For confirmed optional printer echo offer Echo Off before acceptance with explicit notice of the lost copy. Treat unknown origins as direct output. Use independent console I/O without printer echo. No silent discard, automatic reassignment, fabricated input or destructive default key.
+
+## Alternatives
+
+A silent return hides failure. Automatic abort can lose unsaved application state. Unconditional Abort, Retry and Ignore can duplicate or drop data. Uniform Retry or Abort removes Ignore but cannot safely retry uncertain output. An explicit discard mode for a whole job requires a reliable job boundary.
+
+## Reason
+
+The caller cannot recover a status erased by the BDOS path. The OS can distinguish retrying a refused request from querying a submitted one. Stopping optional echo can preserve the interactive session.
+
+## Consequences
+
+Verify origin tracking, direct BIOS calls, cancellation across intercepted warm returns, suppression of recursive echo and recovery after late completion. Unattended policy, emergency console mechanics and native errors remain separate. Retain the 512-byte resident MMS limit, 63K TPA and 62K fallback.
+
+## Evidence
+
+See src/bdos/unified.mac at UB_LIST, UB_PUTNOW and UB_MABORT and study/readiness/README.md in Banked PR #98 at 0f996a607463cd27d2888fd9a074169444edd37c. The prior study exercised synthetic completion states. Interactive recovery has yet to be tested.
