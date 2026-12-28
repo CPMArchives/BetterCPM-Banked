@@ -1,0 +1,364 @@
+{
+  "negative_cp": [
+    "Q13",
+    "Q23",
+    "Q33",
+    "Q34",
+    "Q24",
+    "Q14"
+  ],
+  "cp": {
+    "stock_disk_sha256": "48c144a473d5a8a405498f887bebbf9b27946a889636a7869f43adab0a715b92",
+    "profile_disk_sha256": "e7c456951dce2234bbb27ea8834590bde1d631b131f91d90d10f8407b0d3ce88",
+    "route": "Store bytes 42 65236 4 1267",
+    "stock": [
+      "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh'",
+      "qtest 'PRIVATE SPAN OK'",
+      "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh'",
+      "cvcheck 'SPAN OK'"
+    ],
+    "profile": [
+      "qtest 'Q01'",
+      "qtest 'Q02'",
+      "qtest 'Q03'",
+      "utest 'U01'",
+      "qtest 'Q04'",
+      "qtest 'Q05'",
+      "qtest '3?'",
+      "qtest 'Q06'",
+      "qtest 'Q07'",
+      "utest 'U02'",
+      "qtest 'Q01'",
+      "qtest 'Q02'",
+      "qtest 'Q01'",
+      "utest 'U03'",
+      "qtest '?'",
+      "qtest 'Q01'",
+      "utest 'U01'",
+      "qtest 'Q02'"
+    ],
+    "nested": [
+      [
+        "Q11",
+        "Q21",
+        "Q31",
+        "Q32",
+        "Q22",
+        "Q12"
+      ],
+      [
+        "Q11",
+        "Q21",
+        "Q31",
+        "Q32",
+        "Q22",
+        "Q12"
+      ],
+      [
+        "Q11",
+        "Q21",
+        "Q31",
+        "Q32",
+        "Q22",
+        "Q12"
+      ]
+    ],
+    "public_read": "PUBLIC SAW 4",
+    "compatibility": "PASS drivea.dsk 63 cpmsim"
+  },
+  "cm": {
+    "stock_disk_sha256": "83c5ad994b2a9e2ae74a62ffd429a77120a6766a145c1473af0009467e6a3b47",
+    "profile_disk_sha256": "cf0ba2fb80d4eb554ffe677432d400e46fb4278b55ce2be22aaf4eda16713d02",
+    "route": "Store bytes 42 65236 4 1324",
+    "stock": [
+      "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh'",
+      "qtest 'PRIVATE SPAN OK'",
+      "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh'",
+      "cvcheck 'SPAN OK'"
+    ],
+    "profile": [
+      "qtest 'Q01'",
+      "qtest 'Q02'",
+      "qtest 'Q03'",
+      "utest 'U01'",
+      "qtest 'Q04'",
+      "qtest 'Q05'",
+      "qtest '3?'",
+      "qtest 'Q06'",
+      "qtest 'Q07'",
+      "utest 'U02'",
+      "qtest 'Q01'",
+      "qtest 'Q02'",
+      "qtest 'Q01'",
+      "utest 'U03'",
+      "qtest '?'",
+      "qtest 'Q01'",
+      "utest 'U01'",
+      "qtest 'Q02'"
+    ],
+    "nested": [
+      [
+        "Q11",
+        "Q21",
+        "Q31",
+        "Q32",
+        "Q22",
+        "Q12"
+      ],
+      [
+        "Q11",
+        "Q21",
+        "Q31",
+        "Q32",
+        "Q22",
+        "Q12"
+      ],
+      [
+        "Q11",
+        "Q21",
+        "Q31",
+        "Q32",
+        "Q22",
+        "Q12"
+      ]
+    ],
+    "public_read": "PUBLIC SAW 4",
+    "compatibility": "PASS drivea.dsk 63 cpmsim"
+  },
+  "cl": {
+    "stock_disk_sha256": "ac8fa916dc89b558cb16ee541f824584f0286d22bf6db7749b35f06c67f0f7e3",
+    "profile_disk_sha256": "cd6853900bd85ec9585f74f7c2dc15b7adb111d82a6a1b8993bec5de5d7bc2f6",
+    "route": "Store bytes 42 64511 7 1268",
+    "stock": [
+      "big '62 KiB COM passed'",
+      "qtest 'PRIVATE SPAN OK'",
+      "big '62 KiB COM passed'",
+      "cvcheck 'SPAN OK'"
+    ],
+    "profile": [
+      "qtest 'Q01'",
+      "qtest 'Q02'",
+      "qtest 'Q03'",
+      "utest 'U01'",
+      "qtest 'Q04'",
+      "qtest 'Q05'",
+      "qtest '3?'",
+      "qtest 'Q06'",
+      "qtest 'Q07'",
+      "utest 'U02'",
+      "qtest 'Q01'",
+      "qtest 'Q02'",
+      "qtest 'Q01'",
+      "utest 'U03'",
+      "qtest '?'",
+      "qtest 'Q01'",
+      "utest 'U01'",
+      "qtest 'Q02'"
+    ],
+    "nested": [
+      [
+        "Q11",
+        "Q21",
+        "Q31",
+        "Q32",
+        "Q22",
+        "Q12"
+      ],
+      [
+        "Q11",
+        "Q21",
+        "Q31",
+        "Q32",
+        "Q22",
+        "Q12"
+      ],
+      [
+        "Q11",
+        "Q21",
+        "Q31",
+        "Q32",
+        "Q22",
+        "Q12"
+      ]
+    ],
+    "public_read": "PUBLIC SAW 4",
+    "compatibility": "PASS drivea.dsk 62 cpmsim"
+  },
+  "rp": {
+    "stock_disk_sha256": "82012edc4ac734c92fd51a8fb8fca0e0946bcc9d583784b6e6b40d7cc0c2d8cb",
+    "profile_disk_sha256": "a1f042368007ee48217140f5c2cd2f9addbd329dafbcfeee60f500ace217811e",
+    "route": "Store bytes 42 64846 7 1268",
+    "stock": [
+      "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh'",
+      "qtest 'PRIVATE SPAN OK'",
+      "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh'",
+      "cvcheck 'SPAN OK'"
+    ],
+    "profile": [
+      "qtest 'Q01'",
+      "qtest 'Q02'",
+      "qtest 'Q03'",
+      "utest 'U01'",
+      "qtest 'Q04'",
+      "qtest 'Q05'",
+      "qtest '3?'",
+      "qtest 'Q06'",
+      "qtest 'Q07'",
+      "utest 'U02'",
+      "qtest 'Q01'",
+      "qtest 'Q02'",
+      "qtest 'Q01'",
+      "utest 'U03'",
+      "qtest '?'",
+      "qtest 'Q01'",
+      "utest 'U01'",
+      "qtest 'Q02'"
+    ],
+    "nested": [
+      [
+        "Q11",
+        "Q21",
+        "Q31",
+        "Q32",
+        "Q22",
+        "Q12"
+      ],
+      [
+        "Q11",
+        "Q21",
+        "Q31",
+        "Q32",
+        "Q22",
+        "Q12"
+      ],
+      [
+        "Q11",
+        "Q21",
+        "Q31",
+        "Q32",
+        "Q22",
+        "Q12"
+      ]
+    ],
+    "public_read": "PUBLIC SAW 4",
+    "compatibility": "PASS Banked-Boot.img 63 RomWBW"
+  },
+  "rm": {
+    "stock_disk_sha256": "687a766172692e8d2480aa9bf6541a36398548e469e0f01586797ef63aabac28",
+    "profile_disk_sha256": "2bfd213bbcf2fccbcd97d2a5ab9b4f160024982742b85e49ac114fb702740249",
+    "route": "Store bytes 42 64846 7 1325",
+    "stock": [
+      "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh'",
+      "qtest 'PRIVATE SPAN OK'",
+      "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh'",
+      "cvcheck 'SPAN OK'"
+    ],
+    "profile": [
+      "qtest 'Q01'",
+      "qtest 'Q02'",
+      "qtest 'Q03'",
+      "utest 'U01'",
+      "qtest 'Q04'",
+      "qtest 'Q05'",
+      "qtest '3?'",
+      "qtest 'Q06'",
+      "qtest 'Q07'",
+      "utest 'U02'",
+      "qtest 'Q01'",
+      "qtest 'Q02'",
+      "qtest 'Q01'",
+      "utest 'U03'",
+      "qtest '?'",
+      "qtest 'Q01'",
+      "utest 'U01'",
+      "qtest 'Q02'"
+    ],
+    "nested": [
+      [
+        "Q11",
+        "Q21",
+        "Q31",
+        "Q32",
+        "Q22",
+        "Q12"
+      ],
+      [
+        "Q11",
+        "Q21",
+        "Q31",
+        "Q32",
+        "Q22",
+        "Q12"
+      ],
+      [
+        "Q11",
+        "Q21",
+        "Q31",
+        "Q32",
+        "Q22",
+        "Q12"
+      ]
+    ],
+    "public_read": "PUBLIC SAW 4",
+    "compatibility": "PASS Banked-Boot.img 63 RomWBW"
+  },
+  "rl": {
+    "stock_disk_sha256": "687a766172692e8d2480aa9bf6541a36398548e469e0f01586797ef63aabac28",
+    "profile_disk_sha256": "2bfd213bbcf2fccbcd97d2a5ab9b4f160024982742b85e49ac114fb702740249",
+    "route": "Store bytes 42 64511 7 1268",
+    "stock": [
+      "max62 '62 KiB COM passed'",
+      "qtest 'PRIVATE SPAN OK'",
+      "max62 '62 KiB COM passed'",
+      "cvcheck 'SPAN OK'"
+    ],
+    "profile": [
+      "qtest 'Q01'",
+      "qtest 'Q02'",
+      "qtest 'Q03'",
+      "utest 'U01'",
+      "qtest 'Q04'",
+      "qtest 'Q05'",
+      "qtest '3?'",
+      "qtest 'Q06'",
+      "qtest 'Q07'",
+      "utest 'U02'",
+      "qtest 'Q01'",
+      "qtest 'Q02'",
+      "qtest 'Q01'",
+      "utest 'U03'",
+      "qtest '?'",
+      "qtest 'Q01'",
+      "utest 'U01'",
+      "qtest 'Q02'"
+    ],
+    "nested": [
+      [
+        "Q11",
+        "Q21",
+        "Q31",
+        "Q32",
+        "Q22",
+        "Q12"
+      ],
+      [
+        "Q11",
+        "Q21",
+        "Q31",
+        "Q32",
+        "Q22",
+        "Q12"
+      ],
+      [
+        "Q11",
+        "Q21",
+        "Q31",
+        "Q32",
+        "Q22",
+        "Q12"
+      ]
+    ],
+    "public_read": "PUBLIC SAW 4",
+    "compatibility": "PASS Banked-Boot.img 62 RomWBW"
+  }
+}

@@ -1,0 +1,27 @@
+; Independent public Function 182 client. Q root counter lives at offset 2.
+        ASEG
+        ORG 0100H
+        LD DE,REQ
+        LD C,182
+        CALL 5
+        OR A
+        JP NZ,FAIL
+        LD E,130
+        CALL ENTER
+        OR A
+        JP NZ,FAIL
+        LD A,L
+        CP 4
+        JP NZ,FAIL
+        LD DE,OK
+        JR PRINT
+ENTER:  JP (HL)
+FAIL:   LD DE,ERROR
+PRINT:  LD C,9
+        CALL 5
+        JP 0
+REQ:    DB 1,20,0,0,'CVAL',1,0
+        DS 10,0
+OK:     DB 'PUBLIC SAW 4$'
+ERROR:  DB 'WRONG VALUE$'
+        END
