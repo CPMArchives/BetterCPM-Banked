@@ -1,0 +1,16 @@
+        ASEG
+        ORG 07D8H
+        LD HL,STUB
+        LD DE,WINDOW
+        LD BC,9
+        LDIR
+        LD IX,(USERIX)
+        LD IY,(USERIY)
+        XOR A
+        LD (STATE),A
+        INC A
+        JP WINDOW
+STUB:   OUT (21),A
+        LD SP,(USERSP)
+        JP 0
+        END
