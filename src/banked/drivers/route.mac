@@ -1,0 +1,45 @@
+; Explicit foreground LIST routing. Bind before changing IOBYTE.
+        ASEG
+        ORG 0100H
+        LD A,(05DH)
+        LD E,1
+        CP 'A'
+        JR Z,BIND
+        INC E
+        CP 'B'
+        JR Z,BIND
+        LD E,0
+        CP 'X'
+        JR Z,BIND
+        LD DE,USAGE
+        JR SAY
+BIND:   LD A,(05EH)
+        CP ' '
+        JR NZ,ERROR
+        LD D,090H
+        LD BC,045B5H
+        CALL 5
+        OR A
+        JR NZ,ERROR
+        LD A,L
+        OR A
+        LD A,128
+        JR NZ,SELECT
+        LD A,64
+SELECT: LD (BITS+1),A
+        LD C,7
+        CALL 5
+        AND 63
+BITS:   OR 0
+        LD E,A
+        LD C,8
+        CALL 5
+        LD DE,GOOD
+        JR SAY
+ERROR:  LD DE,BAD
+SAY:    LD C,9
+        JP 5
+GOOD:   DB 'LIST route updated',13,10,'$'
+BAD:    DB 'LIST route refused',13,10,'$'
+USAGE:  DB 'DVR A or B selects output. DVR X returns LIST to screen.',13,10,'$'
+        END

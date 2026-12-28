@@ -1,0 +1,24 @@
+        ASEG
+        ORG 0510H
+        LD B,0
+        LD A,4
+        JP ROUTEX
+        DS 0518H-$,0
+        LD D,081H
+        LD E,C
+        CALL 0510H
+        RET NZ
+        LD A,L
+        JP 07800H
+NAMES:  LD A,E
+        CP 10
+        JP C,0510H
+        PUSH DE
+        LD HL,0200H
+        LD C,8
+        CALL GET
+        POP DE
+        OR A
+        RET NZ
+        JP 0510H
+        END

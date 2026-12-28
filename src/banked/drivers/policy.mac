@@ -1,0 +1,74 @@
+        ASEG
+        ORG 02660H
+; Ordinal zero is only issued by the private LIST and device gateways.
+        LD A,B
+        OR A
+        JR Z,POLICY
+        LD A,(SERIAL)
+        JP DIRECT+3
+POLICY: LD A,D
+        CP 081H
+        JP Z,06983H
+        CP 090H
+        JP NZ,ERROR
+        LD A,E
+        CP 10
+        JP NC,06060H
+        CP 4
+        JP C,06980H
+        CP 8
+        JR Z,QUERY
+        CP 9
+        JP NC,ERROR
+        SUB 4
+        LD (PREF),A
+QUERY:  LD A,(PREF)
+        CP 3
+        JR Z,OFF
+        LD C,0
+        CALL SCAN
+        JR Z,FINISH
+NEXT:   LD A,(IX+0)
+        OR A
+        JR Z,SKIP
+        CALL MARK
+        JR NZ,SKIP
+        LD A,(IX+89)
+        CP 1
+        JR NZ,SKIP
+        LD A,(IX+90)
+        SUB 191
+        OR C
+        LD C,A
+SKIP:   CALL ADVANCE
+        DJNZ NEXT
+FINISH: LD A,(PREF)
+        OR A
+        JR Z,AUTO
+        AND C
+        JR NZ,RESULT
+        LD A,4
+        JR RESULT
+AUTO:   LD A,C
+        JR RESULT
+OFF:    LD A,5
+RESULT: LD L,A
+        LD H,0
+        XOR A
+        RET
+MARK:   LD A,(IX+82)
+        CP 0ADH
+        RET NZ
+        LD A,(IX+83)
+        CP 0DAH
+        RET
+ALIAS:  CP 4
+        RET C
+        JR Z,LEFT
+        LD A,(ROWS+17)
+        RET
+LEFT:   LD A,(ROWS+8)
+        RET
+PREF:   DB 3
+PRINTER:DB 0
+        END
