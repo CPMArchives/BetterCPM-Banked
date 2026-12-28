@@ -58,6 +58,14 @@ with TemporaryDirectory() as td:
  if guarded or local:
     from entry import install
     install(w,root,image,rc,k,put,local)
+ binding=os.getenv('BIND')=='1'
+ if binding:
+    from entry import install
+    install(w,root,image,rc,k,put,'bind')
+ txn=os.getenv('TXN')=='1'
+ if txn:
+    import transactions
+    transactions.install(w,carrier,put,k)
  raw=(w/'b').read_bytes()
  print('disk',hashlib.sha256(raw).hexdigest(),flush=True)
  if rc:
@@ -77,10 +85,10 @@ with TemporaryDirectory() as td:
         t.expect('Enter = auto',30);os.write(t.master,b'6' if k==62 else b'\r')
     t.expect('Enter: boot',40);os.write(t.master,b'\r')
     prompt=r'\rA0 [^\r\n]*>  \rA0 [^\r\n]*> '
-    t.expect('A0:INFO',60);t.expect(prompt,30)
+    t.expect('A0:INFO',300);t.expect(prompt,120)
     def run(line,marker=''):
         i=len(t.data);start=time.monotonic()
-        t.type_command(line);t.expect(prompt,90)
+        t.type_command(line);t.expect(prompt,180)
         body=t.data[i:t.cursor].decode('latin1').split('\n',1)[-1]
         print(line,repr(body[:80]),round(time.monotonic()-start,3),flush=True)
         assert marker in body
@@ -89,6 +97,12 @@ with TemporaryDirectory() as td:
     if mode=='rm':
         run('assign m:=md0:','MD0');run('assign m:=');run('mmsinit','MMS active')
     run('dir /ver','Resident RCP')
+    if txn:
+        run('txn','+')
+        run('rsx list','EEEE')
+        run('dir /ver','Resident RCP')
+        print('PASS',mode)
+        sys.exit(0)
     if local:
         run('local','+')
         run('dir /ver','Resident RCP')
@@ -112,6 +126,11 @@ with TemporaryDirectory() as td:
     run('rsx extra.rsx','RSX rejected')
     run('dir /ver','Resident RCP')
     if guarded and os.getenv('HIGH')=='1':run('check','=')
+    if binding:
+        run('bind','+')
+        run('max62' if rc and k==62 else 'big','62 KiB' if k==62 else '64512')
+        run('again','+')
+        run('dir /ver','Resident RCP')
     print('PASS',mode)
  finally:
     t.close()

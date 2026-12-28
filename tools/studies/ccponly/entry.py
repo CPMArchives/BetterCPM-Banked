@@ -27,6 +27,9 @@ def install(w,root,image,rc,k,put,dispatch=False):
     print('source',path.name,'relocated',sha256(payload).hexdigest(),len(code),'entry',hex(l['CCP_ENTRY']),flush=True)
     select='LD A,54\n        OUT (120),A\n        LD A,%d\n        OUT (121),A'%(63 if k==63 else 55) if rc else 'LD A,2\n        OUT (21),A'
     restore='LD A,52\n        OUT (120),A\n        INC A\n        OUT (121),A' if rc else 'LD A,1\n        OUT (21),A'
+    if dispatch=='bind':
+        import bind
+        return bind.install(w,s,select,restore,rc,put)
     for name in ('stage','check'):
         op="""LD HL,0A000H
         LD DE,03200H
