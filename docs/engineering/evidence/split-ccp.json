@@ -1,0 +1,2700 @@
+{
+ "tools": {
+  "Banked-linear/cpmsim": "cf9879071f95837cc450dd8f6f46b3be5e784f9ac36ca3ea5afba6b367129f02",
+  "RC2014/rc2014-usb": "847abac8ffd1a2c0c5d1c7f436347591256c6f76d5d4e459eb940f5037a2a21e",
+  "RC2014/RCZ80_std.rom": "d05ce96c8d36dcf3b599a6c36c2b698c56198a7d54708f2d64e856b4f6bbd5cb"
+ },
+ "cp": {
+  "base": "de1c10f868f4cd9714fcbff68497c3978a23376c10d378bdda757766a008118e",
+  "final": "e30aa5dd650dad66b39196e098ebe7e7647c1e6e03e695b1640280e84b3b6fb9",
+  "life": "bb40bd7616c1e3d64b66fbf9fa6929a476eb464c0e0359932249b2932f3588a8",
+  "bulkfinal": {
+   "result": "PASS stock cp",
+   "log": "0b61764ea344f4f10ad788563ce337e434527713bf904cbfaf8771209362e0d4",
+   "checks": [
+    "Store bytes 42 65236 4 1267",
+    "rsx load store 'RSX updated'",
+    "cvfill 'SPAN OK'",
+    "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh'",
+    "cpx load qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest 'PRIVATE SPAN OK'",
+    "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh'",
+    "cvcheck 'SPAN OK'"
+   ]
+  },
+  "v2": {
+   "result": "PASS cp",
+   "log": "79d1c5c369c92d7bac489df9ad489192e5e7db19509b74021a985da17de9c080",
+   "checks": [
+    "Store bytes 42 65236 4 1267",
+    "rsx load store 'RSX updated'",
+    "cvfill 'SPAN OK'",
+    "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh'",
+    "cvcheck 'SPAN OK'",
+    "cpx load qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest 'Q01'",
+    "rsx load shell 'RSX updated'",
+    "qtest 'Q02'",
+    "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh'",
+    "qtest 'Q03'",
+    "cpx load utest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "utest 'U01'",
+    "cpx load qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "cpx load missing 'CPX unavailable, invalid or too large'",
+    "qtest 'Q04'",
+    "cvread 'PUBLIC SAW 4'",
+    "get cvcheck.com 'LOADED'",
+    "qtest 'Q05'",
+    "cpx load fail 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest '3?'",
+    "cpx unload fail '3'",
+    "qtest 'Q06'",
+    [
+     "Q11",
+     "Q21",
+     "Q31",
+     "Q32",
+     "Q22",
+     "Q12"
+    ],
+    "rsx unload shll 'RSX updated'",
+    "rsx load shell 'RSX updated'",
+    [
+     "Q11",
+     "Q21",
+     "Q31",
+     "Q32",
+     "Q22",
+     "Q12"
+    ],
+    [
+     "Q11",
+     "Q21",
+     "Q31",
+     "Q32",
+     "Q22",
+     "Q12"
+    ],
+    "qtest 'Q07'",
+    "cpx unload qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "utest 'U02'",
+    "cpx load qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest 'Q01'",
+    "qtest 'Q02'",
+    "pip qtest.cpx=new.cpx 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest 'Q01'",
+    "utest 'U03'",
+    "rsx unload cval 'RSX updated'",
+    "qtest '?'",
+    "rsx load store 'RSX updated'",
+    "qtest 'Q01'",
+    "utest 'U01'",
+    "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh'",
+    "qtest 'Q02'",
+    "cpx list 'RCP.CPX\\r\\nUTEST.CPX\\r\\nQTEST.CPX\\r\\nTPA available: 63K'"
+   ]
+  },
+  "legacyfinal": {
+   "result": "PASS drivea.dsk 63 cpmsim",
+   "log": "ae8705b5a2ade702d7e92d734c1b339ad8b3f4d44ef3f1c69ed36372683c6602",
+   "lines": 89
+  },
+  "mixed": {
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "rsx late.rsg",
+     "RSX rejected"
+    ],
+    [
+     "rsx all.rsg",
+     "RSX updated"
+    ],
+    [
+     "seven",
+     "1111111"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGGG 1.0"
+    ],
+    [
+     "big",
+     "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+    ],
+    [
+     "seven",
+     "2222222"
+    ],
+    [
+     "rsx /u gggg",
+     "RSX updated"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "b2stat",
+     "-"
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ]
+   ],
+   "result": "PASS cp"
+  },
+  "large": {
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "rsx late.rsg",
+     "RSX rejected"
+    ],
+    [
+     "rsx all.rsg",
+     "RSX updated"
+    ],
+    [
+     "seven",
+     "1111111"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGGG 1.0"
+    ],
+    [
+     "big",
+     "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+    ],
+    [
+     "seven",
+     "2222222"
+    ],
+    [
+     "rsx /u gggg",
+     "RSX updated"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "b2stat",
+     "-"
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ]
+   ],
+   "result": "PASS cp"
+  },
+  "small": {
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "rsx late.rsg",
+     "RSX rejected"
+    ],
+    [
+     "rsx all.rsg",
+     "RSX updated"
+    ],
+    [
+     "seven",
+     "1111111"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGGG 1.0"
+    ],
+    [
+     "big",
+     "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+    ],
+    [
+     "seven",
+     "2222222"
+    ],
+    [
+     "rsx /u gggg",
+     "RSX updated"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "b2stat",
+     "-"
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ]
+   ],
+   "result": "PASS cp"
+  },
+  "txn": {
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "txn",
+     "+"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\n\nTPA available: 63K"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ]
+   ],
+   "result": "PASS cp"
+  },
+  "bounds": {
+   "commands": [
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "retmax",
+     "!"
+    ],
+    [
+     "jpmax",
+     "!"
+    ],
+    [
+     "bdmax",
+     "!"
+    ],
+    [
+     "biomax",
+     "!"
+    ],
+    [
+     "cpx load fits",
+     ""
+    ],
+    [
+     "fits",
+     "@"
+    ],
+    [
+     "cpx unload fits",
+     ""
+    ],
+    [
+     "cpx load plus",
+     "CPX unavailable, invalid or too large"
+    ],
+    [
+     "plus",
+     "?"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ]
+   ],
+   "result": "PASS cp"
+  },
+  "roundtrip": [
+   [
+    "b2stat",
+    "+"
+   ],
+   [
+    "var TEST=BankTwo",
+    ""
+   ],
+   [
+    "echo %TEST%",
+    "BankTwo"
+   ],
+   [
+    "var TEST",
+    "TEST=BankTwo"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   [
+    "var /help",
+    "VAR [name]           List all or show one\nVAR name=value       Set a variable."
+   ],
+   [
+    "var /save work.var",
+    ""
+   ],
+   [
+    "var /clear",
+    ""
+   ],
+   [
+    "var TEST",
+    "VAR undefined."
+   ],
+   [
+    "var /load work.var",
+    ""
+   ],
+   [
+    "var TEST",
+    "TEST=BankTwo"
+   ],
+   [
+    "alias HELLO=echo AliasWorks",
+    ""
+   ],
+   [
+    "hello",
+    "AliasWorks"
+   ],
+   [
+    "echo %missing%",
+    "VAR undefined."
+   ],
+   [
+    "var a=First;var z=Last",
+    ""
+   ],
+   [
+    "var",
+    "A=First\nALIAS HELLO=echo AliasWorks\nTEST=BankTwo\nZ=Last"
+   ],
+   [
+    "b2stat",
+    "-"
+   ]
+  ]
+ },
+ "cm": {
+  "base": "9993cdfdeb465d4abaf11733da90680ff814acd0a002c6cc819bbc6bc8c3124a",
+  "final": "9bf240dcc73db232fb5ed7044a8d6366fabc25bceac2176040c5514c3a7e5a0a",
+  "life": "571baa9ce4bda893bc733d248eacaab3bfe72508cdd60c589fa30f6f718e4ad4",
+  "bulkfinal": {
+   "result": "PASS stock cm",
+   "log": "538d24c89f49a44c7f14fa6f4a75acd8d3e6a4a2d3fc1b782a4cdb4e32b1195b",
+   "checks": [
+    "Store bytes 42 65236 4 1324",
+    "rsx load store 'RSX updated'",
+    "cvfill 'SPAN OK'",
+    "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh'",
+    "cpx load qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest 'PRIVATE SPAN OK'",
+    "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh'",
+    "cvcheck 'SPAN OK'"
+   ]
+  },
+  "v2": {
+   "result": "PASS cm",
+   "log": "33c66fd2af6441d3875c791339614aa606a146b3630ca6a1ef7c119c048bf039",
+   "checks": [
+    "Store bytes 42 65236 4 1324",
+    "rsx load store 'RSX updated'",
+    "cvfill 'SPAN OK'",
+    "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh'",
+    "cvcheck 'SPAN OK'",
+    "cpx load qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest 'Q01'",
+    "rsx load shell 'RSX updated'",
+    "qtest 'Q02'",
+    "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh'",
+    "qtest 'Q03'",
+    "cpx load utest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "utest 'U01'",
+    "cpx load qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "cpx load missing 'CPX unavailable, invalid or too large'",
+    "qtest 'Q04'",
+    "cvread 'PUBLIC SAW 4'",
+    "get cvcheck.com 'LOADED'",
+    "qtest 'Q05'",
+    "cpx load fail 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest '3?'",
+    "cpx unload fail '3'",
+    "qtest 'Q06'",
+    [
+     "Q11",
+     "Q21",
+     "Q31",
+     "Q32",
+     "Q22",
+     "Q12"
+    ],
+    "rsx unload shll 'RSX updated'",
+    "rsx load shell 'RSX updated'",
+    [
+     "Q11",
+     "Q21",
+     "Q31",
+     "Q32",
+     "Q22",
+     "Q12"
+    ],
+    [
+     "Q11",
+     "Q21",
+     "Q31",
+     "Q32",
+     "Q22",
+     "Q12"
+    ],
+    "qtest 'Q07'",
+    "cpx unload qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "utest 'U02'",
+    "cpx load qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest 'Q01'",
+    "qtest 'Q02'",
+    "pip qtest.cpx=new.cpx 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest 'Q01'",
+    "utest 'U03'",
+    "rsx unload cval 'RSX updated'",
+    "qtest '?'",
+    "rsx load store 'RSX updated'",
+    "qtest 'Q01'",
+    "utest 'U01'",
+    "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh'",
+    "qtest 'Q02'",
+    "cpx list 'RCP.CPX\\r\\nUTEST.CPX\\r\\nQTEST.CPX\\r\\nTPA available: 63K'"
+   ]
+  },
+  "legacyfinal": {
+   "result": "PASS drivea.dsk 63 cpmsim",
+   "log": "1a682ef263692b3db50b4c2974bc9edcfc87d48c73ecfdd9abdb3e3a909dcc89",
+   "lines": 89
+  },
+  "mixed": {
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "rsx late.rsg",
+     "RSX rejected"
+    ],
+    [
+     "rsx all.rsg",
+     "RSX updated"
+    ],
+    [
+     "seven",
+     "1111111"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGGG 1.0"
+    ],
+    [
+     "big",
+     "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+    ],
+    [
+     "seven",
+     "2222222"
+    ],
+    [
+     "rsx /u gggg",
+     "RSX updated"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "b2stat",
+     "-"
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ]
+   ],
+   "result": "PASS cm"
+  },
+  "large": {
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "rsx late.rsg",
+     "RSX rejected"
+    ],
+    [
+     "rsx all.rsg",
+     "RSX updated"
+    ],
+    [
+     "seven",
+     "1111111"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGGG 1.0"
+    ],
+    [
+     "big",
+     "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+    ],
+    [
+     "seven",
+     "2222222"
+    ],
+    [
+     "rsx /u gggg",
+     "RSX updated"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "b2stat",
+     "-"
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ]
+   ],
+   "result": "PASS cm"
+  },
+  "small": {
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "rsx late.rsg",
+     "RSX rejected"
+    ],
+    [
+     "rsx all.rsg",
+     "RSX updated"
+    ],
+    [
+     "seven",
+     "1111111"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGGG 1.0"
+    ],
+    [
+     "big",
+     "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+    ],
+    [
+     "seven",
+     "2222222"
+    ],
+    [
+     "rsx /u gggg",
+     "RSX updated"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "b2stat",
+     "-"
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ]
+   ],
+   "result": "PASS cm"
+  },
+  "txn": {
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "txn",
+     "+"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\n\nTPA available: 63K"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ]
+   ],
+   "result": "PASS cm"
+  },
+  "bounds": {
+   "commands": [
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "retmax",
+     "!"
+    ],
+    [
+     "jpmax",
+     "!"
+    ],
+    [
+     "bdmax",
+     "!"
+    ],
+    [
+     "biomax",
+     "!"
+    ],
+    [
+     "cpx load fits",
+     ""
+    ],
+    [
+     "fits",
+     "@"
+    ],
+    [
+     "cpx unload fits",
+     ""
+    ],
+    [
+     "cpx load plus",
+     "CPX unavailable, invalid or too large"
+    ],
+    [
+     "plus",
+     "?"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ]
+   ],
+   "result": "PASS cm"
+  },
+  "roundtrip": [
+   [
+    "b2stat",
+    "+"
+   ],
+   [
+    "var TEST=BankTwo",
+    ""
+   ],
+   [
+    "echo %TEST%",
+    "BankTwo"
+   ],
+   [
+    "var TEST",
+    "TEST=BankTwo"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   [
+    "var /help",
+    "VAR [name]           List all or show one\nVAR name=value       Set a variable."
+   ],
+   [
+    "var /save work.var",
+    ""
+   ],
+   [
+    "var /clear",
+    ""
+   ],
+   [
+    "var TEST",
+    "VAR undefined."
+   ],
+   [
+    "var /load work.var",
+    ""
+   ],
+   [
+    "var TEST",
+    "TEST=BankTwo"
+   ],
+   [
+    "alias HELLO=echo AliasWorks",
+    ""
+   ],
+   [
+    "hello",
+    "AliasWorks"
+   ],
+   [
+    "echo %missing%",
+    "VAR undefined."
+   ],
+   [
+    "var a=First;var z=Last",
+    ""
+   ],
+   [
+    "var",
+    "A=First\nALIAS HELLO=echo AliasWorks\nTEST=BankTwo\nZ=Last"
+   ],
+   [
+    "b2stat",
+    "-"
+   ]
+  ]
+ },
+ "cl": {
+  "base": "24009e0797866061550554a5ace21f0647440cf4006f6bc664154c3e2a6210b9",
+  "final": "880bba820daa31a437ba782b6897fb2011b35203288a69cfcacad7eac6e7436d",
+  "life": "1e996a85d6b341444b371509b8783e72b67a4b40f769ae88ea88c65bf694143a",
+  "bulkfinal": {
+   "result": "PASS stock cl",
+   "log": "6f7946366691fc1d8faff7da96a1f60fbfd70456d8243cea96acf9669d33ec92",
+   "checks": [
+    "Store bytes 42 64511 7 1268",
+    "rsx load store 'RSX updated'",
+    "cvfill 'SPAN OK'",
+    "big '62 KiB COM passed'",
+    "cpx load qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest 'PRIVATE SPAN OK'",
+    "big '62 KiB COM passed'",
+    "cvcheck 'SPAN OK'"
+   ]
+  },
+  "v2": {
+   "result": "PASS cl",
+   "log": "f1e1cc14a882d9c267b3f2fdc4e060700ac4defa0d8b71e71411599ff51c3158",
+   "checks": [
+    "Store bytes 42 64511 7 1268",
+    "rsx load store 'RSX updated'",
+    "cvfill 'SPAN OK'",
+    "big '62 KiB COM passed'",
+    "cvcheck 'SPAN OK'",
+    "cpx load qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest 'Q01'",
+    "rsx load shell 'RSX updated'",
+    "qtest 'Q02'",
+    "big '62 KiB COM passed'",
+    "qtest 'Q03'",
+    "cpx load utest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "utest 'U01'",
+    "cpx load qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "cpx load missing 'CPX unavailable, invalid or too large'",
+    "qtest 'Q04'",
+    "cvread 'PUBLIC SAW 4'",
+    "get cvcheck.com 'LOADED'",
+    "qtest 'Q05'",
+    "cpx load fail 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest '3?'",
+    "cpx unload fail '3'",
+    "qtest 'Q06'",
+    [
+     "Q11",
+     "Q21",
+     "Q31",
+     "Q32",
+     "Q22",
+     "Q12"
+    ],
+    "rsx unload shll 'RSX updated'",
+    "rsx load shell 'RSX updated'",
+    [
+     "Q11",
+     "Q21",
+     "Q31",
+     "Q32",
+     "Q22",
+     "Q12"
+    ],
+    [
+     "Q11",
+     "Q21",
+     "Q31",
+     "Q32",
+     "Q22",
+     "Q12"
+    ],
+    "qtest 'Q07'",
+    "cpx unload qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "utest 'U02'",
+    "cpx load qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest 'Q01'",
+    "qtest 'Q02'",
+    "pip qtest.cpx=new.cpx 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest 'Q01'",
+    "utest 'U03'",
+    "rsx unload cval 'RSX updated'",
+    "qtest '?'",
+    "rsx load store 'RSX updated'",
+    "qtest 'Q01'",
+    "utest 'U01'",
+    "big '62 KiB COM passed'",
+    "qtest 'Q02'",
+    "cpx list 'RCP.CPX\\r\\nUTEST.CPX\\r\\nQTEST.CPX\\r\\nTPA available: 62K'"
+   ]
+  },
+  "legacyfinal": {
+   "result": "PASS drivea.dsk 62 cpmsim",
+   "log": "0b383d7bebcf2ea0ef6048888e3c4163e18a89b566e179bc3a79abd24373e9ce",
+   "lines": 89
+  },
+  "mixed": {
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "rsx late.rsg",
+     "RSX rejected"
+    ],
+    [
+     "rsx all.rsg",
+     "RSX updated"
+    ],
+    [
+     "seven",
+     "1111111"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGGG 1.0"
+    ],
+    [
+     "big",
+     "62 KiB COM passed"
+    ],
+    [
+     "seven",
+     "2222222"
+    ],
+    [
+     "rsx /u gggg",
+     "RSX updated"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "b2stat",
+     "-"
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ]
+   ],
+   "result": "PASS cl"
+  },
+  "large": {
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "rsx late.rsg",
+     "RSX rejected"
+    ],
+    [
+     "rsx all.rsg",
+     "RSX updated"
+    ],
+    [
+     "seven",
+     "1111111"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGGG 1.0"
+    ],
+    [
+     "big",
+     "62 KiB COM passed"
+    ],
+    [
+     "seven",
+     "2222222"
+    ],
+    [
+     "rsx /u gggg",
+     "RSX updated"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "b2stat",
+     "-"
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ]
+   ],
+   "result": "PASS cl"
+  },
+  "small": {
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "rsx late.rsg",
+     "RSX rejected"
+    ],
+    [
+     "rsx all.rsg",
+     "RSX updated"
+    ],
+    [
+     "seven",
+     "1111111"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGGG 1.0"
+    ],
+    [
+     "big",
+     "62 KiB COM passed"
+    ],
+    [
+     "seven",
+     "2222222"
+    ],
+    [
+     "rsx /u gggg",
+     "RSX updated"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "b2stat",
+     "-"
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ]
+   ],
+   "result": "PASS cl"
+  },
+  "txn": {
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "txn",
+     "+"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\n\nTPA available: 62K"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ]
+   ],
+   "result": "PASS cl"
+  },
+  "bounds": {
+   "commands": [
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "retmax",
+     "!"
+    ],
+    [
+     "jpmax",
+     "!"
+    ],
+    [
+     "bdmax",
+     "!"
+    ],
+    [
+     "biomax",
+     "!"
+    ],
+    [
+     "cpx load fits",
+     ""
+    ],
+    [
+     "fits",
+     "@"
+    ],
+    [
+     "cpx unload fits",
+     ""
+    ],
+    [
+     "cpx load plus",
+     "CPX unavailable, invalid or too large"
+    ],
+    [
+     "plus",
+     "?"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ]
+   ],
+   "result": "PASS cl"
+  },
+  "roundtrip": [
+   [
+    "b2stat",
+    "+"
+   ],
+   [
+    "var TEST=BankTwo",
+    ""
+   ],
+   [
+    "echo %TEST%",
+    "BankTwo"
+   ],
+   [
+    "var TEST",
+    "TEST=BankTwo"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   [
+    "var /help",
+    "VAR [name]           List all or show one\nVAR name=value       Set a variable."
+   ],
+   [
+    "var /save work.var",
+    ""
+   ],
+   [
+    "var /clear",
+    ""
+   ],
+   [
+    "var TEST",
+    "VAR undefined."
+   ],
+   [
+    "var /load work.var",
+    ""
+   ],
+   [
+    "var TEST",
+    "TEST=BankTwo"
+   ],
+   [
+    "alias HELLO=echo AliasWorks",
+    ""
+   ],
+   [
+    "hello",
+    "AliasWorks"
+   ],
+   [
+    "echo %missing%",
+    "VAR undefined."
+   ],
+   [
+    "var a=First;var z=Last",
+    ""
+   ],
+   [
+    "var",
+    "A=First\nALIAS HELLO=echo AliasWorks\nTEST=BankTwo\nZ=Last"
+   ],
+   [
+    "b2stat",
+    "-"
+   ]
+  ]
+ },
+ "rp": {
+  "base": "ad5771515420bb7f9f75daebeb6b9fb7288b191b7484d1d45a1f671bc98ea67d",
+  "final": "f345381e9fad737070445bd716f7974702b21a7347ef27321cb1d17ab1951156",
+  "life": "89d4643a1f2bc7b49c6c7e3d504e22d5adbefdb3a3692bf798e7acedaa5bf515",
+  "bulkfinal": {
+   "result": "PASS stock rp",
+   "log": "03a8f70d2068004c7f2082e485de1879d8c53124972c5db37f1fc55d80461ce8",
+   "checks": [
+    "Store bytes 42 64846 7 1268",
+    "rsx load store 'RSX updated'",
+    "cvfill 'SPAN OK'",
+    "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh'",
+    "cpx load qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest 'PRIVATE SPAN OK'",
+    "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh'",
+    "cvcheck 'SPAN OK'"
+   ]
+  },
+  "v2": {
+   "result": "PASS rp",
+   "log": "fac171683bcd77a3c2df4fd3da7ff9f7b0e144954555769c08b4cd208db7f6ad",
+   "checks": [
+    "Store bytes 42 64846 7 1268",
+    "rsx load store 'RSX updated'",
+    "cvfill 'SPAN OK'",
+    "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh'",
+    "cvcheck 'SPAN OK'",
+    "cpx load qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest 'Q01'",
+    "rsx load shell 'RSX updated'",
+    "qtest 'Q02'",
+    "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh'",
+    "qtest 'Q03'",
+    "cpx load utest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "utest 'U01'",
+    "cpx load qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "cpx load missing 'CPX unavailable, invalid or too large'",
+    "qtest 'Q04'",
+    "cvread 'PUBLIC SAW 4'",
+    "get cvcheck.com 'LOADED'",
+    "qtest 'Q05'",
+    "cpx load fail 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest '3?'",
+    "cpx unload fail '3'",
+    "qtest 'Q06'",
+    [
+     "Q11",
+     "Q21",
+     "Q31",
+     "Q32",
+     "Q22",
+     "Q12"
+    ],
+    "rsx unload shll 'RSX updated'",
+    "rsx load shell 'RSX updated'",
+    [
+     "Q11",
+     "Q21",
+     "Q31",
+     "Q32",
+     "Q22",
+     "Q12"
+    ],
+    [
+     "Q11",
+     "Q21",
+     "Q31",
+     "Q32",
+     "Q22",
+     "Q12"
+    ],
+    "qtest 'Q07'",
+    "cpx unload qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "utest 'U02'",
+    "cpx load qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest 'Q01'",
+    "qtest 'Q02'",
+    "pip qtest.cpx=new.cpx 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest 'Q01'",
+    "utest 'U03'",
+    "rsx unload cval 'RSX updated'",
+    "qtest '?'",
+    "rsx load store 'RSX updated'",
+    "qtest 'Q01'",
+    "utest 'U01'",
+    "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh'",
+    "qtest 'Q02'",
+    "cpx list 'RCP.CPX\\r\\nUTEST.CPX\\r\\nQTEST.CPX\\r\\nTPA available: 63K'"
+   ]
+  },
+  "legacyfinal": {
+   "result": "PASS Banked-Boot.img 63 RomWBW",
+   "log": "8dbf7e86fa19da150b27985c1a033da58f56b941937ec553dbabbe3365c69cd0",
+   "lines": 89
+  },
+  "mixed": {
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "rsx late.rsg",
+     "RSX rejected"
+    ],
+    [
+     "rsx all.rsg",
+     "RSX updated"
+    ],
+    [
+     "seven",
+     "1111111"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGG"
+    ],
+    [
+     "big",
+     "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+    ],
+    [
+     "seven",
+     "2222222"
+    ],
+    [
+     "rsx /u gggg",
+     "RSX updated"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "b2stat",
+     "-"
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ]
+   ],
+   "result": "PASS rp"
+  },
+  "large": {
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "rsx late.rsg",
+     "RSX rejected"
+    ],
+    [
+     "rsx all.rsg",
+     "RSX updated"
+    ],
+    [
+     "seven",
+     "1111111"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGG"
+    ],
+    [
+     "big",
+     "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+    ],
+    [
+     "seven",
+     "2222222"
+    ],
+    [
+     "rsx /u gggg",
+     "RSX updated"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "b2stat",
+     "-"
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ]
+   ],
+   "result": "PASS rp"
+  },
+  "small": {
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "rsx late.rsg",
+     "RSX rejected"
+    ],
+    [
+     "rsx all.rsg",
+     "RSX updated"
+    ],
+    [
+     "seven",
+     "1111111"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGG"
+    ],
+    [
+     "big",
+     "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+    ],
+    [
+     "seven",
+     "2222222"
+    ],
+    [
+     "rsx /u gggg",
+     "RSX updated"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "b2stat",
+     "-"
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ]
+   ],
+   "result": "PASS rp"
+  },
+  "txn": {
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "txn",
+     "+"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\n\nTPA availab"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ]
+   ],
+   "result": "PASS rp"
+  },
+  "bounds": {
+   "commands": [
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "retmax",
+     "!"
+    ],
+    [
+     "jpmax",
+     "!"
+    ],
+    [
+     "bdmax",
+     "!"
+    ],
+    [
+     "biomax",
+     "!"
+    ],
+    [
+     "cpx load fits",
+     ""
+    ],
+    [
+     "fits",
+     "@"
+    ],
+    [
+     "cpx unload fits",
+     ""
+    ],
+    [
+     "cpx load plus",
+     "CPX unavailable, invalid or too large"
+    ],
+    [
+     "plus",
+     "?"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ]
+   ],
+   "result": "PASS rp"
+  }
+ },
+ "rm": {
+  "base": "53890350bcd69b0e32c413d39f2463b3caede6af1648310b27fb79fe0d1747d5",
+  "final": "2f76628b067131fe21dc388f051e2027f060ab000365d57dd35e42a5b5abc6bb",
+  "life": "580ae7f9b8b8f6b6f2e07e8d8c6cbf40dfc7eb8068c1ccd703b6cf0c6457d29d",
+  "bulkfinal": {
+   "result": "PASS stock rm",
+   "log": "2ddf19d5501aef385b2b4bd54c4a6bd4aa57bf3fbb9352d91795361e670e2340",
+   "checks": [
+    "Store bytes 42 64846 7 1325",
+    "assign m:=md0: 'M:=MD0:0'",
+    "assign m:= 'M:='",
+    "mmsinit 'MMS active'",
+    "rsx load store 'RSX updated'",
+    "cvfill 'SPAN OK'",
+    "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh'",
+    "cpx load qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest 'PRIVATE SPAN OK'",
+    "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh'",
+    "cvcheck 'SPAN OK'"
+   ]
+  },
+  "v2": {
+   "result": "PASS rm",
+   "log": "ac3fd992a067aa5f78a434a9e84f341ecb4eeb6eb593ce576ff7282365600a27",
+   "checks": [
+    "Store bytes 42 64846 7 1325",
+    "assign m:=md0: 'M:=MD0:0'",
+    "assign m:= 'M:='",
+    "mmsinit 'MMS active'",
+    "rsx load store 'RSX updated'",
+    "cvfill 'SPAN OK'",
+    "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh'",
+    "cvcheck 'SPAN OK'",
+    "cpx load qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest 'Q01'",
+    "rsx load shell 'RSX updated'",
+    "qtest 'Q02'",
+    "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh'",
+    "qtest 'Q03'",
+    "cpx load utest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "utest 'U01'",
+    "cpx load qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "cpx load missing 'CPX unavailable, invalid or too large'",
+    "qtest 'Q04'",
+    "cvread 'PUBLIC SAW 4'",
+    "get cvcheck.com 'LOADED'",
+    "qtest 'Q05'",
+    "cpx load fail 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest '3?'",
+    "cpx unload fail '3'",
+    "qtest 'Q06'",
+    [
+     "Q11",
+     "Q21",
+     "Q31",
+     "Q32",
+     "Q22",
+     "Q12"
+    ],
+    "rsx unload shll 'RSX updated'",
+    "rsx load shell 'RSX updated'",
+    [
+     "Q11",
+     "Q21",
+     "Q31",
+     "Q32",
+     "Q22",
+     "Q12"
+    ],
+    [
+     "Q11",
+     "Q21",
+     "Q31",
+     "Q32",
+     "Q22",
+     "Q12"
+    ],
+    "qtest 'Q07'",
+    "cpx unload qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "utest 'U02'",
+    "cpx load qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest 'Q01'",
+    "qtest 'Q02'",
+    "pip qtest.cpx=new.cpx 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest 'Q01'",
+    "utest 'U03'",
+    "rsx unload cval 'RSX updated'",
+    "qtest '?'",
+    "rsx load store 'RSX updated'",
+    "qtest 'Q01'",
+    "utest 'U01'",
+    "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh'",
+    "qtest 'Q02'",
+    "cpx list 'RCP.CPX\\r\\nUTEST.CPX\\r\\nQTEST.CPX\\r\\nTPA available: 63K'"
+   ]
+  },
+  "legacyfinal": {
+   "result": "PASS Banked-Boot.img 63 RomWBW",
+   "log": "46c62ff4a99a51a8b76a858f34359e37becb03bd9818362fe88cffbe87aaae88",
+   "lines": 93
+  },
+  "mixed": {
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "assign m:=md0:",
+     "M:=MD0:0"
+    ],
+    [
+     "assign m:=",
+     "M:="
+    ],
+    [
+     "mmsinit",
+     "MMS active"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "rsx late.rsg",
+     "RSX rejected"
+    ],
+    [
+     "rsx all.rsg",
+     "RSX updated"
+    ],
+    [
+     "seven",
+     "1111111"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGG"
+    ],
+    [
+     "big",
+     "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+    ],
+    [
+     "seven",
+     "2222222"
+    ],
+    [
+     "rsx /u gggg",
+     "RSX updated"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "b2stat",
+     "-"
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ]
+   ],
+   "result": "PASS rm"
+  },
+  "large": {
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "assign m:=md0:",
+     "M:=MD0:0"
+    ],
+    [
+     "assign m:=",
+     "M:="
+    ],
+    [
+     "mmsinit",
+     "MMS active"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "rsx late.rsg",
+     "RSX rejected"
+    ],
+    [
+     "rsx all.rsg",
+     "RSX updated"
+    ],
+    [
+     "seven",
+     "1111111"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGG"
+    ],
+    [
+     "big",
+     "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+    ],
+    [
+     "seven",
+     "2222222"
+    ],
+    [
+     "rsx /u gggg",
+     "RSX updated"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "b2stat",
+     "-"
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ]
+   ],
+   "result": "PASS rm"
+  },
+  "small": {
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "assign m:=md0:",
+     "M:=MD0:0"
+    ],
+    [
+     "assign m:=",
+     "M:="
+    ],
+    [
+     "mmsinit",
+     "MMS active"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "rsx late.rsg",
+     "RSX rejected"
+    ],
+    [
+     "rsx all.rsg",
+     "RSX updated"
+    ],
+    [
+     "seven",
+     "1111111"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGG"
+    ],
+    [
+     "big",
+     "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+    ],
+    [
+     "seven",
+     "2222222"
+    ],
+    [
+     "rsx /u gggg",
+     "RSX updated"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "b2stat",
+     "-"
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ]
+   ],
+   "result": "PASS rm"
+  },
+  "txn": {
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "assign m:=md0:",
+     "M:=MD0:0"
+    ],
+    [
+     "assign m:=",
+     "M:="
+    ],
+    [
+     "mmsinit",
+     "MMS active"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "txn",
+     "+"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\n\nTPA availab"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ]
+   ],
+   "result": "PASS rm"
+  },
+  "bounds": {
+   "commands": [
+    [
+     "assign m:=md0:",
+     "M:=MD0:0"
+    ],
+    [
+     "assign m:=",
+     "M:="
+    ],
+    [
+     "mmsinit",
+     "MMS active"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "retmax",
+     "!"
+    ],
+    [
+     "jpmax",
+     "!"
+    ],
+    [
+     "bdmax",
+     "!"
+    ],
+    [
+     "biomax",
+     "!"
+    ],
+    [
+     "cpx load fits",
+     ""
+    ],
+    [
+     "fits",
+     "@"
+    ],
+    [
+     "cpx unload fits",
+     ""
+    ],
+    [
+     "cpx load plus",
+     "CPX unavailable, invalid or too large"
+    ],
+    [
+     "plus",
+     "?"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ]
+   ],
+   "result": "PASS rm"
+  }
+ },
+ "rl": {
+  "base": "53890350bcd69b0e32c413d39f2463b3caede6af1648310b27fb79fe0d1747d5",
+  "final": "2f76628b067131fe21dc388f051e2027f060ab000365d57dd35e42a5b5abc6bb",
+  "life": "580ae7f9b8b8f6b6f2e07e8d8c6cbf40dfc7eb8068c1ccd703b6cf0c6457d29d",
+  "bulkfinal": {
+   "result": "PASS stock rl",
+   "log": "967270b92a5dd1c3c2de03ffb34e96b1da808bcbaab04f2416b4e0c6c7e9bab7",
+   "checks": [
+    "Store bytes 42 64511 7 1268",
+    "rsx load store 'RSX updated'",
+    "cvfill 'SPAN OK'",
+    "max62 '62 KiB COM passed'",
+    "cpx load qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest 'PRIVATE SPAN OK'",
+    "max62 '62 KiB COM passed'",
+    "cvcheck 'SPAN OK'"
+   ]
+  },
+  "v2": {
+   "result": "PASS rl",
+   "log": "e08dedcd3384b34e4f3f04c0614d8c4932970fa2f829e3f26b9459e1d802de20",
+   "checks": [
+    "Store bytes 42 64511 7 1268",
+    "rsx load store 'RSX updated'",
+    "cvfill 'SPAN OK'",
+    "max62 '62 KiB COM passed'",
+    "cvcheck 'SPAN OK'",
+    "cpx load qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest 'Q01'",
+    "rsx load shell 'RSX updated'",
+    "qtest 'Q02'",
+    "max62 '62 KiB COM passed'",
+    "qtest 'Q03'",
+    "cpx load utest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "utest 'U01'",
+    "cpx load qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "cpx load missing 'CPX unavailable, invalid or too large'",
+    "qtest 'Q04'",
+    "cvread 'PUBLIC SAW 4'",
+    "get cvcheck.com 'LOADED'",
+    "qtest 'Q05'",
+    "cpx load fail 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest '3?'",
+    "cpx unload fail '3'",
+    "qtest 'Q06'",
+    [
+     "Q11",
+     "Q21",
+     "Q31",
+     "Q32",
+     "Q22",
+     "Q12"
+    ],
+    "rsx unload shll 'RSX updated'",
+    "rsx load shell 'RSX updated'",
+    [
+     "Q11",
+     "Q21",
+     "Q31",
+     "Q32",
+     "Q22",
+     "Q12"
+    ],
+    [
+     "Q11",
+     "Q21",
+     "Q31",
+     "Q32",
+     "Q22",
+     "Q12"
+    ],
+    "qtest 'Q07'",
+    "cpx unload qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "utest 'U02'",
+    "cpx load qtest 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest 'Q01'",
+    "qtest 'Q02'",
+    "pip qtest.cpx=new.cpx 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]>'",
+    "qtest 'Q01'",
+    "utest 'U03'",
+    "rsx unload cval 'RSX updated'",
+    "qtest '?'",
+    "rsx load store 'RSX updated'",
+    "qtest 'Q01'",
+    "utest 'U01'",
+    "max62 '62 KiB COM passed'",
+    "qtest 'Q02'",
+    "cpx list 'RCP.CPX\\r\\nUTEST.CPX\\r\\nQTEST.CPX\\r\\nTPA available: 62K'"
+   ]
+  },
+  "legacyfinal": {
+   "result": "PASS Banked-Boot.img 62 RomWBW",
+   "log": "1ad69acdcdeaf4b2434a87fece23737e2d85b8acd18ba70fa9e61f0fe321de92",
+   "lines": 89
+  },
+  "mixed": {
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "rsx late.rsg",
+     "RSX rejected"
+    ],
+    [
+     "rsx all.rsg",
+     "RSX updated"
+    ],
+    [
+     "seven",
+     "1111111"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGG"
+    ],
+    [
+     "max62",
+     "62 KiB COM passed"
+    ],
+    [
+     "seven",
+     "2222222"
+    ],
+    [
+     "rsx /u gggg",
+     "RSX updated"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "b2stat",
+     "-"
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ]
+   ],
+   "result": "PASS rl"
+  },
+  "large": {
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "rsx late.rsg",
+     "RSX rejected"
+    ],
+    [
+     "rsx all.rsg",
+     "RSX updated"
+    ],
+    [
+     "seven",
+     "1111111"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGG"
+    ],
+    [
+     "max62",
+     "62 KiB COM passed"
+    ],
+    [
+     "seven",
+     "2222222"
+    ],
+    [
+     "rsx /u gggg",
+     "RSX updated"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "b2stat",
+     "-"
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ]
+   ],
+   "result": "PASS rl"
+  },
+  "small": {
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "rsx late.rsg",
+     "RSX rejected"
+    ],
+    [
+     "rsx all.rsg",
+     "RSX updated"
+    ],
+    [
+     "seven",
+     "1111111"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGG"
+    ],
+    [
+     "max62",
+     "62 KiB COM passed"
+    ],
+    [
+     "seven",
+     "2222222"
+    ],
+    [
+     "rsx /u gggg",
+     "RSX updated"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "b2stat",
+     "-"
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ]
+   ],
+   "result": "PASS rl"
+  },
+  "txn": {
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "txn",
+     "+"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\n\nTPA availab"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ]
+   ],
+   "result": "PASS rl"
+  },
+  "bounds": {
+   "commands": [
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "retmax",
+     "!"
+    ],
+    [
+     "jpmax",
+     "!"
+    ],
+    [
+     "bdmax",
+     "!"
+    ],
+    [
+     "biomax",
+     "!"
+    ],
+    [
+     "cpx load fits",
+     ""
+    ],
+    [
+     "fits",
+     "@"
+    ],
+    [
+     "cpx unload fits",
+     ""
+    ],
+    [
+     "cpx load plus",
+     "CPX unavailable, invalid or too large"
+    ],
+    [
+     "plus",
+     "?"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ]
+   ],
+   "result": "PASS rl"
+  }
+ },
+ "refusal": [
+  "PASS cp missing O",
+  "PASS cp short R",
+  "PASS cp corrupt C",
+  "PASS cm missing O",
+  "PASS cm short R",
+  "PASS cm corrupt C",
+  "PASS cl missing O",
+  "PASS cl short R",
+  "PASS cl corrupt C"
+ ]
+}
