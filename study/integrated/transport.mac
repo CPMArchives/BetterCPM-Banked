@@ -1,0 +1,20 @@
+        ASEG
+        ORG 07DEH
+; Raw console until explicit opt-in. MC_CALL already destroys HL.
+        LD HL,01BF9H
+        BIT 0,(HL)
+        JP Z,0642H
+        JP 011D0H
+        DS 07E9H-$,0
+        LD HL,01BF9H
+        BIT 0,(HL)
+        JP NZ,0179DH
+        XOR A
+        JP 0642H
+        DS 07F5H-$,0
+        LD A,(01BF9H)
+        CP 1
+        JP Z,011C0H
+        XOR A
+        RET
+        END

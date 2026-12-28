@@ -1,0 +1,49 @@
+        ASEG
+        ORG 01798H
+SKIP:   LD (01BF8H),A
+        RET
+SAVE:   DB 0
+        DS 0179DH-$,0
+; Quote output prefix on the normal BIOS monitor path.
+        CP 30
+        JP Z,04EE9H
+        XOR A
+        JP 0642H
+        DS 017A6H-$,0
+LIST:   LD A,C
+        LD (SAVE),A
+        LD A,(01BF8H)
+        OR A
+        CALL NZ,011C0H
+        RET NZ
+        LD A,(ACTIVE)
+        OR A
+        CALL NZ,AGAIN
+        LD A,(01BF8H)
+        OR A
+        RET NZ
+RETRY:  LD A,(SAVE)
+        LD C,A
+        CALL WRITE
+        LD A,L
+        CP 3
+        RET Z
+ASK:    LD A,(MODE)
+        CP 1
+        JR NZ,AGAIN
+        LD A,7
+        CALL 07800H
+WAIT:   CALL 01BC8H
+        CP 'S'
+        JR Z,SKIP
+        CP 'R'
+        JR NZ,WAIT
+AGAIN:  LD A,(ACTIVE)
+        OR A
+        JR Z,RETRY
+        CALL BEGIN
+        LD A,L
+        CP 3
+        RET Z
+        JR ASK
+        END
