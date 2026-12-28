@@ -13,7 +13,9 @@ BDOS LIST clears the return code. Direct BIOS callers can bypass BDOS. Console p
 
 ## Decision
 
-Propose Option E for attended legacy calls. Before acceptance allow Retry or Abort. After possible acceptance allow Check or Abort without retransmission. Keep the original provider and outstanding operation protected until resolved even if the caller aborts. For confirmed optional printer echo offer Echo Off before acceptance with explicit notice of the lost copy. Treat unknown origins as direct output. Use independent console I/O without printer echo. No silent discard, automatic reassignment, fabricated input or destructive default key.
+The owner identified compatibility with existing applications as a primary concern. The implementer proposes preserving existing routes by default. Installing a driver alone must not change legacy routing. Preserve blocking semantics and nonblocking status queries on legacy calls. A polling budget expiry alone must not trigger a prompt or abort. Keep extended results and caller-selected deadlines on the native interface.
+
+Restrict Option E to explicitly enabled attended recovery on a driver route. Before acceptance allow Retry or Abort. After possible acceptance allow Check or Abort without retransmission. Keep the original provider and outstanding operation protected until resolved even if the caller aborts. For confirmed optional printer echo offer Echo Off before acceptance with explicit notice of the lost copy. Treat unknown origins as direct output. Use independent console I/O without printer echo. No silent discard, automatic reassignment, fabricated input or destructive default key.
 
 ## Alternatives
 
@@ -25,7 +27,7 @@ The caller cannot recover a status erased by the BDOS path. The OS can distingui
 
 ## Consequences
 
-Verify origin tracking, direct BIOS calls, cancellation across intercepted warm returns, suppression of recursive echo and recovery after late completion. Unattended policy, emergency console mechanics and native errors remain separate. Retain the 512-byte resident MMS limit, 63K TPA and 62K fallback.
+Compare unmodified applications with the same platform and configuration before and after loading an unbound driver, then with explicit routing enabled. Check typeahead, redirected input, long pauses, binary data and application screen integrity. Verify origin tracking, direct BIOS calls, cancellation across intercepted warm returns, suppression of recursive echo and recovery after late completion. Unattended policy, emergency console mechanics and native errors remain separate. Retain the 512-byte resident MMS limit, 63K TPA and 62K fallback.
 
 ## Evidence
 
