@@ -706,6 +706,22 @@ class Builder:
             if select_source.count('        LD C,14') != 1:
                 raise ValueError('CCP executable drive handoff changed')
             source = source.replace(select_source, '')
+
+        # Keep the shared parser, messages and pager. Banked BDOS owns
+        # private DMA, so monitor data must cross the application gate.
+        def monitor(begin, end, name):
+            nonlocal source
+            start = source.index(begin, source.index('CCP_GPARSE:'))
+            stop = source.index(end, start)
+            source = source[:start] + (BANK/f'monitor-{name}.inc').read_text() + source[stop:]
+
+        monitor('        LD      DE,CCP_FCB', 'CCP_GDONE:', 'get')
+        monitor('        PUSH    DE\n        LD      DE,0080H', 'CCP_PEEK:', 'copy')
+        for anchor in ('CCP_PKBYTE:', 'CCP_PCHR:'):
+            pos = source.index('        LD      A,(HL)', source.index(anchor))
+            source = source[:pos] + source[pos:].replace('        LD      A,(HL)', '        CALL MONBYTE', 1)
+        monitor('        LD      HL,CCP_PBUF\n        LD      DE,(CCP_TADDR)', 'CCP_POSYNTAX:', 'poke')
+        monitor('CSVPAR:', 'CSVCLOSE:', 'save')
         names = (SRC / 'ccp/ndr.inc').read_text()
         layout = (self.inputs / 'profile/layout.inc').read_text()
         for key, value in dict(**LAYOUT, LY_FILE=0x4900, LY_BUF=0x4b00, LY_TPA=COMMON).items():
@@ -716,6 +732,7 @@ class Builder:
         startup_key = '        CALL    CCP_SUPPR'
         if self.recovery:
             startup_key = (BANK / 'recovery-key.inc').read_text() + startup_key
+        layout += '\nMONREAD EQU 05FAH\nMONWRITE EQU 05FDH\nMONWIN EQU 04EFDH\n'
         shared = {'layout.inc': layout,
                   'startup-key.inc': startup_key,
                   'editor-layout.inc': section(source, 'BDOS            EQU', 'STARTBUF        EQU'),
@@ -1119,6 +1136,10 @@ LGOTHER: CALL    ISMEM
         template_unit = 1 if installable else routes['B']
         self.routes = routes
         g = self.gates(template_unit)
+        # One CCP image serves both RomWBW layouts. Bind private transfers
+        # in the profile-specific core, keeping the common resident unchanged.
+        self.place('monitor-gates', 0x5fa, 0x600, jump(g['GET']) + jump(g['PUT']))
+        self.place('monitor-window', 0x4efd, 0x4eff, struct.pack('<H', g['WINDOW']))
         self.catalogue(g, abi)
         ub, linked, bios = self.storage(g, drivers)
         if self.has_fdf:
