@@ -1,0 +1,97 @@
+; Test the fixed allocator only. No pool installer, OS or public gateway.
+        ASEG
+        ORG 01000H
+        DI
+        LD SP,04000H
+        LD HL,PAYLOAD
+        LD DE,05600H
+        LD BC,512
+        LDIR
+        LD HL,05AA5H
+        LD (01E00H),HL
+        CALL 05600H
+        LD HL,01F00H
+        LD BC,3
+        LD A,1
+        CALL 05603H
+        JP C,BAD
+        LD A,H
+        OR L
+        JP NZ,BAD
+        LD HL,01F00H
+        LD BC,2
+        LD A,2
+        CALL 05603H
+        JP C,BAD
+        LD DE,3
+        OR A
+        SBC HL,DE
+        JP NZ,BAD
+; Inspect both extent records in the selected metadata bank from common RAM.
+        LD A,7
+        LD HL,01E00H
+        LD DE,0FE00H
+        LD BC,14
+        CALL 0FF4FH
+        LD HL,0FE00H
+        LD DE,EXPECTED
+        LD B,14
+COMPARE:LD A,(DE)
+        CP (HL)
+        JP NZ,BAD
+        INC HL
+        INC DE
+        DJNZ COMPARE
+; The wrong owner cannot remove the first extent.
+        LD HL,0
+        LD A,2
+        CALL 05606H
+        JP NC,BAD
+        LD HL,0
+        LD A,1
+        CALL 05606H
+        JP C,BAD
+; Check the moved second record and its ordinal limit.
+        LD HL,3
+        LD A,2
+        LD BC,1
+        CALL 05609H
+        JP C,BAD
+        LD DE,4
+        OR A
+        SBC HL,DE
+        JP NZ,BAD
+        LD HL,3
+        LD A,2
+        LD BC,2
+        CALL 05609H
+        JP NC,BAD
+        LD HL,3
+        LD A,2
+        CALL 05606H
+        JP C,BAD
+        CALL 0560FH
+        JP NC,BAD
+        LD A,H
+        OR L
+        JP NZ,BAD
+        IN A,(40H)
+        OR A
+        JP NZ,BAD
+        LD HL,(01E00H)
+        LD DE,05AA5H
+        OR A
+        SBC HL,DE
+        JP NZ,BAD
+        LD HL,MSG
+PRINT:  LD A,(HL)
+        OR A
+        JR Z,BAD
+        OUT (2),A
+        INC HL
+        JR PRINT
+BAD:    HALT
+EXPECTED: DB 0,0,3,0,0,0,1,3,0,2,0,3,0,2
+MSG:    DB 'KERNEL OK',0
+PAYLOAD:
+        END
