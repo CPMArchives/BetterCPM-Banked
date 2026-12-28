@@ -123,8 +123,8 @@ h1 span{font-size:.78em;margin-top:.04em}.hero>div,.two>div{min-width:0}.checksu
 <header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="#main" aria-label="BetterCP/M Banked"><svg class="wordmark" aria-hidden="true" focusable="false" viewBox="0 0 868 172"><use href="#bettercpm"/></svg><span>Banked</span></a>
 <div class="navlinks"><a href="#download">Download</a><a href="#start">Install</a><a href="#utilities">Storage</a><a href="#docs">Docs</a><a href="https://github.com/CPMArchives/BetterCPM-Banked">GitHub ↗</a><button class="theme-toggle" type="button" aria-label="Switch to dark theme">Dark theme</button></div></nav></header>
 <main id="main">
-<aside class="wrap" aria-label="Release notes"><p><strong>New in Banked 1.3</strong> Launch files by extension and return through three levels of nested shells. New cpmsim R2 installations start in 63K MMS. All three factory disks include the corrected <code>HELP ASSOC</code> topic.</p></aside>
-<div class="wrap hero"><div><div class="eyebrow"><span class="dot"></span>Banked 1.3 · macOS &amp; RomWBW</div>
+<aside class="wrap" aria-label="Release notes"><p><strong>Upgrade to Banked 1.3.1.</strong> Earlier versions can corrupt system memory during <code>GET</code>. Avoid <code>GET</code>, <code>PEEK</code>, <code>POKE</code> and <code>SAVE</code> until you upgrade. <a href="#download">Download the fix</a>.</p></aside>
+<div class="wrap hero"><div><div class="eyebrow"><span class="dot"></span>Banked 1.3.1 · macOS &amp; RomWBW</div>
 <h1 aria-label="BetterCP/M Banked"><svg class="wordmark" aria-hidden="true" focusable="false" viewBox="0 0 868 172"><use href="#bettercpm"/></svg><span>Banked</span></h1>
 <p class="lede">Give your program 63 KiB of a Z80’s 64 KiB address space. BetterCP/M keeps the operating system in separate memory banks so familiar CP/M 2.2 programs have room to run.</p>
 <div class="actions"><button class="button primary" type="button" id="try-live" aria-controls="inline-console">Try It Live!</button><a class="button" href="#download">Download</a><a class="button" href="#explore">Explore</a></div>
@@ -512,32 +512,32 @@ TDEMO</pre>
 </div>
 </div></section>
 <section id="download"><div class="wrap">
-<div class="eyebrow">02 / Download</div><h2>Choose your Banked 1.3 kit.</h2>
+<div class="eyebrow">02 / Download</div><h2>Choose your Banked 1.3.1 kit.</h2>
 <p class="intro">Choose one ZIP. For an existing RomWBW Combo installation, use Slices. Choose Standalone only if you can dedicate a spare device to Banked.</p>
 <div class="kits">
 <article class="card">
 <span class="tag">MACOS</span><h3>cpmsim</h3>
 <p>Run Banked in Terminal on a Mac. Each profile has its own 8 MiB working disk. The default 63K MMS profile includes extended memory and selectable terminals.</p>
-<a class="button primary" href="https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3/BetterCPM-Banked-1.3-cpmsim-r2.zip" aria-label="Download cpmsim R2 ZIP, 1,043 KiB">↓ cpmsim R2 · 1,043 KiB</a>
+<a class="button primary" href="https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3.1/BetterCPM-Banked-1.3.1-cpmsim.zip" aria-label="Download cpmsim ZIP, 1,044 KiB">↓ cpmsim · 1,044 KiB</a>
 <a class="guide" href="#cpmsim">Start on macOS →</a>
 </article>
 <article class="card">
 <span class="tag">ROMWBW · COMBO</span><h3>Slices</h3>
 <p>Add Banked alongside your existing systems. Includes HD1K and HD512 slices, an offline browser installer and a CP/M installer.</p>
-<a class="button primary" href="https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3/BetterCPM-Banked-1.3-Slices.zip" aria-label="Download Slices ZIP, 1.94 MiB">↓ Slices · 1.94 MiB</a>
+<a class="button primary" href="https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3.1/BetterCPM-Banked-1.3.1-Slices.zip" aria-label="Download Slices ZIP, 1.94 MiB">↓ Slices · 1.94 MiB</a>
 <a class="guide" href="#slices">Add a Combo slice →</a>
 </article>
 <article class="card">
 <span class="tag">ROMWBW · SPARE DEVICE</span><h3>Standalone</h3>
 <p>Boot Banked from a dedicated device. The 130 MiB image contains sixteen HD512 slices and replaces the entire disk layout.</p>
-<a class="button primary" href="https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3/BetterCPM-Banked-1.3-Standalone.zip" aria-label="Download Standalone ZIP, 485 KiB">↓ Standalone · 485 KiB</a>
+<a class="button primary" href="https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3.1/BetterCPM-Banked-1.3.1-Standalone.zip" aria-label="Download Standalone ZIP, 485 KiB">↓ Standalone · 485 KiB</a>
 <a class="guide" href="#standalone">Write a boot device →</a>
 </article>
 </div>
-<p>For developers, the <a href="https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3/BetterCPM-Banked-1.3-SDK.zip">SDK</a> includes MMS, shell and TCAP examples. Use the RomWBW MMS kits on disposable emulator media only. Activating MMS destroys MD0 contents.</p>
-<div class="links"><a href="https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3/BetterCPM-Banked-1.3-Slices-MMS.zip">Slices with MMS ↓</a><a href="https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3/BetterCPM-Banked-1.3-Standalone-MMS.zip">Standalone with MMS ↓</a></div>
-<div class="links"><a href="https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3/SHA256SUMS">Original kit checksums ↓</a><a href="https://github.com/CPMArchives/BetterCPM-Banked/releases/tag/banked-v1.3">Release notes ↗</a><a href="https://github.com/CPMArchives/BetterCPM-Banked/tree/3e6d767cbab8fd1aac33e78f8d706e681f3e7b53">R2 source ↗</a><a href="https://github.com/CPMArchives/BetterCPM-Banked/tree/banked-v1.3">Original source ↗</a></div>
-<p class="notice">Before extracting, check cpmsim R2 against its <a href="https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3/BetterCPM-Banked-1.3-cpmsim-r2.zip.sha256">SHA-256 checksum</a>. Use SHA256SUMS for the original six kits. Each kit also includes checksums for its contents.</p>
+<p>For developers, the <a href="https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3.1/BetterCPM-Banked-1.3.1-SDK.zip">SDK</a> includes MMS, shell and TCAP examples. Use the RomWBW MMS kits on disposable emulator media only. Activating MMS destroys MD0 contents.</p>
+<div class="links"><a href="https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3.1/BetterCPM-Banked-1.3.1-Slices-MMS.zip">Slices with MMS ↓</a><a href="https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3.1/BetterCPM-Banked-1.3.1-Standalone-MMS.zip">Standalone with MMS ↓</a></div>
+<div class="links"><a href="https://github.com/CPMArchives/BetterCPM-Banked/releases/download/banked-v1.3.1/SHA256SUMS">Kit checksums ↓</a><a href="https://github.com/CPMArchives/BetterCPM-Banked/releases/tag/banked-v1.3.1">Release notes ↗</a><a href="https://github.com/CPMArchives/BetterCPM-Banked/tree/banked-v1.3.1">1.3.1 source ↗</a></div>
+<p class="notice">Check the ZIP against SHA256SUMS. Back up your disks and extract into a new folder. Cold boot the matching system and CCP together, then confirm 1.3.1 with <code>VER /V</code>. Copy personal files separately and verify earlier <code>SAVE</code> output before relying on it.</p>
 </div></section>
 <section id="start"><div class="wrap">
 <div class="eyebrow">03 / Installation</div><h2>From download to first boot.</h2>
@@ -547,11 +547,11 @@ TDEMO</pre>
 <div><span class="tag">MACOS</span><h3>Start cpmsim</h3><p>Requires Python 3 and Apple Command Line Tools. Use an 80 × 24 terminal or larger.</p></div>
 <ol class="steps">
 <li>Extract the ZIP into Downloads. Keep the new folder separate from earlier installations.</li>
-<li>Paste this into Terminal to build cpmsim on first use and start 63K MMS. R2 selects MMS on a fresh installation.
-<code class="command">sh "$HOME/Downloads/BetterCPM-Banked-1.3-cpmsim-r2/Start.command"</code></li>
+<li>Paste this into Terminal to build cpmsim on first use and start 63K MMS.
+<code class="command">sh "$HOME/Downloads/BetterCPM-Banked-1.3.1-cpmsim/Start.command"</code></li>
 <li>Press Return to boot. Use <code>EXIT</code> to halt.</li>
 <li>Each profile has a separate working disk. Append <code>63</code> or <code>62</code> to open that profile’s disk for one session.</li>
-<li>For file associations, read <a href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/docs/user/ASSOCIATIONS.md">ASSOCIATIONS.md</a>. On an R2 factory disk, type <code>HELP ASSOC</code>. Older working disks retain their own help library.</li>
+<li>For file associations, read <a href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/docs/user/ASSOCIATIONS.md">ASSOCIATIONS.md</a>. On a 1.3.1 factory disk, type <code>HELP ASSOC</code>. Older working disks retain their own help library.</li>
 </ol></article>
 <article id="slices" class="two">
 <div><span class="tag">ROMWBW · COMBO</span><h3>Add a slice with the offline installer</h3><p>Keep your original card. Use a full raw backup to include your own files and other systems.</p><a href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/docs/user/INSTALL-SLICES.md">Combo installation guide ↗</a></div>
@@ -593,7 +593,7 @@ MOUNT K: /U</pre><div class="termnote">Use HELP MOUNT or HELP DUP for more comma
 <details><summary>Development and terminal tools</summary><p><code>ADMTST ANSITST DASM DDT DLINK DSYM DUMP LINK VT52TST ZSM4</code></p></details>
 </div></section>
 <section id="docs"><div class="wrap two"><div><div class="eyebrow">05 / Documentation</div><h2>Inside Banked.</h2>
-<div class="links"><a href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/docs/releases/BANKED-1.3.md">Banked 1.3 user guide ↗</a><a href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/docs/user/INSTALL-SLICES.md">RomWBW Combo and upgrades ↗</a><a href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/docs/user/INSTALL-ROMWBW.md">RomWBW standalone media ↗</a><a href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/docs/engineering/evidence/2026-12-27-banked-13/README.md">1.3 acceptance results ↗</a><a href="https://cpmarchives.github.io/BetterCPM/decisions.html">Engineering decision register →</a><a href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/docs/engineering/BANKED-1.x-ROADMAP.md">Banked roadmap ↗</a><a href="disk-guide.html">Legacy 1.0.3 floppy sets →</a></div></div>
+<div class="links"><a href="https://github.com/CPMArchives/BetterCPM-Banked/blob/banked-v1.3.1/docs/releases/BANKED-1.3.1.md">Banked 1.3.1 user guide ↗</a><a href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/docs/user/INSTALL-SLICES.md">RomWBW Combo and upgrades ↗</a><a href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/docs/user/INSTALL-ROMWBW.md">RomWBW standalone media ↗</a><a href="https://github.com/CPMArchives/BetterCPM-Banked/blob/banked-v1.3.1/docs/releases/EA-111-01.md">1.3.1 test results ↗</a><a href="https://cpmarchives.github.io/BetterCPM/decisions.html">Engineering decision register →</a><a href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/docs/engineering/BANKED-1.x-ROADMAP.md">Banked roadmap ↗</a><a href="disk-guide.html">Legacy 1.0.3 floppy sets →</a></div></div>
 <div><div class="eyebrow">06 / Related projects</div><h2>The family.</h2><div class="links"><a href="https://cpmarchives.github.io/BetterCPM/">BetterCP/M Standard ↗</a><a href="https://cpmarchives.github.io/cpmimage/">BetterW/B · CP/M Image Workbench ↗</a><a href="https://github.com/CPMArchives/BetterCPM/releases/tag/banked-v1.0">Original Banked 1.0 release ↗</a></div></div></div></section></main>
 <footer><div class="wrap foot"><div><a class="brand" href="#main" aria-label="BetterCP/M Banked"><svg class="wordmark" aria-hidden="true" focusable="false" viewBox="0 0 868 172"><use href="#bettercpm"/></svg><span>Banked</span></a><p>Maintained by CPMArchives · Original software GPL-2.0-or-later</p><p>Documentation CC BY 4.0 · Third-party works retain their own licenses.</p></div><div><a href="https://github.com/CPMArchives/BetterCPM-Banked">Source on GitHub ↗</a><br><a href="https://github.com/CPMArchives/BetterCPM-Banked/issues">Report an issue ↗</a></div></div></footer><script>
 (()=>{const root=document.documentElement,button=document.querySelector('.theme-toggle');let saved=null;try{saved=localStorage.getItem('bettercpm-theme')}catch{}const setTheme=theme=>{root.dataset.theme=theme;const light=theme==='light';button.textContent=light?'Dark theme':'Light theme';button.setAttribute('aria-label',`Switch to ${light?'dark':'light'} theme`)};setTheme(saved==='dark'?'dark':'light');button.addEventListener('click',()=>{const theme=root.dataset.theme==='light'?'dark':'light';setTheme(theme);try{localStorage.setItem('bettercpm-theme',theme)}catch{}})})();
