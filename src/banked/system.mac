@@ -502,10 +502,10 @@ DONE:   LD A,(OPENED)
 DIAG:   LD SP,0100H
         CALL HEX
         LD HL,06F00H
-        LD B,0
+        LD B,L                    ; aligned page, zero counts 256 bytes
         CALL DEPTH
         LD HL,07300H
-        LD B,0
+        LD B,L                    ; aligned page, zero counts 256 bytes
         CALL DEPTH
         LD HL,XSTACK
         LD B,8
@@ -514,7 +514,7 @@ DIAG:   LD SP,0100H
         LD C,128
         CALL GET
         OR A
-        JP NZ,FAIL
+        JR NZ,FAIL
         LD HL,WINDOW
         LD B,128
         CALL DEPTH
@@ -535,7 +535,7 @@ DEPTH:  LD A,(HL)
         JR NZ,USED
         INC HL
         DJNZ DEPTH
-        JP FAIL
+        JR FAIL
 USED:   LD A,B
 HEX:    PUSH AF
         RRCA

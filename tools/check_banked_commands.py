@@ -11,6 +11,7 @@ import time
 
 import build_banked_commands as commands
 import check_banked_console as console
+from test_banked_warm_iobyte import probe_source, probes
 import check_banked_recovery_console as recovery
 from check_banked_calls import check, digest, ROOT
 
@@ -107,7 +108,7 @@ class Ansi:
         x(b'\r', plain)
         start = b'\x1b[24;1H'
         bold = start + b'\x1b[0;7m' + ROW(b'B31> ')[len(start):] + b'\x1b[0m'
-        mark = bold + b'_\x1b[24;7H \x1b[24;8H' + bold
+        mark = bold + b' \x1b[24;7H' + bold
         x(b'prompt $B$D$U>\r', mark)
         check(ROW(BIG) in x(b'big\r', mark), 'ANSI warm return')
         x(b'prompt\r', plain)
@@ -135,6 +136,23 @@ class Mini:
         x(b'exit\r', b'System halted', b'System halted')
 
 
+class WarmReturn:
+    """Check both directions using the same IOBYTE probes as the HD512 suite."""
+    def __init__(self, ansi, mini):
+        self.row = ROW if ansi else bytes
+        self.mark = self.row(b'mini B31# ') if mini else (
+            ROW(b'B31>  ') + ROW(b'B31> ') if ansi else prompt())
+
+    def exercise(self, x):
+        x(b'', HINT)
+        x(b'\r', self.mark)
+        for cmd in (b'direct', b'zero', b'setio', b'selectx', b'observe', b'silent', b'observe', b'big'):
+            expected = BIG if cmd == b'big' else b'BYTE BD' if cmd == b'observe' else b'VISIBLE'
+            reply = x(cmd+b'\r', self.mark)
+            check(self.row(expected) in reply, f'{cmd}: {reply[-320:]!r}')
+        x(b'exit\r', b'System halted', b'System halted')
+
+
 def trial(args, variant, abi, split):
     relative = Path(f'abi{abi}') / f'{split:04X}'
     source = args.images / variant / 'default' / relative
@@ -143,12 +161,22 @@ def trial(args, variant, abi, split):
     built = (other / 'drivea.dsk').read_bytes()
     report = json.loads((source / 'map.json').read_text())
     check(digest(disk) == report['boot_sha256'] and report['common'] == 0xf900, 'boot or TPA drift')
+    for root, raw in ((source, disk), (other, built)):
+        info = json.loads((root/'map.json').read_text())
+        system = info['components']['system']
+        check(system['address'] == 0x100 and system['size'] <= 0x440, 'private system overflow')
+        start = system['offset']
+        # RESTART must select CRT without clearing the other six route bits.
+        check(bytes.fromhex('3a 03 00 e6 fc f6 01 32 03 00') in raw[start:start+system['size']],
+              'missing recovery IOBYTE protection')
     pos = commands.OFFSET
     package = built[pos:pos+commands.SIZE]
     installed = commands.install(disk, package)
     check(disk != installed and built == installed, 'build-time and installed shell differ')
     check(disk[:pos] == installed[:pos] and disk[pos+commands.SIZE:] == installed[pos+commands.SIZE:],
           'replacement changed bytes outside CCP')
+    restored = commands.install(installed, disk[pos:pos+commands.SIZE])
+    check(restored == disk, 'restoring the default CCP changed the disk')
     for broken in (package[:-1], bytes([package[0] ^ 1])+package[1:], commands.package(bytes(16))):
         try:
             commands.install(disk, broken)
@@ -161,6 +189,8 @@ def trial(args, variant, abi, split):
     damaged[pos+128] ^= 1
     cases = [('default', disk, Ansi() if ansi else Default(abi == 2 and split == 0x8000)),
              ('installed', installed, Mini(ansi)), ('damaged', damaged, Damaged(ansi))]
+    cases.extend([('mini-warm', installed, WarmReturn(ansi, True)),
+                  ('restored', restored, WarmReturn(ansi, False))])
     if not ansi:
         cases.append(('startup', disk, Script()))
     for name, image, scenario in cases:
@@ -169,9 +199,14 @@ def trial(args, variant, abi, split):
             disks = work / 'disks'
             shutil.copytree(source, disks)
             (disks / 'drivea.dsk').write_bytes(image)
-            if name in ('installed', 'startup'):
+            if name in ('installed', 'startup', 'mini-warm', 'restored'):
                 builder = commands.base.Builder(args.profile, work, args.assembler)
                 builder.write_diskdefs()
+            if name in ('mini-warm', 'restored'):
+                for stem, lines in probes():
+                    builder.assemble('route', 256, probe_source(lines))
+                    subprocess.run(['cpmcp','-T','raw','-f','banked','disks/driveb.dsk',
+                                    'route.bin','0:'+stem+'.COM'], cwd=work, check=True)
             if name == 'startup':
                 (work / 'startup').write_bytes(b'PROMPT SCRIPT>\r\n\x1a')
                 subprocess.run(['cpmrm', '-f', 'banked', 'disks/driveb.dsk', '31:startup.sub'], cwd=work, check=True)
