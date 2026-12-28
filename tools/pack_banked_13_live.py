@@ -13,7 +13,7 @@ with ZipFile(archive) as kit:
         digest = sha256(disk).hexdigest()
         if len(disk) != 8519680 or digest not in (LIVE/'console.js').read_text():
             raise ValueError(f'Unexpected {profile} KiB image: {digest}')
-        stem = LIVE/f'banked-1.3-{profile}'
+        stem = LIVE/f'banked-1.3.1-{profile}'
         # Older browsers can restore the E5 padding without a gzip decoder.
         Path(str(stem)+'.raw').write_bytes(disk.rstrip(b'\xe5'))
         Path(str(stem)+'.bin').write_bytes(gzip.compress(disk, mtime=0))
