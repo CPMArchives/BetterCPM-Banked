@@ -171,7 +171,19 @@ def trial(args, variant, abi, split):
               'missing recovery IOBYTE protection')
     pos = commands.OFFSET
     package = built[pos:pos+commands.SIZE]
+    # Destination validity is independent of the current CCP's condition.
+    empty = bytes(len(disk))
+    for bad in (empty, disk[:128]+bytes(1088)+disk[1216:],
+                empty[:pos]+package+empty[pos+commands.SIZE:],
+                empty[:pos+9]+b'BCP1'+empty[pos+13:]):
+        try:
+            commands.install(bad, package)
+        except ValueError:
+            continue
+        raise AssertionError('accepted unbootable destination')
     installed = commands.install(disk, package)
+    lost = disk[:pos]+bytes(commands.SIZE)+disk[pos+commands.SIZE:]
+    check(commands.install(lost, package) == installed, 'cannot repair damaged slot')
     check(disk != installed and built == installed, 'build-time and installed shell differ')
     check(disk[:pos] == installed[:pos] and disk[pos+commands.SIZE:] == installed[pos+commands.SIZE:],
           'replacement changed bytes outside CCP')

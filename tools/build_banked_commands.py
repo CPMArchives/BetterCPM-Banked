@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the cpmsim Banked command profile and separately installable shells."""
+"""Build the reference command profile and replace offline Banked CCPs."""
 import argparse
 from functools import partial
 from hashlib import sha256
@@ -23,7 +23,7 @@ def package(code):
     return body + struct.pack('>H', base.crc(body))
 
 
-def install(disk, image):
+def validate(image):
     if len(image) != SIZE or base.crc(image) or image[9:13] != b'BCP1':
         raise ValueError('invalid CCP package')
     for i in (0, 3, 6):
@@ -32,7 +32,34 @@ def install(disk, image):
             raise ValueError('invalid CCP entry')
     if b'$' not in image[13:35] or b'$' not in image[35:50]:
         raise ValueError('unterminated loader messages')
-    if len(disk) != base.install_banked.SIZE or disk[OFFSET+9:OFFSET+13] != image[9:13]:
+
+
+def install(disk, image):
+    if len(disk) != base.install_banked.SIZE:
+        from banked_ccp_media import replace
+        return replace(disk, image, validate)
+    validate(image)
+    # Check the independent boot -> recovery -> core chain. The old slot
+    # may be unreadable, so never use its signature as destination proof.
+    start = base.install_banked.OFFSET
+    record = disk[start:start+128]
+    recovery = base.RECOVERY_RECORD * 128
+    # recovery-boot.mac embeds RECLEN/128 and RECCRC as immediate operands.
+    length = disk[21] * 128
+    loader = disk[recovery:recovery+length]
+    count = (base.CORE_END-256)//128
+    core = disk[128:128+count*128]
+    span = struct.pack('<HBH', 2, count, base.crc(core))
+    spans = struct.pack('<HBH', base.position(base.CCP_RECORD), base.CCP_COUNT, 0)
+    offset = loader.find(spans)
+    if (record[:5] != b'BCBI\x01'
+            or base.crc(record[:126]) != int.from_bytes(record[126:], 'little')
+            or base.crc(loader) != int.from_bytes(disk[40:42], 'little')
+            or offset < 0 or loader[offset+8:offset+13] != span
+            or record[8:24] != disk[1262:1278]
+            or disk[6132:6135] != bytes.fromhex('c30919')
+            or disk[:4] != bytes.fromhex('f3af0821')
+            or disk[128:132] != bytes.fromhex('afd317db')):
         raise ValueError('incompatible boot disk')
     return disk[:OFFSET] + image + disk[OFFSET+SIZE:]
 
@@ -143,7 +170,7 @@ CCP_STKTOP EQU 070B0H
         labels.update(CCP_ENTRY=BASE, CCP_BOOTCMD=BASE+3, CS_CANCEL=BASE+6,
                       CCP_MTOOBIG=BASE+13, CCP_MREAD=BASE+35, CCP_STKTOP=0x4000)
         self.store('ccp', OFFSET, image, SIZE)
-        install(self.disk, image)
+        validate(image)
         return labels, base.crc(image)
 
     def data_disk(self, *, stat=None):
@@ -188,6 +215,9 @@ def main():
     make.add_argument('--media', default='2=MMF055,3=MMI008,14=MMF055')
     make.add_argument('--mini', action='store_true')
     make.add_argument('--assembler', type=Path, default=shutil.which('z80asm'))
+    mini = commands.add_parser('mini')
+    mini.add_argument('output', type=Path)
+    mini.add_argument('--dual', action='store_true')
     for action in ('extract', 'install'):
         cmd = commands.add_parser(action)
         cmd.add_argument('disk', type=Path)
@@ -198,9 +228,16 @@ def main():
     if args.action == 'build':
         build(args.profile, args.assembler.resolve(), args.output, args.demo, args.monitor, args.mini, args.media)
         return
+    import banked_ccp_media as media
+    if args.action == 'mini':
+        result = media.mini(args.dual) * (2 if args.dual else 1)
+        with args.output.open('xb') as stream:
+            stream.write(result)
+        return
     disk = args.disk.read_bytes()
     if args.action == 'extract':
-        result = disk[OFFSET:OFFSET+SIZE]
+        result = (disk[OFFSET:OFFSET+SIZE] if len(disk) == base.install_banked.SIZE
+                  else media.extract(disk))
         install(disk, result)
     else:
         result = install(disk, args.package.read_bytes())
