@@ -1,0 +1,28 @@
+        ASEG
+        ORG 04ED4H
+        LD HL,04EF6H
+        INC (HL)
+        DEC (HL)
+        JP Z,0642H
+        DEC A
+        LD A,H
+        RET Z
+        DEC (HL)
+        PUSH BC
+        PUSH DE
+        INC HL
+        LD A,(HL)
+        LD D,H
+        LD E,L
+        INC HL
+        LD BC,7
+        LDIR
+        POP DE
+        POP BC
+        RET
+        DS 04EEFH-$,0
+; Discard intercepted typeahead when leaving the application through Abort.
+        LD (017F2H),A
+        LD (04EF6H),A
+        RET
+        END
