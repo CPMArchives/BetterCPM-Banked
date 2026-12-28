@@ -2,7 +2,7 @@
 
 ## Q1. How should a port describe memory?
 
-Discussion draft, 28 December 2026. The owner authorized the specification effort. The representation, bindings and acceptance tests below are proposals. This draft defines concepts without freezing a file format, assembler syntax or runtime ABI.
+Discussion draft, 28 December 2026. The owner conditionally accepted Q1 option E with option A as shorthand for conventional machines, subject to feasibility. Q1.1 remains open. This draft defines concepts without freezing a file format, assembler syntax or runtime ABI.
 
 A port should be able to change where memory appears and how the CPU reaches it without rewriting the allocator, command processor or application interface. A machine can be described even if no safe Banked configuration is yet known for it.
 
@@ -16,7 +16,7 @@ A port should be able to change where memory appears and how the CPU reaches it 
 | D. General runtime memory descriptors and interpreter | One image can adapt to several boards and changing resources | Adds lookup, storage and validation costs. Access to the descriptors during a switch is itself a mapping problem |
 | E. Build-time range descriptions, native transitions and bounded boot discovery | Shared validation and accounting, direct switching and room for firmware probes | Requires build tooling, separate profiles and evidence that the native routines implement the declarations |
 
-### Recommended model E
+### Conditionally accepted model E
 
 Keep four questions separate.
 
@@ -51,3 +51,40 @@ A decisive test for any proposed mapping is to stop immediately after the select
 ### Evidence and open questions
 
 The [three-platform audit](BANKED-PORTABILITY-AUDIT.md) distinguishes complete system runs from isolated probes. [Cromemco PR 110](https://github.com/CPMArchives/BetterCPM-Banked/pull/110) supplies the full-map counterexample. Neither new port has demonstrated a complete OS boot in this evidence. Q1 leaves the concrete notation, boot-time fields, minimum execution guarantees and transition calling convention open.
+
+## Q1.1. How should we identify physical memory?
+
+Open proposal. A physical address in this specification identifies storage even while that storage is invisible to the CPU. It need not be a number the Z80 can put on its address bus. The test for identity is whether two references name the same stored byte.
+
+| Option | Representation | Advantage | Limitation |
+|---|---|---|---|
+| A | Bank number and offset | Natural on IMSAI and Cromemco | Numbers may designate views, shared bytes or firmware handles. A single bank size cannot cover every resource |
+| B | Linear physical byte address | Straightforward range arithmetic, sorting and overlap tests | Requires artificial bases for unrelated stores. Consecutive addresses can imply a transfer path that does not exist |
+| C | Fixed physical frame number and offset | Compact indices and simple bitmaps for uniform hardware | Frame size creates rounding or table costs. A frame is not necessarily selectable or independently ownable |
+| D | Opaque firmware or driver handle with access routines | Supports hardware whose layout is hidden or discovered late | Equality, overlaps and available capacity require explicit guarantees from the provider |
+| E | Named storage resources with byte ranges, optional repeated members and native bindings | Preserves identity across views and permits byte-exact accounting on unlike devices | Needs validation and an explicit declaration of aliases or uncertainty |
+
+### Proposal E
+
+Identify a physical span by (resource, member, offset, length). The member defaults to zero for a single store. A resource names distinct backing storage, not a CPU address, owner or register value. Each member has a byte length. A family groups identical members for brevity. A single device can instead be one store with several ranges. Do not register the same bytes under both descriptions.
+
+Use half-open byte intervals. Require nonnegative offsets, positive lengths and an end within the member. Check arithmetic before target encoding. A full 64 KiB member has length 65536, which cannot be stored as an ordinary unsigned 16-bit count. These are build-time semantics, not a proposed four-field resident structure.
+
+- Identify RAM, ROM and device interfaces separately. Holes belong to views. A ROM overlay can obscure underlying RAM without removing it from inventory. Memory-mapped devices do not add to RAM capacity.
+- A declaration can give a fixed geometry or a bounded boot-time source. Distinguish known installed capacity from identified ranges. A firmware-reported total can be known even when individual ranges are opaque. Do not add that total to its own subdivisions.
+- Map aliases to the same resource and offsets. Replicated code occupies different resources or members. If distinctness cannot be established, leave the disputed bytes unavailable to allocation. An opaque provider can supply an identity or guarantee an exclusive extent without revealing physical wiring.
+- Keep selector encodings and CPU windows in the platform binding. Keep changing ownership in Q1.3. Preserve EDR-1027. A confirmed RAM extent does not itself authorize MMS to claim it.
+- The hardware selection granularity, MMS 128-byte allocation unit and byte-range description serve different purposes. Preserve all bytes in inventory even when alignment prevents allocating some of them.
+
+### Paper examples and expected checks
+
+| Profile | Inventory represented once | Discriminating check |
+|---|---|---|
+| cpmsim enabled 63K | 16 × 36 KiB private plus one 28 KiB common store | 604 KiB configured, 128 KiB managed. Changing the split requires recomputing the configured model |
+| IMSAI | 8 × 48 KiB private plus one 16 KiB common store | 400 KiB. A 128-byte transfer beginning at BFC0h spans 64 private and 64 shared bytes |
+| RomWBW RCZ80_std | 512 KiB total. 16 × 32 KiB firmware banks and 32 × 16 KiB physical pages describe the same capacity | Do not add the two inventories. Count services page 7 once. Verify the page binding separately. MD0 ownership remains conditional |
+| Cromemco Z-1 emulator | 7 × 64 KiB distinct members | 448 KiB. A replica of N bytes in each of seven banks costs 7N physical bytes |
+
+For a conventional machine, generate private members and one common resource from Q1 shorthand. Zero common bytes means omit that resource. Do not infer a safe gateway from the geometry. For IMSAI, bank 3 at BFFFh becomes (private, 3, 49151, 1). The next byte at C000h becomes (common, 0, 0, 1) for every bank. Those CPU-to-resource translations belong to Q1.2.
+
+Before acceptance, exercise alias collisions, duplicate provider identities, absent banks, overlays, non-contiguous identifiers, 65536-byte lengths and unaligned exclusions. Then compare generated bindings, original binaries and measured budgets under Q1. No schema, resident table or new production map is approved here.
