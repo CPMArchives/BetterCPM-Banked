@@ -1,0 +1,7 @@
+RomWBW HBIOS v3.6.0, 2026-03-28
+RCBus [RCZ80_std] Z80 @ 1.652MHz
+SIO0: IO=0x80 8440 MODE=115200,8,N,1
+SIO1: IO=0x82 8440 MODE=115200,8,N,1
+FP: IO=0x00 SWITCHES=0x78
+Console on Unit #1
+Boot selector absent on the test terminal after 210 seconds.
