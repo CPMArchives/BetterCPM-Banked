@@ -1,0 +1,35 @@
+; Enter only while the CCP owns shared memory. Never call into a
+; previous application's bytes. Verify the complete overlay before entry.
+        ASEG
+        ORG GATEBASE
+        DW 0,DISPATCH,CLEAR,STOP
+CLEAR:  XOR A
+        LD (VALID),A
+        RET
+STOP:   LD A,(VALID)
+        OR A
+        RET Z
+        CALL CLEAR
+        JP BASE+3
+DISPATCH:
+        LD A,(CPTCOUNT)
+        OR A
+        RET Z
+        LD A,(VALID)
+        OR A
+        JP NZ,BASE+6
+        LD HL,BASE
+        LD DE,SECTOR
+        LD B,16
+        CALL READ
+        JR NZ,BAD
+        LD DE,BASE
+        LD BC,2048
+        LD HL,0FFFFH
+        CALL CRC16
+        LD A,H
+        OR L
+        JP Z,BASE
+BAD:    OR A
+        RET
+        END

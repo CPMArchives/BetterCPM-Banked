@@ -1,0 +1,112 @@
+; Disposable shared memory. The profile and validity byte stay in bank 0.
+        ASEG
+        ORG BASE
+        JP REBUILD
+        JP CPX_SHUTDOWN
+        JP CPX_DISPATCH
+STAGE EQU BASE+2048
+CR10BUFFER EQU STAGE+1536
+CR10FLOOR EQU CR10BUFFER+128
+REBUILD:
+        LD E,255
+        CALL USER
+        PUSH AF
+        LD E,0
+        CALL USER
+        LD HL,TOP
+        LD (CRBOUND),HL
+        LD HL,CRCPXMAG
+        LD (CRMAGPTR),HL
+        LD HL,CCP_CPXNEW
+        LD (CRPREV),HL
+        LD A,1
+        LD (CRFILE),A
+        LD HL,CPTABLE
+        LD A,(CPTCOUNT)
+NEXT:   PUSH AF
+        LD DE,FCB+1
+        LD BC,8
+        LDIR
+        PUSH HL
+        LD HL,FCB+12
+        LD B,24
+ZERO:   LD (HL),0
+        INC HL
+        DJNZ ZERO
+        LD DE,FCB
+        LD C,15
+        CALL 5
+        INC A
+        JR Z,SKIP
+        CALL CRLOAD
+        JR NZ,SKIP
+        LD HL,(CRPREV)
+        LD DE,(CRBASE)
+        LD (HL),E
+        INC HL
+        LD (HL),D
+        LD (CRPREV),DE
+        XOR A
+        LD (DE),A
+        INC DE
+        LD (DE),A
+        JR MORE
+SKIP:   LD DE,CRCPXERR
+        LD C,9
+        CALL 5
+MORE:   POP HL
+        POP AF
+        DEC A
+        JR NZ,NEXT
+        POP AF
+        LD E,A
+        CALL USER
+        LD DE,128
+        LD C,26
+        CALL 5
+        CALL CPX_INITIALIZE
+        LD HL,(CPXHEAD)
+        LD A,H
+        OR L
+        RET Z
+        LD (VALID),A
+        JP CPX_DISPATCH
+USER:   LD C,32
+        JP 5
+FCB:    DB 1,'        CPX'
+        DS 24,0
+CCP_CPXNEW: DW 0
+CPXHEAD: DW 0
+CPX_CUR: DW 0
+
+CRNEXT128:
+        PUSH HL
+        EX DE,HL
+        LD C,26
+        CALL 5
+        LD DE,FCB
+        LD C,20
+        CALL 5
+        POP HL
+        OR A
+        RET NZ
+        LD DE,128
+        ADD HL,DE
+        XOR A
+        RET
+LY_CCMP:
+        LD B,16
+MATCH:  LD A,(DE)
+        CP (HL)
+        RET NZ
+        INC DE
+        INC HL
+        DJNZ MATCH
+        RET
+LY_CCRC:
+        LD HL,0FFFFH
+        INCLUDE crc.inc
+        INCLUDE carrier.inc
+        INCLUDE lifecycle.inc
+        INCLUDE binding.inc
+        END

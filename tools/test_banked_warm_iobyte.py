@@ -14,10 +14,13 @@ import time
 from test_romwbw_system import Terminal
 
 
-def install(work, image, name, lines):
+def probe_source(lines):
     source = ['ASEG', 'ORG 100H', 'LD SP,5000H', *lines, 'END']
-    (work/'probe.mac').write_text(''.join(('' if ':' in line else '        ') +
-                                         line + '\n' for line in source))
+    return ''.join(('' if ':' in line else '        ')+line+'\n' for line in source)
+
+
+def install(work, image, name, lines):
+    (work/'probe.mac').write_text(probe_source(lines))
     subprocess.run(['z80asm', '-fb', '-oprobe.com', 'probe.mac'], cwd=work, check=True)
     subprocess.run(['cpmcp', '-T', 'raw', '-f', 'hd512', image, 'probe.com',
                     '0:' + name + '.COM'], cwd=work, check=True)
@@ -27,6 +30,11 @@ def prepare(work, image):
     (work/'diskdefs').write_text(
         'diskdef hd512\n seclen 512\n tracks 1040\n sectrk 16\n'
         ' blocksize 4096\n maxdir 512\n skew 0\n boottrk 16\n os 2.2\nend\n')
+    for name, lines in probes():
+        install(work, image, name, lines)
+
+
+def probes():
     # Make the private copy silent through a real BIOS character call.
     start = ['LD DE,TEXT', 'LD C,9', 'CALL 5', 'LD A,(3)', 'PUSH AF',
              'OR 3', 'LD (3),A', 'LD HL,(1)', 'LD DE,9', 'ADD HL,DE',
@@ -39,12 +47,12 @@ def prepare(work, image):
         'SELECTX': ['LD A,0BDH', 'LD (3),A'],
         'SILENT': [],
     }.items():
-        install(work, image, name, start + action + end)
+        yield name, start + action + end
     # Verify the next application's inherited non-console bits. A constant
     # reset to the cold IOBYTE would pass a prompt-only test.
-    install(work, image, 'OBSERVE', ['LD A,(3)', 'CP 0BDH', 'LD DE,BAD',
+    yield 'OBSERVE', ['LD A,(3)', 'CP 0BDH', 'LD DE,BAD',
             'JR NZ,SHOW', 'LD DE,GOOD', 'SHOW: LD C,9', 'CALL 5', 'JP 0',
-            "BAD: DB 'WRONG BYTE$'", "GOOD: DB 'BYTE BD$'"])
+            "BAD: DB 'WRONG BYTE$'", "GOOD: DB 'BYTE BD$'"]
 
 
 def run(sim, image, rom, tpa):

@@ -7,6 +7,8 @@ if [ "$#" -ne 7 ]; then
 fi
 profile=$1 demo=$2 source_tree=$3 sim=$4 suite=$5 rmac=$6 out=$7
 mkdir "$out"
+python3 -B tools/qualify_banked_commands.py --profile "$profile" --demo "$demo" \
+    --simulator "$sim" > "$out/commands.json"
 for build in first repeat; do
     for monitor in basic ansi; do
         python3 -B tools/build_banked_modules.py "$profile" --demo "$demo" \

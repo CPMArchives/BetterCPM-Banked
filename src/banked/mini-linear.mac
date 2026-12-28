@@ -1,0 +1,131 @@
+; Single-volume Mini for HD512 and dual RomWBW. A0 COM files only.
+        ASEG
+        ORG 01E00H
+        INCLUDE shell-header.inc
+CS_CANCEL:
+        RET
+CCP_ENTRY:
+        LD SP,CCP_STKTOP
+        LD DE,TITLE
+        CALL SAY
+        ; Only MMS kernels patch the operand at 1E81h on cold entry.
+        LD HL,(01E81H)
+        LD A,H
+        OR L
+        JP Z,CCP_BOOTCMD
+        LD E,0
+        LD C,14
+        CALL 5
+        LD E,0
+        LD C,32
+        CALL 5
+        LD DE,0080H
+        LD C,26
+        CALL 5
+        CALL GUARD
+        LD HL,CCP_COUNT+4       ; drop length and A0: prefix
+        LD DE,LINE+2
+        LD BC,8
+        LDIR
+        LD A,(CCP_COUNT)
+        SUB 3
+        LD (LINE+1),A
+        JR PARSE
+        DS 01E81H-$,0
+        DW 0
+CCP_STARTUP:
+CCP_BOOTCMD:
+        LD SP,CCP_STKTOP
+        LD E,0
+        LD C,14
+        CALL 5
+        LD E,0
+        LD C,32
+        CALL 5
+        LD DE,PROMPT
+        CALL SAY
+        LD DE,LINE
+        LD C,10
+        CALL 5
+PARSE:  LD A,(LINE+1)
+        OR A
+        JR Z,CCP_BOOTCMD
+        LD B,A
+        LD HL,LINE+2
+FOLD:   LD A,(HL)
+        CP 'a'
+        JR C,ADV
+        CP 'z'+1
+        JR NC,ADV
+        SUB 32
+        LD (HL),A
+ADV:    INC HL
+        DJNZ FOLD
+        LD HL,EMPTY
+        LD DE,0496DH
+        LD BC,36
+        LDIR
+        LD HL,LINE+2
+        LD DE,0496EH
+        LD A,(LINE+1)
+        LD B,A
+NAME:   LD A,(HL)
+        CP 32
+        JR Z,TAIL
+        LD A,E
+        CP 076H
+        JR NC,MISS
+        LD A,(HL)
+        LD (DE),A
+        INC HL
+        INC DE
+        DJNZ NAME
+TAIL:   LD A,B
+        LD (0080H),A
+        LD DE,0081H
+        OR A
+        JR Z,READY
+        LD C,B
+        LD B,0
+        LDIR
+READY:  LD A,13
+        LD (DE),A
+        XOR A
+        LD (0046H),A
+        LD (4),A
+        LD DE,0496DH
+        LD C,15
+        CALL 5
+        INC A
+        JR Z,MISS
+        LD DE,04B00H
+        LD C,26
+        CALL 5
+        LD HL,EMPTY
+        LD DE,005CH
+        LD BC,36
+        LDIR
+        LD A,1
+        LD (0048H),A
+        XOR A
+        JP 01874H
+MISS:   LD DE,UNKNOWN
+        CALL SAY
+        JP CCP_BOOTCMD
+SAY:    LD C,9
+        JP 5
+TITLE:  DB 13,10,'Mini CCP 1',13,10,'$'
+PROMPT: DB 13,10,'mini A0# $'
+UNKNOWN: DB 13,10,'No such program$'
+EMPTY:  DB 0,'        COM'
+        DS 24,0
+LINE:   DB 64
+        DS 66,0
+CCP_COUNT: DS 12,0
+CCP_STACK:
+        DS 128,0
+CCP_STKTOP:
+BDOS EQU 5
+GUARD:
+        INCLUDE guard.inc
+        END

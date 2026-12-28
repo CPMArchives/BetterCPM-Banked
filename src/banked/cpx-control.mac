@@ -1,0 +1,24 @@
+; GET/PUT reject invalid ranges with FFh. Only enumeration writes back.
+        ASEG
+        ORG 04F00H
+        CALL GET
+        OR A
+        JP NZ,BCX_DONE
+        LD HL,WINDOW
+        INCLUDE profile.inc
+BCX_DONE:
+        POP HL
+        CP 1
+        JR NZ,FINISH
+        LD C,12
+        CALL PUT
+        OR A
+        JR NZ,FINISH
+        INC A
+FINISH: POP IX
+        POP DE
+        LD L,A
+        LD H,0
+        LD B,H
+        RET
+        END

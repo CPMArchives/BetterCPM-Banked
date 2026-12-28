@@ -1,0 +1,118 @@
+{
+  "ansi/abi1/8000": {
+    "boot": "2c2f5fcaf215f051780c7a8664292562e112ba49450316f79604622e3f2685dc",
+    "data": "32d5f5cefe26952f76e6e02fd534ef60c449cfc799cc5a03806821566b2e0412",
+    "package": "4e7c3da5030f3218e6636b73fd40bcc89f6e6d55ca660f0e181f087d07222887",
+    "replaced": "fb9d53364b7c491235ac4fea8d3ad65fe6a4c014c889d492f431f5b58f0514ec",
+    "steps": {
+      "damaged": 4,
+      "default": 5,
+      "installed": 18,
+      "mini-warm": 10,
+      "restored": 10
+    },
+    "tpa": 63488
+  },
+  "ansi/abi1/C000": {
+    "boot": "547e372e63ca22977f53aa1794e80ef6d03dade40beb018e0f7cc09309f7bb70",
+    "data": "3747524e9f2bd890fbbefbe7ed31aad9330016a573c9c45619ceb7044ec2d353",
+    "package": "4e7c3da5030f3218e6636b73fd40bcc89f6e6d55ca660f0e181f087d07222887",
+    "replaced": "5ca388736c1c6c3314665838f09384c3f2f364ee1ef568704ce520a81b2d29d4",
+    "steps": {
+      "damaged": 4,
+      "default": 5,
+      "installed": 18,
+      "mini-warm": 10,
+      "restored": 10
+    },
+    "tpa": 63488
+  },
+  "ansi/abi2/8000": {
+    "boot": "73c782a61b0b899bbf103336dbec4491f6a3214868349711d9087ccaec4ec5bc",
+    "data": "00988579a6d12996ff4e2509a640cd24eb5ec072d469920f9f4fd79657e31ef2",
+    "package": "4e7c3da5030f3218e6636b73fd40bcc89f6e6d55ca660f0e181f087d07222887",
+    "replaced": "afd3949fd81b03526cfaf39a0318ac25ed4afb8b0c4a3dcac86a044f9edc1586",
+    "steps": {
+      "damaged": 4,
+      "default": 5,
+      "installed": 18,
+      "mini-warm": 10,
+      "restored": 10
+    },
+    "tpa": 63488
+  },
+  "ansi/abi2/C000": {
+    "boot": "69192f4ecba54da655d0cc1cc26c487886e10fe220a363638995f7dc932e4757",
+    "data": "a69162e73c92a76b770db4678abb34df7f5b9ec23cdef1bfac5a9f6c47c9adfc",
+    "package": "4e7c3da5030f3218e6636b73fd40bcc89f6e6d55ca660f0e181f087d07222887",
+    "replaced": "ed32d31b28d4c685cefb923dc5446debb3bfd73076fac5d5a495db8eebacc184",
+    "steps": {
+      "damaged": 4,
+      "default": 5,
+      "installed": 18,
+      "mini-warm": 10,
+      "restored": 10
+    },
+    "tpa": 63488
+  },
+  "basic/abi1/8000": {
+    "boot": "75309009346d120202bd3282de8aeb746323c38bf65a9d4fe3c35ed61a6eaebb",
+    "data": "e0891a20b93d0fcc3a89bbcce3ca4152282db6d302084653f09e0b26b371c570",
+    "package": "4e7c3da5030f3218e6636b73fd40bcc89f6e6d55ca660f0e181f087d07222887",
+    "replaced": "c3fb85765f4d4ec76d6859ecb180f78483a92629ffd2055a56fdbb00f1138ba7",
+    "steps": {
+      "damaged": 4,
+      "default": 30,
+      "installed": 18,
+      "mini-warm": 10,
+      "restored": 10,
+      "startup": 3
+    },
+    "tpa": 63488
+  },
+  "basic/abi1/C000": {
+    "boot": "e73e9f00a76c0983e0d2f2162a702ce878c21246e09b099aba560838038699d1",
+    "data": "57ef120f001ebc9fc9e4fa8d9ca9268ce73b4c2c9c87169093dd74a62246cce7",
+    "package": "4e7c3da5030f3218e6636b73fd40bcc89f6e6d55ca660f0e181f087d07222887",
+    "replaced": "6dccfab142440becb802e4ba4683dd503299e824581dff8feaf9491abfdb6550",
+    "steps": {
+      "damaged": 4,
+      "default": 30,
+      "installed": 18,
+      "mini-warm": 10,
+      "restored": 10,
+      "startup": 3
+    },
+    "tpa": 63488
+  },
+  "basic/abi2/8000": {
+    "boot": "4803a1fc93ffec3cb1410ff6354bd72d2e05ec4a409c02eb334a75b3fdcc843a",
+    "data": "f72054a42cf7478f731d8d0faf2d1a4b8ab24a26168548bc72080acb59aa6b39",
+    "package": "4e7c3da5030f3218e6636b73fd40bcc89f6e6d55ca660f0e181f087d07222887",
+    "replaced": "dfb956ce49c5b3d894a5bc25798f0d4c8bb24042260b59e8d3019767500acf8f",
+    "steps": {
+      "damaged": 4,
+      "default": 33,
+      "installed": 18,
+      "mini-warm": 10,
+      "restored": 10,
+      "startup": 3
+    },
+    "tpa": 63488
+  },
+  "basic/abi2/C000": {
+    "boot": "806659554ac455bc3eca6a5f6e7b74f7f1b9bc80a9e708f279ae212072a53a9b",
+    "data": "8f1154d97291ff76be06438e48fe8205fb1f3e9a8cf3d8ae54f4bcd050486143",
+    "package": "4e7c3da5030f3218e6636b73fd40bcc89f6e6d55ca660f0e181f087d07222887",
+    "replaced": "4fabdfb0dee65a4f6c014e0dea0c69cf41814edc2be201793debfa524afc1100",
+    "steps": {
+      "damaged": 4,
+      "default": 30,
+      "installed": 18,
+      "mini-warm": 10,
+      "restored": 10,
+      "startup": 3
+    },
+    "tpa": 63488
+  }
+}

@@ -50,7 +50,7 @@ def prepare(work, files, linear):
     xsub = assemble(work, shutil.which('z80asm'), 'xsub11',
                     expand_layout(normalized(source)), 0x100)[0]
     (files/'xsub.com').write_bytes(xsub)
-    for cmd, name in [('VER','ver'),('CPX','cpx-profile'),('RSX','rsx-cli')]:
+    for cmd, name in [('VER','ver'),('RSX','rsx-cli')]:
         program = (ROOT/'src/banked'/(name+'.mac')).read_text()
         if cmd == 'VER':
             program = program.replace('cpmsim',platform)
@@ -58,6 +58,8 @@ def prepare(work, files, linear):
         code = frontend(tree,cmd,program).replace('1.0.3','1.3')
         binary = assemble(work,shutil.which('z80asm'),cmd.lower()+'11',code,256)[0]
         (files/(cmd.lower()+'.com')).write_bytes(binary)
+    from banked_cpx import media
+    media(tree, files, linear)
     check(b'1.0.3' not in (files/'config.com').read_bytes(),'stale CONFIG version')
     note = ['BetterCP/M Banked 1.3 - '+platform,'VER /V reports the active TPA. STAT MEM shows memory use.',
             'CONFIG /SHOW lists drives. CONFIG /SAVE saves assignments.',
