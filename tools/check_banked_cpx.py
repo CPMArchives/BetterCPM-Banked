@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 from build_cpx_module import make_module
 from check_banked_calls import assemble, check
 from check_banked_hbios_62k import ide_header
-from romwbw_media import DISKDEFS, SIZE
+from romwbw_media import DIRECTORY, DISKDEFS, SIZE
 from test_romwbw_system import Terminal
 
 
@@ -105,10 +105,34 @@ LINE:   DB 255
         DS 256,0
         END
 """,256)[0])
+    put('NOTE.TXT',b'Ordinary document\r\n'.ljust(128,b'\x1a'))
+    put('PAIR.BIN',bytes(range(256)))
+    put('GAP.BIN',bytes(128))
+    put('OBSERVE.COM',assemble(work,'z80asm','observe',"""        ASEG
+        ORG 0100H
+        LD HL,0180H
+        LD B,0
+LOOP:   LD A,(HL)
+        CP B
+        JP NZ,0
+        INC HL
+        INC B
+        JR NZ,LOOP
+        LD DE,OK
+        LD C,9
+        JP 5
+OK:     DB 'Application bytes OK$'
+        END
+""",256)[0])
     if hide:
         for command in ('dir','type','ren','era'):
             cpm('cpmrm','0:'+command+'.com')
-    return (work/'boot.img').read_bytes()
+    # Keep the advertised record but remove its block on this disposable copy.
+    disk=bytearray((work/'boot.img').read_bytes())
+    gap=next(i for i in range(DIRECTORY,DIRECTORY+32768,32)
+             if disk[i:i+12]==b'\0GAP     BIN')
+    disk[gap+16:gap+18]=bytes(2)
+    return bytes(disk)
 
 
 def exercise(term, args):
@@ -131,6 +155,9 @@ def exercise(term, args):
     def run(line, marker='', answer=None):
         start = len(term.data)
         term.type_command(line)
+        if line.startswith('peek '):
+            term.expect('quit')
+            os.write(term.master,bytes([3]))
         if answer:
             term.expect(r'LAST\.TXT - Erase\? Y/N')
             os.write(term.master,answer)
@@ -181,6 +208,36 @@ def exercise(term, args):
     run(full,big)
     run('alfa','1@')
     run('dir /ver','Resident RCP')
+    run('ver /v','BetterCP/M Banked')
+    run('get note.txt','LOADED')
+    run('ver /v','BetterCP/M Banked')
+    inventory('RCP','ALFA')
+    run('alfa','1@')
+    check('a' in run('get note.txt','LOADED'),'monitor shutdown')
+    run('peek 100 10f','|Ordinary documen|')
+    run('get 180 pair.bin','LOADED')
+    run('observe','Application bytes OK')
+    run('get 1d80 note.txt','LOADED')
+    run('get 1d81 note.txt','FILE WILL NOT FIT')
+    run('get 1d81 pair.bin','FILE WILL NOT FIT')
+    run('get 00ff note.txt','PROTECTED MEMORY')
+    run('get fff0 note.txt','FILE WILL NOT FIT')
+    run('get 6000 note.txt','FILE WILL NOT FIT')
+    run('get absent.bin','NO FILE')
+    run('peek 1d80 1d8f','|Ordinary documen|')
+    run('get gap.bin','READ ERROR')
+    run('ver /v','BetterCP/M Banked')
+    run('get pair.bin','LOADED')
+    run('poke 100 41 42')
+    run('save 1 saved.bin')
+    run('save 255 saved.bin','SAVE pages filename')
+    run('get 180 saved.bin','LOADED')
+    run('peek 180 183','41 42 02 03')
+    run('peek 200 203','80 81 82 83')
+    run('get note.txt','LOADED')
+    run(full,big)
+    inventory('RCP','ALFA')
+    run('alfa','1@')
     run('input','LINE OK')
     inventory('RCP','ALFA')
     for name in ('bad','missing','foreign','badrel','huge'):
