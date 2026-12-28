@@ -93,10 +93,30 @@ with TemporaryDirectory() as td:
         print(line,repr(body[:80]),round(time.monotonic()-start,3),flush=True)
         assert marker in body
         return body
+    if os.getenv('SPLIT'):
+        run('b2stat','+')
+        run('var TEST=BankTwo')
+        run('echo %TEST%','BankTwo')
+        run('var TEST','BankTwo')
     if mode=='cm':assert b'MMS active' in t.data
     if mode=='rm':
         run('assign m:=md0:','MD0');run('assign m:=');run('mmsinit','MMS active')
     run('dir /ver','Resident RCP')
+    if os.getenv('ROUNDTRIP'):
+        run('var /help','VAR /SAVE')
+        run('var /save work.var')
+        run('var /clear')
+        run('var TEST','VAR undefined.')
+        run('var /load work.var')
+        run('var TEST','BankTwo')
+        run('alias HELLO=echo AliasWorks')
+        run('hello','AliasWorks')
+        run('echo %missing%','VAR undefined.')
+        run('var a=First;var z=Last')
+        assert 'Z=Last' in run('var','A=First')
+        run('b2stat','-')
+        print('PASS',mode)
+        sys.exit(0)
     if txn:
         run('txn','+')
         run('rsx list','EEEE')
@@ -126,6 +146,9 @@ with TemporaryDirectory() as td:
     run('rsx extra.rsx','RSX rejected')
     run('dir /ver','Resident RCP')
     if guarded and os.getenv('HIGH')=='1':run('check','=')
+    if os.getenv('SPLIT'):
+        run('b2stat','-')
+        run('echo %TEST%','BankTwo')
     if binding:
         run('bind','+')
         run('max62' if rc and k==62 else 'big','62 KiB' if k==62 else '64512')
