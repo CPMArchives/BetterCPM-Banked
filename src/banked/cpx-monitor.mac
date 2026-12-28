@@ -1,0 +1,12 @@
+; Monitor commands may overwrite shared CPX code before the next warm
+; return. Retire it while still intact. DE is the monitor handler.
+        ASEG
+        ORG 016F5H
+        PUSH DE
+        PUSH HL
+        PUSH BC
+        CALL STOP
+        POP BC
+        POP HL
+        RET
+        END

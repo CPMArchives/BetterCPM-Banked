@@ -39,6 +39,8 @@ def link(work, kit, *, usb=False, linear=False):
                '        LD A,(REQ+75)\n        CP 5\n        JR Z,NEWLINE\n        LD DE,TRACK')
         shutil.copyfile(rom/'volume-caps.inc',rom/'capabilities.inc')
         (tree/'usb-profile').touch()
+        import banked_cpx
+        banked_cpx.stage(tree)
         # A 4096-byte allocation vector cannot be borrowed across banks.
         # The USB BDOS returns HL=0 and DE=free blocks in this case.
         change(tree/'src/utilities/dir-free.inc','        EX DE,HL', '''        LD A,H

@@ -1,0 +1,18 @@
+# CPX - Manage command processor extensions
+
+CPX LIST
+CPX LOAD name[.CPX]
+CPX UNLOAD name[.CPX]
+
+Keep package files in A0. The cold profile starts with RCP.CPX.
+LIST shows up to four names in search order and the available TPA.
+PROMPT is built in. Use :DIR or .DIR to run DIR.COM explicitly.
+
+RCP supplies DIR, ERA, REN, TYPE, USER, CLS, VER, COPY and MOVE.
+ERA asks before erasing the displayed selection. Check wildcards.
+Use CPX LOAD RCP to restore it after CPX UNLOAD RCP.
+
+The profile is shared by nested shells. A transient can use the full
+TPA. Packages are reconstructed from disk on demand. CPX? indicates
+an unavailable or incompatible file. Restore the file or unload its
+name. A cold boot restores the initial profile.

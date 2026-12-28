@@ -1,0 +1,11 @@
+; After association state at 4BF0h..4BF3h. Save the public address
+; for both enumeration copyout and restoration of the caller's DE.
+        ASEG
+        ORG 04BF4H
+        PUSH DE
+        PUSH IX
+        EX DE,HL
+        PUSH HL
+        LD C,12
+        JP 04F00H
+        END
