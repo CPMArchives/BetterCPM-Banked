@@ -17,9 +17,13 @@ On 2026-12-28 the owner clarified the Q1.3.3 compatibility requirement. A device
 
 Keep ordinary operation compatible. Evaluate explicit intervention (D) before offering recovery choices. Complement it with a restorable display (B) or separate operator console (C) where available. The shared-line gesture and eight-byte queue are experimental choices only. No permanent key, ABI or release change is authorized.
 
+On 2026-12-28 the owner required Retry and Skip for an offline printer. Repeated failures must leave a way to resume the application without fixing the device or aborting the application. This expands the earlier conditional Q1.3.3 menu. Skip explicitly permits loss of printer output. It does not authorize silent discard by default or extend to disk or input errors.
+
 ## Alternatives
 
 An automatic prompt already failed the typeahead test. A display overlay alone cannot establish who supplied a response. An independent input channel requires additional platform or terminal support.
+
+Skipping one refused byte could prompt again on every subsequent character. Suppressing all output until program exit could discard a later print job in the same editor. A generic LIST call exposes no job boundary. The proposed scope is the current job where identifiable, otherwise an explicitly disclosed printer suspension with an accessible way to resume printing and a reset at application exit. Scope and reset mechanics remain open.
 
 ## Reason
 
@@ -36,3 +40,5 @@ A shared byte stream cannot prove intent. Saturation may leave intervention unav
 See study/legacy and study/intervention on the isolated study branch in PR #98. Native TCAP restoration and separate physical UART qualification remain open.
 
 All four intervention trials show PIP completing a one-byte transfer after Retry or Check. A diagnostic continued to read saved input. A paced paste still triggered unintended Abort. These observations support limited resumption and leave general application state preservation unproven.
+
+The menu in study/intervention/menu.mac and the LIST path in study/legacy/legacy.mac have no Skip action. The existing tests do not qualify it. Exercise persistent refusal, continued editing, a later print request and pending completion without duplicate submission. A possibly accepted byte may still print. Preserve provider ownership while resolving it and never treat Skip as proof of cancellation. Verify that typeahead cannot select Skip.
