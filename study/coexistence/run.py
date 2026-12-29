@@ -51,10 +51,15 @@ import leaf
 unit=meta['components']['policy']['unit']
 for key in ('waiter','budget','control','bios','character-devices','guard','gateway','aliases','policy','printer','driver-register'):
     print(key,meta['components'][key]['size'])
+updated='rawread' in meta['components']
 kindio=meta['components']['printer']['kindio']
 fixture=(P.parent/'legacy/device.inc').read_text()
 assert fixture.count('CP 4\n')==1
 fixture=fixture.replace('CP 4\n','CP 8\n')
+if updated and pending:
+    assert fixture.count('        CP 14')==1
+    # Replace the unused transient error case in this fixture only.
+    fixture=fixture[:fixture.index('        CP 14')]+'        CP 16\n        JR Z,PENDING\n'+fixture[fixture.index('LATE:'):]
 def driver(name,cls,base,n,mask,cap,init,undo='        RET',ver=1,code=fixture):
     body=f"""KINDIO EQU {kindio}
         JR PUBLIC
@@ -242,6 +247,7 @@ if pending:
     probe('held',[(20,1),(21,1),(22,90),('S',0)])
     probe('settled',[(20,2),(21,2),(22,90),('S',255)])
     probe('raw',[(2,2)])
+    if updated:probe('stuck',[(2,2),(16,0)])
     print('pending media',hashlib.sha256((w/'boot.img').read_bytes()).hexdigest())
 if counter:
     assert rc
@@ -253,7 +259,7 @@ root=Path(os.environ.get('DRIVER_LAB',R.parent/'PlatformLab')).resolve()
 if rc:
     volume=(w/'boot.img').read_bytes()
     (w/'session.ide').write_bytes(ide_header(volume)+volume)
-    sim=root/'RC2014/rc2014-usb'
+    sim=Path(os.environ.get('DRIVER_ACIA_SIM',root/'RC2014/rc2014-usb'))
     rom=root/'RC2014'/'RCZ80_std.rom'
     digest=hashlib.sha256(rom.read_bytes()).hexdigest()
     assert digest=='d05ce96c8d36dcf3b599a6c36c2b698c56198a7d54708f2d64e856b4f6bbd5cb'
@@ -400,8 +406,16 @@ try:
         operator,adapter=socket.socketpair()
         def wire(data):
             for c in data:
+                before=t.receipts
                 send(bytes([c]))
-                time.sleep(.12 if rc else .025)
+                if not updated:
+                    time.sleep(.12 if rc else .025)
+                    continue
+                deadline=time.monotonic()+20
+                while t.receipts==before:
+                    assert time.monotonic()<deadline,(c,before,t.data[-100:])
+                    t.drain(.05)
+                assert t.receipts==before+1
         def action(c):
             operator.sendall(c)
             code=adapter.recv(1)
@@ -421,6 +435,10 @@ try:
             test('screen')
             route('clear',0)
             unload('port')
+            deadline=time.monotonic()+5
+            while not (w/'auxiliaryout.txt').exists() or not (w/'auxiliaryout.txt').stat().st_size:
+                assert time.monotonic()<deadline
+                time.sleep(.02)
             assert (w/'printer.txt').read_bytes()==b'Aa'
             assert (w/'auxiliaryout.txt').read_bytes()==b'Z'
             print('PORTS VERIFIED')
@@ -428,10 +446,46 @@ try:
         route('first',1)
         test('list')
         if pending:
+            if updated:
+                test('gone','PASS')
+                test('raw','PASS')
+                t.type_command('dripip')
+                event(r'\*')
+                def line(data):
+                    for ch in data:
+                        send(ch)
+                        event(re.escape(ch))
+                    send('\r')
+                line('lst:=multi.txt')
+                question='R retry or S skip[.] LIST error'
+                event(question)
+                send('r')
+                event(question)
+                send('c')
+                time.sleep(.2)
+                send('s')
+                event(r'\*')
+                event('c')
+                line('opy.txt=multi.txt')
+                event(r'\*')
+                send('\r')
+                event(prompt)
+                print('RAW RETRY SKIP AND TYPEAHEAD VERIFIED')
             test('late','PASS')
             t.type_command('dripip lst:=letter.txt')
             event('\x07')
-            action(b'S')
+            if updated:
+                # No operator socket. Follow the guest instruction directly.
+                event(r'Ctrl-\] [+] R retry or S skip')
+                send(b'\x1d')
+                timeout=time.monotonic()+10
+                received=t.receipts
+                while t.receipts==received:
+                    assert time.monotonic()<timeout
+                    t.drain(.05)
+                send(b'S')
+            else:
+                action(b'S')
             event(prompt)
             test('held','PASS')
             route('clear',-1)
@@ -468,6 +522,8 @@ try:
             event('#')
             print('SKIP serviced without an application read')
             paste.finish()
+            assert not (w/'overrun').exists()
+            print('Wire receipts',t.receipts,'credits',t.returns-paste.start)
             event('ORDER OK')
             event(prompt)
             print('ORDER OK 200 bytes, 200 credit returns, quoted control sequences intact')
@@ -502,10 +558,23 @@ try:
             pip('')
             event(prompt)
             test('one','PASS')
-        test('normal','PASS')
-        test('screen')
-        route('clear',0)
-        unload('both')
+        if updated and pending:
+            test('stuck','PASS')
+            t.type_command('dripip lst:=letter.txt')
+            event(question)
+            send('R')
+            event(question)
+            send('S')
+            event(prompt)
+            test('held','PASS')
+            route('clear',-1)
+            test('rsx unload both','RSX rejected')
+            print('PERMANENT PENDING OWNERSHIP VERIFIED')
+        else:
+            test('normal','PASS')
+            test('screen')
+            route('clear',0)
+            unload('both')
         big()
         test('stat mem','MMS 1.0 active' if mms else 'KiB')
         print('BOOT COMPLETE')
@@ -514,7 +583,7 @@ finally:
     t.close()
 disk=(w/'session.ide').read_bytes()[1024:] if rc else (w/'disks/drivea.dsk').read_bytes()
 (w/'after.img').write_bytes(disk)
-if counter or live or pending:sys.exit(0)
+if counter or live or (pending and not updated):sys.exit(0)
 for file in [a+'.com' for a in apps]+(['live.txt','live.doc','tiny.hex'] if core else ['copy.txt']):
     cpm('cpmcp','after.img','0:'+file,'back-'+file)
     got=(w/('back-'+file)).read_bytes()

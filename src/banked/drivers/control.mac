@@ -9,7 +9,7 @@ CTRL:   CP 091H
         JP 0523H
 TEST:   LD A,E
         CP 5
-        JP Z,011B8H
+        JP Z,04B80H
         JR NC,STEP
         LD (MODE),A
         LD L,A
@@ -24,8 +24,7 @@ POLL:   LD A,1
         CALL 0642H
         OR A
         RET Z
-        LD A,2
-        CALL 0642H
+        CALL 04BD0H
         AND 127
         LD HL,PREFIX
         DEC (HL)

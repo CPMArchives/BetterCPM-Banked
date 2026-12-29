@@ -3,6 +3,11 @@
         CP 2
         JR NZ,OFF
         IN A,(082H)
+        LD B,A
+        AND 0F8H
+        CP 028H
+        JR NZ,OFF
+        LD A,B
         AND 4
         JR Z,BUSY
         LD A,(KINDIO)

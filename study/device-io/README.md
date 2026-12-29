@@ -1,5 +1,7 @@
 # Loadable driver build and emulator qualification
 
+For the PR #98 recovery changes, test instructions and current developer results, see [Recovery](RECOVERY.md). The original test table below describes the pre-repair baseline.
+
 The optional BASIC image target builds the driver-aware OS, DVR.COM and loadable RSX 2.0 packages from [production sources](../../src/banked/drivers). Existing release targets and boot defaults stay unchanged. The tested source baseline includes the monitor repair from [PR #111](https://github.com/CPMArchives/BetterCPM-Banked/pull/111). This is a development build for the specified emulator profiles. The packages use private register and workspace offsets. Keep them with their matching system image.
 
 | Guest | Maximum COM | MMS resident | Test logs |

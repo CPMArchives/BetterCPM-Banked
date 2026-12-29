@@ -13,6 +13,11 @@ def publish(out,profile,report):
     rc=profile.startswith('romwbw')
     if report['common']!=256+1024*int(profile[-2:]):
         raise ValueError('Unexpected TPA')
+    # 11B8h is reserved even when the optional reader is absent.
+    for key in ('menu','rawread','rawkey','question','full'):
+        part=parts[key]
+        if part['address']<0x1200 and part['address']+part['size']>0x11b8:
+            raise ValueError('Optional shell reader overlaps '+key)
     raw=(out/'complete.img').read_bytes()
     moves=list(re.finditer(rb'\x11\xe8\x13\x01(..)\xed\xb0\x21..\x11(..)\x01(..)\xed\xb0',raw,re.S))
     if len(moves)!=int(high):raise ValueError('Unknown MMS installer')
@@ -21,7 +26,7 @@ def publish(out,profile,report):
         if (n,a,b)!=((24,0x12d8,35) if rc else (20,0x12f4,12)):
             raise ValueError('MMS overlay changed')
         for lo,length in ((0x13e8,n),(a,b)):
-            for key in 'waiter budget control preflight transport gateway fifo menu legacy replay'.split():
+            for key in 'waiter budget control preflight transport gateway fifo menu legacy replay rawread rawkey question full'.split():
                 part=parts[key]
                 if part['address']<lo+length and part['address']+part['size']>lo:
                     raise ValueError('MMS writes into '+key)
@@ -69,6 +74,9 @@ START:
         alternate=work/'sio.img'
         shutil.copyfile(disk,alternate)
         disk=alternate
-        package('siob','2,160,4,3,3',2,'serial')
+        # EmulatorKit SIO B RR0 has DCD and CTS set. Mirrored ACIA
+        # status never sets DCD here, even during RX overrun.
+        package('siob','2,160,4,3,3',2,'serial',
+                '        IN A,(082H)\n        AND 0F8H\n        CP 028H\n        JR NZ,FAILED')
     else:
         package('port','2,160,4,3,3',3,'ports')

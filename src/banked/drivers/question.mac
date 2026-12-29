@@ -1,0 +1,16 @@
+        ASEG
+        ORG 058C0H
+        LD HL,FRAMED
+        LD A,(01BF9H)
+        DEC A
+        JR Z,NEXT
+        LD HL,TEXT
+NEXT:   LD A,(HL)
+        OR A
+        RET Z
+        CALL 07800H
+        INC HL
+        JR NEXT
+FRAMED: DB 7,'Ctrl-] + '
+TEXT:   DB 'R retry or S skip. LIST error',13,10,0
+        END

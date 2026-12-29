@@ -1,19 +1,19 @@
         ASEG
-        ORG 011B8H
+        ORG 04B80H
 ; Native resume and framed resume share the reset. Pending ownership survives.
 RESUME: XOR A
         LD (01BF8H),A
         LD H,A
         LD L,A
         RET
-        DS 011C0H-$,0
+        DS 04B88H-$,0
 PUMP:   CALL 01BC8H
         CP 'R'
         CALL Z,RESUME
         LD A,(01BF8H)
         OR A
         RET
-        DS 011D0H-$,0
+        DS 04B98H-$,0
 INPUT:  PUSH BC
         PUSH DE
         LD B,A
@@ -31,7 +31,7 @@ NEXT:   CALL PUMP
         LD A,43
         CALL 07800H
         LD HL,005DAH
-        DEC (HL)
+TAKE:   DEC (HL)
         INC HL
         LD A,(HL)
         LD D,H
@@ -41,5 +41,23 @@ NEXT:   CALL PUMP
         LDIR
 EXIT:   POP DE
         POP BC
+        RET
+        DS 04BD0H-$,0
+; Wire receipt (1E 2E) differs from application consumption (1E 2B).
+        LD A,2
+        CALL 0642H
+        PUSH AF
+        LD A,30
+        CALL 07800H
+        LD A,46
+        CALL 07800H
+        POP AF
+        RET
+        DS 04BE4H-$,0
+        LD A,(01BF9H)
+        CP 1
+        JR Z,PUMP
+        LD A,(01BF8H)
+        OR A
         RET
         END

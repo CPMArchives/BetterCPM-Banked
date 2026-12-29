@@ -1,0 +1,21 @@
+        ASEG
+        ORG 05861H
+; Hold unrelated input. On saturation return to the caller with all
+; eight bytes intact instead of accepting a ninth into a full queue.
+        LD HL,005DAH
+        BIT 3,(HL)
+        JR Z,READ
+        CALL 07F8H
+        LD A,'S'
+        RET
+READ:   LD A,2
+        CALL 0642H
+        LD B,A
+        AND 0DFH
+        CP 'R'
+        RET Z
+        CP 'S'
+        RET Z
+        LD A,B
+        JP 04EDCH
+        END

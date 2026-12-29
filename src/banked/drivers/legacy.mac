@@ -14,7 +14,7 @@ LIST:   LD A,C
         LD (SAVE),A
         LD A,(01BF8H)
         OR A
-        CALL NZ,011C0H
+        CALL NZ,07F5H
         RET NZ
         LD A,(ACTIVE)
         OR A
@@ -28,12 +28,14 @@ RETRY:  LD A,(SAVE)
         LD A,L
         CP 3
         RET Z
-ASK:    LD A,(MODE)
+ASK:    CALL 058C0H
+WAIT:   LD A,(MODE)
         CP 1
-        JR NZ,AGAIN
-        LD A,7
-        CALL 07800H
-WAIT:   CALL 01BC8H
+        JR Z,FRAME
+        CALL 05861H
+        JR DECIDE
+FRAME:  CALL 01BC8H
+DECIDE:
         CP 'S'
         JR Z,SKIP
         CP 'R'

@@ -5,6 +5,7 @@ from test_romwbw_system import Terminal
 class Managed(Terminal):
     prefix=False
     returns=0
+    receipts=0
     def drain(self,timeout):
         if not select.select([self.master],[],[],timeout)[0]:
             assert self.process.poll() is None
@@ -14,6 +15,9 @@ class Managed(Terminal):
         for x in chunk:
             if self.prefix:
                 self.prefix=False
+                if x==46:
+                    self.receipts+=1
+                    continue
                 if x==43:
                     self.returns+=1
                     continue

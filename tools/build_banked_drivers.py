@@ -58,7 +58,7 @@ def prepare(tree):
     replace(src/'rsx-leaf.mac','DIRECT: LD A,(SERIAL)','DIRECT: JP 02660H')
     replace(src/'character-devices.mac','BIND:   LD A,E','BIND:   LD A,D\n        CP 090H\n        JP Z,01BA4H\n        CP 091H\n        JP Z,01BA4H\n        LD A,E')
     replace(src/'device-list.inc','        JP Z,MH_OUT','        JP Z,MH_OUT\n        CP 080H\n        JP Z,04EC8H')
-    for name in ('transport','control','waiter','budget','legacy','menu','preflight','replay','fifo'):
+    for name in ('transport','control','waiter','budget','legacy','menu','preflight','replay','fifo','rawread','rawkey','question','full'):
         (src/(name+'.mac')).write_text((P/(name+'.mac')).read_text())
     replace(tree/'tools/build_banked_integration.py','        CP 080H\n        LD A,0\n        RET Z\n        DEC A\n        RET',"""        CP 080H
         LD A,255
@@ -88,7 +88,12 @@ LSNO:   XOR A
         self.component('preflight',0x4ec8,0x4ed4)
         self.component('replay',0x4ed4,0x4ef6,STACK=ub['UB_STACK'])
         self.component('fifo',0x5da,0x5e3)
-        self.component('menu',0x11b8,0x1200,ACTIVE=0x1bfd,COPY=0x17f2)
+        menu=self.component('menu',0x4b80,0x4bf0)
+        self.component('rawread',0x41eb,0x4200,TAKE=menu['TAKE'])
+        self.component('rawkey',0x5861,0x5880)
+        question=self.component('question',0x58c0,0x5900)
+        assert question['NEXT']==0x58cc
+        self.component('full',0x5ff3,0x6000)
         self.component('legacy',0x1798,0x17f4,ACTIVE=0x1bfd,MODE=0x1bf9,WRITE=0x580,BEGIN=0x58c,MENU=0x1bc4,UB_LISTE=ub['UB_LISTE'],ABORT=g.get('ABORT',0x7d8))
 """)
     script=tree/'tools/build_banked_modules.py'
@@ -124,6 +129,23 @@ LSNO:   XOR A
         self.map['printer']['kindio']=pp['KINDIO']
         self.map['policy']['unit']=nn['UNIT']
 """)
+if not linear:
+    import build_banked_slices as slices
+    original_io=slices.usb_io
+    def driver_io(source):
+        # EmulatorKit maps SIO overrun to INT_ERR. WR0 reset-external
+        # clears that latch without draining RX. ACIA never sets bit 3.
+        marker='        EI\n        CALL 0FFF0H'
+        io=original_io(source)
+        assert io.count(marker)==1
+        return io.replace(marker,'''        IN A,(080H)
+        AND 8
+        JR Z,ENABLE
+        LD A,010H
+        OUT (080H),A
+ENABLE: EI
+        CALL 0FFF0H''')
+    slices.usb_io=driver_io
 target.stage=prepare
 report=target.link(out,kit,usb=True,linear=linear)
 (out/'new.json').write_text(json.dumps(report))

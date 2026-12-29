@@ -15,8 +15,9 @@ rc=plat=='romwbw'
 mms=profile=='mms'
 k='63' if mms else profile
 mode=sys.argv[3]
-serial=mode=='sio'
-assert mode in (('irq','noirq','sio') if rc else ('port',))
+fault=mode in ('wrong','stall','burst')
+serial=mode=='sio' or fault
+assert mode in (('irq','noirq','sio','wrong','stall','burst') if rc else ('port',))
 b=Path(os.environ['DRIVER_PRODUCT'])/f'{plat}-{k}'
 w=P/'runs'/('-'.join(sys.argv[1:]))
 w.mkdir(parents=True,exist_ok=False)
@@ -98,7 +99,12 @@ if rc:
     volume=(w/'boot.img').read_bytes()
     (w/'session.ide').write_bytes(ide_header(volume)+volume)
     sim=root/'RC2014/rc2014-usb'
-    if serial:sim=Path(os.environ['DRIVER_SIO_SIM']).resolve()
+    if mode in ('stall','burst'):
+        sim=Path(os.environ['DRIVER_FAULT_SIM']).resolve()
+        # A stale build can boot normally without ever injecting the fault.
+        if b'mask=%02x before=%02x after=%02x' not in sim.read_bytes():
+            raise SystemExit('Rebuild the diagnostic emulator with --driver-faults')
+    elif mode=='sio':sim=Path(os.environ['DRIVER_SIO_SIM']).resolve()
     rom=root/'RC2014'/'RCZ80_std.rom'
     digest=hashlib.sha256(rom.read_bytes()).hexdigest()
     assert digest=='d05ce96c8d36dcf3b599a6c36c2b698c56198a7d54708f2d64e856b4f6bbd5cb'
@@ -110,7 +116,7 @@ else:
     sim=root/'Banked-linear/cpmsim'
     cmd=[str(sim)]
 if sys.argv[3] in ("absent","noirq"):cmd.remove("-c")
-if serial:cmd[2]="-s"
+if serial and mode!='wrong':cmd[2]="-s"
 t=Terminal(sim,w,command=cmd)
 prompt=r'\rA0[^\r\n]*>  \rA0[^\r\n]*> '
 def send(data):
@@ -143,6 +149,48 @@ try:
     def load(name):test('rsx load '+name,'RSX updated')
     def unload(name):test('rsx unload '+name,'RSX updated')
 
+    if fault:
+        if mode=='wrong':
+            test('rsx load siob','RSX rejected')
+            test('dvr b','LIST route refused')
+        else:
+            load('siob')
+            test('dvr b','LIST route updated')
+            test('dvr a','LIST route refused')
+            out=w/'channel-b.bin'
+            initial=out.read_bytes() if out.exists() else b''
+            test('write',' done')
+            before=initial+b'Aa'
+            assert out.read_bytes()==before
+            for keys in ([b'RS\x03'] if mode=='burst' else [b'',b'R']):
+                (w/'blocked').unlink(missing_ok=True)
+                (w/'stall').touch()
+                t.type_command('dripip lst:=letter.txt')
+                deadline=time.monotonic()+180
+                while not (w/'blocked').exists():
+                    assert time.monotonic()<deadline
+                    time.sleep(.02)
+                if keys:send(keys)
+                for _ in range(1+bool(keys)):
+                    t.expect('R retry or S skip[.] LIST error',120)
+                assert out.read_bytes()==before
+                (w/'stall').unlink()
+                if mode=='stall':
+                    send('R')
+                    before+=b'Z'
+                else:
+                    trace=(w/'overrun').read_text()
+                    assert 'SIO 03' in trace
+                    print(trace.strip())
+                t.expect(prompt,150)
+                if mode=='burst':
+                    assert 'mask=04 before=06 after=02' in (w/'ack').read_text()
+                assert out.read_bytes()==before
+                print('STALL VERIFIED',repr(keys),'output',repr(before[len(initial):]))
+        test('ver /v','BetterCP/M Banked')
+        assert b'BAD INT' not in t.data
+        print('FAULT CHECK PASS',mode)
+        sys.exit(0)
     load('time')
     test('sample',' seconds')
     if rc:

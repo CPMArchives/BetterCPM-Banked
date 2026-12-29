@@ -11,7 +11,9 @@ done
 rc=0
 for k in mms 62;do
  for mode in core recovery pending clock; do
-  python3 -Bu run.py cpmsim "$k" "$mode" "$tag" >"runs/$tag/cpmsim-$k-$mode.txt" 2>&1 || rc=1
+  wrapper=""
+  if [ "${PRIVATE_DRIVER_AUX:-0}" = 1 ] && [ "$mode" = pending ]; then wrapper=../device-io/private_aux.py; fi
+  python3 -Bu $wrapper run.py cpmsim "$k" "$mode" "$tag" >"runs/$tag/cpmsim-$k-$mode.txt" 2>&1 || rc=1
  done
 done
 for pid in $pids;do wait "$pid" || rc=1;done

@@ -1,0 +1,18 @@
+        ASEG
+        ORG 041EBH
+; While raw, drain only the keys held during a LIST question.
+        LD HL,005DAH
+        PUSH AF
+        LD A,(HL)
+        OR A
+        JR NZ,BUFFER
+        POP AF
+        JP 0642H
+BUFFER: POP AF
+        DEC A
+        LD A,(HL)
+        RET Z
+        PUSH BC
+        PUSH DE
+        JP TAKE
+        END

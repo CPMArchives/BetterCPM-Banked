@@ -4,11 +4,12 @@ import sys
 if not __debug__:raise SystemExit('Assertions required')
 base=Path(__file__).resolve().parent
 root=Path(sys.argv[1]) if len(sys.argv)>1 else base/'evidence'
+reference_dir=Path(sys.argv[2]) if len(sys.argv)>2 else base.parent/'coexistence/evidence'
 for platform in ('cpmsim','romwbw'):
     rc=platform=='romwbw'
     for size in ('62','mms'):
         tag=platform+'-'+size
-        reference=(base.parent/'coexistence/evidence'/(tag+'-core.txt')).read_text().split()[1]
+        reference=(reference_dir/(tag+'-core.txt')).read_text().split()[1]
         for mode in (('irq','noirq','sio') if rc else ('port',)):
             name=tag+'-'+mode
             log=(root/(name+'.txt')).read_text()

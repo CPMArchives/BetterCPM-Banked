@@ -8,10 +8,17 @@ for platform in ['cpmsim','romwbw']:
         stem=platform+'-'+size
         hashes=set()
         timers={}
+        pending_media=None
         for mode in ['core','recovery','pending','clock']+(['timer','absent'] if platform=='romwbw' else []):
             text=(root/(stem+'-'+mode+'.txt')).read_text()
             assert 'Traceback' not in text
-            hashes.add(tuple(re.search('^'+key+' ([a-f0-9]{64})',text,re.M)[1] for key in ['image','media']))
+            identity=tuple(re.search('^'+key+' ([a-f0-9]{64})',text,re.M)[1] for key in ['image','media'])
+            if mode=='pending' and 'PERMANENT PENDING OWNERSHIP VERIFIED' in text:
+                # This disk alone replaces the transient error fixture with a stuck completion.
+                pending_media=identity
+                assert 'RAW RETRY SKIP AND TYPEAHEAD VERIFIED' in text and 'MEDIA VERIFIED' in text
+            else:
+                hashes.add(identity)
             if size=='mms':
                 assert ('resident '+('512' if platform=='cpmsim' else '506')+' slot 512') in text
                 assert text.count('244,992 bytes' if platform=='romwbw' else '122,240 bytes') >= (1 if mode in ('clock','timer','absent') else 2)
@@ -47,4 +54,8 @@ for platform in ['cpmsim','romwbw']:
             for mode,digest in timers.items():assert mode+' '+digest in proof
             assert 'Only START.COM offset 26 differs' in proof
         assert len(hashes)==1
+        if pending_media:
+            image,media=next(iter(hashes))
+            assert pending_media[0]==image and pending_media[1]!=media
+            assert 'Wire receipts 214 credits 200' in (root/(stem+'-recovery.txt')).read_text()
         print(stem,'verified',next(iter(hashes))[0])
