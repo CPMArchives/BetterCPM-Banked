@@ -1,0 +1,3297 @@
+{
+ "tools": {
+  "Banked-linear/cpmsim": "cf9879071f95837cc450dd8f6f46b3be5e784f9ac36ca3ea5afba6b367129f02",
+  "RC2014/rc2014-usb": "847abac8ffd1a2c0c5d1c7f436347591256c6f76d5d4e459eb940f5037a2a21e",
+  "RC2014/RCZ80_std.rom": "d05ce96c8d36dcf3b599a6c36c2b698c56198a7d54708f2d64e856b4f6bbd5cb"
+ },
+ "observer": "3aa9d52c366e88d7099137a617fd7630cd927cafbcbe6797d878424d2c516391",
+ "guards": [
+  "PASS 2306 detected",
+  "PASS 236D detected",
+  "PASS 2687 detected",
+  "PASS 2AB2 detected",
+  "PASS 3ACF detected"
+ ],
+ "cp": {
+  "out": "4aec9399665b34c38014619c61deb15041df3cd10ca6f29f3518d70f28bc0990",
+  "opt": "c557abd995fd93f5c7d38e824a2525e78b85014391eb2822f79d5f4a3089a00c",
+  "life": "bb40bd7616c1e3d64b66fbf9fa6929a476eb464c0e0359932249b2932f3588a8",
+  "profile": "8e8594cf0be8f7dcac0d02caaa241432f84a3da390b22713c77ea1f182c9d53b",
+  "legacy": {
+   "result": "PASS drivea.dsk 63 cpmsim",
+   "log": "ae8705b5a2ade702d7e92d734c1b339ad8b3f4d44ef3f1c69ed36372683c6602",
+   "monitor": [
+    "get note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get note.txt 'a\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "peek 100 10f '\\r\\n0100: 4F 72 64 69 6E 61 72 79 20 64 6F 63 75 6D 65 6E  |Ordinary documen|\\r\\",
+    "get 180 pair.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 1d80 note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 1d81 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 1d81 pair.bin '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 00ff note.txt '\\r\\nPROTECTED MEMORY\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get fff0 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 6000 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get absent.bin '\\r\\nNO FILE\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "peek 1d80 1d8f '\\r\\n1D80: 4F 72 64 69 6E 61 72 79 20 64 6F 63 75 6D 65 6E  |Ordinary documen|\\",
+    "get gap.bin '\\r\\nREAD ERROR\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get pair.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "poke 100 41 42 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "save 1 saved.bin 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "save 255 saved.bin '\\r\\n? SAVE pages filename\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 180 saved.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "peek 180 183 '\\r\\n0180: 41 42 02 03                                      |AB..|\\r\\n< previous ",
+    "peek 200 203 '\\r\\n0200: 80 81 82 83                                      |....|\\r\\n< previous ",
+    "get note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "poke 9000 22 'cba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '"
+   ]
+  },
+  "v2": {
+   "result": "PASS cp",
+   "log": "db237603958cf69c1832255b9017a2faabc2be64a92ed2985b2d240fb2fdb47b",
+   "queries": [
+    "qtest 'Q01'",
+    "qtest 'Q02'",
+    "qtest 'Q03'",
+    "utest 'U01'",
+    "qtest 'Q04'",
+    "cvread 'PUBLIC SAW 4'",
+    "qtest 'Q05'",
+    "qtest '3?'",
+    "qtest 'Q06'",
+    "qtest 'Q07'",
+    "utest 'U02'",
+    "qtest 'Q01'",
+    "qtest 'Q02'",
+    "qtest 'Q01'",
+    "utest 'U03'",
+    "qtest '?'",
+    "qtest 'Q01'",
+    "utest 'U01'",
+    "qtest 'Q02'"
+   ]
+  },
+  "mixed": {
+   "result": "PASS cp",
+   "log": "8f2ebf15540891d7403c9c51a594fb4cb1307dbb445a826c4dfed4877b701f84",
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "rsx late.rsg",
+     "RSX rejected"
+    ],
+    [
+     "rsx all.rsg",
+     "RSX updated"
+    ],
+    [
+     "seven",
+     "1111111"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGGG 1.0"
+    ],
+    [
+     "big",
+     "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+    ],
+    [
+     "seven",
+     "2222222"
+    ],
+    [
+     "rsx /u gggg",
+     "RSX updated"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "b2stat",
+     "-"
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ]
+   ]
+  },
+  "txn": {
+   "result": "PASS cp",
+   "log": "c92c67f5248c03c44d8ed5a5dd39dc1617b8774ebf263bee5072b8b306dff342",
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "txn",
+     "+"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\n\nTPA available: 63K"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ]
+   ]
+  },
+  "bounds": {
+   "result": "PASS cp",
+   "log": "7fa28dc5ee4d7a278e8927223238d97bd7a11afe1d01540fee6f090f7ec08a10",
+   "commands": [
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "retmax",
+     "!"
+    ],
+    [
+     "jpmax",
+     "!"
+    ],
+    [
+     "bdmax",
+     "!"
+    ],
+    [
+     "biomax",
+     "!"
+    ],
+    [
+     "cpx load fits",
+     ""
+    ],
+    [
+     "fits",
+     "@"
+    ],
+    [
+     "cpx unload fits",
+     ""
+    ],
+    [
+     "cpx load plus",
+     "CPX unavailable, invalid or too large"
+    ],
+    [
+     "plus",
+     "?"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ]
+   ]
+  },
+  "keys": [
+   {
+    "command": "b2stat",
+    "reply": "+"
+   },
+   {
+    "command": "echo Z",
+    "reply": "Z"
+   },
+   {
+    "command": "echo abcdefghijklmnopqrstuvwxyz",
+    "reply": "abcdefghijklmnopqrstuvwxyz"
+   },
+   {
+    "command": "echo ac\u0013b",
+    "reply": "abc"
+   },
+   {
+    "command": "echo abc\u0013\u0016D",
+    "reply": "abD"
+   },
+   {
+    "command": "echo abcd\u0013\u0013\u0007",
+    "reply": "abd"
+   },
+   {
+    "command": "echo abcX\b",
+    "reply": "abc"
+   },
+   {
+    "command": "echo first last\u0001\u0014",
+    "reply": "first"
+   },
+   {
+    "command": "echo here end\u0001\u0006!",
+    "reply": "here end!"
+   },
+   {
+    "command": "echo stop\u0018echo cleared",
+    "reply": "cleared"
+   },
+   {
+    "command": "echo recall",
+    "reply": "recall"
+   },
+   {
+    "command": "\u000b",
+    "reply": "recall"
+   },
+   {
+    "command": "var test=Works",
+    "reply": ""
+   },
+   {
+    "command": "echo %TEST%",
+    "reply": "Works"
+   },
+   {
+    "command": "poke 100 41 42",
+    "reply": ""
+   },
+   {
+    "command": "peek 100 101",
+    "reply": "0100: 41 42                                            |AB|\n"
+   },
+   {
+    "command": "dir /ver",
+    "reply": "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilit"
+   },
+   {
+    "command": "b2stat",
+    "reply": "-"
+   }
+  ],
+  "append_matches": true,
+  "roundtrip": [
+   [
+    "b2stat",
+    "+"
+   ],
+   [
+    "var TEST=BankTwo",
+    ""
+   ],
+   [
+    "echo %TEST%",
+    "BankTwo"
+   ],
+   [
+    "var TEST",
+    "TEST=BankTwo"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   [
+    "var /help",
+    "VAR [name]           List all or show one\nVAR name=value       Set a variable."
+   ],
+   [
+    "var /save work.var",
+    ""
+   ],
+   [
+    "var /clear",
+    ""
+   ],
+   [
+    "var TEST",
+    "VAR undefined."
+   ],
+   [
+    "var /load work.var",
+    ""
+   ],
+   [
+    "var TEST",
+    "TEST=BankTwo"
+   ],
+   [
+    "alias HELLO=echo AliasWorks",
+    ""
+   ],
+   [
+    "hello",
+    "AliasWorks"
+   ],
+   [
+    "echo %missing%",
+    "VAR undefined."
+   ],
+   [
+    "var a=First;var z=Last",
+    ""
+   ],
+   [
+    "var",
+    "A=First\nALIAS HELLO=echo AliasWorks\nTEST=BankTwo\nZ=Last"
+   ],
+   [
+    "b2stat",
+    "-"
+   ]
+  ],
+  "out_limit": "PASS cp move",
+  "opt_limit": "PASS cp move",
+  "cycles": {
+   "stock": {
+    "echo Z": [
+     292251,
+     1385255,
+     66
+    ],
+    "echo abcdefghijklmnopqrstuvwxyz": [
+     2617913,
+     1480630,
+     66
+    ],
+    "echo ac\u0013b": [
+     525923,
+     1392885,
+     66
+    ],
+    "echo abc\u0013\u0016D": [
+     600711,
+     1392885,
+     66
+    ],
+    "echo abcd\u0013\u0013\u0007": [
+     745704,
+     1392885,
+     66
+    ],
+    "echo abcX\b": [
+     607449,
+     1392885,
+     66
+    ],
+    "echo first last\u0001\u0014": [
+     1216964,
+     1404328,
+     66
+    ],
+    "echo here end\u0001\u0006!": [
+     1118628,
+     1415773,
+     66
+    ],
+    "echo stop\u0018echo cleared": [
+     1368910,
+     1408145,
+     66
+    ],
+    "echo recall": [
+     613074,
+     1404330,
+     66
+    ],
+    "\u000b": [
+     80312,
+     1404330,
+     66
+    ],
+    "var test=Works": [
+     840609,
+     1419552,
+     66
+    ],
+    "echo %TEST%": [
+     613074,
+     1405951,
+     66
+    ],
+    "poke 100 41 42": [
+     840609,
+     1411286,
+     68
+    ],
+    "peek 100 101": [
+     686046,
+     1557472,
+     74
+    ]
+   },
+   "profile": {
+    "echo Z": [
+     292251,
+     1385459,
+     66
+    ],
+    "echo abcdefghijklmnopqrstuvwxyz": [
+     2618855,
+     1480834,
+     66
+    ],
+    "echo ac\u0013b": [
+     525923,
+     1393089,
+     66
+    ],
+    "echo abc\u0013\u0016D": [
+     600711,
+     1393089,
+     66
+    ],
+    "echo abcd\u0013\u0013\u0007": [
+     745704,
+     1393089,
+     66
+    ],
+    "echo abcX\b": [
+     607449,
+     1393089,
+     66
+    ],
+    "echo first last\u0001\u0014": [
+     1216964,
+     1404532,
+     66
+    ],
+    "echo here end\u0001\u0006!": [
+     1118628,
+     1415977,
+     66
+    ],
+    "echo stop\u0018echo cleared": [
+     1368910,
+     1408349,
+     66
+    ],
+    "echo recall": [
+     613074,
+     1404534,
+     66
+    ],
+    "\u000b": [
+     80312,
+     1404534,
+     66
+    ],
+    "var test=Works": [
+     840609,
+     1419756,
+     66
+    ],
+    "echo %TEST%": [
+     613074,
+     1406155,
+     66
+    ],
+    "poke 100 41 42": [
+     840609,
+     1411577,
+     68
+    ],
+    "peek 100 101": [
+     686046,
+     1557763,
+     74
+    ],
+    "dir /ver": [
+     411396,
+     10812769,
+     112
+    ]
+   },
+   "life": {
+    "echo Z": [
+     290838,
+     1573123,
+     3582
+    ],
+    "echo abcdefghijklmnopqrstuvwxyz": [
+     2618384,
+     1668498,
+     3582
+    ],
+    "echo ac\u0013b": [
+     525923,
+     1580753,
+     3582
+    ],
+    "echo abc\u0013\u0016D": [
+     600711,
+     1580753,
+     3582
+    ],
+    "echo abcd\u0013\u0013\u0007": [
+     745704,
+     1580753,
+     3582
+    ],
+    "echo abcX\b": [
+     607449,
+     1580753,
+     3582
+    ],
+    "echo first last\u0001\u0014": [
+     1216964,
+     1592196,
+     3582
+    ],
+    "echo here end\u0001\u0006!": [
+     1118628,
+     1603641,
+     3582
+    ],
+    "echo stop\u0018echo cleared": [
+     1368910,
+     1596013,
+     3582
+    ],
+    "echo recall": [
+     613074,
+     1592198,
+     3582
+    ],
+    "\u000b": [
+     80312,
+     1592198,
+     3582
+    ],
+    "var test=Works": [
+     840609,
+     1814722,
+     7092
+    ],
+    "echo %TEST%": [
+     613074,
+     1593819,
+     3582
+    ],
+    "poke 100 41 42": [
+     840138,
+     1807669,
+     7098
+    ],
+    "peek 100 101": [
+     685575,
+     1953855,
+     7104
+    ],
+    "dir /ver": [
+     411396,
+     11209129,
+     7144
+    ]
+   },
+   "move": {
+    "b2stat": [
+     300078,
+     1598274,
+     2118
+    ],
+    "echo Z": [
+     300078,
+     1484908,
+     2094
+    ],
+    "echo abcdefghijklmnopqrstuvwxyz": [
+     2736551,
+     1586733,
+     4444
+    ],
+    "echo ac\u0013b": [
+     541143,
+     1493054,
+     2232
+    ],
+    "echo abc\u0013\u0016D": [
+     620748,
+     1493054,
+     2328
+    ],
+    "echo abcd\u0013\u0013\u0007": [
+     768565,
+     1493054,
+     2386
+    ],
+    "echo abcX\b": [
+     625342,
+     1493054,
+     2286
+    ],
+    "echo first last\u0001\u0014": [
+     1257212,
+     1505271,
+     2768
+    ],
+    "echo here end\u0001\u0006!": [
+     1155091,
+     1517490,
+     2706
+    ],
+    "echo stop\u0018echo cleared": [
+     1410637,
+     1509346,
+     2768
+    ],
+    "echo recall": [
+     633898,
+     1505273,
+     2364
+    ],
+    "\u000b": [
+     81288,
+     1505273,
+     1982
+    ],
+    "var test=Works": [
+     870730,
+     1730250,
+     6114
+    ],
+    "echo %TEST%": [
+     634369,
+     1506808,
+     2362
+    ],
+    "poke 100 41 42": [
+     869788,
+     1520161,
+     2636
+    ],
+    "peek 100 101": [
+     709797,
+     1673169,
+     2620
+    ],
+    "dir /ver": [
+     424471,
+     10914292,
+     2262
+    ]
+   },
+   "opt": {
+    "b2stat": [
+     298599,
+     1598381,
+     2058
+    ],
+    "echo Z": [
+     298599,
+     1485015,
+     2034
+    ],
+    "echo abcdefghijklmnopqrstuvwxyz": [
+     2657933,
+     1586840,
+     2584
+    ],
+    "echo ac\u0013b": [
+     539091,
+     1493161,
+     2148
+    ],
+    "echo abc\u0013\u0016D": [
+     617779,
+     1493161,
+     2216
+    ],
+    "echo abcd\u0013\u0013\u0007": [
+     764335,
+     1493161,
+     2242
+    ],
+    "echo abcX\b": [
+     620898,
+     1493161,
+     2142
+    ],
+    "echo first last\u0001\u0014": [
+     1242087,
+     1505378,
+     2348
+    ],
+    "echo here end\u0001\u0006!": [
+     1142194,
+     1517597,
+     2342
+    ],
+    "echo stop\u0018echo cleared": [
+     1397022,
+     1509453,
+     2360
+    ],
+    "echo recall": [
+     626439,
+     1505380,
+     2144
+    ],
+    "\u000b": [
+     81395,
+     1505380,
+     1982
+    ],
+    "var test=Works": [
+     857619,
+     1730357,
+     5750
+    ],
+    "echo %TEST%": [
+     626439,
+     1506915,
+     2142
+    ],
+    "poke 100 41 42": [
+     857619,
+     1520268,
+     2272
+    ],
+    "peek 100 101": [
+     700626,
+     1673276,
+     2356
+    ],
+    "dir /ver": [
+     421116,
+     10914399,
+     2150
+    ]
+   }
+  },
+  "stock": "4000c7845fa2ee9c4357d6120963da97cd092c5180fd6f7911a0daa12d0eee32"
+ },
+ "cm": {
+  "out": "d9cd0f17d46b3d8c347ecfbf22df93e38ea8c4838ed030c9afdd2ba471738cc9",
+  "opt": "fd5b31700e790943a6c5451e901e0b0fb7d828b5f9bd9ba6d3acd05e6a9444b0",
+  "life": "571baa9ce4bda893bc733d248eacaab3bfe72508cdd60c589fa30f6f718e4ad4",
+  "profile": "27bebe320b0a00f179cf54440661be328dccb3cc334dfbba25ff337bbc9ad233",
+  "legacy": {
+   "result": "PASS drivea.dsk 63 cpmsim",
+   "log": "ae8705b5a2ade702d7e92d734c1b339ad8b3f4d44ef3f1c69ed36372683c6602",
+   "monitor": [
+    "get note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get note.txt 'a\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "peek 100 10f '\\r\\n0100: 4F 72 64 69 6E 61 72 79 20 64 6F 63 75 6D 65 6E  |Ordinary documen|\\r\\",
+    "get 180 pair.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 1d80 note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 1d81 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 1d81 pair.bin '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 00ff note.txt '\\r\\nPROTECTED MEMORY\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get fff0 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 6000 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get absent.bin '\\r\\nNO FILE\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "peek 1d80 1d8f '\\r\\n1D80: 4F 72 64 69 6E 61 72 79 20 64 6F 63 75 6D 65 6E  |Ordinary documen|\\",
+    "get gap.bin '\\r\\nREAD ERROR\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get pair.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "poke 100 41 42 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "save 1 saved.bin 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "save 255 saved.bin '\\r\\n? SAVE pages filename\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 180 saved.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "peek 180 183 '\\r\\n0180: 41 42 02 03                                      |AB..|\\r\\n< previous ",
+    "peek 200 203 '\\r\\n0200: 80 81 82 83                                      |....|\\r\\n< previous ",
+    "get note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "poke 9000 22 'cba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '"
+   ]
+  },
+  "v2": {
+   "result": "PASS cm",
+   "log": "863ac33078638b340438e6318633f0a923b086aca68f319c495f033d700e1b77",
+   "queries": [
+    "qtest 'Q01'",
+    "qtest 'Q02'",
+    "qtest 'Q03'",
+    "utest 'U01'",
+    "qtest 'Q04'",
+    "cvread 'PUBLIC SAW 4'",
+    "qtest 'Q05'",
+    "qtest '3?'",
+    "qtest 'Q06'",
+    "qtest 'Q07'",
+    "utest 'U02'",
+    "qtest 'Q01'",
+    "qtest 'Q02'",
+    "qtest 'Q01'",
+    "utest 'U03'",
+    "qtest '?'",
+    "qtest 'Q01'",
+    "utest 'U01'",
+    "qtest 'Q02'"
+   ]
+  },
+  "mixed": {
+   "result": "PASS cm",
+   "log": "f3d78a0f1d9853a6b0ad0c664eb98ce40e28249ea54789cf92edcf2c20827801",
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "rsx late.rsg",
+     "RSX rejected"
+    ],
+    [
+     "rsx all.rsg",
+     "RSX updated"
+    ],
+    [
+     "seven",
+     "1111111"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGGG 1.0"
+    ],
+    [
+     "big",
+     "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+    ],
+    [
+     "seven",
+     "2222222"
+    ],
+    [
+     "rsx /u gggg",
+     "RSX updated"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "b2stat",
+     "-"
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ]
+   ]
+  },
+  "txn": {
+   "result": "PASS cm",
+   "log": "32d7e9045d15c3192a065c96fd56a8f0d558d0f5efe422978d5c2698447bb4cd",
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "txn",
+     "+"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\n\nTPA available: 63K"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ]
+   ]
+  },
+  "bounds": {
+   "result": "PASS cm",
+   "log": "a96f9f8eda34dc57cb9415cc9a29393f112abda49cc52d9607086987641da412",
+   "commands": [
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "retmax",
+     "!"
+    ],
+    [
+     "jpmax",
+     "!"
+    ],
+    [
+     "bdmax",
+     "!"
+    ],
+    [
+     "biomax",
+     "!"
+    ],
+    [
+     "cpx load fits",
+     ""
+    ],
+    [
+     "fits",
+     "@"
+    ],
+    [
+     "cpx unload fits",
+     ""
+    ],
+    [
+     "cpx load plus",
+     "CPX unavailable, invalid or too large"
+    ],
+    [
+     "plus",
+     "?"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ]
+   ]
+  },
+  "keys": [
+   {
+    "command": "b2stat",
+    "reply": "+"
+   },
+   {
+    "command": "echo Z",
+    "reply": "Z"
+   },
+   {
+    "command": "echo abcdefghijklmnopqrstuvwxyz",
+    "reply": "abcdefghijklmnopqrstuvwxyz"
+   },
+   {
+    "command": "echo ac\u0013b",
+    "reply": "abc"
+   },
+   {
+    "command": "echo abc\u0013\u0016D",
+    "reply": "abD"
+   },
+   {
+    "command": "echo abcd\u0013\u0013\u0007",
+    "reply": "abd"
+   },
+   {
+    "command": "echo abcX\b",
+    "reply": "abc"
+   },
+   {
+    "command": "echo first last\u0001\u0014",
+    "reply": "first"
+   },
+   {
+    "command": "echo here end\u0001\u0006!",
+    "reply": "here end!"
+   },
+   {
+    "command": "echo stop\u0018echo cleared",
+    "reply": "cleared"
+   },
+   {
+    "command": "echo recall",
+    "reply": "recall"
+   },
+   {
+    "command": "\u000b",
+    "reply": "recall"
+   },
+   {
+    "command": "var test=Works",
+    "reply": ""
+   },
+   {
+    "command": "echo %TEST%",
+    "reply": "Works"
+   },
+   {
+    "command": "poke 100 41 42",
+    "reply": ""
+   },
+   {
+    "command": "peek 100 101",
+    "reply": "0100: 41 42                                            |AB|\n"
+   },
+   {
+    "command": "dir /ver",
+    "reply": "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilit"
+   },
+   {
+    "command": "b2stat",
+    "reply": "-"
+   }
+  ],
+  "append_matches": true,
+  "roundtrip": [
+   [
+    "b2stat",
+    "+"
+   ],
+   [
+    "var TEST=BankTwo",
+    ""
+   ],
+   [
+    "echo %TEST%",
+    "BankTwo"
+   ],
+   [
+    "var TEST",
+    "TEST=BankTwo"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   [
+    "var /help",
+    "VAR [name]           List all or show one\nVAR name=value       Set a variable."
+   ],
+   [
+    "var /save work.var",
+    ""
+   ],
+   [
+    "var /clear",
+    ""
+   ],
+   [
+    "var TEST",
+    "VAR undefined."
+   ],
+   [
+    "var /load work.var",
+    ""
+   ],
+   [
+    "var TEST",
+    "TEST=BankTwo"
+   ],
+   [
+    "alias HELLO=echo AliasWorks",
+    ""
+   ],
+   [
+    "hello",
+    "AliasWorks"
+   ],
+   [
+    "echo %missing%",
+    "VAR undefined."
+   ],
+   [
+    "var a=First;var z=Last",
+    ""
+   ],
+   [
+    "var",
+    "A=First\nALIAS HELLO=echo AliasWorks\nTEST=BankTwo\nZ=Last"
+   ],
+   [
+    "b2stat",
+    "-"
+   ]
+  ],
+  "out_limit": "PASS cm move",
+  "opt_limit": "PASS cm move",
+  "cycles": {
+   "stock": {
+    "echo Z": [
+     291309,
+     1387017,
+     66
+    ],
+    "echo abcdefghijklmnopqrstuvwxyz": [
+     2621681,
+     1482392,
+     66
+    ],
+    "echo ac\u0013b": [
+     525923,
+     1394647,
+     66
+    ],
+    "echo abc\u0013\u0016D": [
+     600711,
+     1394647,
+     66
+    ],
+    "echo abcd\u0013\u0013\u0007": [
+     745704,
+     1394647,
+     66
+    ],
+    "echo abcX\b": [
+     607449,
+     1394647,
+     66
+    ],
+    "echo first last\u0001\u0014": [
+     1216964,
+     1406090,
+     66
+    ],
+    "echo here end\u0001\u0006!": [
+     1118628,
+     1417535,
+     66
+    ],
+    "echo stop\u0018echo cleared": [
+     1368910,
+     1409907,
+     66
+    ],
+    "echo recall": [
+     613074,
+     1406092,
+     66
+    ],
+    "\u000b": [
+     80312,
+     1406092,
+     66
+    ],
+    "var test=Works": [
+     840138,
+     1421314,
+     66
+    ],
+    "echo %TEST%": [
+     617313,
+     1407713,
+     66
+    ],
+    "poke 100 41 42": [
+     841551,
+     1413048,
+     68
+    ],
+    "peek 100 101": [
+     686517,
+     1559234,
+     74
+    ]
+   },
+   "profile": {
+    "echo Z": [
+     291780,
+     1387017,
+     66
+    ],
+    "echo abcdefghijklmnopqrstuvwxyz": [
+     2620739,
+     1482392,
+     66
+    ],
+    "echo ac\u0013b": [
+     525923,
+     1394647,
+     66
+    ],
+    "echo abc\u0013\u0016D": [
+     600711,
+     1394647,
+     66
+    ],
+    "echo abcd\u0013\u0013\u0007": [
+     745704,
+     1394647,
+     66
+    ],
+    "echo abcX\b": [
+     607449,
+     1394647,
+     66
+    ],
+    "echo first last\u0001\u0014": [
+     1216964,
+     1406090,
+     66
+    ],
+    "echo here end\u0001\u0006!": [
+     1118628,
+     1417535,
+     66
+    ],
+    "echo stop\u0018echo cleared": [
+     1368910,
+     1409907,
+     66
+    ],
+    "echo recall": [
+     613545,
+     1406092,
+     66
+    ],
+    "\u000b": [
+     80312,
+     1406092,
+     66
+    ],
+    "var test=Works": [
+     841551,
+     1421314,
+     66
+    ],
+    "echo %TEST%": [
+     615900,
+     1407713,
+     66
+    ],
+    "poke 100 41 42": [
+     845319,
+     1413135,
+     68
+    ],
+    "peek 100 101": [
+     685104,
+     1559321,
+     74
+    ],
+    "dir /ver": [
+     415164,
+     10815038,
+     112
+    ]
+   },
+   "life": {
+    "echo Z": [
+     302613,
+     1574681,
+     3582
+    ],
+    "echo abcdefghijklmnopqrstuvwxyz": [
+     2659361,
+     1670056,
+     3582
+    ],
+    "echo ac\u0013b": [
+     525923,
+     1582311,
+     3582
+    ],
+    "echo abc\u0013\u0016D": [
+     600711,
+     1582311,
+     3582
+    ],
+    "echo abcd\u0013\u0013\u0007": [
+     745704,
+     1582311,
+     3582
+    ],
+    "echo abcX\b": [
+     607449,
+     1582311,
+     3582
+    ],
+    "echo first last\u0001\u0014": [
+     1216964,
+     1593754,
+     3582
+    ],
+    "echo here end\u0001\u0006!": [
+     1118628,
+     1605199,
+     3582
+    ],
+    "echo stop\u0018echo cleared": [
+     1368910,
+     1597571,
+     3582
+    ],
+    "echo recall": [
+     625452,
+     1593756,
+     3582
+    ],
+    "\u000b": [
+     80312,
+     1593756,
+     3582
+    ],
+    "var test=Works": [
+     851103,
+     1816280,
+     7092
+    ],
+    "echo %TEST%": [
+     612603,
+     1595377,
+     3582
+    ],
+    "poke 100 41 42": [
+     851442,
+     1809227,
+     7098
+    ],
+    "peek 100 101": [
+     711141,
+     1955413,
+     7104
+    ],
+    "dir /ver": [
+     423642,
+     11211398,
+     7144
+    ]
+   },
+   "move": {
+    "b2stat": [
+     305730,
+     1599832,
+     2118
+    ],
+    "echo Z": [
+     309498,
+     1486466,
+     2094
+    ],
+    "echo abcdefghijklmnopqrstuvwxyz": [
+     2753507,
+     1588291,
+     4444
+    ],
+    "echo ac\u0013b": [
+     541143,
+     1494612,
+     2232
+    ],
+    "echo abc\u0013\u0016D": [
+     620748,
+     1494612,
+     2328
+    ],
+    "echo abcd\u0013\u0013\u0007": [
+     768565,
+     1494612,
+     2386
+    ],
+    "echo abcX\b": [
+     625342,
+     1494612,
+     2286
+    ],
+    "echo first last\u0001\u0014": [
+     1257212,
+     1506829,
+     2768
+    ],
+    "echo here end\u0001\u0006!": [
+     1155091,
+     1519048,
+     2706
+    ],
+    "echo stop\u0018echo cleared": [
+     1410637,
+     1510904,
+     2768
+    ],
+    "echo recall": [
+     633427,
+     1506831,
+     2364
+    ],
+    "\u000b": [
+     81288,
+     1506831,
+     1982
+    ],
+    "var test=Works": [
+     885934,
+     1731808,
+     6114
+    ],
+    "echo %TEST%": [
+     639550,
+     1508366,
+     2362
+    ],
+    "poke 100 41 42": [
+     878398,
+     1521719,
+     2636
+    ],
+    "peek 100 101": [
+     710739,
+     1674727,
+     2620
+    ],
+    "dir /ver": [
+     424471,
+     10916561,
+     2262
+    ]
+   },
+   "opt": {
+    "b2stat": [
+     299070,
+     1599939,
+     2058
+    ],
+    "echo Z": [
+     303780,
+     1486573,
+     2034
+    ],
+    "echo abcdefghijklmnopqrstuvwxyz": [
+     2670179,
+     1588398,
+     2584
+    ],
+    "echo ac\u0013b": [
+     539091,
+     1494719,
+     2148
+    ],
+    "echo abc\u0013\u0016D": [
+     617779,
+     1494719,
+     2216
+    ],
+    "echo abcd\u0013\u0013\u0007": [
+     764335,
+     1494719,
+     2242
+    ],
+    "echo abcX\b": [
+     620898,
+     1494719,
+     2142
+    ],
+    "echo first last\u0001\u0014": [
+     1242087,
+     1506936,
+     2348
+    ],
+    "echo here end\u0001\u0006!": [
+     1142194,
+     1519155,
+     2342
+    ],
+    "echo stop\u0018echo cleared": [
+     1397022,
+     1511011,
+     2360
+    ],
+    "echo recall": [
+     629265,
+     1506938,
+     2144
+    ],
+    "\u000b": [
+     81395,
+     1506938,
+     1982
+    ],
+    "var test=Works": [
+     872823,
+     1731915,
+     5750
+    ],
+    "echo %TEST%": [
+     628323,
+     1508473,
+     2142
+    ],
+    "poke 100 41 42": [
+     862329,
+     1521826,
+     2272
+    ],
+    "peek 100 101": [
+     708633,
+     1674834,
+     2356
+    ],
+    "dir /ver": [
+     421587,
+     10916668,
+     2150
+    ]
+   }
+  },
+  "stock": "66f9746f42536e27445ed182df920f48d9173f4e285badc3870c2da1f96ca07b"
+ },
+ "cl": {
+  "out": "06076d1c2e17332e2781e435fdfd7982f4680e879959c729cf7e62cabbd8226e",
+  "opt": "80d0d9434220cbbc6440fd2f53ddb3e6997373ec23dc0d4afabefc0787139ac4",
+  "life": "1e996a85d6b341444b371509b8783e72b67a4b40f769ae88ea88c65bf694143a",
+  "profile": "86751b1fa2e3a1bfbaff1133910de1f13157150590f910c6052a1109759f14e8",
+  "legacy": {
+   "result": "PASS drivea.dsk 62 cpmsim",
+   "log": "0b383d7bebcf2ea0ef6048888e3c4163e18a89b566e179bc3a79abd24373e9ce",
+   "monitor": [
+    "get note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get note.txt 'a\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "peek 100 10f '\\r\\n0100: 4F 72 64 69 6E 61 72 79 20 64 6F 63 75 6D 65 6E  |Ordinary documen|\\r\\",
+    "get 180 pair.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 1d80 note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 1d81 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 1d81 pair.bin '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 00ff note.txt '\\r\\nPROTECTED MEMORY\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get fff0 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 6000 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get absent.bin '\\r\\nNO FILE\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "peek 1d80 1d8f '\\r\\n1D80: 4F 72 64 69 6E 61 72 79 20 64 6F 63 75 6D 65 6E  |Ordinary documen|\\",
+    "get gap.bin '\\r\\nREAD ERROR\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get pair.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "poke 100 41 42 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "save 1 saved.bin 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "save 255 saved.bin '\\r\\n? SAVE pages filename\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 180 saved.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "peek 180 183 '\\r\\n0180: 41 42 02 03                                      |AB..|\\r\\n< previous ",
+    "peek 200 203 '\\r\\n0200: 80 81 82 83                                      |....|\\r\\n< previous ",
+    "get note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "poke 9000 22 'cba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '"
+   ]
+  },
+  "v2": {
+   "result": "PASS cl",
+   "log": "01008ce14cd900e638c0d20363aff3b8f5c00de6d132e4551ddb6fc3f6304a5a",
+   "queries": [
+    "qtest 'Q01'",
+    "qtest 'Q02'",
+    "qtest 'Q03'",
+    "utest 'U01'",
+    "qtest 'Q04'",
+    "cvread 'PUBLIC SAW 4'",
+    "qtest 'Q05'",
+    "qtest '3?'",
+    "qtest 'Q06'",
+    "qtest 'Q07'",
+    "utest 'U02'",
+    "qtest 'Q01'",
+    "qtest 'Q02'",
+    "qtest 'Q01'",
+    "utest 'U03'",
+    "qtest '?'",
+    "qtest 'Q01'",
+    "utest 'U01'",
+    "qtest 'Q02'"
+   ]
+  },
+  "mixed": {
+   "result": "PASS cl",
+   "log": "dee90731b41f3bc2843772130b6c059c9e3dc1a568f95ab81a83d9ebf22243a1",
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "rsx late.rsg",
+     "RSX rejected"
+    ],
+    [
+     "rsx all.rsg",
+     "RSX updated"
+    ],
+    [
+     "seven",
+     "1111111"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGGG 1.0"
+    ],
+    [
+     "big",
+     "62 KiB COM passed"
+    ],
+    [
+     "seven",
+     "2222222"
+    ],
+    [
+     "rsx /u gggg",
+     "RSX updated"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "b2stat",
+     "-"
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ]
+   ]
+  },
+  "txn": {
+   "result": "PASS cl",
+   "log": "1501b092148ff1f19767b757ca193de769a1d8b84a2a9d50b332143f20f942d4",
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "txn",
+     "+"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\n\nTPA available: 62K"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ]
+   ]
+  },
+  "bounds": {
+   "result": "PASS cl",
+   "log": "981fa8ec59a01eb0bc365916bfd598c2b384313da9d792602c1bc2ee6226c07d",
+   "commands": [
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ],
+    [
+     "retmax",
+     "!"
+    ],
+    [
+     "jpmax",
+     "!"
+    ],
+    [
+     "bdmax",
+     "!"
+    ],
+    [
+     "biomax",
+     "!"
+    ],
+    [
+     "cpx load fits",
+     ""
+    ],
+    [
+     "fits",
+     "@"
+    ],
+    [
+     "cpx unload fits",
+     ""
+    ],
+    [
+     "cpx load plus",
+     "CPX unavailable, invalid or too large"
+    ],
+    [
+     "plus",
+     "?"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+    ]
+   ]
+  },
+  "keys": [
+   {
+    "command": "b2stat",
+    "reply": "+"
+   },
+   {
+    "command": "echo Z",
+    "reply": "Z"
+   },
+   {
+    "command": "echo abcdefghijklmnopqrstuvwxyz",
+    "reply": "abcdefghijklmnopqrstuvwxyz"
+   },
+   {
+    "command": "echo ac\u0013b",
+    "reply": "abc"
+   },
+   {
+    "command": "echo abc\u0013\u0016D",
+    "reply": "abD"
+   },
+   {
+    "command": "echo abcd\u0013\u0013\u0007",
+    "reply": "abd"
+   },
+   {
+    "command": "echo abcX\b",
+    "reply": "abc"
+   },
+   {
+    "command": "echo first last\u0001\u0014",
+    "reply": "first"
+   },
+   {
+    "command": "echo here end\u0001\u0006!",
+    "reply": "here end!"
+   },
+   {
+    "command": "echo stop\u0018echo cleared",
+    "reply": "cleared"
+   },
+   {
+    "command": "echo recall",
+    "reply": "recall"
+   },
+   {
+    "command": "\u000b",
+    "reply": "recall"
+   },
+   {
+    "command": "var test=Works",
+    "reply": ""
+   },
+   {
+    "command": "echo %TEST%",
+    "reply": "Works"
+   },
+   {
+    "command": "poke 100 41 42",
+    "reply": ""
+   },
+   {
+    "command": "peek 100 101",
+    "reply": "0100: 41 42                                            |AB|\n"
+   },
+   {
+    "command": "dir /ver",
+    "reply": "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilit"
+   },
+   {
+    "command": "b2stat",
+    "reply": "-"
+   }
+  ],
+  "append_matches": true,
+  "roundtrip": [
+   [
+    "b2stat",
+    "+"
+   ],
+   [
+    "var TEST=BankTwo",
+    ""
+   ],
+   [
+    "echo %TEST%",
+    "BankTwo"
+   ],
+   [
+    "var TEST",
+    "TEST=BankTwo"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   [
+    "var /help",
+    "VAR [name]           List all or show one\nVAR name=value       Set a variable."
+   ],
+   [
+    "var /save work.var",
+    ""
+   ],
+   [
+    "var /clear",
+    ""
+   ],
+   [
+    "var TEST",
+    "VAR undefined."
+   ],
+   [
+    "var /load work.var",
+    ""
+   ],
+   [
+    "var TEST",
+    "TEST=BankTwo"
+   ],
+   [
+    "alias HELLO=echo AliasWorks",
+    ""
+   ],
+   [
+    "hello",
+    "AliasWorks"
+   ],
+   [
+    "echo %missing%",
+    "VAR undefined."
+   ],
+   [
+    "var a=First;var z=Last",
+    ""
+   ],
+   [
+    "var",
+    "A=First\nALIAS HELLO=echo AliasWorks\nTEST=BankTwo\nZ=Last"
+   ],
+   [
+    "b2stat",
+    "-"
+   ]
+  ],
+  "out_limit": "PASS cl move",
+  "opt_limit": "PASS cl move",
+  "cycles": {
+   "stock": {
+    "echo Z": [
+     291309,
+     1624763,
+     258
+    ],
+    "echo abcdefghijklmnopqrstuvwxyz": [
+     2618384,
+     1720138,
+     258
+    ],
+    "echo ac\u0013b": [
+     525923,
+     1632393,
+     258
+    ],
+    "echo abc\u0013\u0016D": [
+     600711,
+     1632393,
+     258
+    ],
+    "echo abcd\u0013\u0013\u0007": [
+     745704,
+     1632393,
+     258
+    ],
+    "echo abcX\b": [
+     607449,
+     1632393,
+     258
+    ],
+    "echo first last\u0001\u0014": [
+     1216964,
+     1643836,
+     258
+    ],
+    "echo here end\u0001\u0006!": [
+     1118628,
+     1655281,
+     258
+    ],
+    "echo stop\u0018echo cleared": [
+     1368910,
+     1647653,
+     258
+    ],
+    "echo recall": [
+     613074,
+     1643838,
+     258
+    ],
+    "\u000b": [
+     80312,
+     1643838,
+     258
+    ],
+    "var test=Works": [
+     840609,
+     1659060,
+     258
+    ],
+    "echo %TEST%": [
+     612603,
+     1645459,
+     258
+    ],
+    "poke 100 41 42": [
+     840609,
+     1650963,
+     260
+    ],
+    "peek 100 101": [
+     686046,
+     1797656,
+     266
+    ]
+   },
+   "profile": {
+    "echo Z": [
+     291780,
+     1624967,
+     258
+    ],
+    "echo abcdefghijklmnopqrstuvwxyz": [
+     2617913,
+     1720342,
+     258
+    ],
+    "echo ac\u0013b": [
+     525923,
+     1632597,
+     258
+    ],
+    "echo abc\u0013\u0016D": [
+     600711,
+     1632597,
+     258
+    ],
+    "echo abcd\u0013\u0013\u0007": [
+     745704,
+     1632597,
+     258
+    ],
+    "echo abcX\b": [
+     607449,
+     1632597,
+     258
+    ],
+    "echo first last\u0001\u0014": [
+     1216964,
+     1644040,
+     258
+    ],
+    "echo here end\u0001\u0006!": [
+     1118628,
+     1655485,
+     258
+    ],
+    "echo stop\u0018echo cleared": [
+     1368910,
+     1647857,
+     258
+    ],
+    "echo recall": [
+     613074,
+     1644042,
+     258
+    ],
+    "\u000b": [
+     80312,
+     1644042,
+     258
+    ],
+    "var test=Works": [
+     840609,
+     1659264,
+     258
+    ],
+    "echo %TEST%": [
+     613074,
+     1645663,
+     258
+    ],
+    "poke 100 41 42": [
+     841080,
+     1651254,
+     260
+    ],
+    "peek 100 101": [
+     686517,
+     1797947,
+     266
+    ],
+    "dir /ver": [
+     410925,
+     11439384,
+     440
+    ]
+   },
+   "life": {
+    "echo Z": [
+     291309,
+     1812631,
+     3774
+    ],
+    "echo abcdefghijklmnopqrstuvwxyz": [
+     2618855,
+     1908006,
+     3774
+    ],
+    "echo ac\u0013b": [
+     525923,
+     1820261,
+     3774
+    ],
+    "echo abc\u0013\u0016D": [
+     600711,
+     1820261,
+     3774
+    ],
+    "echo abcd\u0013\u0013\u0007": [
+     745704,
+     1820261,
+     3774
+    ],
+    "echo abcX\b": [
+     607449,
+     1820261,
+     3774
+    ],
+    "echo first last\u0001\u0014": [
+     1216964,
+     1831704,
+     3774
+    ],
+    "echo here end\u0001\u0006!": [
+     1118628,
+     1843149,
+     3774
+    ],
+    "echo stop\u0018echo cleared": [
+     1368910,
+     1835521,
+     3774
+    ],
+    "echo recall": [
+     620610,
+     1831706,
+     3774
+    ],
+    "\u000b": [
+     80312,
+     1831706,
+     3774
+    ],
+    "var test=Works": [
+     855681,
+     2054230,
+     7284
+    ],
+    "echo %TEST%": [
+     617784,
+     1833327,
+     3774
+    ],
+    "poke 100 41 42": [
+     840609,
+     2047346,
+     7290
+    ],
+    "peek 100 101": [
+     686046,
+     2194039,
+     7296
+    ],
+    "dir /ver": [
+     412338,
+     11835744,
+     7472
+    ]
+   },
+   "move": {
+    "b2stat": [
+     300078,
+     1837782,
+     2310
+    ],
+    "echo Z": [
+     300078,
+     1724416,
+     2286
+    ],
+    "echo abcdefghijklmnopqrstuvwxyz": [
+     2729957,
+     1826241,
+     4636
+    ],
+    "echo ac\u0013b": [
+     541143,
+     1732562,
+     2424
+    ],
+    "echo abc\u0013\u0016D": [
+     620748,
+     1732562,
+     2520
+    ],
+    "echo abcd\u0013\u0013\u0007": [
+     768565,
+     1732562,
+     2578
+    ],
+    "echo abcX\b": [
+     625342,
+     1732562,
+     2478
+    ],
+    "echo first last\u0001\u0014": [
+     1257212,
+     1744779,
+     2960
+    ],
+    "echo here end\u0001\u0006!": [
+     1155091,
+     1756998,
+     2898
+    ],
+    "echo stop\u0018echo cleared": [
+     1410637,
+     1748854,
+     2960
+    ],
+    "echo recall": [
+     634369,
+     1744781,
+     2556
+    ],
+    "\u000b": [
+     81288,
+     1744781,
+     2174
+    ],
+    "var test=Works": [
+     871672,
+     1969758,
+     6306
+    ],
+    "echo %TEST%": [
+     633427,
+     1746316,
+     2554
+    ],
+    "poke 100 41 42": [
+     871201,
+     1759838,
+     2828
+    ],
+    "peek 100 101": [
+     710268,
+     1913353,
+     2812
+    ],
+    "dir /ver": [
+     424471,
+     11540907,
+     2590
+    ]
+   },
+   "opt": {
+    "b2stat": [
+     298599,
+     1837889,
+     2250
+    ],
+    "echo Z": [
+     298599,
+     1724523,
+     2226
+    ],
+    "echo abcdefghijklmnopqrstuvwxyz": [
+     2657933,
+     1826348,
+     2776
+    ],
+    "echo ac\u0013b": [
+     539091,
+     1732669,
+     2340
+    ],
+    "echo abc\u0013\u0016D": [
+     617779,
+     1732669,
+     2408
+    ],
+    "echo abcd\u0013\u0013\u0007": [
+     764335,
+     1732669,
+     2434
+    ],
+    "echo abcX\b": [
+     620898,
+     1732669,
+     2334
+    ],
+    "echo first last\u0001\u0014": [
+     1242087,
+     1744886,
+     2540
+    ],
+    "echo here end\u0001\u0006!": [
+     1142194,
+     1757105,
+     2534
+    ],
+    "echo stop\u0018echo cleared": [
+     1397022,
+     1748961,
+     2552
+    ],
+    "echo recall": [
+     627381,
+     1744888,
+     2336
+    ],
+    "\u000b": [
+     81395,
+     1744888,
+     2174
+    ],
+    "var test=Works": [
+     857619,
+     1969865,
+     5942
+    ],
+    "echo %TEST%": [
+     627381,
+     1746423,
+     2334
+    ],
+    "poke 100 41 42": [
+     858561,
+     1759945,
+     2464
+    ],
+    "peek 100 101": [
+     700626,
+     1913460,
+     2548
+    ],
+    "dir /ver": [
+     420645,
+     11541014,
+     2478
+    ]
+   }
+  },
+  "stock": "44e31eb8bb74648a6d436b397399cb6a63776e5d7aef38ba07a59c5dfb2413f0"
+ },
+ "rp": {
+  "out": "8c4f7f7e7e2ba526590717c0207a3eb63a13803a2234eade210fccc499cc38a9",
+  "opt": "30f5d93440fbfa057cafe6e4b255a2d7cbcfad3c7a5cf1d4eec064445985b769",
+  "life": "89d4643a1f2bc7b49c6c7e3d504e22d5adbefdb3a3692bf798e7acedaa5bf515",
+  "profile": "a22d021c057c14b31bc80e81edcfc1975faacd75f6686917dccf58d77a31f8ae",
+  "legacy": {
+   "result": "PASS Banked-Boot.img 63 RomWBW",
+   "log": "e91f0444e022357d6e606efbe36ea27387b6143b2e253c444fa77eb5eeddbabb",
+   "monitor": [
+    "get note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get note.txt 'a\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "peek 100 10f '\\r\\n0100: 4F 72 64 69 6E 61 72 79 20 64 6F 63 75 6D 65 6E  |Ordinary documen|\\r\\",
+    "get 180 pair.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 1d80 note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 1d81 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 1d81 pair.bin '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 00ff note.txt '\\r\\nPROTECTED MEMORY\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get fff0 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 6000 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get absent.bin '\\r\\nNO FILE\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "peek 1d80 1d8f '\\r\\n1D80: 4F 72 64 69 6E 61 72 79 20 64 6F 63 75 6D 65 6E  |Ordinary documen|\\",
+    "get gap.bin '\\r\\nREAD ERROR\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get pair.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "poke 100 41 42 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "save 1 saved.bin 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "save 255 saved.bin '\\r\\n? SAVE pages filename\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 180 saved.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "peek 180 183 '\\r\\n0180: 41 42 02 03                                      |AB..|\\r\\n< previous ",
+    "peek 200 203 '\\r\\n0200: 80 81 82 83                                      |....|\\r\\n< previous ",
+    "get note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "poke 8000 22 'cba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '"
+   ]
+  },
+  "v2": {
+   "result": "PASS rp",
+   "log": "6925318da0382a9719fab299372fe55773f6a85a2f66f2ff3ca4334ef4d22993",
+   "queries": [
+    "qtest 'Q01'",
+    "qtest 'Q02'",
+    "qtest 'Q03'",
+    "utest 'U01'",
+    "qtest 'Q04'",
+    "cvread 'PUBLIC SAW 4'",
+    "qtest 'Q05'",
+    "qtest '3?'",
+    "qtest 'Q06'",
+    "qtest 'Q07'",
+    "utest 'U02'",
+    "qtest 'Q01'",
+    "qtest 'Q02'",
+    "qtest 'Q01'",
+    "utest 'U03'",
+    "qtest '?'",
+    "qtest 'Q01'",
+    "utest 'U01'",
+    "qtest 'Q02'"
+   ]
+  },
+  "mixed": {
+   "result": "PASS rp",
+   "log": "934417d60de8577bf68c63d1435906e94d00836d610dad4137b968758011ca5a",
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "rsx late.rsg",
+     "RSX rejected"
+    ],
+    [
+     "rsx all.rsg",
+     "RSX updated"
+    ],
+    [
+     "seven",
+     "1111111"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGG"
+    ],
+    [
+     "big",
+     "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+    ],
+    [
+     "seven",
+     "2222222"
+    ],
+    [
+     "rsx /u gggg",
+     "RSX updated"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "b2stat",
+     "-"
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ]
+   ]
+  },
+  "txn": {
+   "result": "PASS rp",
+   "log": "fe160c5a1024375c79183a438f0eecf1be67b3e7da34754bae38d938349c6a80",
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "txn",
+     "+"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\n\nTPA availab"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ]
+   ]
+  },
+  "bounds": {
+   "result": "PASS rp",
+   "log": "5f770994c453d9f7710bbc166f25831251e8243e893a4667f3bed01c8cd8f9f6",
+   "commands": [
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "retmax",
+     "!"
+    ],
+    [
+     "jpmax",
+     "!"
+    ],
+    [
+     "bdmax",
+     "!"
+    ],
+    [
+     "biomax",
+     "!"
+    ],
+    [
+     "cpx load fits",
+     ""
+    ],
+    [
+     "fits",
+     "@"
+    ],
+    [
+     "cpx unload fits",
+     ""
+    ],
+    [
+     "cpx load plus",
+     "CPX unavailable, invalid or too large"
+    ],
+    [
+     "plus",
+     "?"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ]
+   ]
+  },
+  "keys": [
+   {
+    "command": "b2stat",
+    "reply": "+"
+   },
+   {
+    "command": "echo Z",
+    "reply": "Z"
+   },
+   {
+    "command": "echo abcdefghijklmnopqrstuvwxyz",
+    "reply": "abcdefghijklmnopqrstuvwxyz"
+   },
+   {
+    "command": "echo ac\u0013b",
+    "reply": "abc"
+   },
+   {
+    "command": "echo abc\u0013\u0016D",
+    "reply": "abD"
+   },
+   {
+    "command": "echo abcd\u0013\u0013\u0007",
+    "reply": "abd"
+   },
+   {
+    "command": "echo abcX\b",
+    "reply": "abc"
+   },
+   {
+    "command": "echo first last\u0001\u0014",
+    "reply": "first"
+   },
+   {
+    "command": "echo here end\u0001\u0006!",
+    "reply": "here end!"
+   },
+   {
+    "command": "echo stop\u0018echo cleared",
+    "reply": "cleared"
+   },
+   {
+    "command": "echo recall",
+    "reply": "recall"
+   },
+   {
+    "command": "\u000b",
+    "reply": "recall"
+   },
+   {
+    "command": "var test=Works",
+    "reply": ""
+   },
+   {
+    "command": "echo %TEST%",
+    "reply": "Works"
+   },
+   {
+    "command": "poke 100 41 42",
+    "reply": ""
+   },
+   {
+    "command": "peek 100 101",
+    "reply": "0100: 41 42                                            |AB|\n"
+   },
+   {
+    "command": "dir /ver",
+    "reply": "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilit"
+   },
+   {
+    "command": "b2stat",
+    "reply": "-"
+   }
+  ],
+  "append_matches": true
+ },
+ "rm": {
+  "out": "c0aa087a9f0c045acd55358a423ac909d42b695b904468876a704c704467f456",
+  "opt": "482555a3a7a8b512578d7e2d54c896c92d9b43f96189891a9774bc42ab2f37d2",
+  "life": "580ae7f9b8b8f6b6f2e07e8d8c6cbf40dfc7eb8068c1ccd703b6cf0c6457d29d",
+  "profile": "3388855731f66b419cccf6cf0fa1b78eced7263cef3fd3121efa17cb0f64477a",
+  "legacy": {
+   "result": "PASS Banked-Boot.img 63 RomWBW",
+   "log": "46c62ff4a99a51a8b76a858f34359e37becb03bd9818362fe88cffbe87aaae88",
+   "monitor": [
+    "get note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get note.txt 'a\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "peek 100 10f '\\r\\n0100: 4F 72 64 69 6E 61 72 79 20 64 6F 63 75 6D 65 6E  |Ordinary documen|\\r\\",
+    "get 180 pair.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 1d80 note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 1d81 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 1d81 pair.bin '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 00ff note.txt '\\r\\nPROTECTED MEMORY\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get fff0 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 6000 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get absent.bin '\\r\\nNO FILE\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "peek 1d80 1d8f '\\r\\n1D80: 4F 72 64 69 6E 61 72 79 20 64 6F 63 75 6D 65 6E  |Ordinary documen|\\",
+    "get gap.bin '\\r\\nREAD ERROR\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get pair.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "poke 100 41 42 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "save 1 saved.bin 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "save 255 saved.bin '\\r\\n? SAVE pages filename\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 180 saved.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "peek 180 183 '\\r\\n0180: 41 42 02 03                                      |AB..|\\r\\n< previous ",
+    "peek 200 203 '\\r\\n0200: 80 81 82 83                                      |....|\\r\\n< previous ",
+    "get note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "poke 8000 22 'cba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '"
+   ]
+  },
+  "v2": {
+   "result": "PASS rm",
+   "log": "0c6dd45de06923485252bee67f35318533ad4b1c746d10c80b9c5ba8bbf9f70f",
+   "queries": [
+    "qtest 'Q01'",
+    "qtest 'Q02'",
+    "qtest 'Q03'",
+    "utest 'U01'",
+    "qtest 'Q04'",
+    "cvread 'PUBLIC SAW 4'",
+    "qtest 'Q05'",
+    "qtest '3?'",
+    "qtest 'Q06'",
+    "qtest 'Q07'",
+    "utest 'U02'",
+    "qtest 'Q01'",
+    "qtest 'Q02'",
+    "qtest 'Q01'",
+    "utest 'U03'",
+    "qtest '?'",
+    "qtest 'Q01'",
+    "utest 'U01'",
+    "qtest 'Q02'"
+   ]
+  },
+  "mixed": {
+   "result": "PASS rm",
+   "log": "5182591302582b8dc2daf8c72533ee8f95c1e3df35b0c336e6936a92ceecf8fc",
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "assign m:=md0:",
+     "M:=MD0:0"
+    ],
+    [
+     "assign m:=",
+     "M:="
+    ],
+    [
+     "mmsinit",
+     "MMS active"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "rsx late.rsg",
+     "RSX rejected"
+    ],
+    [
+     "rsx all.rsg",
+     "RSX updated"
+    ],
+    [
+     "seven",
+     "1111111"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGG"
+    ],
+    [
+     "big",
+     "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+    ],
+    [
+     "seven",
+     "2222222"
+    ],
+    [
+     "rsx /u gggg",
+     "RSX updated"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "b2stat",
+     "-"
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ]
+   ]
+  },
+  "txn": {
+   "result": "PASS rm",
+   "log": "df5f0c69bb8fe038b7aa3a71feaa18068bcb1de76dbfc6e25c906dc6e087fe43",
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "assign m:=md0:",
+     "M:=MD0:0"
+    ],
+    [
+     "assign m:=",
+     "M:="
+    ],
+    [
+     "mmsinit",
+     "MMS active"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "txn",
+     "+"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\n\nTPA availab"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ]
+   ]
+  },
+  "bounds": {
+   "result": "PASS rm",
+   "log": "533480c3f38e3d54dec3bd0c634fd82a73c88a9f975966cca8d5351005d12df9",
+   "commands": [
+    [
+     "assign m:=md0:",
+     "M:=MD0:0"
+    ],
+    [
+     "assign m:=",
+     "M:="
+    ],
+    [
+     "mmsinit",
+     "MMS active"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "retmax",
+     "!"
+    ],
+    [
+     "jpmax",
+     "!"
+    ],
+    [
+     "bdmax",
+     "!"
+    ],
+    [
+     "biomax",
+     "!"
+    ],
+    [
+     "cpx load fits",
+     ""
+    ],
+    [
+     "fits",
+     "@"
+    ],
+    [
+     "cpx unload fits",
+     ""
+    ],
+    [
+     "cpx load plus",
+     "CPX unavailable, invalid or too large"
+    ],
+    [
+     "plus",
+     "?"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ]
+   ]
+  },
+  "keys": [
+   {
+    "command": "b2stat",
+    "reply": "+"
+   },
+   {
+    "command": "echo Z",
+    "reply": "Z"
+   },
+   {
+    "command": "echo abcdefghijklmnopqrstuvwxyz",
+    "reply": "abcdefghijklmnopqrstuvwxyz"
+   },
+   {
+    "command": "echo ac\u0013b",
+    "reply": "abc"
+   },
+   {
+    "command": "echo abc\u0013\u0016D",
+    "reply": "abD"
+   },
+   {
+    "command": "echo abcd\u0013\u0013\u0007",
+    "reply": "abd"
+   },
+   {
+    "command": "echo abcX\b",
+    "reply": "abc"
+   },
+   {
+    "command": "echo first last\u0001\u0014",
+    "reply": "first"
+   },
+   {
+    "command": "echo here end\u0001\u0006!",
+    "reply": "here end!"
+   },
+   {
+    "command": "echo stop\u0018echo cleared",
+    "reply": "cleared"
+   },
+   {
+    "command": "echo recall",
+    "reply": "recall"
+   },
+   {
+    "command": "\u000b",
+    "reply": "recall"
+   },
+   {
+    "command": "var test=Works",
+    "reply": ""
+   },
+   {
+    "command": "echo %TEST%",
+    "reply": "Works"
+   },
+   {
+    "command": "poke 100 41 42",
+    "reply": ""
+   },
+   {
+    "command": "peek 100 101",
+    "reply": "0100: 41 42                                            |AB|\n"
+   },
+   {
+    "command": "dir /ver",
+    "reply": "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilit"
+   },
+   {
+    "command": "b2stat",
+    "reply": "-"
+   }
+  ],
+  "append_matches": true
+ },
+ "rl": {
+  "out": "c0aa087a9f0c045acd55358a423ac909d42b695b904468876a704c704467f456",
+  "opt": "482555a3a7a8b512578d7e2d54c896c92d9b43f96189891a9774bc42ab2f37d2",
+  "life": "580ae7f9b8b8f6b6f2e07e8d8c6cbf40dfc7eb8068c1ccd703b6cf0c6457d29d",
+  "profile": "3388855731f66b419cccf6cf0fa1b78eced7263cef3fd3121efa17cb0f64477a",
+  "legacy": {
+   "result": "PASS Banked-Boot.img 62 RomWBW",
+   "log": "1ad69acdcdeaf4b2434a87fece23737e2d85b8acd18ba70fa9e61f0fe321de92",
+   "monitor": [
+    "get note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get note.txt 'a\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "peek 100 10f '\\r\\n0100: 4F 72 64 69 6E 61 72 79 20 64 6F 63 75 6D 65 6E  |Ordinary documen|\\r\\",
+    "get 180 pair.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 1d80 note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 1d81 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 1d81 pair.bin '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 00ff note.txt '\\r\\nPROTECTED MEMORY\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get fff0 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 6000 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get absent.bin '\\r\\nNO FILE\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "peek 1d80 1d8f '\\r\\n1D80: 4F 72 64 69 6E 61 72 79 20 64 6F 63 75 6D 65 6E  |Ordinary documen|\\",
+    "get gap.bin '\\r\\nREAD ERROR\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get pair.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "poke 100 41 42 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "save 1 saved.bin 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "save 255 saved.bin '\\r\\n? SAVE pages filename\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "get 180 saved.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "peek 180 183 '\\r\\n0180: 41 42 02 03                                      |AB..|\\r\\n< previous ",
+    "peek 200 203 '\\r\\n0200: 80 81 82 83                                      |....|\\r\\n< previous ",
+    "get note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+    "poke 8000 22 'cba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '"
+   ]
+  },
+  "v2": {
+   "result": "PASS rl",
+   "log": "b97314dad66e18b24533b39fe6b27de6507725678db1560d01d004d1651dad8f",
+   "queries": [
+    "qtest 'Q01'",
+    "qtest 'Q02'",
+    "qtest 'Q03'",
+    "utest 'U01'",
+    "qtest 'Q04'",
+    "cvread 'PUBLIC SAW 4'",
+    "qtest 'Q05'",
+    "qtest '3?'",
+    "qtest 'Q06'",
+    "qtest 'Q07'",
+    "utest 'U02'",
+    "qtest 'Q01'",
+    "qtest 'Q02'",
+    "qtest 'Q01'",
+    "utest 'U03'",
+    "qtest '?'",
+    "qtest 'Q01'",
+    "utest 'U01'",
+    "qtest 'Q02'"
+   ]
+  },
+  "mixed": {
+   "result": "PASS rl",
+   "log": "f474f417d6fe891f5e902afdfbb13b08ca78912ea1d8d9ed776aa4fb361f40c1",
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "rsx late.rsg",
+     "RSX rejected"
+    ],
+    [
+     "rsx all.rsg",
+     "RSX updated"
+    ],
+    [
+     "seven",
+     "1111111"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGG"
+    ],
+    [
+     "max62",
+     "62 KiB COM passed"
+    ],
+    [
+     "seven",
+     "2222222"
+    ],
+    [
+     "rsx /u gggg",
+     "RSX updated"
+    ],
+    [
+     "rsx extra.rsx",
+     "RSX rejected"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "b2stat",
+     "-"
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ]
+   ]
+  },
+  "txn": {
+   "result": "PASS rl",
+   "log": "182ebdd6bedada99a5674dbbfb90bc9a42edeb35ddcf9254b508bc1f43064729",
+   "commands": [
+    [
+     "b2stat",
+     "+"
+    ],
+    [
+     "var TEST=BankTwo",
+     ""
+    ],
+    [
+     "echo %TEST%",
+     "BankTwo"
+    ],
+    [
+     "var TEST",
+     "TEST=BankTwo"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "txn",
+     "+"
+    ],
+    [
+     "rsx list",
+     "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\n\nTPA availab"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ]
+   ]
+  },
+  "bounds": {
+   "result": "PASS rl",
+   "log": "35d1aac728bca2c5c2966f0f5ea1c0e70916081eff1a3c3f5000e422a6217d07",
+   "commands": [
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ],
+    [
+     "retmax",
+     "!"
+    ],
+    [
+     "jpmax",
+     "!"
+    ],
+    [
+     "bdmax",
+     "!"
+    ],
+    [
+     "biomax",
+     "!"
+    ],
+    [
+     "cpx load fits",
+     ""
+    ],
+    [
+     "fits",
+     "@"
+    ],
+    [
+     "cpx unload fits",
+     ""
+    ],
+    [
+     "cpx load plus",
+     "CPX unavailable, invalid or too large"
+    ],
+    [
+     "plus",
+     "?"
+    ],
+    [
+     "dir /ver",
+     "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+    ]
+   ]
+  },
+  "keys": [
+   {
+    "command": "b2stat",
+    "reply": "+"
+   },
+   {
+    "command": "echo Z",
+    "reply": "Z"
+   },
+   {
+    "command": "echo abcdefghijklmnopqrstuvwxyz",
+    "reply": "abcdefghijklmnopqrstuvwxyz"
+   },
+   {
+    "command": "echo ac\u0013b",
+    "reply": "abc"
+   },
+   {
+    "command": "echo abc\u0013\u0016D",
+    "reply": "abD"
+   },
+   {
+    "command": "echo abcd\u0013\u0013\u0007",
+    "reply": "abd"
+   },
+   {
+    "command": "echo abcX\b",
+    "reply": "abc"
+   },
+   {
+    "command": "echo first last\u0001\u0014",
+    "reply": "first"
+   },
+   {
+    "command": "echo here end\u0001\u0006!",
+    "reply": "here end!"
+   },
+   {
+    "command": "echo stop\u0018echo cleared",
+    "reply": "cleared"
+   },
+   {
+    "command": "echo recall",
+    "reply": "recall"
+   },
+   {
+    "command": "\u000b",
+    "reply": "recall"
+   },
+   {
+    "command": "var test=Works",
+    "reply": ""
+   },
+   {
+    "command": "echo %TEST%",
+    "reply": "Works"
+   },
+   {
+    "command": "poke 100 41 42",
+    "reply": ""
+   },
+   {
+    "command": "peek 100 101",
+    "reply": "0100: 41 42                                            |AB|\n"
+   },
+   {
+    "command": "dir /ver",
+    "reply": "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilit"
+   },
+   {
+    "command": "b2stat",
+    "reply": "-"
+   }
+  ],
+  "append_matches": true
+ }
+}
