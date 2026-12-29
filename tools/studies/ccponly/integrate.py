@@ -1,5 +1,6 @@
 """Experimental split default CCP. Use only on disposable stream.py outputs."""
 import re
+import struct
 import subprocess
 import sys
 from binascii import crc_hqx
@@ -12,7 +13,7 @@ from check_banked_calls import assemble
 from check_banked_cpx import SIZE, DISKDEFS
 
 
-def link(w, old, symbols, source, rc, low, name, append=False):
+def link(w, old, symbols, source, rc, low, name, append=False, narrow=False):
     assert __debug__ and len(old) == 8694
     for key, value in dict(CCP_LOOP=0x1e85, CCP_DISPATCH=0x1e9e, ECP_FINAL=0x1ea8,
                            MP02=0x1ee1, V_EXPAND=0x381d, V_KIND=0x391e, V_VISIBLE=0x3ad0,
@@ -109,13 +110,38 @@ SAVED:  DW 0
         JR NZ,{label}BYTE
         RET
 """
+    if narrow:
+        # The only supported production owner in this Banked profile is
+        # 256 bytes. Use the full path for any different capacity.
+        setup_pd = """        LD HL,04EB0H
+        LD BC,0250H"""
+        for i,address in enumerate((0x4b40,0x4b43)):
+            move=move.replace(setup_pd,f'        CALL {address}',1)
+        limits,_=asm('limits',0x4b40,"""        JP INBOUND
+        JP OUTBOUND
+INBOUND: LD BC,268
+        JR DOMAIN
+OUTBOUND: LD BC,256
+DOMAIN: LD HL,(V_CAP)
+        DEC H
+        LD A,H
+        OR L
+        LD HL,04FF4H
+        RET Z
+        LD HL,04EB0H
+        LD BC,0250H
+        RET""",symbols)
+        put(segment,0x4b40,limits,0x4c00)
     data, pd = asm('window', 0x3920, move)
     for buf in (segment, slot):
         put(buf, 0x3920, data, 0x3990)
     assert 0x381d + len(code) <= 0x38a0
     # A key arrives during a suspended SERVICE call. Keep its stack and
     # return pointer intact, and never nest the general service gateway.
-    keygate, kg = asm('keygate', 0x38a0, f"""KEYIN:
+    keygate, kg = asm('keygate', 0x38a0, f"""INITIN: LD E,1
+        JR KSWITCH
+KEYIN:  LD E,0
+KSWITCH:
         LD (EDITSP),SP
         LD D,A
         {switch(2)}
@@ -125,17 +151,39 @@ KEYOUT:
         {switch(0)}
         LD SP,(EDITSP)
         JP (HL)
-EDITSP: DW 0""")
+EDITSP: DW 0
+PAINTCALL:
+        LD (PAINTSP),SP
+        {switch(0)}
+        LD SP,(EDITSP)
+        CALL INDIRECT
+        EX AF,AF'
+        {switch(2)}
+        EX AF,AF'
+        LD SP,(PAINTSP)
+        RET
+PAINTSP: DW 0""",g)
     for buf in (slot,segment):
-        put(buf,0x38a0,keygate,0x391e)
+        put(buf,0x38a0,keygate,0x38f8)
     put(slot,0x20d8,asm('keyjump',0x20d8,'        JP KEYIN',kg)[0],0x20db)
     assert all(symbols[k] == v for k,v in dict(
         CCP_EDGET=0x20ce, CCP_EDWBOOT=0x2149, CCP_EDGRAPH=0x218d,
         HP03=0x2307, HP06=0x2338, CCP_EDUP=0x236e, CCP_CORE=0x2636,
         CCP_HEX=0x2688, CCP_PEEK=0x288a, MP14=0x2ab3).items())
-    # The old history patch sites and MP14 remain available to the binder.
-    runs = [(0x218d,0x2307),(0x233b,0x236e),(0x2636,0x2688),
-            (0x288a,0x2ab3),(0x3990,0x3ad0)]
+    # The binder consumes both fixup counts before reading MF_DESC.
+    # Keep its final IX unchanged. Patch one data pointer and three work sites.
+    assert old[0x44:0x47] == bytes.fromhex('113f1e')
+    assert symbols['MF_DESC']==0x3c8d
+    hdr=struct.pack('<HBHB3H',0x38f8-0x1e00,1,0x38fa-0x1e00,3,
+                    *(symbols[f'HP0{i}']+1-0x1e00 for i in range(3)))
+    put(slot,0x1e45,struct.pack('<H',0x3c8d-len(hdr)-0x1e00),0x1e47)
+    put(slot,0x3c8d-len(hdr),hdr,0x3c8d)
+    put(slot,0x38f8,struct.pack('<HH',0,symbols['LY_HIST']),0x38fc)
+    put(slot,0x23a9,asm('first',0x23a9,'        XOR A\n        JP KEYIN',kg)[0],0x23ad)
+    put(slot,0x2490,asm("initjump",0x2490,"        JP INITIN",kg)[0],0x2493)
+    runs = [(0x218d,0x23a9),(0x23ad,0x243f),(0x245c,0x248d),(0x2493,0x2566),
+            (0x2636,0x2688),(0x288a,0x2ab3),(0x3990,0x3ad0),
+            (0x3c3f,0x3c8d-len(hdr))]
     table = ''
     for start,end in runs:
         put(slot,start,bytes(i & 255 for i in range(end-start)),end)
@@ -213,7 +261,7 @@ RUNS:
 """
         else:
             sync += '        JP WRITEPD\n'
-    refs = dict(symbols, **g, **pd, **kg)
+    refs = {**symbols, **g, **pd, **kg}
     refs.update(V_EDIT=0x4c00, V_EXPBUF=0x4c00, LY_PD2=0x50f4)
     v, vl = asm('variables', 0x4000, var+sync, refs)
     put(segment, 0x4000, v, 0x4c00)
@@ -230,10 +278,17 @@ RUNS:
     paths = ['CCP_EDGET','CCP_EDDRAW','CCP_EDFIN','CCP_EDWBOOT','CCP_EDNEW',
              'CCP_EDPRINT','CCP_EDCLEAR','CCP_EDUP','CCP_EDDOWN']
     exits = ''
+    direct=dict(CCP_EDUP=0x4920,CCP_EDDOWN=0x4923,CCP_EDCLEAR=0x4926,CCP_EDFIN=0x3703)
     for key in paths:
+        if key in direct:
+            exits+=f'{key}: JP {direct[key]}\n'
+            continue
         exits += f'{key}: LD HL,{symbols[key]}\n        JP LEAVEKEY\n'
     edit = branch(section('CCP_EDGRAPH','CCP_EDUP'))
-    helpers = """        PUSH DE
+    helpers = """        LD A,E
+        OR A
+        JP NZ,0492CH
+        PUSH DE
         LD HL,CCP_EDCUR
         LD BC,2
         CALL GET0
@@ -301,11 +356,164 @@ WHOLE:  LD HL,CCP_DATA
         JP KEYOUT
 PUBLISH:
         LD A,(CCP_COUNT)""")
+    helpers += """        OR A
+        JP Z,03706H
+"""
+    endkey=endkey.replace('        JP KEYOUT','        JP 03709H')
     keyrefs = dict(refs, CCP_HTMP=0x35a0, CCP_HSKIP=0x35a1, QUICK=0x35a2)
     ops, ol = asm('editing',0x3300,edit+exits+endkey,keyrefs)
     put(segment,0x3300,ops,0x3593)
     keys,_ = asm('keys',0x3600,helpers+decode,dict(keyrefs,**ol))
     put(segment,0x3600,keys,0x381d)
+    # Display operations run while the outer dispatcher is waiting for input.
+    # Counted text remains a single Bank 0 call per span.
+    draw=section('CCP_EDDRAW','CCP_SEPARATE').replace('JP      CCP_EDGET','JP      POLL')
+    finish=section('CCP_EDFIN','MP07').replace('RET     Z','JP      Z,BLANK').replace(
+        'CALL    CCP_HADD','CALL    04929H')
+    paint=f"""        JP CCP_EDDRAW
+        JP CCP_EDFIN
+        JP FIRST
+        JP RETURNKEY
+FIRST:  XOR A
+        LD (CCP_EDOLD),A
+        JP CCP_EDDRAW
+RETURNKEY:
+        LD DE,023A9H
+        OR A
+        SBC HL,DE
+        ADD HL,DE
+        JP NZ,KEYOUT
+""" + draw + finish + f"""
+        LD HL,0248DH
+        JP KEYOUT
+BLANK:  LD HL,{symbols['CCP_HXBAD']+1}
+        JP KEYOUT
+POLL:   LD HL,020CEH
+        JP KEYOUT
+BDOS:   LD IX,5
+        JP PAINTCALL
+CCP_INPUTPROMPT:
+        LD IX,{symbols['CCP_INPUTPROMPT']}
+        JP PAINTCALL
+CCP_EDTEXT:
+        LD IX,{symbols['CCP_EDTEXT']}
+        JP PAINTCALL"""
+    display,_=asm('display',0x3700,paint,dict(keyrefs,CCP_EDOLD=0x35a3))
+    put(segment,0x3700,display,0x381d)
+    assert len(keys)<=0x100
+    # Use the bound history pointer, not a hardcoded default directory layout.
+    nav=section('CCP_EDUP','CCP_EDDRAW').replace('JP      Z,CCP_EDGET','JP      Z,HWAIT')
+    nav=nav.replace('JR      CCP_EDDRAW','JP      HSEND')
+    hist=section('CCP_HINIT','CCP_NAVIGATE').replace('LD      DE,HISTCAP+1','LD      DE,(038F8H)')
+    setup="""        JP HUP
+        JP HDOWN
+        JP HCLEAR
+        JP HSTORE
+        CALL HFETCH
+        CALL CCP_HINIT
+        CALL HWRITE
+        LD HL,026C0H
+        JP KEYOUT
+HUP:    CALL HFETCH
+        JP CCP_EDUP
+HDOWN:  CALL HFETCH
+        JP CCP_EDDOWN
+HCLEAR: CALL HFETCH
+        JP CCP_HCLEAR
+HSTORE: CALL HFETCH
+        CALL CCP_HADD
+        JP HWRITE
+HFETCH: LD HL,038F8H
+        LD BC,4
+        CALL GET0
+        LD HL,(038F8H)
+        LD BC,9
+        ADD HL,BC
+        LD (HLEN),HL
+        LD A,H
+        OR L
+        JR Z,HOFF
+        LD BC,385
+        OR A
+        SBC HL,BC
+        JP NC,HALTERR
+        LD HL,(038FAH)
+        LD DE,06EF4H
+        OR A
+        SBC HL,DE
+        JP C,HALTERR
+        ADD HL,DE
+        LD BC,(HLEN)
+        ADD HL,BC
+        LD DE,072F4H
+        OR A
+        SBC HL,DE
+        JP NC,UPPER
+        JR HVALID
+UPPER:  JP NZ,HALTERR
+HVALID: CALL HPTR
+        CALL READPDBYTE
+        CALL HPTR
+        LD DE,HISTBASE
+        LDIR
+        RET
+HOFF:   XOR A
+        LD (CCP_HPOS),A
+        RET
+HALTERR: JR HALTERR
+HPTR:   LD HL,(038FAH)
+        LD A,H
+        SUB 022H
+        LD H,A
+        LD BC,(HLEN)
+        RET
+HWRITE: LD HL,(HLEN)
+        LD A,H
+        OR L
+        RET Z
+        CALL HPTR
+        EX DE,HL
+        LD HL,HISTBASE
+        LDIR
+        CALL HPTR
+        JP WRITEPDBYTE
+HWAIT:  JP CCP_EDGET
+""" + nav + """
+HSEND:  CALL HWRITE
+        JP CCP_EDDRAW
+""" + hist
+    if narrow:
+        # HINIT touches only the magic, version, record count and used length.
+        setup=setup.replace('        CALL HFETCH\n        CALL CCP_HINIT',
+                            '        CALL HHEADER\n        CALL CCP_HINIT',1)
+        setup=setup.replace('HFETCH: LD HL,038F8H',"""HHEADER:
+        CALL HDESC
+        LD HL,(HLEN)
+        LD A,H
+        OR L
+        RET Z
+        LD HL,6
+        LD (HLEN),HL
+        JR HCOPY
+HFETCH: CALL HDESC
+        LD HL,(HLEN)
+        LD A,H
+        OR L
+        RET Z
+HCOPY:  CALL HPTR
+        CALL READPDBYTE
+        CALL HPTR
+        LD DE,HISTBASE
+        LDIR
+        RET
+HDESC:  LD HL,038F8H""")
+        setup=setup[:setup.index('HVALID:')]+'HVALID: RET\n'+setup[setup.index('HOFF:'):]
+    href=dict(keyrefs,**ol)
+    href.update(LY_PD2=0x35ac,HLEN=0x35b0,HISTBASE=0x3b40,HISTDATA=0x3b4a,
+                CCP_HPOS=0x3b46,CCP_HTMP=0x3b47,CCP_HSKIP=0x3b48)
+    history,_=asm('history',0x4920,setup,href)
+    put(segment,0x4920,history,0x4b40)
+    print('history',len(history),'display',len(display))
     # All old monitor targets must remain below the local routing boundary.
     assert max(symbols[k] for k in ('CCP_GET','CCP_JUMP','CCP_GO','CCP_SAVE')) < 0x4600
     # The original monitor entry at 16F5h retires CPXs, then transfers
@@ -365,7 +573,7 @@ CCP_POSYNTAX:
     monrefs.update(RETURN0=symbols['CCP_HXBAD']+1)
     assert old[monrefs['RETURN0']-0x1e00] == 0xc9
     mon, ml = asm('mon',0x4600,monitor,monrefs)
-    put(segment,0x4600,mon,0x4c00)
+    put(segment,0x4600,mon,0x4920)
     assert len(v) <= 0x600
     print('editor',len(keys)+len(ops),'monitor',len(mon),'test bytes',sum(b-a for a,b in runs))
     loop = f"""TOP:
@@ -457,7 +665,7 @@ LOADCOM:
         LD C,5
         JP CCP_WORD"""
     classifier, cl = asm('classify',0x3b00,classify,monrefs)
-    put(segment,0x3b00,classifier,0x3cf7)
+    put(segment,0x3b00,classifier,0x3b40)
     monrefs.update(cl)
     body, labels = asm('loop', 0x3200, loop, dict(monrefs, **ml))
     put(segment, 0x3200, body, 0x3300)
@@ -531,7 +739,7 @@ FILE:   DB 1,'{name[:4]}    SYS'
     return package(bytes(slot)), bytes(segment)
 
 
-def build(root, out, w, append=False):
+def build(root, out, w, append=False, narrow=False):
     if not __debug__ or out.resolve() == root.resolve():
         raise ValueError("Use assertions and a separate output tree")
     sources = {}
@@ -553,7 +761,7 @@ def build(root, out, w, append=False):
             name = 'B2LO.SYS' if low else 'B2HI.SYS'
             old = bytes(original[p] for p in view)
             assert old in sources
-            new, data = link(w, *sources[old], rc, low, name, append)
+            new, data = link(w, *sources[old], rc, low, name, append, narrow)
             (w/name).write_bytes(data)
             subprocess.run(['cpmcp','-T','raw','-f','bettercpm-romwbw','b',name,'0:'+name],cwd=w,check=True)
             disk[:SIZE] = (w/'b').read_bytes()
@@ -565,7 +773,7 @@ def build(root, out, w, append=False):
 
 
 if __name__ == '__main__':
-    if len(sys.argv)<3 or sys.argv[3:] not in ([],['--append']):
-        raise SystemExit('integrate.py INPUT OUTPUT [--append]')
+    if len(sys.argv)<3 or sys.argv[3:] not in ([],['--append'],['--append','--narrow']):
+        raise SystemExit('integrate.py INPUT OUTPUT [--append [--narrow]]')
     with TemporaryDirectory() as td:
-        build(Path(sys.argv[1]),Path(sys.argv[2]),Path(td),sys.argv[3:] == ['--append'])
+        build(Path(sys.argv[1]),Path(sys.argv[2]),Path(td),'--append' in sys.argv, '--narrow' in sys.argv)

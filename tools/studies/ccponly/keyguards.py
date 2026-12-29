@@ -14,7 +14,7 @@ root,lab = map(Path,sys.argv[1:])
 sim = (lab/'Banked-linear/cpmsim').resolve()
 original = (root/'plain/disks/drivea.dsk').read_bytes()
 view = views(len(original))[0]
-for end in (0x2307,0x236e,0x2688,0x2ab3,0x3ad0):
+for end in (0x23a9,0x243f,0x248d,0x2566,0x3c81,0x2688,0x2ab3,0x3ad0):
     image = bytearray(original)
     body = bytearray(image[p] for p in view[:-2])
     body[end-1-0x1e00] ^= 1
