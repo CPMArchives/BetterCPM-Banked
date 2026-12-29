@@ -60,6 +60,8 @@ def run(image, sim, mode, lab, timed, split, stock=False):
             prompt = r'\rA0 [^\r\n]*>  \rA0 [^\r\n]*> '
             t.expect('A0:INFO',360)
             t.expect(prompt,120)
+            if 'TEST_HISTORY' in os.environ:
+                assert (w/'cold.trace').read_text() == os.environ['TEST_HISTORY']
             if mode=='cm':
                 assert b'MMS active' in t.data
             if mode=='rm':
@@ -77,6 +79,15 @@ def run(image, sim, mode, lab, timed, split, stock=False):
                     return []
                 return [list(map(int,x.split())) for x in trace.read_text().splitlines()] if trace.exists() else []
             cases = CASES[:-1] if stock else CASES[:]
+            if os.getenv('HISTORY'):
+                cases += [('echo priorONE','priorONE'), ('echo priorTWO','priorTWO'),
+                          ('\x0b\x0b','priorONE'), ('\x0b\x0b\x0a','priorONE'),
+                          ('\x0b\x0aecho live','live'), ('echo %TEST%','Works')]
+                if rc:
+                    cases[-3:-1] = [('\x0b','priorONE'), ('\x0b\x18echo live','live')]
+            if os.getenv('LF_PROBE'):
+                cases = [('echo priorONE','priorONE'), ('echo priorTWO','priorTWO'),
+                         ('\x0b\x0b','priorONE'), ('\x0b\x0b\x0a','')]
             if os.getenv('KEYLIMIT'):
                 assert not rc and not timed
                 cases = [('echo '+'Z'*122,'Z'*122),
@@ -98,7 +109,7 @@ def run(image, sim, mode, lab, timed, split, stock=False):
                         if rc and ord(ch)<32:
                             time.sleep(.6)
                         os.write(t.master,ch.encode())
-                        if ch != '\x16':
+                        if ch != '\x16' and not (ch == '\x0b' and line.endswith('echo disabled')):
                             t.expect(r'\rA0 \[ROOT\]> [^\r\n]*\rA0 \[ROOT\]> ',30)
                         time.sleep(1.0 if rc and ch=="\x16" else .04 if rc else .01)
                     os.write(t.master,b'\r')

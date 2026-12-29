@@ -16,6 +16,7 @@ for old,new in [(",'cpmsim/srctools'",""),
     source=source.replace(old,new)
 with TemporaryDirectory() as temp:
     w=Path(temp)
-    shutil.copyfile(here/'keys.h',w/'cpmsim_stack_trace.h')
+    probe = 'history_probe.h' if sys.argv[3:] == ['--history'] else 'keys.h'
+    shutil.copyfile(here/probe,w/'cpmsim_stack_trace.h')
     (w/'build.py').write_text(source)
     subprocess.run([sys.executable,'-B',w/'build.py',sys.argv[1],'--output',sys.argv[2]],check=True)
