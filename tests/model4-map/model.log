@@ -1,0 +1,8 @@
+128 MAP PASS
+128-duplicate MAP FAIL
+hyper-1024 MAP PASS
+hyper-1024-duplicate MAP FAIL
+synthetic 4 banks 0xfd00 8 copies, 2 host guard refusals
+synthetic 4 banks 0xf900 8 copies, 2 host guard refusals
+synthetic 32 banks 0xfd00 8 copies, 2 host guard refusals
+synthetic 32 banks 0xf900 8 copies, 2 host guard refusals
