@@ -1,0 +1,14 @@
+idle 0 120 2 13
+plain 106 305 4 34
+trigger 118 392 4 46
+ready 255 137 2 15
+next 101 213 2 22
+last 114 213 2 22
+disabled 0 93 2 10
+route 0 unchanged 128 bytes non-CRT
+route 2 unchanged 128 bytes non-CRT
+route 3 unchanged 128 bytes non-CRT
+route 1 unchanged 128 bytes disabled
+256 polls preserved both waiting bytes
+OLDW cancelled
+OLDA cancelled

@@ -1,0 +1,226 @@
+[
+  {
+    "profile": "cpmsim-62-guard",
+    "sha256": "733d31e17500f14199d9f88272bab5a878f6bbadce2ec5815d32d993f86e68fe",
+    "boot_128k_unchanged": true,
+    "common": "0xf900",
+    "shell": {
+      "name": "default",
+      "used": 8694,
+      "stack": 28672,
+      "top": 28848,
+      "package_bytes": 8704
+    },
+    "mms": null,
+    "vectors": {
+      "0x606": "c31d07",
+      "0x609": "c33007",
+      "0x4c03": "c3bd4c",
+      "0x4c0f": "c3a64c",
+      "0x6170": "cd0606",
+      "0x6176": "cd0906"
+    },
+    "installed": "5800+128 74A0+96 77B0+80 7EB0+80",
+    "added_common": 0,
+    "added_banks": 0
+  },
+  {
+    "profile": "cpmsim-63-guard",
+    "sha256": "ff95be8aee2d5e3d15d6d365c668c35bab7a8697d06a81113bc2c3e0b31179a0",
+    "boot_128k_unchanged": true,
+    "common": "0xfd00",
+    "shell": {
+      "name": "default",
+      "used": 8694,
+      "stack": 28672,
+      "top": 28848,
+      "package_bytes": 8704
+    },
+    "mms": null,
+    "vectors": {
+      "0x606": "c31f07",
+      "0x609": "c33207",
+      "0x4c03": "c3bd4c",
+      "0x4c0f": "c3a64c",
+      "0x6170": "cd0606",
+      "0x6176": "cd0906"
+    },
+    "installed": "5800+128 74A0+96 77B0+80 7EB0+80",
+    "added_common": 0,
+    "added_banks": 0
+  },
+  {
+    "profile": "cpmsim-mms-guard",
+    "sha256": "86035431fbb03c7a25cd11823b6901cc18b97e22da73444f23cc04c5b84de0f0",
+    "boot_128k_unchanged": true,
+    "common": "0xfd00",
+    "shell": {
+      "name": "default",
+      "used": 8694,
+      "stack": 28672,
+      "top": 28848,
+      "package_bytes": 8704
+    },
+    "mms": {
+      "offset": 21888,
+      "size": 512,
+      "capacity": 512,
+      "sha256": "9f7a315be22e999cda4a29b5863368d55a2ac4900e24610e5322e144fde2c82d",
+      "address": 22016
+    },
+    "vectors": {
+      "0x606": "c31f07",
+      "0x609": "c33207",
+      "0x4c03": "c3bd4c",
+      "0x4c0f": "c3a64c",
+      "0x6170": "cd0606",
+      "0x6176": "cd0906"
+    },
+    "installed": "5800+128 74A0+96 77B0+80 7EB0+80",
+    "added_common": 0,
+    "added_banks": 0
+  },
+  {
+    "profile": "cpmsim-term-guard",
+    "sha256": "8aa1925ec156e6251af57182ddeb66f1ee2fce413bb4091e4ddd92b65fd9227d",
+    "boot_128k_unchanged": true,
+    "common": "0xfd00",
+    "shell": {
+      "name": "default",
+      "used": 8694,
+      "stack": 28672,
+      "top": 28848,
+      "package_bytes": 8704
+    },
+    "mms": {
+      "offset": 21888,
+      "size": 512,
+      "capacity": 512,
+      "sha256": "9f7a315be22e999cda4a29b5863368d55a2ac4900e24610e5322e144fde2c82d",
+      "address": 22016
+    },
+    "vectors": {
+      "0x606": "c31f07",
+      "0x609": "c33207",
+      "0x4c03": "c3bd4c",
+      "0x4c0f": "c3a64c",
+      "0x6170": "cd0606",
+      "0x6176": "cd0906"
+    },
+    "installed": "5800+128 74A0+96 77B0+80 7EB0+80",
+    "added_common": 0,
+    "added_banks": 0
+  },
+  {
+    "profile": "romwbw-62-guard",
+    "sha256": "9c83e8fb7caaf0ac256b62d0aadaebaf376dd2512a82eb30fe9ca85bc8548787",
+    "boot_128k_unchanged": true,
+    "common": "0xf900",
+    "shell": {
+      "name": "default",
+      "used": 8694,
+      "stack": 28672,
+      "top": 28848,
+      "package_bytes": 8704
+    },
+    "mms": null,
+    "vectors": {
+      "0x606": "c31d07",
+      "0x609": "c33007",
+      "0x4c03": "c3bb4c",
+      "0x4c0f": "c3a44c",
+      "0x6170": "cd0606",
+      "0x6176": "cd0906"
+    },
+    "installed": "5800+128 74A0+96 77B0+80 7EB0+80",
+    "added_common": 0,
+    "added_banks": 0
+  },
+  {
+    "profile": "romwbw-63-guard",
+    "sha256": "68e6ce6bab508eec295b52a3949fd9f021b60fdfecf26414034944667b523c28",
+    "boot_128k_unchanged": true,
+    "common": "0xfd00",
+    "shell": {
+      "name": "default",
+      "used": 8694,
+      "stack": 28672,
+      "top": 28848,
+      "package_bytes": 8704
+    },
+    "mms": null,
+    "vectors": {
+      "0x606": "c31907",
+      "0x609": "c32c07",
+      "0x4c03": "c3bb4c",
+      "0x4c0f": "c3a44c",
+      "0x6170": "cd0606",
+      "0x6176": "cd0906"
+    },
+    "installed": "5800+128 74A0+96 77B0+80 7EB0+80",
+    "added_common": 0,
+    "added_banks": 0
+  },
+  {
+    "profile": "romwbw-mms-guard",
+    "sha256": "7b2f0312fe4ca273b7b4d5e8d851fb2ed5e690ce171308de649d691a1cea4be9",
+    "boot_128k_unchanged": true,
+    "common": "0xfd00",
+    "shell": {
+      "name": "default",
+      "used": 8694,
+      "stack": 28672,
+      "top": 28848,
+      "package_bytes": 8704
+    },
+    "mms": {
+      "offset": 21888,
+      "size": 512,
+      "capacity": 512,
+      "sha256": "8d5ee6fb88250822852fbe042cf0500cc67c05a4ac94539180959340a70bc031",
+      "address": 22016
+    },
+    "vectors": {
+      "0x606": "c31907",
+      "0x609": "c32c07",
+      "0x4c03": "c3bb4c",
+      "0x4c0f": "c3a44c",
+      "0x6170": "cd0606",
+      "0x6176": "cd0906"
+    },
+    "installed": "5800+128 74A0+96 77B0+80 7EB0+80",
+    "added_common": 0,
+    "added_banks": 0
+  },
+  {
+    "profile": "romwbw-term-guard",
+    "sha256": "4f40d29408290258b7ae1e0292ec75ce66705a3e0c900efaa4868711b3cc274d",
+    "boot_128k_unchanged": true,
+    "common": "0xfd00",
+    "shell": {
+      "name": "default",
+      "used": 8694,
+      "stack": 28672,
+      "top": 28848,
+      "package_bytes": 8704
+    },
+    "mms": {
+      "offset": 21888,
+      "size": 512,
+      "capacity": 512,
+      "sha256": "8d5ee6fb88250822852fbe042cf0500cc67c05a4ac94539180959340a70bc031",
+      "address": 22016
+    },
+    "vectors": {
+      "0x606": "c31907",
+      "0x609": "c32c07",
+      "0x4c03": "c3bb4c",
+      "0x4c0f": "c3a44c",
+      "0x6170": "cd0606",
+      "0x6176": "cd0906"
+    },
+    "installed": "5800+128 74A0+96 77B0+80 7EB0+80",
+    "added_common": 0,
+    "added_banks": 0
+  }
+]

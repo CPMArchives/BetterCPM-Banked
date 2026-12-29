@@ -1,0 +1,13 @@
+27 December 2026. Emulator evidence, not independent assessment.
+
+The eight guard sessions are the comparison matrix. The guard variant includes the optional jump table, Ctrl+] returned rather than swallowed, and the first cooked output change. The same linked kernel and original BIOS destinations were used throughout each profile. Run names ending in extra use the jumps without the output edit and cover the CCP edit, Ctrl+C, unload mid-playback and COLD. The suffix look denotes the direct second output experiment. It passed the eight ordinary input profiles and both boundary sequences. The preserve suffix adds a register save around the original input call. Only the managed viewer, raw/redirect trials on both platforms, cpmsim boundary and cpmsim managed input received this last refinement here. Rerun the whole matrix on any production implementation.
+
+Controls retained in sessions.txt
+cpmsim-63-edges shows KEY READYv:76 followed by ekey at the prompt.
+cpmsim-63-guard-race shows WATCH carrying v into the next prompt.
+The look-boundary sessions check physical q retained and tilde, ! and @ cancelled. Repeating the next KEY command requires a clean prompt. Warm and Ctrl+C paths and cold returns are separate checks.
+Both look-view sessions stop after the first m when trying MONITOR BASIC with translation disabled. The preserve-view tests pass all three personalities, as do the guard frames. The frame files replay the guard variant.
+On RomWBW the first ED script sent I and CR in a burst and got a second command prompt. Pacing by the actual I echo succeeded. A test which sent Ctrl+J directly got CR even with stock input. These results do not establish lossless burst reception.
+Both preserve-raw sessions observed 00h and EOF 1Ah through a non-CRT public route and C1h as 41h on CRT. cpmsim's lower device path produced 7E 60 C1 exactly. An experimental direct call into RomWBW's private device routine outside its normal entry context timed out. A polling retry lost the emulator connection. That unsupported call was removed from the runnable RomWBW test. No direct firmware or eight-bit transfer qualification is claimed.
+The BAD selection test rejects an unknown profile. The packer checks total length before building a preset. There is no arbitrary file parser, transactional failure injection, persistent configuration, supported third-party registration or physical-key auto-detection.
+CP/M direct console reads are seven-bit. The viewer accepts the trial preset alphabet, expanding CR. It is not an arbitrary binary inspector.

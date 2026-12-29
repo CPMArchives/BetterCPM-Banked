@@ -1,0 +1,21 @@
+exec((P/'cases.py').read_text().split("if 'resume'")[0])
+# Compare the private device endpoint with guest BIOS. Run on disposable media only.
+if not rc:
+    cmd('wire');t.expect('WIRE READY',30)
+    time.sleep(.6)
+    for c in [126,96,193]:
+        send(bytes([c]));time.sleep(1 if rc else .2)
+    print('below BIOS',t.expect(':7E:60:[C4]1',10));t.expect(prompt,40)
+key('~`','verx')
+test('kbd u','Changed')
+key('~`','~`')
+test('kbd b','Changed')
+cmd('key');t.expect('KEY READY',30);send(bytes([193]));t.expect(':41',6);send(b'\x1a');t.expect(prompt,30)
+print('BIOS parity mask C1 to 41')
+cmd('route');t.expect('ROUTE',30);print('non CRT',t.expect(':00:1A',10));t.expect(prompt,30)
+test('kbd x','Changed')
+key('jh','hellod',layout=True)
+key('j\x1djdpps','hello\x1djdpps',layout=True,delay=True)
+test('kbd /show','inactive')
+test('kbd b','Changed')
+test('kbd /show','ver')
