@@ -10,12 +10,10 @@
         RET
 READ:   LD A,2
         CALL 0642H
-        LD B,A
-        AND 0DFH
-        CP 'R'
-        RET Z
-        CP 'S'
-        RET Z
-        LD A,B
-        JP 04EDCH
+        CP 29
+        JP NZ,04EDCH
+; A prefix reserves no FIFO space. A quoted suffix needs at most one slot.
+        LD A,2
+        CALL 0642H
+        JP SUFFIX
         END

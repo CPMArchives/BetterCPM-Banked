@@ -88,12 +88,11 @@ LSNO:   XOR A
         self.component('preflight',0x4ec8,0x4ed4)
         self.component('replay',0x4ed4,0x4ef3,STACK=ub['UB_STACK'])
         self.component('fifo',0x5da,0x5e3)
-        question=self.component('question',0x58c0,0x5900,SWEEP=0x4bc4)
-        menu=self.component('menu',0x4b80,0x4bf0,DRAIN=question['DRAIN'])
-        assert menu['SWEEP']==0x4bc4
+        menu=self.component('menu',0x4b80,0x4bf0)
+        question=self.component('question',0x58c0,0x5900,DRAIN=menu['DRAIN'])
         self.component('rawread',0x41eb,0x4200,TAKE=menu['TAKE'])
-        self.component('rawkey',0x5861,0x5880)
-        self.component('queuekey',0x5f34,0x5f40,DRAIN=question['DRAIN'])
+        self.component('rawkey',0x5861,0x5880,SUFFIX=question['SUFFIX'])
+        self.component('queuekey',0x5f34,0x5f40,DRAIN=menu['DRAIN'])
         self.component('queued',0x4ef3,0x4efd)
         assert question['NEXT']==0x58cc
         self.component('full',0x5ff3,0x6000)

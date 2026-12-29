@@ -8,11 +8,15 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 git -C "$src" archive b145b9003d94af73f92cca7f73c0ab1c6be6951d > "$work/src.tar"
 tar -xf "$work/src.tar" -C "$work"
-if [ "${3:-}" = "--sio-panel" ] || [ "${3:-}" = "--driver-faults" ]; then
-    (cd "$work" && python3 "$here/../../study/device-io/panel.py")
-fi
-if [ "${3:-}" = "--driver-faults" ]; then
+case "${3:-}" in
+--sio-panel|--driver-faults|--driver-timing)
+    (cd "$work" && python3 "$here/../../study/device-io/panel.py") ;;
+esac
+if [ "${3:-}" = "--driver-faults" ] || [ "${3:-}" = "--driver-timing" ]; then
     (cd "$work" && python3 "$here/../../study/device-io/fault.py")
+fi
+if [ "${3:-}" = "--driver-timing" ]; then
+    (cd "$work" && patch -s acia.c < "$here/../../study/device-io/prompt-gate.diff")
 fi
 cp "$here/ch375.h" "$work/"
 python3 - "$work" <<'PY'

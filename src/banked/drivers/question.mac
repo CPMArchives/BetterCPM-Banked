@@ -1,24 +1,25 @@
         ASEG
         ORG 058C0H
-        LD HL,FRAMED
         LD A,(01BF9H)
         DEC A
-        JR Z,NEXT
-        JP RAW
+        CALL NZ,DRAIN
+        LD HL,TEXT
+        JR NEXT
+; The saturation notice also enters here through 07F8h.
 NEXT:   LD A,(HL)
         OR A
         RET Z
         CALL 07800H
         INC HL
         JR NEXT
-FRAMED: DB 7,'^] '
-TEXT:   DB 'LIST R retry/S skip',13,10,0
-RAW:    CALL SWEEP
-        LD HL,TEXT
-        JR NEXT
-; Save keys already readable before presenting a raw question.
-DRAIN:  LD A,(005DAH)
-        CP 8
+TEXT:   DB 7,'LIST Ctrl-] R retry/S skip',13,10,0
+; Only a raw prefix reaches this decoder. Quote all other suffixes.
+SUFFIX: LD B,A
+        AND 0DFH
+        CP 'R'
         RET Z
-        JP 04EF3H
+        CP 'S'
+        RET Z
+        LD A,B
+        JP 04EDCH
         END

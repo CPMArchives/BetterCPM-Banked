@@ -150,6 +150,11 @@ prompt=r'\rA0[^\r\n]*>  \rA0[^\r\n]*> '
 def send(data):
     if isinstance(data,str):data=data.encode()
     os.write(t.master,data)
+def raw_action(key):
+    # A raw link has no receipt channel. Pace the two physical keys.
+    send(b'\x1d')
+    time.sleep(.15)
+    send(key)
 def test(command,expected=''):
     print('RUN',repr(command),flush=True)
     i=len(t.data)
@@ -197,6 +202,30 @@ try:
             test('write',' done')
             before=initial+b'Aa'
             assert out.read_bytes()==before
+            if mode=='stall' and os.getenv('CANCEL_PROBE'):
+                for decision in ('S','R'):
+                    (w/'blocked').unlink(missing_ok=True)
+                    (w/'stall').touch()
+                    t.type_command('dripip lst:=letter.txt')
+                    q='LIST Ctrl-] R retry/S skip'
+                    t.expect(q,150)
+                    assert (w/'blocked').exists()
+                    for key in 'rRr':
+                        raw_action(key)
+                        t.expect(q,150)
+                        assert out.read_bytes()==before
+                    if decision=='R':
+                        (w/'stall').unlink()
+                        before+=b'Z'
+                    raw_action(decision)
+                    t.expect(prompt,150)
+                    (w/'stall').unlink(missing_ok=True)
+                    test('ver /v','BetterCP/M Banked')
+                    assert out.read_bytes()==before
+                    print('AFTER THREE RETRIES',decision,repr(before[len(initial):]))
+                assert b'BAD INT' not in t.data
+                print('CANCELLATION VERIFIED')
+                sys.exit(0)
             with_ctc = mode=='burst' and os.environ.get('BURST_CTC')=='1'
             if with_ctc:
                 load('ctch')
@@ -226,15 +255,15 @@ try:
                     time.sleep(.1)
                     (w/'holdpoll').unlink()
                 start=time.monotonic()
-                question='LIST R retry/S skip'
+                question='LIST Ctrl-] R retry/S skip'
                 t.expect(question,120)
                 if mode=='stall' and keys:
-                    send(keys)
+                    raw_action(keys)
                     t.expect(question,120)
                 time.sleep(max(0,5-(time.monotonic()-start)))
                 assert out.read_bytes()==before
                 (w/'stall').unlink()
-                send('R')
+                raw_action('R')
                 before+=b'Z'
                 if mode=='burst':
                     t.expect(r'\*',150)
@@ -262,7 +291,7 @@ try:
                 t.expect(question,150)
                 assert (w/'blocked').exists() and out.read_bytes()==before
                 (w/'stall').unlink()
-                send('R')
+                raw_action('R')
                 t.expect(prompt,150)
                 assert out.read_bytes()==before+b'Z'
                 (w/'after.img').write_bytes((w/'session.ide').read_bytes()[1024:])

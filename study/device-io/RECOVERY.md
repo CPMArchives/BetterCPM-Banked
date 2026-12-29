@@ -1,5 +1,7 @@
 # PR #98 recovery retest
 
+Historical procedure. Use the [current LIST controls and tests](prefix/HANDOFF.md) for the new trial.
+
 This report describes the earlier 3e6a1a5f trial. The [follow-up](intervention/README.md) establishes that its R and S could both be queued before the prompt. Its zero-byte burst result cannot prove deliberate Skip.
 
 29 December 2026 · Developer evidence · **Hold for independent Engineering Assurance.** No merge, publication, ABI approval or acceptance of residual risk.

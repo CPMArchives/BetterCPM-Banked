@@ -1,5 +1,9 @@
 # Loadable driver build and emulator qualification
 
+For the latest EA-98-01 correction see the [requalification handoff](prefix/HANDOFF.md). During a raw LIST question press **Ctrl-] then R** to retry or **Ctrl-] then S** to skip. Use the prefix for each reply. Bare letters go to the application. Double Ctrl-] to enter one literal prefix during the question. The eighth saved key triggers an announced automatic Skip and intended output may be lost. Managed terminal framing is unchanged.
+
+The reports below describe earlier builds.
+
 For the subsequent input ownership investigation and updated behavior, see [LIST intervention](intervention/README.md).
 
 For the PR #98 recovery changes, test instructions and current developer results, see [Recovery](RECOVERY.md). The original test table below describes the pre-repair baseline.

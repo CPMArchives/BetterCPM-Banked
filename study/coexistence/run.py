@@ -242,6 +242,37 @@ if live:
     put('sample.com',asm('sample',256,clientcode.replace("'TICK'","'TIME'").replace(' counter',' seconds')))
     print('clock media',hashlib.sha256((w/'boot.img').read_bytes()).hexdigest())
 if pending:
+    if os.getenv('RAW_BOUNDARY'):
+        probe('four',[(20,0),(21,4)])
+        put('rawtest.com',asm('rawtest',256,'''        LD HL,(1)
+        LD DE,3
+        ADD HL,DE
+        LD (STATUS+1),HL
+        ADD HL,DE
+        LD (KEY+1),HL
+        ADD HL,DE
+        LD (OUTP+1),HL
+        ADD HL,DE
+        LD (PRINT+1),HL
+        LD C,35
+        CALL OUTP
+WAIT:   CALL STATUS
+        OR A
+        JR Z,WAIT
+        LD C,90
+        CALL PRINT
+        LD C,64
+        CALL OUTP
+READ:   CALL KEY
+        CP 33
+        JP Z,0
+        LD C,A
+        CALL OUTP
+        JR READ
+KEY:    JP 0
+STATUS: JP 0
+OUTP:   JP 0
+PRINT:  JP 0'''))
     if not rc:
         driver('port',*sio,'        LD A,3\n        RET',code=(P/'ports.inc').read_text().format(unit=unit))
     probe('held',[(20,1),(21,1),(22,90),('S',0)])
@@ -302,6 +333,11 @@ prompt=r'\rA0[^\r\n]*>  \rA0[^\r\n]*> '
 def send(data):
     if isinstance(data,str):data=data.encode()
     os.write(t.master,data)
+def raw_action(key):
+    # A raw link has no receipt channel. Pace the two physical keys.
+    send(b'\x1d')
+    time.sleep(.15)
+    send(key)
 def test(command,expected=''):
     print('RUN',repr(command),flush=True)
     i=len(t.data)
@@ -463,7 +499,70 @@ try:
         def event(rx):
             t.expect(rx,120 if rc else 6)
             if rx.endswith('\x07') or rx.endswith(r'\x07'):
-                print('Printer unavailable. Press R to retry or S to skip.')
+                print('Printer unavailable. Press Ctrl-] then R to retry or S to skip.')
+        if pending and os.getenv('RAW_BOUNDARY'):
+            load('both')
+            route('first',1)
+            test('list')
+            question='LIST Ctrl-] R retry/S skip'
+            def case(first, following, expected, gate=None, full=False):
+                test('gone','PASS')
+                test('raw','PASS')
+                t.type_command('rawtest')
+                event('#')
+                start=len(t.data)
+                if gate:
+                    (w/'atL').unlink(missing_ok=True)
+                    (w/'pauseL').touch()
+                send(first)
+                if gate:
+                    limit=time.monotonic()+120
+                    while not (w/'atL').exists():
+                        assert time.monotonic()<limit, 'missing ACIA gate'
+                        time.sleep(.01)
+                    send(gate)
+                    time.sleep(.1)
+                    (w/'pauseL').unlink()
+                event(question)
+                for byte in following:
+                    send(bytes([byte]))
+                    time.sleep(.15)
+                if full:
+                    event('LIST skipped')
+                else:
+                    for _ in range(8):t.drain(.1)
+                    before=t.data[start:]
+                    assert b'@' not in before and before.count(question.encode())==1,before
+                    for key in 'RrR':
+                        raw_action(key)
+                        event(question)
+                    raw_action('s')
+                event(re.escape('@'+expected.decode('ascii')))
+                send('!')
+                event(prompt)
+                result=t.data[start:]
+                assert result.count(question.encode())==(1 if full else 4)
+                assert result.split(b'@',1)[1].startswith(expected+b'\r'),result
+                assert not (w/'overrun').exists()
+                print('RAW',repr(expected),repr(result))
+                test('zero' if full else 'four','PASS')
+                if gate:
+                    log=(w/'order').read_text().splitlines()
+                    order=['TX 4C','RX %02X'%gate[0],'TX 49']
+                    assert any(log[i:i+3]==order for i in range(len(log)-2)),order
+                    print('PROMPT ORDER',order)
+            if rc:
+                for key in (b'S',b'R'):
+                    case(b'X',b'',b'X'+key,key)
+            for key in (b'R',b'r',b'S',b's'):
+                case(key,b'\x03',key+b'\x03')
+            case(b'X',b'RrSs12',b'XRrSs12')
+            case(b'X',b'\x1d\x1d\x1d?S',b'X\x1d?S')
+            case(b'X',b'ABCDEFGH',b'XABCDEFGH',full=True)
+            test('screen')
+            big()
+            print('RAW BOUNDARIES VERIFIED')
+            sys.exit(0)
         if pending and not rc and not os.getenv('QUEUE_PROBE'):
             load('port')
             route('first',1)
@@ -488,10 +587,10 @@ try:
             if os.getenv('QUEUE_PROBE'):
                 test('busy','PASS')
                 t.type_command('dripip lst:=letter.txt')
-                event('LIST R retry/S skip')
-                send('r')
-                event('LIST R retry/S skip')
-                send('s')
+                event('LIST Ctrl-] R retry/S skip')
+                raw_action('r')
+                event('LIST Ctrl-] R retry/S skip')
+                raw_action('s')
                 event(prompt)
                 test('quiet','PASS')
                 print('BUSY VERIFIED, 16 attempts, no accepted byte')
@@ -505,7 +604,7 @@ try:
                         event(re.escape(ch))
                     send('\r')
                 enter('lst:=multi.txt')
-                event('LIST R retry/S skip')
+                event('LIST Ctrl-] R retry/S skip')
                 for ch in 'copy.txt':
                     send(ch)
                     time.sleep(.15)
@@ -521,10 +620,10 @@ try:
                 t.type_command('early')
                 event('QUEUE NOW')
                 send('S')
-                event('LIST R retry/S skip')
-                send('r')
-                event('LIST R retry/S skip')
-                send('s')
+                event('LIST Ctrl-] R retry/S skip')
+                raw_action('r')
+                event('LIST Ctrl-] R retry/S skip')
+                raw_action('s')
                 event('EARLY S PRESERVED')
                 event(prompt)
             elif updated:
@@ -538,13 +637,13 @@ try:
                         event(re.escape(ch))
                     send('\r')
                 line('lst:=multi.txt')
-                question='LIST R retry/S skip'
+                question='LIST Ctrl-] R retry/S skip'
                 event(question)
-                send('r')
+                raw_action('r')
                 event(question)
                 send('c')
                 time.sleep(.2)
-                send('s')
+                raw_action('s')
                 event(r'\*')
                 event('c')
                 line('opy.txt=multi.txt')
@@ -558,7 +657,7 @@ try:
                 event('\x07')
                 if updated:
                     # No operator socket. Follow the guest instruction directly.
-                    event(r'\^\] LIST R retry/S skip')
+                    event('LIST Ctrl-] R retry/S skip')
                     send(b'\x1d')
                     timeout=time.monotonic()+10
                     received=t.receipts
@@ -646,9 +745,9 @@ try:
             test('stuck','PASS')
             t.type_command('dripip lst:=letter.txt')
             event(question)
-            send('R')
+            raw_action('R')
             event(question)
-            send('S')
+            raw_action('S')
             event(prompt)
             test('held','PASS')
             route('clear',-1)

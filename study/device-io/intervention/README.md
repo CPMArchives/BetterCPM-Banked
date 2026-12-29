@@ -1,5 +1,7 @@
 # LIST input ownership investigation
 
+Historical trial. The [next correction](../prefix/HANDOFF.md) replaces single-letter raw replies.
+
 The baseline is PR #98 at 3e6a1a5f. The Git tree was f9e5408f6d36361840089c1d370ab1fc776c171d. GitHub main resolved independently to f4a66c59. The merge base was e18bb190 and the private prospective merge tree was f3cac102abc5d85036068c29308ad97c98a7cf46. The original direct build matched the staged system, provider disks and manifests on all four profiles. No trial merge was published.
 
 ## Baseline tests
