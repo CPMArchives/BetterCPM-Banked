@@ -1,0 +1,119 @@
+case-0 fallback PASS
+case-4 fallback PASS
+case-1 fallback PASS
+case-0 sdkmap PASS
+case-2 fallback PASS
+case-3 fallback PASS
+case-0 rsx load seven PASS
+case-2 need64 PASS
+case-1 need64 PASS
+case-0 rsx list PASS
+case-4 need64 PASS
+case-0 last PASS
+stub fallback PASS
+case-3 need64 PASS
+case-0 rsx load eight PASS
+case-2 sdkmap PASS
+case-2 rsx load seven PASS
+case-1 sdkmap PASS
+case-4 sdkmap PASS
+case-2 rsx list PASS
+case-3 sdkmap PASS
+stub sdkmap PASS
+case-2 last PASS
+case-4 rsx load seven PASS
+case-2 rsx load eight PASS
+case-1 rsx load seven PASS
+case-4 rsx list PASS
+case-4 last PASS
+case-3 rsx load seven PASS
+stub rsx load seven PASS
+case-1 rsx list PASS
+case-0 big PASS
+case-4 rsx load eight PASS
+case-1 last PASS
+case-0 last PASS
+case-0 CASE PASS
+stub rsx list PASS
+case-3 rsx list PASS
+stub last PASS
+case-1 rsx load eight PASS
+case-3 last PASS
+case-3 rsx load eight PASS
+stub rsx load eight PASS
+case-2 big PASS
+case-2 last PASS
+case-2 CASE PASS
+case-4 big PASS
+case-4 last PASS
+case-4 CASE PASS
+case-1 big PASS
+case-1 last PASS
+case-1 CASE PASS
+case-3 big PASS
+stub big PASS
+case-3 last PASS
+case-3 CASE PASS
+stub last PASS
+stub CASE PASS
+rc-2 assign m:=md0: PASS
+rc-8 assign m:=md0: PASS
+rc-0 fallback PASS
+rc-1 assign m:=md0: PASS
+rc-2 assign m:= PASS
+rc-8 assign m:= PASS
+rc-3 assign m:=md0: PASS
+rc-1 assign m:= PASS
+rc-3 assign m:= PASS
+rc-0 sdkmap PASS
+rc-8 mmsinit PASS
+rc-2 mmsinit PASS
+rc-0 rsx load seven PASS
+rc-2 fallback PASS
+rc-8 fallback PASS
+rc-1 mmsinit PASS
+rc-3 mmsinit PASS
+rc-0 rsx list PASS
+rc-1 fallback PASS
+rc-2 need64 PASS
+rc-3 fallback PASS
+rc-8 need64 PASS
+rc-0 last PASS
+rc-1 need64 PASS
+rc-3 need64 PASS
+rc-0 rsx load eight PASS
+rc-2 sdkmap PASS
+rc-8 sdkmap PASS
+rc-1 sdkmap PASS
+rc-2 rsx load seven PASS
+rc-3 sdkmap PASS
+rc-8 rsx load seven PASS
+rc-2 rsx list PASS
+rc-1 rsx load seven PASS
+rc-3 rsx load seven PASS
+rc-2 last PASS
+rc-8 rsx list PASS
+rc-1 rsx list PASS
+rc-0 big PASS
+rc-3 rsx list PASS
+rc-8 last PASS
+rc-2 rsx load eight PASS
+rc-1 last PASS
+rc-0 last PASS
+rc-0 CASE PASS
+rc-3 last PASS
+rc-8 rsx load eight PASS
+rc-1 rsx load eight PASS
+rc-3 rsx load eight PASS
+rc-2 big PASS
+rc-2 last PASS
+rc-2 CASE PASS
+rc-8 big PASS
+rc-3 big PASS
+rc-1 big PASS
+rc-8 last PASS
+rc-8 CASE PASS
+rc-3 last PASS
+rc-3 CASE PASS
+rc-1 last PASS
+rc-1 CASE PASS

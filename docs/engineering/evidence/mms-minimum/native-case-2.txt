@@ -1,0 +1,162 @@
+
+#######  #####    ###            #####    ###   #     #
+     #  #     #  #   #          #     #    #    ##   ##
+    #   #     # #     #         #          #    # # # #
+   #     #####  #     #  #####   #####     #    #  #  #
+  #     #     # #     #               #    #    #     #
+ #      #     #  #   #          #     #    #    #     #
+#######  #####    ###            #####    ###   #     #
+
+Release 1.39, Copyright (C) 1987-2025 by Udo Munk and others
+
+CPU speed is unlimited, CPU executes undocumented instructions
+
+Booting...
+
+
+R: recovery  Enter: boot
+BetterCP/M Banked 1.3.1 cpmsim linear
+Boot drive: A:
+MMS active
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.3.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> v A0 [ROOT]> vA0 [ROOT]> ve A0 [ROOT]> veA0 [ROOT]> ver A0 [ROOT]> verA0 [ROOT]> ver  A0 [ROOT]> ver A0 [ROOT]> ver / A0 [ROOT]> ver /A0 [ROOT]> ver /v A0 [ROOT]> ver /vA0 [ROOT]> ver /v 
+BetterCP/M Banked 1.3.1   cpmsim
+
+TPA available: 63K
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> s A0 [ROOT]> sA0 [ROOT]> st A0 [ROOT]> stA0 [ROOT]> sta A0 [ROOT]> staA0 [ROOT]> stat A0 [ROOT]> statA0 [ROOT]> stat  A0 [ROOT]> stat A0 [ROOT]> stat m A0 [ROOT]> stat mA0 [ROOT]> stat me A0 [ROOT]> stat meA0 [ROOT]> stat mem A0 [ROOT]> stat memA0 [ROOT]> stat mem 
+
+BetterCP/M Banked 1.3.1 Memory map (cpmsim)
+3 private banks x 36 KiB + 28 KiB shared = 136 KiB core RAM
+MMU split 9000h   TPA 64512 bytes (63 KiB)
+
+Address    Bytes  Application view
+0000-00FF    256  Bank 1 page zero
+0100-8FFF  36608  TPA in bank 1
+9000-FCFF  27904  TPA in shared RAM
+FD00-FFCE    719  Common gateway and data
+FFCF-FFEE     32  Application entry stack
+FFEF-FFFF     17  MMS gateway and BCPB
+NDR ABI 2, common tail reserved by MMS
+
+Address    Bytes  Selected private allocations
+1E00-3FFF   8704  Bank 0 CCP
+4000-40EA    235  Bank 0 gateway continuation
+6000-6D8E   3471  Bank 0 BDOS including stack
+6000-600F     16  Bank 2 gateway continuation
+70B4-72FF    588  Bank 0 history, MCL, VAR and header
+5000-55FF   1536  Bank 0 drive tables
+45F0-45FF     16  Bank 0 drive selectors
+7E00-7EAC    173  Bank 0 drive configuration
+Maximum loadable COM: 64512 bytes
+RAM banks: 14 x 36 KiB = 504 KiB banked + 28 KiB shared = 532 KiB total
+MMS 1.0 active   Extended memory
+Managed   64 KiB (65,536 bytes)
+Free      55.375 KiB (56,704 bytes)
+Bytes: Metadata 128   Pinned 8704   Reserved 0   Payload 0
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> m A0 [ROOT]> mA0 [ROOT]> mm A0 [ROOT]> mmA0 [ROOT]> mms A0 [ROOT]> mmsA0 [ROOT]> mmsf A0 [ROOT]> mmsfA0 [ROOT]> mmsfr A0 [ROOT]> mmsfrA0 [ROOT]> mmsfre A0 [ROOT]> mmsfreA0 [ROOT]> mmsfree A0 [ROOT]> mmsfreeA0 [ROOT]> mmsfree 
+Free bytes 0000DD80h
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> b A0 [ROOT]> bA0 [ROOT]> bi A0 [ROOT]> biA0 [ROOT]> big A0 [ROOT]> bigA0 [ROOT]> big 
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> c A0 [ROOT]> cA0 [ROOT]> co A0 [ROOT]> coA0 [ROOT]> con A0 [ROOT]> conA0 [ROOT]> conf A0 [ROOT]> confA0 [ROOT]> confi A0 [ROOT]> confiA0 [ROOT]> config A0 [ROOT]> configA0 [ROOT]> config  A0 [ROOT]> config A0 [ROOT]> config / A0 [ROOT]> config /A0 [ROOT]> config /s A0 [ROOT]> config /sA0 [ROOT]> config /sh A0 [ROOT]> config /shA0 [ROOT]> config /sho A0 [ROOT]> config /shoA0 [ROOT]> config /show A0 [ROOT]> config /showA0 [ROOT]> config /show 
+Disk drive definitions
+    Format  Capacity Device and media
+A:  HD512   8 MiB    BOOT  Slice 0  Device 0
+B:  IBM3740 250 KiB  HOST  Empty  Device 1
+C:  IBM3740 250 KiB  HOST  Empty  Device 2
+D:  IBM3740 250 KiB  HOST  Empty  Device 3
+E:  IBM3740 250 KiB  HOST  Empty  Device 4
+F:  HD512   8 MiB    HOST  Empty  Device 5
+G:  HD512   8 MiB    HOST  Empty  Device 6
+H:  HD512   8 MiB    HOST  Empty  Device 7
+I:  HD512   8 MiB    HOST  Empty  Device 8
+J:  HD512   8 MiB    HOST  Empty  Device 9
+K:  HD512   8 MiB    HOST  Empty  Device 10
+L:  HD512   8 MiB    HOST  Empty  Device 11
+M:  HD512   8 MiB    HOST  Empty  Device 12
+N:  HD512   8 MiB    HOST  Empty  Device 13
+O:  HD512   8 MiB    HOST  Empty  Device 14
+P:  HD512   8 MiB    HOST  Empty  Device 15
+MMS 1.0 active   Managed bytes 65536   Free bytes 56704
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> r A0 [ROOT]> rA0 [ROOT]> rs A0 [ROOT]> rsA0 [ROOT]> rsx A0 [ROOT]> rsxA0 [ROOT]> rsx  A0 [ROOT]> rsx A0 [ROOT]> rsx l A0 [ROOT]> rsx lA0 [ROOT]> rsx li A0 [ROOT]> rsx liA0 [ROOT]> rsx lis A0 [ROOT]> rsx lisA0 [ROOT]> rsx list A0 [ROOT]> rsx listA0 [ROOT]> rsx list 
+NDR  2.0
+
+TPA available: 63K
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> c A0 [ROOT]> cA0 [ROOT]> cp A0 [ROOT]> cpA0 [ROOT]> cpx A0 [ROOT]> cpxA0 [ROOT]> cpx  A0 [ROOT]> cpx A0 [ROOT]> cpx l A0 [ROOT]> cpx lA0 [ROOT]> cpx li A0 [ROOT]> cpx liA0 [ROOT]> cpx lis A0 [ROOT]> cpx lisA0 [ROOT]> cpx list A0 [ROOT]> cpx listA0 [ROOT]> cpx list 
+Fixed Banked CCP. No dynamic CPX slots.
+
+TPA available: 63K
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> s A0 [ROOT]> sA0 [ROOT]> st A0 [ROOT]> stA0 [ROOT]> sta A0 [ROOT]> staA0 [ROOT]> stat A0 [ROOT]> statA0 [ROOT]> stat  A0 [ROOT]> stat A0 [ROOT]> stat m A0 [ROOT]> stat mA0 [ROOT]> stat me A0 [ROOT]> stat meA0 [ROOT]> stat mem A0 [ROOT]> stat memA0 [ROOT]> stat mem  A0 [ROOT]> stat mem A0 [ROOT]> stat mem d A0 [ROOT]> stat mem dA0 [ROOT]> stat mem de A0 [ROOT]> stat mem deA0 [ROOT]> stat mem det A0 [ROOT]> stat mem detA0 [ROOT]> stat mem deta A0 [ROOT]> stat mem detaA0 [ROOT]> stat mem detai A0 [ROOT]> stat mem detaiA0 [ROOT]> stat mem detail A0 [ROOT]> stat mem detailA0 [ROOT]> stat mem detail 
+
+BetterCP/M Banked 1.3.1 Memory map (cpmsim)
+3 private banks x 36 KiB + 28 KiB shared = 136 KiB core RAM
+MMU split 9000h   TPA 64512 bytes (63 KiB)
+
+Address    Bytes  Application view
+0000-00FF    256  Bank 1 page zero
+0100-8FFF  36608  TPA in bank 1
+9000-FCFF  27904  TPA in shared RAM
+FD00-FFCE    719  Common gateway and data
+FFCF-FFEE     32  Application entry stack
+FFEF-FFFF     17  MMS gateway and BCPB
+NDR ABI 2, common tail reserved by MMS
+
+Address    Bytes  Selected private allocations
+1E00-3FFF   8704  Bank 0 CCP
+4000-40EA    235  Bank 0 gateway continuation
+6000-6D8E   3471  Bank 0 BDOS including stack
+6000-600F     16  Bank 2 gateway continuation
+70B4-72FF    588  Bank 0 history, MCL, VAR and header
+5000-55FF   1536  Bank 0 drive tables
+45F0-45FF     16  Bank 0 drive selectors
+7E00-7EAC    173  Bank 0 drive configuration
+Maximum loadable COM: 64512 bytes
+RAM banks: 14 x 36 KiB = 504 KiB banked + 28 KiB shared = 532 KiB total
+MMS 1.0 active   Extended memory
+Managed   64 KiB (65,536 bytes)
+Free      55.375 KiB (56,704 bytes)
+Bytes: Metadata 128   Pinned 8704   Reserved 0   Payload 0
+MAXALLOC  55.125 KiB (56,448 bytes)
+Owner    Objects    Payload bytes    Reservations    Reserved bytes
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> b A0 [ROOT]> bA0 [ROOT]> bl A0 [ROOT]> blA0 [ROOT]> blo A0 [ROOT]> bloA0 [ROOT]> bloc A0 [ROOT]> blocA0 [ROOT]> block A0 [ROOT]> blockA0 [ROOT]> blocks A0 [ROOT]> blocksA0 [ROOT]> blocks 
+QC PASS
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> l A0 [ROOT]> lA0 [ROOT]> li A0 [ROOT]> liA0 [ROOT]> lim A0 [ROOT]> limA0 [ROOT]> limi A0 [ROOT]> limiA0 [ROOT]> limit A0 [ROOT]> limitA0 [ROOT]> limits A0 [ROOT]> limitsA0 [ROOT]> limits 
+QC PASS
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> h A0 [ROOT]> hA0 [ROOT]> hi A0 [ROOT]> hiA0 [ROOT]> hig A0 [ROOT]> higA0 [ROOT]> high A0 [ROOT]> highA0 [ROOT]> high 
+PHASE PASS
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> l A0 [ROOT]> lA0 [ROOT]> li A0 [ROOT]> liA0 [ROOT]> lif A0 [ROOT]> lifA0 [ROOT]> life A0 [ROOT]> lifeA0 [ROOT]> lifet A0 [ROOT]> lifetA0 [ROOT]> lifeti A0 [ROOT]> lifetiA0 [ROOT]> lifetim A0 [ROOT]> lifetimA0 [ROOT]> lifetime A0 [ROOT]> lifetimeA0 [ROOT]> lifetime 
+Lifetime armed
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> l A0 [ROOT]> lA0 [ROOT]> li A0 [ROOT]> liA0 [ROOT]> lif A0 [ROOT]> lifA0 [ROOT]> life A0 [ROOT]> lifeA0 [ROOT]> lifet A0 [ROOT]> lifetA0 [ROOT]> lifeti A0 [ROOT]> lifetiA0 [ROOT]> lifetim A0 [ROOT]> lifetimA0 [ROOT]> lifetime A0 [ROOT]> lifetimeA0 [ROOT]> lifetime 
+Lifetime passed
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> l A0 [ROOT]> lA0 [ROOT]> le A0 [ROOT]> leA0 [ROOT]> lea A0 [ROOT]> leaA0 [ROOT]> leak A0 [ROOT]> leakA0 [ROOT]> leak 
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> m A0 [ROOT]> mA0 [ROOT]> mm A0 [ROOT]> mmA0 [ROOT]> mms A0 [ROOT]> mmsA0 [ROOT]> mmsf A0 [ROOT]> mmsfA0 [ROOT]> mmsfr A0 [ROOT]> mmsfrA0 [ROOT]> mmsfre A0 [ROOT]> mmsfreA0 [ROOT]> mmsfree A0 [ROOT]> mmsfreeA0 [ROOT]> mmsfree 
+Free bytes 0000DD80h
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> a A0 [ROOT]> aA0 [ROOT]> ab A0 [ROOT]> abA0 [ROOT]> aba A0 [ROOT]> abaA0 [ROOT]> aban A0 [ROOT]> abanA0 [ROOT]> aband A0 [ROOT]> abandA0 [ROOT]> abando A0 [ROOT]> abandoA0 [ROOT]> abandon A0 [ROOT]> abandonA0 [ROOT]> abandon 
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> m A0 [ROOT]> mA0 [ROOT]> mm A0 [ROOT]> mmA0 [ROOT]> mms A0 [ROOT]> mmsA0 [ROOT]> mmsf A0 [ROOT]> mmsfA0 [ROOT]> mmsfr A0 [ROOT]> mmsfrA0 [ROOT]> mmsfre A0 [ROOT]> mmsfreA0 [ROOT]> mmsfree A0 [ROOT]> mmsfreeA0 [ROOT]> mmsfree 
+Free bytes 0000DD80h
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> s A0 [ROOT]> sA0 [ROOT]> sw A0 [ROOT]> swA0 [ROOT]> swe A0 [ROOT]> sweA0 [ROOT]> swee A0 [ROOT]> sweeA0 [ROOT]> sweep A0 [ROOT]> sweepA0 [ROOT]> sweep 
+0A0080DC00000D000000 000000 004000 008000 00C000 000000 004000 008000 00C000 Sweep passed
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> m A0 [ROOT]> mA0 [ROOT]> mm A0 [ROOT]> mmA0 [ROOT]> mms A0 [ROOT]> mmsA0 [ROOT]> mmsf A0 [ROOT]> mmsfA0 [ROOT]> mmsfr A0 [ROOT]> mmsfrA0 [ROOT]> mmsfre A0 [ROOT]> mmsfreA0 [ROOT]> mmsfree A0 [ROOT]> mmsfreeA0 [ROOT]> mmsfree 
+Free bytes 0000DD80h
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> c A0 [ROOT]> cA0 [ROOT]> co A0 [ROOT]> coA0 [ROOT]> col A0 [ROOT]> colA0 [ROOT]> cold A0 [ROOT]> coldA0 [ROOT]> cold 
+
+R: recovery  Enter: boot
+BetterCP/M Banked 1.3.1 cpmsim linear
+Boot drive: A:
+MMS active
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.3.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> m A0 [ROOT]> mA0 [ROOT]> mm A0 [ROOT]> mmA0 [ROOT]> mms A0 [ROOT]> mmsA0 [ROOT]> mmsf A0 [ROOT]> mmsfA0 [ROOT]> mmsfr A0 [ROOT]> mmsfrA0 [ROOT]> mmsfre A0 [ROOT]> mmsfreA0 [ROOT]> mmsfree A0 [ROOT]> mmsfreeA0 [ROOT]> mmsfree 
+Free bytes 0000DD80h
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> 

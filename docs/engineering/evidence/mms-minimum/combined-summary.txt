@@ -1,0 +1,119 @@
+case-0 fallback PASS
+stub fallback PASS
+case-4 fallback PASS
+case-0 rsx load shell PASS
+case-3 fallback PASS
+stub rsx load shell PASS
+case-4 need64 PASS
+case-4 rsx load shell PASS
+case-3 need64 PASS
+case-3 rsx load shell PASS
+case-0 nest PASS
+case-0 rsx unload shll PASS
+stub nest PASS
+stub rsx unload shll PASS
+case-2 fallback PASS
+case-2 need64 PASS
+case-1 fallback PASS
+case-1 need64 PASS
+case-2 rsx load shell PASS
+case-4 nest PASS
+case-1 rsx load shell PASS
+case-4 rsx unload shll PASS
+case-3 nest PASS
+case-3 rsx unload shll PASS
+case-1 nest PASS
+case-2 nest PASS
+case-2 rsx unload shll PASS
+case-1 rsx unload shll PASS
+stub CASE FAIL A0 [ROOT]> rsx unload sA0 [ROOT]> rsx unload sh A0 [ROOT]> rsx unload shA0 [ROOT]> rsx unload shl A0 [ROOT]> rsx unload shlA0 [ROOT]> rsx unload shll A0 [ROOT]> rsx unload shllA0 [ROOT]> rsx unload shll 
+RSX updated
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> r A0 [ROOT]> rA0 [ROOT]> rs A0 [ROOT]> rsA0 [ROOT]> rsx A0 [ROOT]> rsxA0 [ROOT]> rsx  A0 [ROOT]> rsx A0 [ROOT]> rsx l A0 [ROOT]> rsx lA0 [ROOT]> rsx lo A0 [ROOT]> rsx loA0 [ROOT]> rsx loa A0 [ROOT]> rsx loaA0 [ROOT]> rsx load A0 [ROOT]> rsx loadA0 [ROOT]> rsx load  A0 [ROOT]> rsx load A0 [ROOT]> rsx load s A0 [ROOT]> rsx load sA0 [ROOT]> rsx load se A0 [ROOT]> rsx load seA0 [ROOT]> rsx load sev A0 [ROOT]> rsx load sevA0 [ROOT]> rsx load seve A0 [ROOT]> rsx load seveA0 [ROOT]> rsx load seven A0 [ROOT]> rsx load sevenA0 [ROOT]> rsx load seven 
+RSX rejected
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> 
+case-0 CASE FAIL A0 [ROOT]> rsx unload sA0 [ROOT]> rsx unload sh A0 [ROOT]> rsx unload shA0 [ROOT]> rsx unload shl A0 [ROOT]> rsx unload shlA0 [ROOT]> rsx unload shll A0 [ROOT]> rsx unload shllA0 [ROOT]> rsx unload shll 
+RSX updated
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> r A0 [ROOT]> rA0 [ROOT]> rs A0 [ROOT]> rsA0 [ROOT]> rsx A0 [ROOT]> rsxA0 [ROOT]> rsx  A0 [ROOT]> rsx A0 [ROOT]> rsx l A0 [ROOT]> rsx lA0 [ROOT]> rsx lo A0 [ROOT]> rsx loA0 [ROOT]> rsx loa A0 [ROOT]> rsx loaA0 [ROOT]> rsx load A0 [ROOT]> rsx loadA0 [ROOT]> rsx load  A0 [ROOT]> rsx load A0 [ROOT]> rsx load s A0 [ROOT]> rsx load sA0 [ROOT]> rsx load se A0 [ROOT]> rsx load seA0 [ROOT]> rsx load sev A0 [ROOT]> rsx load sevA0 [ROOT]> rsx load seve A0 [ROOT]> rsx load seveA0 [ROOT]> rsx load seven A0 [ROOT]> rsx load sevenA0 [ROOT]> rsx load seven 
+RSX rejected
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> 
+case-4 CASE FAIL A0 [ROOT]> rsx unload sA0 [ROOT]> rsx unload sh A0 [ROOT]> rsx unload shA0 [ROOT]> rsx unload shl A0 [ROOT]> rsx unload shlA0 [ROOT]> rsx unload shll A0 [ROOT]> rsx unload shllA0 [ROOT]> rsx unload shll 
+RSX updated
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> r A0 [ROOT]> rA0 [ROOT]> rs A0 [ROOT]> rsA0 [ROOT]> rsx A0 [ROOT]> rsxA0 [ROOT]> rsx  A0 [ROOT]> rsx A0 [ROOT]> rsx l A0 [ROOT]> rsx lA0 [ROOT]> rsx lo A0 [ROOT]> rsx loA0 [ROOT]> rsx loa A0 [ROOT]> rsx loaA0 [ROOT]> rsx load A0 [ROOT]> rsx loadA0 [ROOT]> rsx load  A0 [ROOT]> rsx load A0 [ROOT]> rsx load s A0 [ROOT]> rsx load sA0 [ROOT]> rsx load se A0 [ROOT]> rsx load seA0 [ROOT]> rsx load sev A0 [ROOT]> rsx load sevA0 [ROOT]> rsx load seve A0 [ROOT]> rsx load seveA0 [ROOT]> rsx load seven A0 [ROOT]> rsx load sevenA0 [ROOT]> rsx load seven 
+RSX rejected
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> 
+case-3 CASE FAIL A0 [ROOT]> rsx unload sA0 [ROOT]> rsx unload sh A0 [ROOT]> rsx unload shA0 [ROOT]> rsx unload shl A0 [ROOT]> rsx unload shlA0 [ROOT]> rsx unload shll A0 [ROOT]> rsx unload shllA0 [ROOT]> rsx unload shll 
+RSX updated
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> r A0 [ROOT]> rA0 [ROOT]> rs A0 [ROOT]> rsA0 [ROOT]> rsx A0 [ROOT]> rsxA0 [ROOT]> rsx  A0 [ROOT]> rsx A0 [ROOT]> rsx l A0 [ROOT]> rsx lA0 [ROOT]> rsx lo A0 [ROOT]> rsx loA0 [ROOT]> rsx loa A0 [ROOT]> rsx loaA0 [ROOT]> rsx load A0 [ROOT]> rsx loadA0 [ROOT]> rsx load  A0 [ROOT]> rsx load A0 [ROOT]> rsx load s A0 [ROOT]> rsx load sA0 [ROOT]> rsx load se A0 [ROOT]> rsx load seA0 [ROOT]> rsx load sev A0 [ROOT]> rsx load sevA0 [ROOT]> rsx load seve A0 [ROOT]> rsx load seveA0 [ROOT]> rsx load seven A0 [ROOT]> rsx load sevenA0 [ROOT]> rsx load seven 
+RSX rejected
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> 
+case-1 CASE FAIL A0 [ROOT]> rsx unload sA0 [ROOT]> rsx unload sh A0 [ROOT]> rsx unload shA0 [ROOT]> rsx unload shl A0 [ROOT]> rsx unload shlA0 [ROOT]> rsx unload shll A0 [ROOT]> rsx unload shllA0 [ROOT]> rsx unload shll 
+RSX updated
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> r A0 [ROOT]> rA0 [ROOT]> rs A0 [ROOT]> rsA0 [ROOT]> rsx A0 [ROOT]> rsxA0 [ROOT]> rsx  A0 [ROOT]> rsx A0 [ROOT]> rsx l A0 [ROOT]> rsx lA0 [ROOT]> rsx lo A0 [ROOT]> rsx loA0 [ROOT]> rsx loa A0 [ROOT]> rsx loaA0 [ROOT]> rsx load A0 [ROOT]> rsx loadA0 [ROOT]> rsx load  A0 [ROOT]> rsx load A0 [ROOT]> rsx load s A0 [ROOT]> rsx load sA0 [ROOT]> rsx load se A0 [ROOT]> rsx load seA0 [ROOT]> rsx load sev A0 [ROOT]> rsx load sevA0 [ROOT]> rsx load seve A0 [ROOT]> rsx load seveA0 [ROOT]> rsx load seven A0 [ROOT]> rsx load sevenA0 [ROOT]> rsx load seven 
+RSX rejected
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> 
+case-2 CASE FAIL A0 [ROOT]> rsx unload sA0 [ROOT]> rsx unload sh A0 [ROOT]> rsx unload shA0 [ROOT]> rsx unload shl A0 [ROOT]> rsx unload shlA0 [ROOT]> rsx unload shll A0 [ROOT]> rsx unload shllA0 [ROOT]> rsx unload shll 
+RSX updated
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> r A0 [ROOT]> rA0 [ROOT]> rs A0 [ROOT]> rsA0 [ROOT]> rsx A0 [ROOT]> rsxA0 [ROOT]> rsx  A0 [ROOT]> rsx A0 [ROOT]> rsx l A0 [ROOT]> rsx lA0 [ROOT]> rsx lo A0 [ROOT]> rsx loA0 [ROOT]> rsx loa A0 [ROOT]> rsx loaA0 [ROOT]> rsx load A0 [ROOT]> rsx loadA0 [ROOT]> rsx load  A0 [ROOT]> rsx load A0 [ROOT]> rsx load s A0 [ROOT]> rsx load sA0 [ROOT]> rsx load se A0 [ROOT]> rsx load seA0 [ROOT]> rsx load sev A0 [ROOT]> rsx load sevA0 [ROOT]> rsx load seve A0 [ROOT]> rsx load seveA0 [ROOT]> rsx load seven A0 [ROOT]> rsx load sevenA0 [ROOT]> rsx load seven 
+RSX rejected
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> 
+rc-0 fallback PASS
+rc-3 assign m:=md0: PASS
+rc-0 rsx load shell PASS
+rc-2 assign m:=md0: PASS
+rc-3 assign m:= PASS
+rc-1 assign m:=md0: PASS
+rc-2 assign m:= PASS
+rc-1 assign m:= PASS
+rc-8 assign m:=md0: PASS
+rc-8 assign m:= PASS
+rc-1 mmsinit PASS
+rc-3 mmsinit PASS
+rc-2 mmsinit PASS
+rc-1 fallback PASS
+rc-2 fallback PASS
+rc-3 fallback PASS
+rc-1 need64 PASS
+rc-2 need64 PASS
+rc-1 rsx load shell PASS
+rc-2 rsx load shell PASS
+rc-3 need64 PASS
+rc-8 mmsinit PASS
+rc-3 rsx load shell PASS
+rc-8 fallback PASS
+rc-0 nest PASS
+rc-0 rsx unload shll PASS
+rc-8 need64 PASS
+rc-8 rsx load shell PASS
+rc-2 nest PASS
+rc-2 rsx unload shll PASS
+rc-1 nest PASS
+rc-3 nest PASS
+rc-1 rsx unload shll PASS
+rc-3 rsx unload shll PASS
+rc-8 nest PASS
+rc-8 rsx unload shll PASS
+rc-0 CASE FAIL ROOT]> rsx unload sA0 [ROOT]> rsx unload sh A0 [ROOT]> rsx unload shA0 [ROOT]> rsx unload shl A0 [ROOT]> rsx unload shlA0 [ROOT]> rsx unload shll A0 [ROOT]> rsx unload shllA0 [ROOT]> rsx unload shll 
+RSX updated
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> r A0 [ROOT]> rA0 [ROOT]> rs A0 [ROOT]> rsA0 [ROOT]> rsx A0 [ROOT]> rsxA0 [ROOT]> rsx  A0 [ROOT]> rsx A0 [ROOT]> rsx l A0 [ROOT]> rsx lA0 [ROOT]> rsx lo A0 [ROOT]> rsx loA0 [ROOT]> rsx loa A0 [ROOT]> rsx loaA0 [ROOT]> rsx load A0 [ROOT]> rsx loadA0 [ROOT]> rsx load  A0 [ROOT]> rsx load A0 [ROOT]> rsx load s A0 [ROOT]> rsx load sA0 [ROOT]> rsx load se A0 [ROOT]> rsx load seA0 [ROOT]> rsx load sev A0 [ROOT]> rsx load sevA0 [ROOT]> rsx load seve A0 [ROOT]> rsx load seveA0 [ROOT]> rsx load seven A0 [ROOT]> rsx load sevenA0 [ROOT]> rsx load seven 
+RSX rejected
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> 
+rc-2 CASE FAIL ROOT]> rsx unload sA0 [ROOT]> rsx unload sh A0 [ROOT]> rsx unload shA0 [ROOT]> rsx unload shl A0 [ROOT]> rsx unload shlA0 [ROOT]> rsx unload shll A0 [ROOT]> rsx unload shllA0 [ROOT]> rsx unload shll 
+RSX updated
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> r A0 [ROOT]> rA0 [ROOT]> rs A0 [ROOT]> rsA0 [ROOT]> rsx A0 [ROOT]> rsxA0 [ROOT]> rsx  A0 [ROOT]> rsx A0 [ROOT]> rsx l A0 [ROOT]> rsx lA0 [ROOT]> rsx lo A0 [ROOT]> rsx loA0 [ROOT]> rsx loa A0 [ROOT]> rsx loaA0 [ROOT]> rsx load A0 [ROOT]> rsx loadA0 [ROOT]> rsx load  A0 [ROOT]> rsx load A0 [ROOT]> rsx load s A0 [ROOT]> rsx load sA0 [ROOT]> rsx load se A0 [ROOT]> rsx load seA0 [ROOT]> rsx load sev A0 [ROOT]> rsx load sevA0 [ROOT]> rsx load seve A0 [ROOT]> rsx load seveA0 [ROOT]> rsx load seven A0 [ROOT]> rsx load sevenA0 [ROOT]> rsx load seven 
+RSX rejected
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> 
+rc-1 CASE FAIL ROOT]> rsx unload sA0 [ROOT]> rsx unload sh A0 [ROOT]> rsx unload shA0 [ROOT]> rsx unload shl A0 [ROOT]> rsx unload shlA0 [ROOT]> rsx unload shll A0 [ROOT]> rsx unload shllA0 [ROOT]> rsx unload shll 
+RSX updated
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> r A0 [ROOT]> rA0 [ROOT]> rs A0 [ROOT]> rsA0 [ROOT]> rsx A0 [ROOT]> rsxA0 [ROOT]> rsx  A0 [ROOT]> rsx A0 [ROOT]> rsx l A0 [ROOT]> rsx lA0 [ROOT]> rsx lo A0 [ROOT]> rsx loA0 [ROOT]> rsx loa A0 [ROOT]> rsx loaA0 [ROOT]> rsx load A0 [ROOT]> rsx loadA0 [ROOT]> rsx load  A0 [ROOT]> rsx load A0 [ROOT]> rsx load s A0 [ROOT]> rsx load sA0 [ROOT]> rsx load se A0 [ROOT]> rsx load seA0 [ROOT]> rsx load sev A0 [ROOT]> rsx load sevA0 [ROOT]> rsx load seve A0 [ROOT]> rsx load seveA0 [ROOT]> rsx load seven A0 [ROOT]> rsx load sevenA0 [ROOT]> rsx load seven 
+RSX rejected
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> 
+rc-3 CASE FAIL ROOT]> rsx unload sA0 [ROOT]> rsx unload sh A0 [ROOT]> rsx unload shA0 [ROOT]> rsx unload shl A0 [ROOT]> rsx unload shlA0 [ROOT]> rsx unload shll A0 [ROOT]> rsx unload shllA0 [ROOT]> rsx unload shll 
+RSX updated
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> r A0 [ROOT]> rA0 [ROOT]> rs A0 [ROOT]> rsA0 [ROOT]> rsx A0 [ROOT]> rsxA0 [ROOT]> rsx  A0 [ROOT]> rsx A0 [ROOT]> rsx l A0 [ROOT]> rsx lA0 [ROOT]> rsx lo A0 [ROOT]> rsx loA0 [ROOT]> rsx loa A0 [ROOT]> rsx loaA0 [ROOT]> rsx load A0 [ROOT]> rsx loadA0 [ROOT]> rsx load  A0 [ROOT]> rsx load A0 [ROOT]> rsx load s A0 [ROOT]> rsx load sA0 [ROOT]> rsx load se A0 [ROOT]> rsx load seA0 [ROOT]> rsx load sev A0 [ROOT]> rsx load sevA0 [ROOT]> rsx load seve A0 [ROOT]> rsx load seveA0 [ROOT]> rsx load seven A0 [ROOT]> rsx load sevenA0 [ROOT]> rsx load seven 
+RSX rejected
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> 
+rc-8 CASE FAIL ROOT]> rsx unload sA0 [ROOT]> rsx unload sh A0 [ROOT]> rsx unload shA0 [ROOT]> rsx unload shl A0 [ROOT]> rsx unload shlA0 [ROOT]> rsx unload shll A0 [ROOT]> rsx unload shllA0 [ROOT]> rsx unload shll 
+RSX updated
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> r A0 [ROOT]> rA0 [ROOT]> rs A0 [ROOT]> rsA0 [ROOT]> rsx A0 [ROOT]> rsxA0 [ROOT]> rsx  A0 [ROOT]> rsx A0 [ROOT]> rsx l A0 [ROOT]> rsx lA0 [ROOT]> rsx lo A0 [ROOT]> rsx loA0 [ROOT]> rsx loa A0 [ROOT]> rsx loaA0 [ROOT]> rsx load A0 [ROOT]> rsx loadA0 [ROOT]> rsx load  A0 [ROOT]> rsx load A0 [ROOT]> rsx load s A0 [ROOT]> rsx load sA0 [ROOT]> rsx load se A0 [ROOT]> rsx load seA0 [ROOT]> rsx load sev A0 [ROOT]> rsx load sevA0 [ROOT]> rsx load seve A0 [ROOT]> rsx load seveA0 [ROOT]> rsx load seven A0 [ROOT]> rsx load sevenA0 [ROOT]> rsx load seven 
+RSX rejected
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> 

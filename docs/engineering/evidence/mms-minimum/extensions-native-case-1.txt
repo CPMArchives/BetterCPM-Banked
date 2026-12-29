@@ -1,0 +1,56 @@
+
+#######  #####    ###            #####    ###   #     #
+     #  #     #  #   #          #     #    #    ##   ##
+    #   #     # #     #         #          #    # # # #
+   #     #####  #     #  #####   #####     #    #  #  #
+  #     #     # #     #               #    #    #     #
+ #      #     #  #   #          #     #    #    #     #
+#######  #####    ###            #####    ###   #     #
+
+Release 1.39, Copyright (C) 1987-2025 by Udo Munk and others
+
+CPU speed is unlimited, CPU executes undocumented instructions
+
+Booting...
+
+
+R: recovery  Enter: boot
+BetterCP/M Banked 1.3.1 cpmsim linear
+Boot drive: A:
+MMS active
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.3.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> f A0 [ROOT]> fA0 [ROOT]> fa A0 [ROOT]> faA0 [ROOT]> fal A0 [ROOT]> falA0 [ROOT]> fall A0 [ROOT]> fallA0 [ROOT]> fallb A0 [ROOT]> fallbA0 [ROOT]> fallba A0 [ROOT]> fallbaA0 [ROOT]> fallbac A0 [ROOT]> fallbacA0 [ROOT]> fallback A0 [ROOT]> fallbackA0 [ROOT]> fallback 
+Free bytes 00005D80h
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> n A0 [ROOT]> nA0 [ROOT]> ne A0 [ROOT]> neA0 [ROOT]> nee A0 [ROOT]> neeA0 [ROOT]> need A0 [ROOT]> needA0 [ROOT]> need6 A0 [ROOT]> need6A0 [ROOT]> need64 A0 [ROOT]> need64A0 [ROOT]> need64 
+64 KiB refused: SPACE
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> s A0 [ROOT]> sA0 [ROOT]> sd A0 [ROOT]> sdA0 [ROOT]> sdk A0 [ROOT]> sdkA0 [ROOT]> sdkm A0 [ROOT]> sdkmA0 [ROOT]> sdkma A0 [ROOT]> sdkmaA0 [ROOT]> sdkmap A0 [ROOT]> sdkmapA0 [ROOT]> sdkmap 
+ASM SDK PASS
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> r A0 [ROOT]> rA0 [ROOT]> rs A0 [ROOT]> rsA0 [ROOT]> rsx A0 [ROOT]> rsxA0 [ROOT]> rsx  A0 [ROOT]> rsx A0 [ROOT]> rsx l A0 [ROOT]> rsx lA0 [ROOT]> rsx lo A0 [ROOT]> rsx loA0 [ROOT]> rsx loa A0 [ROOT]> rsx loaA0 [ROOT]> rsx load A0 [ROOT]> rsx loadA0 [ROOT]> rsx load  A0 [ROOT]> rsx load A0 [ROOT]> rsx load s A0 [ROOT]> rsx load sA0 [ROOT]> rsx load se A0 [ROOT]> rsx load seA0 [ROOT]> rsx load sev A0 [ROOT]> rsx load sevA0 [ROOT]> rsx load seve A0 [ROOT]> rsx load seveA0 [ROOT]> rsx load seven A0 [ROOT]> rsx load sevenA0 [ROOT]> rsx load seven 
+RSX updated
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> r A0 [ROOT]> rA0 [ROOT]> rs A0 [ROOT]> rsA0 [ROOT]> rsx A0 [ROOT]> rsxA0 [ROOT]> rsx  A0 [ROOT]> rsx A0 [ROOT]> rsx l A0 [ROOT]> rsx lA0 [ROOT]> rsx li A0 [ROOT]> rsx liA0 [ROOT]> rsx lis A0 [ROOT]> rsx lisA0 [ROOT]> rsx list A0 [ROOT]> rsx listA0 [ROOT]> rsx list 
+NDR  2.0
+ZZZA 1.0
+ZZZB 1.0
+ZZZC 1.0
+ZZZD 1.0
+ZZZE 1.0
+ZZZF 1.0
+ZZZG 1.0
+
+TPA available: 63K
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> l A0 [ROOT]> lA0 [ROOT]> la A0 [ROOT]> laA0 [ROOT]> las A0 [ROOT]> lasA0 [ROOT]> last A0 [ROOT]> lastA0 [ROOT]> last 
+01 counter
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> r A0 [ROOT]> rA0 [ROOT]> rs A0 [ROOT]> rsA0 [ROOT]> rsx A0 [ROOT]> rsxA0 [ROOT]> rsx  A0 [ROOT]> rsx A0 [ROOT]> rsx l A0 [ROOT]> rsx lA0 [ROOT]> rsx lo A0 [ROOT]> rsx loA0 [ROOT]> rsx loa A0 [ROOT]> rsx loaA0 [ROOT]> rsx load A0 [ROOT]> rsx loadA0 [ROOT]> rsx load  A0 [ROOT]> rsx load A0 [ROOT]> rsx load e A0 [ROOT]> rsx load eA0 [ROOT]> rsx load ei A0 [ROOT]> rsx load eiA0 [ROOT]> rsx load eig A0 [ROOT]> rsx load eigA0 [ROOT]> rsx load eigh A0 [ROOT]> rsx load eighA0 [ROOT]> rsx load eight A0 [ROOT]> rsx load eightA0 [ROOT]> rsx load eight 
+RSX rejected
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> b A0 [ROOT]> bA0 [ROOT]> bi A0 [ROOT]> biA0 [ROOT]> big A0 [ROOT]> bigA0 [ROOT]> big 
+FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> l A0 [ROOT]> lA0 [ROOT]> la A0 [ROOT]> laA0 [ROOT]> las A0 [ROOT]> lasA0 [ROOT]> last A0 [ROOT]> lastA0 [ROOT]> last 
+02 counter
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> 

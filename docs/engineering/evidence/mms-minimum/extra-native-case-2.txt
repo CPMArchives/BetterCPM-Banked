@@ -1,0 +1,53 @@
+
+#######  #####    ###            #####    ###   #     #
+     #  #     #  #   #          #     #    #    ##   ##
+    #   #     # #     #         #          #    # # # #
+   #     #####  #     #  #####   #####     #    #  #  #
+  #     #     # #     #               #    #    #     #
+ #      #     #  #   #          #     #    #    #     #
+#######  #####    ###            #####    ###   #     #
+
+Release 1.39, Copyright (C) 1987-2025 by Udo Munk and others
+
+CPU speed is unlimited, CPU executes undocumented instructions
+
+Booting...
+
+
+R: recovery  Enter: boot
+BetterCP/M Banked 1.3.1 cpmsim linear
+Boot drive: A:
+MMS active
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.3.1   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> f A0 [ROOT]> fA0 [ROOT]> fa A0 [ROOT]> faA0 [ROOT]> fal A0 [ROOT]> falA0 [ROOT]> fall A0 [ROOT]> fallA0 [ROOT]> fallb A0 [ROOT]> fallbA0 [ROOT]> fallba A0 [ROOT]> fallbaA0 [ROOT]> fallbac A0 [ROOT]> fallbacA0 [ROOT]> fallback A0 [ROOT]> fallbackA0 [ROOT]> fallback 
+Free bytes 0000DD80h
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> n A0 [ROOT]> nA0 [ROOT]> ne A0 [ROOT]> neA0 [ROOT]> nee A0 [ROOT]> neeA0 [ROOT]> need A0 [ROOT]> needA0 [ROOT]> need6 A0 [ROOT]> need6A0 [ROOT]> need64 A0 [ROOT]> need64A0 [ROOT]> need64 
+64 KiB refused: SPACE
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> r A0 [ROOT]> rA0 [ROOT]> rs A0 [ROOT]> rsA0 [ROOT]> rsx A0 [ROOT]> rsxA0 [ROOT]> rsx  A0 [ROOT]> rsx A0 [ROOT]> rsx l A0 [ROOT]> rsx lA0 [ROOT]> rsx lo A0 [ROOT]> rsx loA0 [ROOT]> rsx loa A0 [ROOT]> rsx loaA0 [ROOT]> rsx load A0 [ROOT]> rsx loadA0 [ROOT]> rsx load  A0 [ROOT]> rsx load A0 [ROOT]> rsx load s A0 [ROOT]> rsx load sA0 [ROOT]> rsx load sh A0 [ROOT]> rsx load shA0 [ROOT]> rsx load she A0 [ROOT]> rsx load sheA0 [ROOT]> rsx load shel A0 [ROOT]> rsx load shelA0 [ROOT]> rsx load shell A0 [ROOT]> rsx load shellA0 [ROOT]> rsx load shell 
+RSX updated
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> n A0 [ROOT]> nA0 [ROOT]> ne A0 [ROOT]> neA0 [ROOT]> nes A0 [ROOT]> nesA0 [ROOT]> nest A0 [ROOT]> nestA0 [ROOT]> nest 
+
+Push 1
+A0 [ROOT]> 
+Push 2
+A0 [ROOT]> 
+Push 3
+A0 [ROOT]> FD00h verified. BDOS and BIOS returned.
+PASS 64512 through FCFFh
+A0 [ROOT]> 
+Pop 3
+A0 [ROOT]> 
+Pop 2
+A0 [ROOT]> 
+Pop 1
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> r A0 [ROOT]> rA0 [ROOT]> rs A0 [ROOT]> rsA0 [ROOT]> rsx A0 [ROOT]> rsxA0 [ROOT]> rsx  A0 [ROOT]> rsx A0 [ROOT]> rsx u A0 [ROOT]> rsx uA0 [ROOT]> rsx un A0 [ROOT]> rsx unA0 [ROOT]> rsx unl A0 [ROOT]> rsx unlA0 [ROOT]> rsx unlo A0 [ROOT]> rsx unloA0 [ROOT]> rsx unloa A0 [ROOT]> rsx unloaA0 [ROOT]> rsx unload A0 [ROOT]> rsx unloadA0 [ROOT]> rsx unload  A0 [ROOT]> rsx unload A0 [ROOT]> rsx unload s A0 [ROOT]> rsx unload sA0 [ROOT]> rsx unload sh A0 [ROOT]> rsx unload shA0 [ROOT]> rsx unload shl A0 [ROOT]> rsx unload shlA0 [ROOT]> rsx unload shll A0 [ROOT]> rsx unload shllA0 [ROOT]> rsx unload shll 
+RSX updated
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> r A0 [ROOT]> rA0 [ROOT]> rs A0 [ROOT]> rsA0 [ROOT]> rsx A0 [ROOT]> rsxA0 [ROOT]> rsx  A0 [ROOT]> rsx A0 [ROOT]> rsx l A0 [ROOT]> rsx lA0 [ROOT]> rsx lo A0 [ROOT]> rsx loA0 [ROOT]> rsx loa A0 [ROOT]> rsx loaA0 [ROOT]> rsx load A0 [ROOT]> rsx loadA0 [ROOT]> rsx load  A0 [ROOT]> rsx load A0 [ROOT]> rsx load s A0 [ROOT]> rsx load sA0 [ROOT]> rsx load se A0 [ROOT]> rsx load seA0 [ROOT]> rsx load sev A0 [ROOT]> rsx load sevA0 [ROOT]> rsx load seve A0 [ROOT]> rsx load seveA0 [ROOT]> rsx load seven A0 [ROOT]> rsx load sevenA0 [ROOT]> rsx load seven 
+RSX rejected
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> 

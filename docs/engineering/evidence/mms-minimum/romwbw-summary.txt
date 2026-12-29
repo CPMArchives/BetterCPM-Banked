@@ -1,0 +1,132 @@
+rc-1 ver /v PASS
+rc-0 ver /v PASS
+rc-2 ver /v PASS
+rc-3 ver /v PASS
+rc-1 mmsfree PASS
+rc-0 mmsfree PASS
+rc-2 mmsfree PASS
+rc-3 mmsfree PASS
+rc-1 stat mem PASS
+rc-0 stat mem PASS
+rc-2 stat mem PASS
+rc-3 stat mem PASS
+rc-1 config /show PASS
+rc-0 config /show PASS
+rc-2 config /show PASS
+rc-3 config /show PASS
+rc-1 big PASS
+rc-0 big PASS
+rc-2 big PASS
+rc-3 big PASS
+rc-1 rsx list PASS
+rc-0 rsx list PASS
+rc-2 rsx list PASS
+rc-1 cpx list PASS
+rc-3 rsx list PASS
+rc-0 cpx list PASS
+rc-0 CASE PASS
+rc-2 cpx list PASS
+rc-3 cpx list PASS
+rc-1 assign m:=md0: PASS
+rc-2 assign m:=md0: PASS
+rc-3 assign m:=md0: PASS
+rc-1 assign m:= PASS
+rc-2 assign m:= PASS
+rc-3 assign m:= PASS
+rc-1 mmsinit PASS
+rc-2 mmsinit PASS
+rc-3 mmsinit PASS
+rc-1 mmsfree PASS
+rc-2 mmsfree PASS
+rc-3 mmsfree PASS
+rc-1 stat mem detail PASS
+rc-2 stat mem detail PASS
+rc-3 stat mem detail PASS
+rc-1 blocks PASS
+rc-2 blocks PASS
+rc-3 blocks PASS
+rc-1 limits PASS
+rc-2 limits PASS
+rc-3 limits PASS
+rc-1 high PASS
+rc-2 high PASS
+rc-3 high PASS
+rc-8 ver /v PASS
+rc-1 lifetime PASS
+rc-2 lifetime PASS
+rc-8 mmsfree PASS
+rc-3 lifetime PASS
+rc-1 lifetime PASS
+rc-2 lifetime PASS
+rc-3 lifetime PASS
+rc-1 leak PASS
+rc-2 leak PASS
+rc-3 leak PASS
+rc-1 mmsfree PASS
+rc-2 mmsfree PASS
+rc-8 stat mem PASS
+rc-3 mmsfree PASS
+rc-2 abandon PASS
+rc-1 abandon PASS
+rc-3 abandon PASS
+rc-2 mmsfree PASS
+rc-1 mmsfree PASS
+rc-3 mmsfree PASS
+rc-8 config /show PASS
+rc-1 sweep PASS
+rc-2 sweep PASS
+rc-1 mmsfree PASS
+rc-2 mmsfree PASS
+rc-3 sweep PASS
+rc-3 mmsfree PASS
+rc-8 big PASS
+rc-8 rsx list PASS
+rc-8 cpx list PASS
+rc-8 assign m:=md0: PASS
+rc-8 assign m:= PASS
+rc-2 mmsfree PASS
+rc-1 mmsfree PASS
+rc-2 assign m:=md0: PASS
+rc-1 assign m:=md0: PASS
+rc-3 mmsfree PASS
+rc-8 mmsinit PASS
+rc-3 assign m:=md0: PASS
+rc-8 mmsfree PASS
+rc-2 dir m: PASS
+rc-2 CASE PASS
+rc-1 dir m: PASS
+rc-1 CASE PASS
+rc-3 dir m: PASS
+rc-3 CASE PASS
+rc-8 stat mem detail PASS
+rc-8 blocks PASS
+rc-8 limits PASS
+rc-8 high PASS
+rc-8 lifetime PASS
+rc-8 lifetime PASS
+rc-8 leak PASS
+rc-8 mmsfree PASS
+rc-8 abandon PASS
+rc-8 mmsfree PASS
+rc-62 ver /v PASS
+rc-plain ver /v PASS
+rc-62 mmsfree PASS
+rc-plain mmsfree PASS
+rc-62 stat mem PASS
+rc-8 sweep PASS
+rc-plain stat mem PASS
+rc-8 mmsfree PASS
+rc-62 config /show PASS
+rc-plain config /show PASS
+rc-62 max62 PASS
+rc-62 rsx list PASS
+rc-62 cpx list PASS
+rc-62 CASE PASS
+rc-plain big PASS
+rc-plain rsx list PASS
+rc-plain cpx list PASS
+rc-plain CASE PASS
+rc-8 mmsfree PASS
+rc-8 assign m:=md0: PASS
+rc-8 dir m: PASS
+rc-8 CASE PASS

@@ -1,0 +1,160 @@
+; Black box guest for the never-allocated interface, high code and stack.
+        ASEG
+        ORG 0C000H
+        LD SP,0F000H
+        LD B,14
+        LD C,0
+LOOP:   PUSH BC
+        LD A,C
+        LD E,A
+        LD D,0
+        LD HL,LENS
+        ADD HL,DE
+        LD A,(HL)
+        LD (09000H),A
+        LD A,C
+        LD (09001H),A
+        LD HL,09002H
+        LD DE,09003H
+        LD BC,189
+        LD (HL),1
+        LDIR
+        LD HL,09000H
+        LD DE,0A000H
+        LD BC,192
+        LDIR
+        LD DE,09000H
+        LD BC,0A5BEH
+        CALL 5
+        LD (GOT),A
+        POP BC
+        PUSH BC
+        LD E,C
+        LD D,0
+        LD HL,WANT
+        ADD HL,DE
+        LD A,(GOT)
+        CP (HL)
+        JP NZ,FAIL
+        OR A
+        JR Z,NEXT
+        LD HL,09000H
+        LD DE,0A000H
+        LD B,192
+CMP:    LD A,(DE)
+        CP (HL)
+        JP NZ,FAIL
+        INC DE
+        INC HL
+        DJNZ CMP
+NEXT:   POP BC
+        INC C
+        DJNZ LOOP
+        ; ALLOC 1 valid (all high bytes zero), outputs unmodified.
+        LD HL,0000AH
+        LD (09000H),HL
+        LD HL,1
+        LD (09002H),HL
+        DEC HL
+        LD (09004H),HL
+        LD DE,09000H
+        LD C,190
+        CALL 5
+        CP 9
+        JP NZ,FAIL
+        ; INFO and MAXALLOC are meaningful.
+        LD HL,00A22H
+        LD (09000H),HL
+        LD DE,09000H
+        CALL OK
+        LD HL,(09002H)
+        LD DE,0100H
+        OR A
+        SBC HL,DE
+        JP NZ,FAIL
+        LD A,(09009H)
+        CP 128
+        JP NZ,FAIL
+        LD HL,0900AH
+        LD B,24
+ZI:     LD A,(HL)
+        OR A
+        JP NZ,FAIL
+        INC HL
+        DJNZ ZI
+        LD HL,00C06H
+        LD (09000H),HL
+        LD HL,0FFFFH
+        LD (09002H),HL
+        LD (09004H),HL
+        LD DE,09000H
+        CALL OK
+        LD HL,(09002H)
+        LD DE,(09004H)
+        LD A,H
+        OR L
+        OR D
+        OR E
+        JP NZ,FAIL
+        ; Detail form empties 1536 bytes, guards remain intact.
+        LD HL,0A0FFH
+        LD DE,0A100H
+        LD BC,1537
+        LD (HL),90
+        LDIR
+        LD HL,00A04H
+        LD (09000H),HL
+        LD HL,0A100H
+        LD (09002H),HL
+        LD DE,09000H
+        CALL OK
+        LD A,(0A0FFH)
+        CP 90
+        JP NZ,FAIL
+        LD A,(0A700H)
+        CP 90
+        JP NZ,FAIL
+        LD HL,0A100H
+        LD BC,1536
+ROW:    LD A,(HL)
+        OR A
+        JP NZ,FAIL
+        INC HL
+        DEC BC
+        LD A,B
+        OR C
+        JR NZ,ROW
+        LD HL,09003H
+        LD (09002H),HL
+        LD DE,09000H
+        LD C,190
+        CALL 5
+        CP 3
+        JP NZ,FAIL
+        ; Direct release with no mapping.
+        LD DE,0
+        LD BC,0EBEH
+        CALL 0FD00H
+        CP 7
+        JP NZ,RELEASE
+        LD DE,GOOD
+        JR PRINT
+RELEASE:LD DE,RELFAIL
+        JR PRINT
+OK:     LD C,190
+        CALL 5
+        OR A
+        RET Z
+FAIL:   LD DE,BAD
+PRINT:  LD SP,0F000H
+        LD C,9
+        CALL 5
+        JP 0
+; 01 01 01 01 size is out of range; all other object operands are invalid.
+LENS:   DB 10,6,192,192,15,22,15,10,10,11,34,2,6,14
+WANT:   DB 4,5,5,5,5,5,5,5,4,5,0,0,0,5
+GOT:    DB 0
+GOOD:   DB 'ZERO PASS$'
+BAD:    DB 'ZERO FAIL$'
+RELFAIL:DB 'ZERO UNMAP FAIL$'
+        END

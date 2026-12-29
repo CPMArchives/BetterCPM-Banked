@@ -1,0 +1,11 @@
+ver /v PASS
+mmsfree PASS
+stat mem detail PASS
+config /show PASS
+big PASS
+blocks PASS
+zero PASS
+all180 X PASS
+rsx list PASS
+cpx list PASS
+stub CASE PASS

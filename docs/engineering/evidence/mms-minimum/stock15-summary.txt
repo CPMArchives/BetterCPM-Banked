@@ -1,0 +1,9 @@
+stock15 ver /v PASS
+stock15 stat mem PASS
+stock15 mmsfree PASS
+stock15 big PASS
+stock15 config /show PASS
+stock15 rsx list PASS
+stock15 cpx list PASS
+stock15 mmsfree PASS
+stock15 CASE PASS

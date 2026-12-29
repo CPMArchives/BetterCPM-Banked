@@ -1,0 +1,111 @@
+case-1 ver /v PASS
+case-3 ver /v PASS
+case-2 ver /v PASS
+case-0 ver /v PASS
+case-4 ver /v PASS
+case-1 stat mem PASS
+case-2 stat mem PASS
+case-3 stat mem PASS
+case-1 mmsfree PASS
+case-4 stat mem PASS
+case-0 stat mem PASS
+case-3 mmsfree PASS
+case-2 mmsfree PASS
+case-4 mmsfree PASS
+case-0 mmsfree PASS
+case-4 big PASS
+case-2 big PASS
+case-0 big PASS
+case-1 big PASS
+case-3 big PASS
+case-4 config /show PASS
+case-2 config /show PASS
+case-3 config /show PASS
+case-0 config /show PASS
+case-1 config /show PASS
+case-4 rsx list PASS
+case-3 rsx list PASS
+case-2 rsx list PASS
+case-0 rsx list PASS
+case-1 rsx list PASS
+case-0 cpx list PASS
+case-3 cpx list PASS
+case-4 cpx list PASS
+case-1 cpx list PASS
+case-2 cpx list PASS
+case-3 stat mem detail PASS
+case-4 stat mem detail PASS
+case-3 blocks PASS
+case-4 blocks PASS
+case-2 stat mem detail PASS
+case-3 limits PASS
+case-4 limits PASS
+case-1 stat mem detail PASS
+case-2 blocks PASS
+case-4 high PASS
+case-1 blocks PASS
+case-3 high PASS
+case-2 limits PASS
+case-1 limits PASS
+case-4 lifetime PASS
+case-3 lifetime PASS
+case-2 high PASS
+case-2 lifetime PASS
+case-3 lifetime PASS
+case-1 high PASS
+case-4 lifetime PASS
+case-2 lifetime PASS
+case-3 leak PASS
+case-1 lifetime PASS
+case-4 leak PASS
+case-2 leak PASS
+case-3 mmsfree PASS
+case-1 lifetime PASS
+case-4 mmsfree PASS
+case-2 mmsfree PASS
+case-3 abandon PASS
+case-1 leak PASS
+case-4 abandon PASS
+case-2 abandon PASS
+case-3 mmsfree PASS
+case-1 mmsfree PASS
+case-4 mmsfree PASS
+case-2 mmsfree PASS
+case-1 abandon PASS
+case-1 mmsfree PASS
+case-0 mmsfree PASS
+case-0 CASE PASS
+case-1 sweep PASS
+case-2 sweep PASS
+case-3 sweep PASS
+case-1 mmsfree PASS
+case-2 mmsfree PASS
+case-3 mmsfree PASS
+case-4 sweep PASS
+case-4 mmsfree PASS
+plain63 ver /v PASS
+case-2 mmsfree PASS
+case-2 CASE PASS
+plain63 stat mem PASS
+case-1 mmsfree PASS
+case-1 CASE PASS
+plain63 mmsfree PASS
+case-4 mmsfree PASS
+case-4 CASE PASS
+case-3 mmsfree PASS
+case-3 CASE PASS
+plain63 big PASS
+plain63 config /show PASS
+plain62 ver /v PASS
+plain63 rsx list PASS
+plain63 cpx list PASS
+plain62 stat mem PASS
+plain62 mmsfree PASS
+plain63 mmsfree PASS
+plain63 CASE PASS
+plain62 big PASS
+plain62 config /show PASS
+plain62 rsx list PASS
+plain62 cpx list PASS
+plain62 mmsfree PASS
+plain62 CASE PASS
