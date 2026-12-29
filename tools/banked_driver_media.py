@@ -14,7 +14,7 @@ def publish(out,profile,report):
     if report['common']!=256+1024*int(profile[-2:]):
         raise ValueError('Unexpected TPA')
     # 11B8h is reserved even when the optional reader is absent.
-    for key in ('menu','rawread','rawkey','question','full'):
+    for key in ('menu','rawread','rawkey','question','full','queued','queuekey'):
         part=parts[key]
         if part['address']<0x1200 and part['address']+part['size']>0x11b8:
             raise ValueError('Optional shell reader overlaps '+key)
@@ -26,7 +26,7 @@ def publish(out,profile,report):
         if (n,a,b)!=((24,0x12d8,35) if rc else (20,0x12f4,12)):
             raise ValueError('MMS overlay changed')
         for lo,length in ((0x13e8,n),(a,b)):
-            for key in 'waiter budget control preflight transport gateway fifo menu legacy replay rawread rawkey question full'.split():
+            for key in 'waiter budget control preflight transport gateway fifo menu legacy replay rawread rawkey question full queued queuekey'.split():
                 part=parts[key]
                 if part['address']<lo+length and part['address']+part['size']>lo:
                     raise ValueError('MMS writes into '+key)

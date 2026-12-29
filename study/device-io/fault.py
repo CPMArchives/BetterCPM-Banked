@@ -4,8 +4,11 @@ def edit(f,a,b):
 edit('rc2014.c','return sio_read(sio, sio_port[addr & 3]);','''{
         uint8_t v=sio_read(sio,sio_port[addr & 3]);
         if(addr==0x82 && !access("stall",0)) {
-            fclose(fopen("blocked","a"));
-            return v & ~4;
+            if(access("blocked",0)) {
+                fclose(fopen("blocked","a"));
+                while(!access("holdpoll",0)) usleep(1000);
+            }
+            return !access("mismatch",0) ? 4 : v & ~4;
         }
         return v;
     }''')

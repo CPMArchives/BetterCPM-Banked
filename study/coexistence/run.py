@@ -248,6 +248,32 @@ if pending:
     probe('settled',[(20,2),(21,2),(22,90),('S',255)])
     probe('raw',[(2,2)])
     if updated:probe('stuck',[(2,2),(16,0)])
+    if os.getenv('QUEUE_PROBE'):
+        probe('busy',[(2,2),(11,0)])
+        probe('quiet',[(20,0),(21,16),('S',0)])
+        # BIOS CONST leaves the offered S unread until the LIST hook executes.
+        put('early.com',asm('early',256,"""        LD C,9
+        LD DE,MSG
+        CALL 5
+WAIT:   LD HL,(1)
+        LD DE,3
+        ADD HL,DE
+        CALL GO
+        OR A
+        JR Z,WAIT
+        LD E,90
+        LD C,5
+        CALL 5
+        LD C,1
+        CALL 5
+        CP 83
+        JP NZ,0
+        LD C,9
+        LD DE,OK
+        JP 5
+GO:     JP (HL)
+MSG:    DB 'QUEUE NOW$'
+OK:     DB 'EARLY S PRESERVED$'"""))
     print('pending media',hashlib.sha256((w/'boot.img').read_bytes()).hexdigest())
 if counter:
     assert rc
@@ -397,6 +423,19 @@ try:
         test('screen')
         route('clear',0)
         unload('sio')
+        if os.getenv('ADMISSION_PROBE'):
+            # Three successful loads above. Failed trials must not spend a slot.
+            for _ in range(3):
+                load('rtc')
+                unload('rtc')
+            load('rtc')
+            test('rsx load ctc','RSX rejected')
+            route('auto',1)
+            test('seconds','PASS')
+            route('off',5)
+            unload('rtc')
+            test('rsx load ctc','RSX rejected')
+            print('SEVEN ADMISSIONS VERIFIED')
         big()
         test('stat mem','MMS 1.0 active' if mms else 'KiB')
         print('BOOT COMPLETE')
@@ -425,7 +464,7 @@ try:
             t.expect(rx,120 if rc else 6)
             if rx.endswith('\x07') or rx.endswith(r'\x07'):
                 print('Printer unavailable. Press R to retry or S to skip.')
-        if pending and not rc:
+        if pending and not rc and not os.getenv('QUEUE_PROBE'):
             load('port')
             route('first',1)
             test('list')
@@ -446,7 +485,49 @@ try:
         route('first',1)
         test('list')
         if pending:
-            if updated:
+            if os.getenv('QUEUE_PROBE'):
+                test('busy','PASS')
+                t.type_command('dripip lst:=letter.txt')
+                event('LIST R retry/S skip')
+                send('r')
+                event('LIST R retry/S skip')
+                send('s')
+                event(prompt)
+                test('quiet','PASS')
+                print('BUSY VERIFIED, 16 attempts, no accepted byte')
+                test('gone','PASS')
+                test('raw','PASS')
+                t.type_command('dripip')
+                event(r'\*')
+                def enter(data):
+                    for ch in data:
+                        send(ch)
+                        event(re.escape(ch))
+                    send('\r')
+                enter('lst:=multi.txt')
+                event('LIST R retry/S skip')
+                for ch in 'copy.txt':
+                    send(ch)
+                    time.sleep(.15)
+                event('LIST skipped')
+                event(r'\*')
+                event('copy[.]txt')
+                enter('=multi.txt')
+                event(r'\*')
+                send('\r')
+                event(prompt)
+                test('zero','PASS')
+                print('QUEUE FULL SKIP VERIFIED, ninth key = copied file')
+                t.type_command('early')
+                event('QUEUE NOW')
+                send('S')
+                event('LIST R retry/S skip')
+                send('r')
+                event('LIST R retry/S skip')
+                send('s')
+                event('EARLY S PRESERVED')
+                event(prompt)
+            elif updated:
                 test('gone','PASS')
                 test('raw','PASS')
                 t.type_command('dripip')
@@ -457,7 +538,7 @@ try:
                         event(re.escape(ch))
                     send('\r')
                 line('lst:=multi.txt')
-                question='R retry or S skip[.] LIST error'
+                question='LIST R retry/S skip'
                 event(question)
                 send('r')
                 event(question)
@@ -471,32 +552,33 @@ try:
                 send('\r')
                 event(prompt)
                 print('RAW RETRY SKIP AND TYPEAHEAD VERIFIED')
-            test('late','PASS')
-            t.type_command('dripip lst:=letter.txt')
-            event('\x07')
-            if updated:
-                # No operator socket. Follow the guest instruction directly.
-                event(r'Ctrl-\] [+] R retry or S skip')
-                send(b'\x1d')
-                timeout=time.monotonic()+10
-                received=t.receipts
-                while t.receipts==received:
-                    assert time.monotonic()<timeout
-                    t.drain(.05)
-                send(b'S')
-            else:
-                action(b'S')
-            event(prompt)
-            test('held','PASS')
-            route('clear',-1)
-            test('rsx unload both','RSX rejected')
-            t.type_command('dripip lst:=letter.txt')
-            event('\x07')
-            action(b'R')
-            event(prompt)
-            # The first transfer settled. The second was accepted once.
-            test('settled','PASS')
-            print('PENDING RESOLVED')
+            if not os.getenv('QUEUE_PROBE'):
+                test('late','PASS')
+                t.type_command('dripip lst:=letter.txt')
+                event('\x07')
+                if updated:
+                    # No operator socket. Follow the guest instruction directly.
+                    event(r'\^\] LIST R retry/S skip')
+                    send(b'\x1d')
+                    timeout=time.monotonic()+10
+                    received=t.receipts
+                    while t.receipts==received:
+                        assert time.monotonic()<timeout
+                        t.drain(.05)
+                    send(b'S')
+                else:
+                    action(b'S')
+                event(prompt)
+                test('held','PASS')
+                route('clear',-1)
+                test('rsx unload both','RSX rejected')
+                t.type_command('dripip lst:=letter.txt')
+                event('\x07')
+                action(b'R')
+                event(prompt)
+                # The first transfer settled. The second was accepted once.
+                test('settled','PASS')
+                print('PENDING RESOLVED')
         else:
             test('gone','PASS')
             t.type_command('burst')
@@ -558,7 +640,9 @@ try:
             pip('')
             event(prompt)
             test('one','PASS')
-        if updated and pending:
+        if pending and os.getenv('QUEUE_PROBE'):
+            test('screen')
+        elif updated and pending:
             test('stuck','PASS')
             t.type_command('dripip lst:=letter.txt')
             event(question)

@@ -1,0 +1,7 @@
+*lst:=letter.txt
+LIST R retry/S skip
+*RS.txt=multi.txt
+SIO 03 WR1=18
+mask=04 before=06 after=02
+B 80 41 61 5a 5a
+RS.TXT equals MULTI.TXT

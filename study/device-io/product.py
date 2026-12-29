@@ -95,6 +95,34 @@ clientcode=(R/'sdk/banked/client.mac').read_text().split('        ORG 0100H')[1]
 put('sample.com',asm('sample',256,clientcode.replace("'TICK'","'TIME'").replace(' counter',' seconds')))
 put('multi.txt',b'ABCDEFGHIJKLMNOP'.ljust(128,b'\x1a'))
 root=Path(os.environ.get('DRIVER_LAB',R.parent/'PlatformLab')).resolve()
+if mode=='wrong':
+    # Non-mutating LIST query 9003h must find no provider. Encode both
+    # nibbles of the complete IOBYTE so the host can compare snapshots.
+    put('unbound.com',asm('unbound',256,"""        LD DE,09003H
+        LD BC,045B5H
+        CALL 5
+        OR A
+        JP Z,0
+        LD C,7
+        CALL 5
+        LD B,A
+        AND 15
+        ADD A,65
+        LD (LO),A
+        LD A,B
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        AND 15
+        ADD A,65
+        LD (HI),A
+        LD DE,MSG
+        LD C,9
+        JP 5
+MSG:    DB 'UNBOUND '
+HI:     DB 0
+LO:     DB 0,13,10,'$'"""))
 if rc:
     volume=(w/'boot.img').read_bytes()
     (w/'session.ide').write_bytes(ide_header(volume)+volume)
@@ -151,8 +179,15 @@ try:
 
     if fault:
         if mode=='wrong':
+            def snapshot():
+                start=len(t.data)
+                test('unbound','UNBOUND ')
+                return re.search(rb'UNBOUND ([A-P]{2})',t.data[start:])[1]
+            prior=snapshot()
             test('rsx load siob','RSX rejected')
             test('dvr b','LIST route refused')
+            assert snapshot()==prior
+            print('UNBOUND IOBYTE UNCHANGED',hex((prior[0]-65)*16+prior[1]-65))
         else:
             load('siob')
             test('dvr b','LIST route updated')
@@ -162,31 +197,78 @@ try:
             test('write',' done')
             before=initial+b'Aa'
             assert out.read_bytes()==before
+            with_ctc = mode=='burst' and os.environ.get('BURST_CTC')=='1'
+            if with_ctc:
+                load('ctch')
+                test('ticks','PASS')
             for keys in ([b'RS\x03'] if mode=='burst' else [b'',b'R']):
                 (w/'blocked').unlink(missing_ok=True)
                 (w/'stall').touch()
-                t.type_command('dripip lst:=letter.txt')
+                if mode=='burst':
+                    (w/'holdpoll').touch()
+                    t.type_command('dripip')
+                    t.expect(r'\*',150)
+                    def line(data):
+                        for ch in data:
+                            send(ch)
+                            t.expect(re.escape(ch),30)
+                        send('\r')
+                    start_pip=len(t.data)
+                    line('lst:=letter.txt')
+                else:
+                    t.type_command('dripip lst:=letter.txt')
                 deadline=time.monotonic()+180
                 while not (w/'blocked').exists():
                     assert time.monotonic()<deadline
                     time.sleep(.02)
-                if keys:send(keys)
-                for _ in range(1+bool(keys)):
-                    t.expect('R retry or S skip[.] LIST error',120)
+                if mode=='burst':
+                    send(keys)
+                    time.sleep(.1)
+                    (w/'holdpoll').unlink()
+                start=time.monotonic()
+                question='LIST R retry/S skip'
+                t.expect(question,120)
+                if mode=='stall' and keys:
+                    send(keys)
+                    t.expect(question,120)
+                time.sleep(max(0,5-(time.monotonic()-start)))
                 assert out.read_bytes()==before
                 (w/'stall').unlink()
-                if mode=='stall':
-                    send('R')
-                    before+=b'Z'
-                else:
+                send('R')
+                before+=b'Z'
+                if mode=='burst':
+                    t.expect(r'\*',150)
+                    t.expect('RS',30)
+                    assert t.data[start_pip:].count(question.encode())==1
+                    line('.txt=multi.txt')
+                    t.expect(r'\*',120)
+                    send('\r')
                     trace=(w/'overrun').read_text()
                     assert 'SIO 03' in trace
                     print(trace.strip())
                 t.expect(prompt,150)
                 if mode=='burst':
                     assert 'mask=04 before=06 after=02' in (w/'ack').read_text()
+                    print('PREPROMPT RS PRESERVED')
                 assert out.read_bytes()==before
                 print('STALL VERIFIED',repr(keys),'output',repr(before[len(initial):]))
+            if with_ctc:test('ticks','PASS')
+            if mode=='burst':
+                # Present a wrong status signature with TX ready after binding.
+                (w/'blocked').unlink()
+                (w/'mismatch').touch()
+                (w/'stall').touch()
+                t.type_command('dripip lst:=letter.txt')
+                t.expect(question,150)
+                assert (w/'blocked').exists() and out.read_bytes()==before
+                (w/'stall').unlink()
+                send('R')
+                t.expect(prompt,150)
+                assert out.read_bytes()==before+b'Z'
+                (w/'after.img').write_bytes((w/'session.ide').read_bytes()[1024:])
+                cpm('cpmcp','after.img','0:rs.txt','back-rs.txt')
+                assert (w/'back-rs.txt').read_bytes()==(w/'multi.txt').read_bytes()
+                print('POST-BIND REFUSAL AND RETRY VERIFIED')
         test('ver /v','BetterCP/M Banked')
         assert b'BAD INT' not in t.data
         print('FAULT CHECK PASS',mode)

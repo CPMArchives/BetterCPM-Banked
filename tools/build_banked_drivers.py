@@ -58,7 +58,7 @@ def prepare(tree):
     replace(src/'rsx-leaf.mac','DIRECT: LD A,(SERIAL)','DIRECT: JP 02660H')
     replace(src/'character-devices.mac','BIND:   LD A,E','BIND:   LD A,D\n        CP 090H\n        JP Z,01BA4H\n        CP 091H\n        JP Z,01BA4H\n        LD A,E')
     replace(src/'device-list.inc','        JP Z,MH_OUT','        JP Z,MH_OUT\n        CP 080H\n        JP Z,04EC8H')
-    for name in ('transport','control','waiter','budget','legacy','menu','preflight','replay','fifo','rawread','rawkey','question','full'):
+    for name in ('transport','control','waiter','budget','legacy','menu','preflight','replay','fifo','rawread','rawkey','question','full','queued','queuekey'):
         (src/(name+'.mac')).write_text((P/(name+'.mac')).read_text())
     replace(tree/'tools/build_banked_integration.py','        CP 080H\n        LD A,0\n        RET Z\n        DEC A\n        RET',"""        CP 080H
         LD A,255
@@ -86,12 +86,15 @@ LSNO:   XOR A
     replace(target_script,mark,mark+"""
         self.component('transport',0x7de,0x800)
         self.component('preflight',0x4ec8,0x4ed4)
-        self.component('replay',0x4ed4,0x4ef6,STACK=ub['UB_STACK'])
+        self.component('replay',0x4ed4,0x4ef3,STACK=ub['UB_STACK'])
         self.component('fifo',0x5da,0x5e3)
-        menu=self.component('menu',0x4b80,0x4bf0)
+        question=self.component('question',0x58c0,0x5900,SWEEP=0x4bc4)
+        menu=self.component('menu',0x4b80,0x4bf0,DRAIN=question['DRAIN'])
+        assert menu['SWEEP']==0x4bc4
         self.component('rawread',0x41eb,0x4200,TAKE=menu['TAKE'])
         self.component('rawkey',0x5861,0x5880)
-        question=self.component('question',0x58c0,0x5900)
+        self.component('queuekey',0x5f34,0x5f40,DRAIN=question['DRAIN'])
+        self.component('queued',0x4ef3,0x4efd)
         assert question['NEXT']==0x58cc
         self.component('full',0x5ff3,0x6000)
         self.component('legacy',0x1798,0x17f4,ACTIVE=0x1bfd,MODE=0x1bf9,WRITE=0x580,BEGIN=0x58c,MENU=0x1bc4,UB_LISTE=ub['UB_LISTE'],ABORT=g.get('ABORT',0x7d8))

@@ -1,0 +1,34 @@
+image dcf6e173a06552794000f077291c7e120576547a318d97d94129860e41bd83d4 common 63744
+register bytes 275 end 0x62fb leaf bytes 2044
+waiter 89
+budget 18
+control 91
+bios 475
+character-devices 116
+guard 99
+gateway 40
+aliases 154
+policy 157
+printer 127
+driver-register 275
+dripip 7424 3edca419e4fe5643d21ef62f064ed4c432344b568742f11aca5c887297f3a4ae
+dridump 384 f8dd3bb2c9c2082742307f5992f13f2d3057f9e40c55433637c0d59eac338044
+dried 6656 adeeb92c897bd6a07579f06d163bd6ded549842203a5459c88a93d26c65fe85f
+driddt 4864 d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf
+driasm 8192 ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c
+media 0d90ac25f68463a880737a907d37bf3fb19fe306226216c45bf7f8da766dd089
+timer media 1d43f38f19ee86b37540342d20e07a42a22087f43a7255ee21a413c3746812a2
+ROM d05ce96c8d36dcf3b599a6c36c2b698c56198a7d54708f2d64e856b4f6bbd5cb
+RUN 'stat mem'
+'ateway continuation\r\r\n70B4-72FF    588  Bank 0 history, MCL, VAR and header\r\r\n5000-55FF   1536  Bank 0 drive tables\r\r\n45F0-45FF     16  Bank 0 drive selectors\r\r\n7E00-7EAC    173  Bank 0 drive configuration\r\r\nMaximum loadable COM: 63488 bytes\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'62 KiB COM passed\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load ctch'
+'RSX updated\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'start'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx unload ctch'
+'RSX updated\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'62 KiB COM passed\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+CTC VERIFIED absent

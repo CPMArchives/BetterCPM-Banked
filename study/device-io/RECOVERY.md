@@ -1,5 +1,7 @@
 # PR #98 recovery retest
 
+This report describes the earlier 3e6a1a5f trial. The [follow-up](intervention/README.md) establishes that its R and S could both be queued before the prompt. Its zero-byte burst result cannot prove deliberate Skip.
+
 29 December 2026 · Developer evidence · **Hold for independent Engineering Assurance.** No merge, publication, ABI approval or acceptance of residual risk.
 
 The source parent is the reviewed PR head 2768b4b7. The staged build used 6aebccdb from PR #111. A second build overlaid the driver sources and two builder scripts directly onto the main revision assessed by EA, f4a66c59. All four system disks, all six provider disks and all four final manifests matched. An intermediate blank-line cleanup changed the menu source digest only. The [hashes](recovery/images.sha256) and [installed providers](recovery/packages.txt) identify the tested builds. The release defaults are unchanged.

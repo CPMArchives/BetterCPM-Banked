@@ -18,7 +18,12 @@ def audit(name):
         assert (count,addr,size)==((20,0x12f4,12) if name.startswith('cpmsim') else (24,0x12d8,35))
         for lo,n in ((0x13e8,count),(addr,size)):
             print(name,'MMS writes',hex(lo),hex(lo+n-1))
-            for key in ('waiter','budget','control','preflight','transport','gateway','fifo','menu','legacy','replay'):
+            keys=('waiter','budget','control','preflight','transport','gateway','fifo','menu','legacy','replay')
+            if 'rawread' in components:
+                keys+=('rawread','rawkey','question','full')
+            if 'queued' in components or 'queuekey' in components:
+                keys+=('queued','queuekey')
+            for key in keys:
                 part=components[key]
                 start=part['address']
                 assert start+part['size']<=lo or start>=lo+n,(name,key,hex(start))

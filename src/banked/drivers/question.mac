@@ -4,13 +4,21 @@
         LD A,(01BF9H)
         DEC A
         JR Z,NEXT
-        LD HL,TEXT
+        JP RAW
 NEXT:   LD A,(HL)
         OR A
         RET Z
         CALL 07800H
         INC HL
         JR NEXT
-FRAMED: DB 7,'Ctrl-] + '
-TEXT:   DB 'R retry or S skip. LIST error',13,10,0
+FRAMED: DB 7,'^] '
+TEXT:   DB 'LIST R retry/S skip',13,10,0
+RAW:    CALL SWEEP
+        LD HL,TEXT
+        JR NEXT
+; Save keys already readable before presenting a raw question.
+DRAIN:  LD A,(005DAH)
+        CP 8
+        RET Z
+        JP 04EF3H
         END

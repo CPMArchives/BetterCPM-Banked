@@ -1,0 +1,9 @@
+LIST R retry/S skip
+LIST R retry/S skip
+*lst:=multi.txt
+LIST R retry/S skip
+LIST skipped*copy.txt=multi.txt
+*
+QUEUE NOWLIST R retry/S skip
+LIST R retry/S skip
+SEARLY S PRESERVED

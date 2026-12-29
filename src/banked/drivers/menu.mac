@@ -42,6 +42,14 @@ TAKE:   DEC (HL)
 EXIT:   POP DE
         POP BC
         RET
+; Give firmware a bounded opportunity to service RX after error reset.
+; DRAIN stops at eight, even when more input reaches the UART.
+SWEEP:  PUSH BC
+        LD B,0                  ; DJNZ runs 256 passes
+POLLIN: CALL DRAIN
+        DJNZ POLLIN
+        POP BC
+        RET
         DS 04BD0H-$,0
 ; Wire receipt (1E 2E) differs from application consumption (1E 2B).
         LD A,2
