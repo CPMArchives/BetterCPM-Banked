@@ -1,4 +1,4 @@
-"""Assemble 1.4 kits using the established factory layout and separate opt-in systems."""
+"""Assemble 1.4.1 kits using the established factory layout and separate opt-in systems."""
 from pathlib import Path
 import re
 import sys
@@ -37,9 +37,9 @@ def main(runtime, factory, profiles, dest, revision):
     if not re.fullmatch('[0-9a-f]{40}', revision):
         raise ValueError('Expected the release source commit')
     url = 'https://github.com/CPMArchives/BetterCPM-Banked/blob/'+revision+'/'
-    notes = (root/'docs/releases/BANKED-1.4.md').read_text()
+    notes = (root/'docs/releases/BANKED-1.4.1.md').read_text()
     notes = notes.replace('](../../', ']('+url).replace('](../user/', ']('+url+'docs/user/')
-    notes = notes.replace('](BANKED-1.3.md)', ']('+url+'docs/releases/BANKED-1.3.md)')
+    notes = notes.replace('](BANKED-1.4.md)', ']('+url+'docs/releases/BANKED-1.4.md)')
     dest.mkdir()
     with TemporaryDirectory() as tmp:
         staging = Path(tmp)/'kits'
@@ -49,7 +49,7 @@ def main(runtime, factory, profiles, dest, revision):
             with ZipFile(z) as kit:
                 files = {n.split('/', 1)[1]:kit.read(n) for n in kit.namelist()}
             files['RELEASE.md'] = notes.encode()
-            files['SOURCE.txt'] = ('BetterCP/M Banked 1.4\n'+url.replace('/blob/', '/commit/').rstrip('/')+'\n').encode()
+            files['SOURCE.txt'] = ('BetterCP/M Banked 1.4.1\n'+url.replace('/blob/', '/commit/').rstrip('/')+'\n').encode()
             files['DRIVERS.md'] = (here/'DRIVERS.md').read_bytes()
             if name == 'SDK':
                 for n in ('client.mac', 'leaf.py', 'crc.mac'):
@@ -60,7 +60,7 @@ def main(runtime, factory, profiles, dest, revision):
                 files['drivers/README.md'] = (here/'SDK.md').read_bytes()
             else:
                 files.update(drivers(profiles, 'cpmsim' if name=='cpmsim' else 'romwbw', name.endswith('-MMS')))
-            archive(dest, name, files, '1.4')
+            archive(dest, name, files, '1.4.1')
     packages = {z.name:z.read_bytes() for z in dest.glob('*.zip')}
     if len(packages) != 6:
         raise ValueError('Expected six release kits')
