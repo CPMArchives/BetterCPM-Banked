@@ -58,6 +58,25 @@ NUM:    DB '0','$'
     mod.extend(b'BP'+bytes([2])+bytes(17))
     return mod+struct.pack('<H',crc_hqx(mod,65535))
 
+def interrupted(w):
+    code,labels=assemble(w,'z80asm','abort',"""        ASEG
+        ORG 08000H
+        DS 8,0
+        OR A
+        RET
+INIT:   LD E,'!'
+        LD C,2
+        CALL 5
+        LD C,0
+        JP 5
+        END
+""",0x8000)
+    raw=bytearray(make_module(name='ABORT',version=(1,0),commands=['ABORT'],linked_base=0x8000,
+                              code=code,relocations=[],init_offset=labels['INIT']-0x8000))
+    raw[4]=2
+    raw.extend(b'BP\2\0'+bytes(16))
+    return raw+struct.pack('<H',crc_hqx(raw,65535))
+
 def run(root,lab,mode,machine,k):
     rc=machine=='romwbw'
     source=root/mode/(machine+'-'+k)/'drivers.img'
@@ -79,7 +98,9 @@ def run(root,lab,mode,machine,k):
                 if fault=='crc':
                     put(file,bytes(8192))
         for ch in 'QUVW':put(ch+'TEST.CPX',fixture(w,ch))
-        if os.getenv('CCP_ROLLBACK')=='1':
+        if os.getenv('CCP_INTERRUPTED')=='1' or os.getenv('CCP_SWAP')=='1':
+            put('ABORT.CPX',interrupted(w))
+        if os.getenv('CCP_ROLLBACK')=='1' or os.getenv('CCP_SWAP')=='1':
             from check_banked_cpx import fixture as legacy_fixture
             put('FAIL.CPX',legacy_fixture(w,'FAIL',4,True))
             # A command with the same stem must not launch after failed initialization.
@@ -129,12 +150,99 @@ def run(root,lab,mode,machine,k):
                     print('RETRY PASS',mode,machine,k)
                     return
                 print('fallback',fault)
+            if os.getenv('CCP_DUAL')=='1':
+                assert rc
+                t.expect('Enter = auto',600)
+                os.write(t.master,b'6' if k=='62' else b'\r')
+                t.expect('62K / manual' if k=='62' else '63K / qualified RCZ80',180)
             t.expect(prompt,700 if rc else 15)
             if rc and k=='63' and mode!='plain':
                 check('assign m:=md0:','MD0')
                 check('assign m:=')
                 check('mmsinit','MMS active')
             check('cpx list','RCP.CPX')
+            if os.getenv('CCP_SWAP')=='1':
+                for ch in 'quv':
+                    check('cpx load '+ch+'test')
+                    check(ch+'test',ch.upper()+'=1')
+                check('cpx swap2 missing','CPX unavailable')
+                check('cpx swap2 utest','CPX unavailable')
+                check('cpx swap2 fail')
+                check('qtest','CPX load rolled back')
+                check('qtest','Q=2')
+                check('cpx swap2 abort')
+                check('qtest','!')
+                check('cpx list','QTEST.CPX')
+                check('qtest','Q=3')
+                check('cpx swap2 wtest')
+                check('wtest','W=1')
+                names=check('cpx list','WTEST.CPX')
+                assert 'QTEST.CPX' not in names and names.index('WTEST.CPX')<names.index('UTEST.CPX')
+                check('big','64512' if k=='63' else '62 KiB')
+                check('utest','U=2')
+                check('vtest','V=2')
+                check('wtest','W=2')
+                check('cpx swap2 qtest')
+                check('qtest','Q=1')
+                print('SWAP PASS',mode,machine,k)
+                return
+            if os.getenv('CCP_INTERRUPTED')=='1':
+                check('cpx load qtest')
+                check('qtest','Q=1')
+                check('cpx load abort')
+                check('qtest','!')
+                check('echo ok','ok')
+                listing=check('cpx list','QTEST.CPX')
+                assert 'CPX load rolled back' in listing and 'ABORT.CPX' not in listing
+                check('qtest','Q=2')
+                check('dir /ver','Resident RCP')
+                print('INTERRUPTED PASS',mode,machine,k)
+                return
+            if os.getenv('CCP_DUAL')=='1':
+                check('var keep=Dual')
+                check('epush')
+                check('ccp mini','CCP active')
+                check('max62' if k=='62' else 'big','62 KiB' if k=='62' else '64512')
+                check('over62' if k=='62' else 'over','FILE WILL NOT FIT')
+                check('epop')
+                check('show %KEEP%','Dual')
+                check('ccp default','Default CCP')
+                check('dir /ver','Resident RCP')
+                print('DUAL PASS',mode,machine,k)
+                return
+            if os.getenv('CCP_SESSION')=='1':
+                check('ndr work a1:','updated')
+                check('path a1: a0:','A1:[WORK] | A0:[ROOT]')
+                check('alias echo=blocked','VAR invalid')
+                check('var keep=Retained')
+                check('alias hello=echo AliasWorks')
+                oldprompt=prompt
+                prompt=r'\rA0 \[TEST\]>  \rA0 \[TEST\]> '
+                check('prompt A0 [TEST]>')
+                check('echo priorONE','priorONE')
+                check('ccp mini','CCP active')
+                os.write(t.master,b'\x0b')
+                t.expect(r'\rA0 \[TEST\]> ccp mini',120)
+                os.write(t.master,b'\x0b')
+                t.expect(r'\rA0 \[TEST\]> echo priorONE',120)
+                os.write(t.master,b'\r')
+                t.expect(r'\npriorONE',120)
+                t.expect(prompt,120)
+                print('history crossed switch')
+                check('show %KEEP%','Retained')
+                check('alias var=blocked','VAR invalid')
+                check('hello','AliasWorks')
+                check('path','A1:[WORK] | A0:[ROOT]')
+                check('ndr','WORK     A1:')
+                check('ccp missing','CCP refused')
+                check('show after','after')
+                check('ccp default','Default CCP')
+                check('path','A1:[WORK] | A0:[ROOT]')
+                check('hello','AliasWorks')
+                prompt=oldprompt
+                check('prompt')
+                print('SESSION PASS',mode,machine,k)
+                return
             if os.getenv('CCP_INTEGRATION')=='1':
                 check('rsx load shell','RSX updated')
                 check('var keep=Shared')

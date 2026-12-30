@@ -17,6 +17,15 @@ def compose(profile, output, rc, low):
         raise ValueError('Incompatible state service and host')
     if direct and 'CALL    03A80H' not in config:
         raise ValueError('Host requires pending profile support')
+    if direct:
+        if 'CALL    023ADH' not in config:
+            raise ValueError('Exchange host requires matched mutation checks')
+        overlay=(profile/'tree/src/banked/cpx-overlay.mac').read_text()
+        if 'CALL COMMIT' not in overlay or 'SET 7,(HL)' not in overlay:
+            raise ValueError('Unmatched profile transaction overlay')
+        manager=(profile/'tree/build/utilities/cpx.lst').read_text(encoding='latin1')
+        if 'SWAPREQ:' not in manager or 'EXIST:  LD HL,QUERY+4' not in manager:
+            raise ValueError('Exchange manager preflight missing')
     output.mkdir(parents=True)
     src=(profile/'tree/ccp.expanded.mac').read_text()
     with TemporaryDirectory() as tmp:

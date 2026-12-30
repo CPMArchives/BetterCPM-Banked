@@ -32,5 +32,5 @@ def sample(sim,image):
 
 if __name__=='__main__':
     sim,base,trial=map(lambda a:Path(a).resolve(),sys.argv[1:])
-    print(json.dumps(dict(columns=['t_states','bank_changes','enabled_bank2_instructions'],
+    print(json.dumps(dict(columns=['t_states','bank_changes','enabled_bank2_instructions','largest_irq_gap_in_window'],
         baseline=sample(sim,base),trial=sample(sim,trial)),indent=2))

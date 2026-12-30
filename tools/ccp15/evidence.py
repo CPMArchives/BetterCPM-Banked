@@ -27,17 +27,26 @@ def collect(root):
         assert any('124ba' in line for line in regression)
         stacks=read(f'stacks/{profile}.log')
         assert stacks[-1]=='STACK PASS '+profile.replace('-',' ')
-        digest=image
-        assert stacks[0]=='source '+digest
+        assert stacks[0]=='source '+image
         rollback=read(f'rollback/{profile}.log')
         integration=read(f'integration/{profile}.log')
         for label,log in [('ROLLBACK',rollback),('INTEGRATION',integration)]:
             assert log[0]==full[0] and log[-1]==label+' '+full[-1]
-        result.append(dict(rollback=rollback,integration=integration,stacks=stacks,profile=profile,source_sha256=image,resident_mms_bytes=resident,
-            checks=[full[-1],limits[-1],drivers[-1],regression[-1]],session=full[1:-1],limits=limits[1:-1]))
+        tests={}
+        for test in ('swap','session','interrupted'):
+            log=read(f'{test}/{profile}.log')
+            assert log[0]==full[0] and log[-1]==test.upper()+' '+full[-1]
+            tests[test]=log
+        result.append(dict(**tests,rollback=rollback,integration=integration,stacks=stacks,profile=profile,source_sha256=image,resident_mms_bytes=resident,
+            checks=[full[-1],limits[-1],drivers[-1],regression[-1]],combined=full[1:-1],limits=limits[1:-1]))
     faults=[line for line in read('descriptor.log') if line.startswith('descriptor recovery')]
     assert len(faults)==5 and read('retry.log')[-1]=='RETRY PASS base cpmsim 63'
-    return dict(baseline='banked-v1.4.1',profiles=result,descriptor_probes=faults,
+    dual=[read(f'dual/base-{k}.log') for k in (62,63)]
+    assert dual[0][0]==dual[1][0]
+    for lines,k in zip(dual,(62,63)):
+        assert lines[-1]==f'DUAL PASS base romwbw {k}'
+        assert lines[0]=='source '+sha256((root/'dual/base'/f'romwbw-{k}'/'drivers.img').read_bytes()).hexdigest()
+    return dict(dual=dual,baseline='banked-v1.4.1',profiles=result,descriptor_probes=faults,
         both_missing=read('retry.log')[-1])
 
 if __name__=='__main__':

@@ -75,13 +75,13 @@ def carrier_source():
     return carrier
 
 
-def client(source, linear):
+def client(source, linear, *, preflight=None):
     from build_banked import section
     overlay = (SRC/'banked/cpx-overlay.mac').read_text()
     extra = ('BASE EQU '+str(0x9000 if linear else 0x8000)+'\nTOP EQU '+
              str(0xf000 if linear else 0xc000)+'\n'+
              section(overlay, 'STAGE EQU', 'REBUILD:') +
-             (SRC/'banked/cpx-check.inc').read_text() +
+             (preflight or SRC/'banked/cpx-check.inc').read_text() +
              section(overlay, 'USER:', 'CCP_CPXNEW:') +
              section(overlay, 'CRNEXT128:', '        INCLUDE crc.inc') +
              (SRC/'banked/crc.inc').read_text() + '\n' + carrier_source() +
@@ -132,7 +132,8 @@ def media(tree, files, linear):
     try:
         erase.write_text(adapted)
         path.write_text(source)
-        utility.write_text(client(client_source, linear))
+        preflight = tree/'src/banked/cpx-check.inc' if 'SWAPREQ:' in client_source else None
+        utility.write_text(client(client_source, linear, preflight=preflight))
         for name in ('rcp_cpx', 'cpx_utility'):
             subprocess.run([sys.executable, '-B', 'tools/build_'+name+'.py',
                             '--assembler', shutil.which('z80asm')], cwd=tree, check=True)

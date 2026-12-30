@@ -129,6 +129,32 @@ STATEPTR:
         JP UNDO
 SKIPMSG: LD DE,CRCPXERR""")
         assert s.count('        RET Z\n        LD (VALID),A')==1
+        # Bit seven is set only while callbacks own the reconstruction.
+        # A BDOS warm boot abandons the call stack. On the next dispatch
+        # drop a pending suffix before attempting any more callbacks.
+        assert s.count('REBUILD:')==1 and s.count('        CALL CPX_INITIALIZE')==1
+        s=s.replace('REBUILD:', '''REBUILD:
+        LD HL,03ACFH
+        BIT 7,(HL)
+        JR Z,BEGIN
+        RES 7,(HL)
+        LD A,(HL)
+        OR A
+        RET Z
+        DEC A
+        LD (CPTCOUNT),A
+        LD (HL),0
+        LD DE,ABORTED
+        LD C,9
+        CALL 5
+        LD A,(CPTCOUNT)
+        OR A
+        RET Z
+BEGIN:''').replace('        CALL CPX_INITIALIZE','''        LD HL,03ACFH
+        SET 7,(HL)
+        CALL CPX_INITIALIZE
+        LD HL,03ACFH
+        RES 7,(HL)''')
         overlay.write_text(s.replace('        RET Z\n        LD (VALID),A',"""        JR Z,UNDO
         LD (VALID),A
         XOR A
@@ -146,3 +172,82 @@ SKIPMSG: LD DE,CRCPXERR""")
         RET
 ABORTED: DB 'CPX load rolled back',13,10,'$'
 USER:   LD C,32"""))
+
+        s=config.read_text()
+        i=s.index('        DEC     A',s.index('JR      Z,BCX_ENUM'))
+        j=s.index('        CALL    BCX_FIND',i)
+        s=s[:i]+"""        CALL    023ADH
+        JP      C,BCX_DONE
+        DEC     A
+        JR      Z,BCX_LOAD
+"""+s[j:]
+        s=cut(s,'BCX_LOAD:', '        CALL    BCX_FIND', 'BCX_LOAD:\n')
+        config.write_text(s)
+        s=overlay.read_text()
+        s=s.replace('        DEC A\n        LD (CPTCOUNT),A\n        LD (HL),0','        CALL REVERT')
+        s=s.replace('        DEC A\n        LD (CPTCOUNT),A\n        XOR A\n        LD (03ACFH),A','        CALL REVERT')
+        s=s.replace('        LD (VALID),A\n        XOR A\n        LD (03ACFH),A','        LD (VALID),A\n        CALL COMMIT')
+        assert s.count('CALL REVERT')==2 and s.count('CALL COMMIT')==1
+        overlay.write_text(s.replace('LY_CCRC:',Path(__file__).with_name('transaction.inc').read_text()+'LY_CCRC:'))
+        util=tree/'src/utilities/cpx.mac'
+        s=util.read_text().replace('        JP      Z,TRYLOAD','''        JP      Z,TRYLOAD
+        LD      HL,(ARGSTART)
+        LD      DE,KSWAP
+        LD      B,4
+        CALL    EQUAL
+        JP      Z,SWAPREQ''')
+        s=s.replace('KLOAD:','''SWAPREQ: LD     HL,(ARGSTART)
+        LD      DE,4
+        ADD     HL,DE
+        LD      A,(HL)
+        SUB     '1'
+        CP      4
+        JP      NC,USAGE
+        INC     HL
+        LD      B,A
+        LD      A,(HL)
+        CP      ' '
+        JP      NZ,USAGE
+        PUSH    BC
+        CALL    PREPNAME
+        POP     BC
+        JP      C,USAGE
+        LD      A,B
+        LD      (REQUEST+2),A
+        LD      A,3
+        LD      (REQUEST+1),A
+        JP      CHANGE
+KSWAP:  DB      'SWAP'
+KLOAD:''')
+        util.write_text(s)
+        preflight=bank/'cpx-check.inc'
+        s=preflight.read_text().replace('        CP 1\n        RET NZ','        CP 2\n        RET Z')
+        s=s.replace('        JR ACCEPT\nOTHER:  LD HL,QUERY+4','''        LD A,(REQUEST+1)
+        CP 3
+        JR Z,DECLINE
+        JR ACCEPT
+OTHER:  LD A,(REQUEST+1)
+        CP 3
+        JR NZ,EXIST
+        LD A,(QUERY+2)
+        LD HL,REQUEST+2
+        CP (HL)
+        JR NZ,EXIST
+        LD HL,REQUEST+4
+        CALL CHECKONE
+        JR NZ,DECLINE
+        JR ADV
+EXIST:  LD HL,QUERY+4''').replace('        CALL CHECKONE\n        LD HL,QUERY+2','''        CALL CHECKONE
+ADV:    LD HL,QUERY+2''').replace('CANDIDATE:\n','''CANDIDATE:
+        LD A,(REQUEST+1)
+        CP 3
+        JR NZ,ADDING
+        LD A,(QUERY+2)
+        LD HL,REQUEST+2
+        CP (HL)
+        JR C,DECLINE
+        JR Z,DECLINE
+        JR ACCEPT
+ADDING:
+''')
+        preflight.write_text(s)

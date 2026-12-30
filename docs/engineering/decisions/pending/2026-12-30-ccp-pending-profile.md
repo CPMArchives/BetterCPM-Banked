@@ -30,3 +30,7 @@ The pending marker is private to the matched experimental host. It is not persis
 ## Evidence
 
 [Initialization](../../../../src/ccp/ccp.mac), [reconstruction](../../../../src/banked/cpx-overlay.mac), [control](../../../../src/bios/config.mac) and [negative fixtures](../../../../tools/check_banked_cpx.py).
+
+### Follow-up on interrupted initialization
+
+A disposable package requesting BDOS warm boot during initialization left the failed candidate in the profile. CPX LIST then triggered the same abort. Mark callback entry in bit 7 of the transaction byte. On reentry withdraw the unfinished mutation before trying reconstruction again. The eight single-profile interruption trials recovered the prior inventory and retained the previous package's mutable counter. This addresses a lost callback return and does not undo external device or file writes.

@@ -15,7 +15,7 @@ All ranges below are hexadecimal, with an exclusive upper bound. These are priva
 | Bank 0 interval | Bytes | Owner |
 | --- | ---: | --- |
 | 218D–23A9 | 540 | Four 128-byte state records and 28 reserved bytes |
-| 23AD–243F | 146 | Diagnostic |
+| 23AD–243F | 146 | Profile mutation checks and indexed exchange |
 | 245C–248D | 49 | Diagnostic |
 | 2493–2566 | 211 | Reader installer |
 | 2636–2688 | 82 | Diagnostic |
@@ -23,7 +23,7 @@ All ranges below are hexadecimal, with an exclusive upper bound. These are priva
 | 3990–3AD0 | 320 | State access and retirement |
 | 3C3F–3C81 | 66 | Diagnostic |
 
-The initial 1,967 bytes had a 553-byte largest extent. Reservations now cover 1,624 bytes. B2STAT checks and complements the remaining 343 bytes across four regions. The largest is 146 bytes. Padding inside reservations has no other owner. The Bank 2 segment owns 3200–5200 for the dispatcher, variable handling, editor, monitor, history, display, switching code and scratch. The handler slots start on pages 01, 04, 07, 0A, 0D, 20 and 2B. Full stack and interrupt qualification remains open.
+The initial 1,967 bytes had a 553-byte largest extent. Before exchange support, reservations covered 1,624 bytes, with 343 bytes left across four regions. The exchange host reserves 1,770 bytes. B2STAT checks and complements the remaining 197 bytes across three regions. The largest is 82 bytes. Padding inside reservations has no other owner. The Bank 2 segment owns 3200–5200 for the dispatcher, variable handling, editor, monitor, history, display, switching code and scratch. The handler slots start on pages 01, 04, 07, 0A, 0D, 20 and 2B. Full stack and interrupt qualification remains open.
 
 Cold entry reads B2HI.SYS or B2LO.SYS from A0 and checks the 8 KiB segment before copying it to Bank 2. On error it tries the matching .BAK file with the same CRC. Both copies must match the host. Preserve the original disk when experimenting. If neither copy works, rebuild the disposable image from matching inputs and reboot. The retry prompt is for a repaired source. It does not make a live disk swap safe.
 
@@ -86,3 +86,17 @@ For the RomWBW comparison, replace the single call to Z80ExecuteTStates in the p
 | ECHO latency | 63,278 | 199,425 |
 | VAR a=One | 43,553 | 462,000 |
 | ECHO %A% | 47,196 | 182,831 |
+
+## Profile transactions and interrupted entry
+
+The first pending-profile build withdrew an invalid new package when its initializer returned an error, but repeatedly invoked an initializer that took a BDOS warm boot. In that trial a new request for CPX LIST never reached the manager. The next overlay records callback entry in bit 7 of 3ACFh. Reentry clears the marker and withdraws a pending change before attempting the committed profile. The failing initializer is never assumed to have completed. This restores the profile, not arbitrary external side effects of a callback.
+
+The exchange build additionally uses bit 6 and a zero-based slot index in the same byte. The previous eight-byte stem is saved at 3AB0h. The manager preflights the proposed chain with the new carrier in its requested position. It refuses duplicate names and missing candidates. A valid exchange records the previous name, sets the marker and publishes the new name in the same slot. Normal return clears that slot's mutable record only after successful initialization. Failure or interrupted initialization restores the old stem and retains its record. This operation has no disk rename or overwrite step.
+
+The matched manager calls Function 176 with a 12-byte request. Byte 0 is version 1, byte 1 is operation 3, byte 2 is the zero-based position and byte 3 is zero. Bytes 4 through 11 hold the uppercase, space-padded candidate stem. The existing operations 0, 1 and 2 remain enumerate, load and unload. Return zero on an accepted request and FFh on refusal. The result describes the profile request. Callback success is known only after reconstruction. Use the manager for carrier checks. Old images and unmatched guests must not call the new operation.
+
+During development a misplaced helper interrupted the overlay CRC routine. A second staging error let the new manager use the old preflight. Neither build is a test result for the corrected exchange. The trial checks rejected candidates before exchange, the recovered state after both failure modes and successful exchange without a spare slot. See the [user guide](../user/CCP-15-TRIAL.md) for invocation and recovery.
+
+## Host observer
+
+The cpmsim observer in gates.h checks instruction boundaries between entries to the relocated command loop using the emulator's IFF and EI-deferral state. Its counters are cumulative. An eligible boundary would indicate that a maskable interrupt can enter that region. A count of zero does not prove a bound for pending-interrupt latency, NMI behavior or untested instruction paths. The RomWBW driver fixture uses the release CTC ticks test with IRQ delivery enabled.
