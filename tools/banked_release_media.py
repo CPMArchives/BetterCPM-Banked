@@ -55,18 +55,27 @@ def prepare(work, files, linear):
         if cmd == 'VER':
             program = program.replace('cpmsim',platform)
         program = program.replace('        INCLUDE tpa.inc',(src/'tpa.inc').read_text())
-        code = frontend(tree,cmd,program).replace('1.0.3','1.3')
+        code = frontend(tree,cmd,program).replace('1.0.3','1.4')
         binary = assemble(work,shutil.which('z80asm'),cmd.lower()+'11',code,256)[0]
         (files/(cmd.lower()+'.com')).write_bytes(binary)
     from banked_cpx import media
     media(tree, files, linear)
     check(b'1.0.3' not in (files/'config.com').read_bytes(),'stale CONFIG version')
-    note = ['BetterCP/M Banked 1.3 - '+platform,'VER /V reports the active TPA. STAT MEM shows memory use.',
+    note = ['BetterCP/M Banked 1.4 - '+platform,'VER /V reports the active TPA. STAT MEM shows memory use.',
             'CONFIG /SHOW lists drives. CONFIG /SAVE saves assignments.',
             'Mount image files again after boot. See HELP MOUNT and HELP DUP.']
     if not linear:
         note += ['Use ASSIGN /L to list devices. See HELP INSTALL and HELP REBOOT.']
     (files/'banked.txt').write_bytes(('\r\n'.join(note)+'\r\n').encode().ljust(384,b'\x1a'))
+    # Identify the packaged core in the two inherited help banners.
+    # Leave standalone utility versions and the pinned DRI LINK alone.
+    for name in ('dir.com', 'copy.com'):
+        f = files/name
+        data = f.read_bytes()
+        check(data.count(b'BetterCP/M 1.3') == 1 and
+              data.count(b'Core OS 1.3') == int(name == 'copy.com'), 'unexpected core banner')
+        f.write_bytes(data.replace(b'BetterCP/M 1.3', b'BetterCP/M 1.4')
+                          .replace(b'Core OS 1.3', b'Core OS 1.4'))
     subjects(files,linear)
 
 

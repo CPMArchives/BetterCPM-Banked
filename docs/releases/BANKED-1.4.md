@@ -1,6 +1,6 @@
 # BetterCP/M Banked 1.4
 
-Release-preparation draft, 30 December 2026. Publication is not authorized. The package names, media checksums and installed version identifiers will be finalized from the actual 1.4 build, not from the earlier 1.3 or 1.3.1 kits.
+Use the matching 1.4 system and provider media. Verify each extracted kit against SHA256SUMS before first use.
 
 ## What's new
 
@@ -33,10 +33,15 @@ Keep an intact backup of the previous installation. Use matching system media an
 
 ## Qualification and limits
 
-The agreed release scope is [EDR-1151](https://cpmarchives.github.io/BetterCPM/decisions.html#EDR-1151). The family [release check #115](https://github.com/CPMArchives/BetterCPM/actions/runs/52682830586) passed on 30 December 2026 after central consolidation. The release's engineering baseline is [the PR #98 merge](https://github.com/CPMArchives/BetterCPM-Banked/commit/664459e593f14627289781a8c3b41a135e3079f3). The developer campaign passed 127/127 scenarios; independent Engineering Assurance passed 135/135. The four EA-98 findings are closed in the qualified scope and post-merge verification passed. See [integrated remediation evidence](../../study/device-io/combined/HANDOFF.md) and [PR #98](https://github.com/CPMArchives/BetterCPM-Banked/pull/98). These are engineering qualification results, not a completed 1.4 package build or an independent assessment of later release metadata.
+The agreed release scope is [EDR-1151](https://cpmarchives.github.io/BetterCPM/decisions.html#EDR-1151). The family [release check #115](https://github.com/CPMArchives/BetterCPM/actions/runs/52682830586) passed on 30 December 2026 after central consolidation. The release's engineering baseline is [the PR #98 merge](https://github.com/CPMArchives/BetterCPM-Banked/commit/664459e593f14627289781a8c3b41a135e3079f3). The developer campaign passed 127/127 scenarios; independent Engineering Assurance passed 135/135. The four EA-98 findings are closed in the qualified scope and post-merge verification passed. See [integrated remediation evidence](../../study/device-io/combined/HANDOFF.md) and [PR #98](https://github.com/CPMArchives/BetterCPM-Banked/pull/98). These results cover the engineering baseline. Release identifiers and packaging were checked separately.
 
 Physical hardware has not been qualified. The shared buffer is supported for synchronous single-caller 512-byte physical-sector operation; larger sectors, asynchronous and reentrant storage are outside this qualification. TCAP qualification is 63K only. Future MMS minimum-memory work, dynamic CCP and CCP relocation are separate programmes; they are not included in or prerequisites for this release.
 
-## Package status
+## Choosing a kit
 
-Release media, version identifiers, package checksums and final download references remain pending production. Retain the existing cpmsim, RomWBW slice and standalone, and SDK packaging approach, including applicable profile variants and existing device activation policy. No published release or tag is created by this draft.
+- **cpmsim** includes the 62K, ordinary 63K and 63K MMS factory disks. New installations default to 63K MMS. Existing working disks keep their settings.
+- **Slices** and **Slices-MMS** contain HD512 and HD1K slice installers. Use the layout that matches your existing RomWBW installation.
+- **Standalone** and **Standalone-MMS** contain a 130 MiB dedicated-device image. Both editions retain the 62K fallback.
+- **SDK** contains examples and sources for MMS, shells, terminal support and drivers.
+
+The platform kits also contain separate driver-aware HD512 emulator images. See DRIVERS.md for the profiles and safe device selection. The ordinary factory images retain their previous activation policy. The SDK contains source examples instead of boot disks. SOURCE.txt records the release source revision.
