@@ -755,7 +755,11 @@ SNORMAL: CALL TAKEU
         LD A,B
         OR C
         JR Z,RUNDONE
-RUNMAP: PUSH BC
+; D counts 256-unit banks. Stop before BITPTR crosses the physical pool.
+RUNMAP: LD A,D
+        CP 4
+        JR NC,RUNDONE
+        PUSH BC
         EX DE,HL
         CALL BITPTR
         POP BC
