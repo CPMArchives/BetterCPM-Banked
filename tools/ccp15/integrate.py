@@ -1,4 +1,5 @@
 """Experimental split default CCP. Use only on disposable driver staging trees."""
+import os
 import re
 import struct
 from binascii import crc_hqx
@@ -138,9 +139,11 @@ DOMAIN: LD HL,(V_CAP)
         LD BC,0250H
         RET""",symbols)
         put(segment,0x4b40,limits,0x4c00)
+    mode=os.getenv('BCPM_TRANSFER','checkpoint')
+    assert mode in ('full','register','selective','checkpoint')
     data, pd = asm('window', 0x3920, move)
     for buf in (segment, slot):
-        put(buf, 0x3920, data, 0x3990)
+        if mode=="full": put(buf, 0x3920, data, 0x3990)
     assert 0x381d + len(code) <= 0x38a0
     # A key arrives during a suspended SERVICE call. Keep its stack and
     # return pointer intact, and never nest the general service gateway.
@@ -190,7 +193,6 @@ PAINTSP: DW 0""",g)
     runs = [(0x218d,0x23a9),(0x23ad,0x243f),(0x245c,0x248d),(0x2493,0x2566),
             (0x2636,0x2688),(0x288a,0x2ab3),(0x3990,0x3ad0),
             (0x3c3f,0x3c8d-len(hdr))]
-    import os
     direct_state=os.getenv('BCPM_DIRECT')=='1'
     if direct_state:
         used[0].append((0x298a,0x2a8a))
@@ -247,6 +249,9 @@ PHASE:  DB 0
 RUNS:
 """+table+"        DW 0")
     put(slot,0x20dc,check,0x2149)
+    if mode!='full':
+        from transfer import emit
+        pd=emit(asm,put,slot,segment,switch,{**symbols,**g,**kg},rc,mode)
     proxies = ''
     for target in ['V_ERROR','VA_ERROR','VA_INVALID','V_INVALID','V_PRINT','V_SPECIAL','BDOS']:
         proxies += target+':\n'
@@ -285,7 +290,7 @@ RUNS:
 """
         else:
             sync += '        JP WRITEPD\n'
-    fast=os.getenv('BCPM_CCP15_FAST')=='1'
+    fast=mode in ('selective','checkpoint')
     if fast:
         # Expansion reads only the entered line. Keep the original import
         # for VAR and ALIAS because they require the raw spelling as well.
@@ -304,20 +309,13 @@ HEADER: LD HL,03FBDH
         LD A,(HL)
         SUB 022H
         LD (HL),A
-        LD HL,(V_CAP)
-        DEC H
-        LD A,H
-        OR L
-        JP NZ,READPD
-        LD HL,(V_OWNER)
-        LD DE,04FF4H
-        OR A
-        SBC HL,DE
-        JP NZ,READPD
-        LD HL,04FF4H
-        LD BC,268
-        JP READPDBYTE
+        JP READPD
 '''
+    if rc and mode=='checkpoint':
+        for marker in ('V_READY:', 'VR_PAD:', 'VR_OK:', 'V_COMMAND:'):
+            assert var.count(marker)==1
+            var=var.replace(marker,marker+' CALL POLLIRQ\n')
+        var=var.replace('VE_NEXT:', 'VE_NEXT: LD A,B\n        AND 31\n        CALL Z,POLLIRQ')
     refs = {**symbols, **g, **pd, **kg}
     refs.update(V_EDIT=0x4c00, V_EXPBUF=0x4c00, LY_PD2=0x50f4)
     v, vl = asm('variables', 0x4000, var+sync, refs)
@@ -734,6 +732,9 @@ LOADCOM:
         loop=loop.replace('EXT:\n', 'EXT:\n        CALL 04D00H\n        JP C,TOP\n        '+call(0x288a)+'\n        JP C,TOP\n')
     if fast:
         loop=loop.replace('CALL IMPORT\n        CALL V_EXPAND','CALL EXPIN\n        CALL V_EXPAND')
+        loop=loop.replace('REJECT: CALL EXPORT','REJECT: CALL WRITEPD')
+    if mode=='checkpoint' and rc:
+        loop=loop.replace('TOP:', 'TOP: CALL POLLIRQ').replace('DISPATCH:\n','DISPATCH:\n        CALL POLLIRQ\n').replace('        CALL V_EXPAND','        CALL V_EXPAND\n        CALL POLLIRQ').replace('        CALL V_COMMAND','        CALL V_COMMAND\n        CALL POLLIRQ')
     body, labels = asm('loop', 0x3200, loop, dict(monrefs, **ml))
     put(segment, 0x3200, body, 0x3300)
     for start, dest in [(0x1e85,'TOP'), (0x1e9e,'DISPATCH'), (0x1ea8,'FINAL')]:

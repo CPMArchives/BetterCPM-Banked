@@ -1,0 +1,32 @@
+# Shorten split CCP transfers and restore RomWBW interrupt opportunities
+
+Subject: Banked 1.5 dispatch latency
+Category: Performance
+History: Experimental
+Implementation: In progress
+Assessment: Unassessed
+Record: 30 December 2026, implementer correction under the owner-approved split CCP programme
+
+## Context
+
+The [correction handoff](https://github.com/CPMArchives/BetterCPM-Banked/blob/4b69349fc6a1219cfe2e71ee43705fb28eec9093/docs/engineering/2026-12-30-ccp15-correction.md) retains the split for 1.5. EDR-1160 and EDR-1165 recorded the earlier transfer experiment and full-copy developer qualification. The complete gap around short VAR was 573,803 T-states against 84,716 in Banked 1.4.1.
+
+## Decision
+
+Use four register bytes and exact one-byte tails on both machines. On ordinary expansion import the counted line and binding fields. Keep the raw command for variable management. Copy the complete variable table including padding and its descriptor only when the bound base and capacity match. Retain full-window fallback. On RomWBW use the existing firmware status wrapper on the restored private stack at transfer and processing boundaries. Leave cpmsim interrupt policy unchanged.
+
+## Alternatives
+
+Register movement alone left a 429,630 T-state gap. Adding selective copying left 302,694. No additional shared buffer has proven exclusive ownership across maximum transients, callbacks and nested editing. Direct EI could expose code at the Bank 0 interrupt vector. A fourth bank or architectural change lies outside this correction.
+
+## Reason
+
+The established wrapper restores the IM1 vector temporarily and reads status without dequeuing a key. The editor uses its suspended stack through the existing paint gate. The ordinary command path uses the service gate. Both restore the previous mapping before resuming the transfer.
+
+## Consequences
+
+More status calls cost execution time. Short VAR took 266,530 T-states in dispatch while its longest complete overlapping interrupt gap fell to 34,372. This is a bounded workload observation. Peripheral overruns and deadline misses require separate reporting. No release or independent acceptance is implied.
+
+## Evidence
+
+[Transfer source](../../../../tools/ccp15/transfer.py), [complete gap observer](../../../../tools/ccp15/timing/gap.inc) and [PR 130](https://github.com/CPMArchives/BetterCPM-Banked/pull/130). The previous design remains recorded in EDR-1165.
