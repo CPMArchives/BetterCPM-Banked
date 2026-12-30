@@ -6,9 +6,15 @@ Release-preparation draft, 30 December 2026. Publication is not authorized. The 
 
 Banked 1.4 introduces loadable RSX 2.0 character drivers on cpmsim and RomWBW. Applications can use the existing CP/M character-device interfaces while device-specific services are supplied by loadable providers. The qualified architecture includes driver installation, selection, routing and removal, and supports the tested real-time clock (RTC), serial I/O (SIO), counter/timer (CTC) and printer providers. Provider availability depends on the machine. The existing activation policy remains unchanged: drivers are opt-in.
 
-Printer recovery can request operator intervention when output stalls and preserve ordinary keyboard input for the application. Automatic Skip at eight queued keys remains the approved policy; skipped printer output can be lost.
+Printer recovery can request operator intervention when output stalls and preserve ordinary keyboard input for the application. During a raw terminal LIST question, use Ctrl-] followed by R to Retry or S to Skip; bare R and S remain application input. Double Ctrl-] to enter one literal prefix. Automatic Skip at eight queued keys remains the approved policy; skipped printer output can be lost.
 
 The driver system coexists with nested shells, the extended command processor, user-defined file associations, CPX and 63K TCAP in the tested configurations. It requires no additional memory bank or reduction of the existing TPA.
+
+## Using the loadable drivers
+
+Use only the provider media that matches the driver-aware system image and platform. The original boot defaults and activation policy are retained; no driver is automatically selected merely because its package is present.
+
+On cpmsim the PORT provider supplies the file-backed printer or auxiliary route. On the qualified alternate RomWBW SIO emulator, use SIOB only with firmware that has configured both SIO channels and selected channel A for the console. Never use SIOB on an ACIA-console machine: its ports overlap the console. DVR A selects printer output, DVR B selects auxiliary output and DVR X selects the screen; a bound driver must be unbound before unloading. TIME and CTCH services are platform-specific. Consult [the driver notes](../../study/device-io/README.md) for the matching media, command examples, service limitations and recovery guidance.
 
 ## Memory and platforms
 
@@ -27,7 +33,7 @@ Keep an intact backup of the previous installation. Use matching system media an
 
 ## Qualification and limits
 
-The release's engineering baseline is [the PR #98 merge](https://github.com/CPMArchives/BetterCPM-Banked/commit/664459e593f14627289781a8c3b41a135e3079f3). The developer campaign passed 127/127 scenarios; independent Engineering Assurance passed 135/135. The four EA-98 findings are closed in the qualified scope and post-merge verification passed. See [integrated remediation evidence](../../study/device-io/combined/HANDOFF.md) and [PR #98](https://github.com/CPMArchives/BetterCPM-Banked/pull/98). These are engineering qualification results, not a completed 1.4 package build or an independent assessment of later release metadata.
+The agreed release scope is [EDR-1151](https://cpmarchives.github.io/BetterCPM/decisions.html#EDR-1151). The family [release check #115](https://github.com/CPMArchives/BetterCPM/actions/runs/52682830586) passed on 30 December 2026 after central consolidation. The release's engineering baseline is [the PR #98 merge](https://github.com/CPMArchives/BetterCPM-Banked/commit/664459e593f14627289781a8c3b41a135e3079f3). The developer campaign passed 127/127 scenarios; independent Engineering Assurance passed 135/135. The four EA-98 findings are closed in the qualified scope and post-merge verification passed. See [integrated remediation evidence](../../study/device-io/combined/HANDOFF.md) and [PR #98](https://github.com/CPMArchives/BetterCPM-Banked/pull/98). These are engineering qualification results, not a completed 1.4 package build or an independent assessment of later release metadata.
 
 Physical hardware has not been qualified. The shared buffer is supported for synchronous single-caller 512-byte physical-sector operation; larger sectors, asynchronous and reentrant storage are outside this qualification. TCAP qualification is 63K only. Future MMS minimum-memory work, dynamic CCP and CCP relocation are separate programmes; they are not included in or prerequisites for this release.
 
