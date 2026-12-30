@@ -4,7 +4,7 @@
 
 ## What was integrated
 
-The [roadmap](BANKED-1.x-ROADMAP.md) and [scope candidate](decisions/pending/2026-12-30-banked-15-ccp.md) describe the programme. The trial continues the placement and reconstruction work in PRs 82, 84 and 85. The historical package examples in PR 108 still need a compatibility run. PRs 112, 115 and 117 informed the mutable record trial. Unlike the dedicated bank experiment in PR 116, this uses the streaming receiver from PR 118 and the split host developed through PRs 119, 121 and 122. No experimental branch was merged wholesale.
+The [roadmap](BANKED-1.x-ROADMAP.md) and [scope candidate](decisions/pending/2026-12-30-banked-15-ccp.md) describe the programme. The trial continues the placement and reconstruction work in PRs 82, 84 and 85. The Function 176 comparison from PR 108 supplies the six expected service replies and two DIR identities for the compatibility replay. PRs 112, 115 and 117 informed the mutable record trial. Unlike the dedicated bank experiment in PR 116, this uses the streaming receiver from PR 118 and the split host developed through PRs 119, 121 and 122. No experimental branch was merged wholesale.
 
 The opt-in build stages shells, associations, optional TCAP and the released drivers before changing the layout. Compact and extended carriers share seven allocation slots. Classification now checks the validated carrier length, since page number no longer indicates format. Group validation still excludes hardware. Rejecting standalone hardware as a group broke the RTC in the first trial.
 
@@ -23,13 +23,13 @@ All ranges below are hexadecimal, with an exclusive upper bound. These are priva
 | 3990–3AD0 | 320 | State access and retirement |
 | 3C3F–3C81 | 66 | Diagnostic |
 
-The initial 1,967 bytes had a 553-byte largest extent. Before exchange support, reservations covered 1,624 bytes, with 343 bytes left across four regions. The exchange host reserves 1,770 bytes. B2STAT checks and complements the remaining 197 bytes across three regions. The largest is 82 bytes. Padding inside reservations has no other owner. The Bank 2 segment owns 3200–5200 for the dispatcher, variable handling, editor, monitor, history, display, switching code and scratch. The handler slots start on pages 01, 04, 07, 0A, 0D, 20 and 2B. Full stack and interrupt qualification remains open.
+The initial 1,967 bytes had a 553-byte largest extent. Before exchange support, reservations covered 1,624 bytes, with 343 bytes left across four regions. The exchange host reserves 1,770 bytes. B2STAT checks and complements the remaining 197 bytes across three regions. The largest is 82 bytes. Padding inside reservations has no other owner. The Bank 2 segment owns 3200–5200 for the dispatcher, variable handling, editor, monitor, history, display, switching code and scratch. The handler slots start on pages 01, 04, 07, 0A, 0D, 20 and 2B. See the bounded stack and interrupt observations below.
 
 Cold entry reads B2HI.SYS or B2LO.SYS from A0 and checks the 8 KiB segment before copying it to Bank 2. On error it tries the matching .BAK file with the same CRC. Both copies must match the host. Preserve the original disk when experimenting. If neither copy works, rebuild the disposable image from matching inputs and reboot. The retry prompt is for a repaired source. It does not make a live disk swap safe.
 
 ## Trial interfaces
 
-Use CPX LIST, CPX LOAD name and CPX UNLOAD name. RCP.CPX is first in the tested boot profile. Three more test packages fit the four-entry profile. Image reconstruction still uses the backing files. The state service consumes no optional RSX admission. During command dispatch a trusted package may call 3990h with HL pointing at its uppercase eight-byte space-padded stem, DE a nonzero schema and B a size from 1 through 124. Carry reports failure. On success HL addresses zero-initialized or retained bytes for that invocation. Do not retain the pointer across calls into another command or a change of profile. Schema or size changes reset the record. Explicit unload compacts later records and clears the retired tail. The host uses 3993h internally. This cooperative lookup does not isolate malicious packages. Failed initialization, interrupted replacement and shell ownership need additional testing.
+Use CPX LIST, CPX LOAD name and CPX UNLOAD name. RCP.CPX is first in the tested boot profile. Three more test packages fit the four-entry profile. Image reconstruction still uses the backing files. The state service consumes no optional RSX admission. During command dispatch a trusted package may call 3990h with HL pointing at its uppercase eight-byte space-padded stem, DE a nonzero schema and B a size from 1 through 124. Carry reports failure. On success HL addresses zero-initialized or retained bytes for that invocation. Do not retain the pointer across calls into another command or a change of profile. Schema or size changes reset the record. Explicit unload compacts later records and clears the retired tail. The host uses 3993h internally. This cooperative lookup does not isolate malicious packages. The pending transaction protocol below covers initialization failure and interrupted replacement. Session definitions are shared with nested shells.
 
 CCP MINI selects a trusted A0 file MINI.CCP. CCP DEFAULT restores the built-in reader. The file comprises one 128-byte record containing BCP, version byte 1, code assembled for 298Eh and a big-endian CRC-CCITT over the first 126 bytes with initial value FFFFh. The built-in reader is callable at 1EB0h. It returns the count at 3CF7h followed by the line at 3CF8h. MINI maps SHOW to ECHO and returns to shared processing. A rejected file leaves the previous reader active. The selector is cleared before copying and set after copying. This is a replacement for command acquisition only. The [offline CCP format](2026-12-28-current-ccp.md) is separate. CRC does not establish trust.
 
@@ -51,11 +51,11 @@ python3 -B tools/ccp15/evidence.py "$OUT"
 
 Only use the composed images. Intermediate profile images have a BIOS unload hook without its matching host. The script rejects mismatched build settings. The release emulator lab supplies the driver harness. The raw key lab uses RC2014/rc2014-usb and the unchanged RCZ80_std.rom. The trial used a staged EmulatorKit build with the corrected serial and host input paths. A clean pinned rebuild of the script remains to be confirmed. The host previously turned Ctrl-J into CR. Raw mode must also disable input CR/LF translation so physical Enter continues to work. Send CR explicitly when automating Enter.
 
-The eight single-profile builds are 62K, plain 63K, MMS 63K and MMS 63K with TCAP on each platform. The driver media check distinguishes a genuinely absent installer from an unexpected change in an MMS profile. RomWBW trials use disposable media and the existing MD0 release and MMSINIT procedure. These remain opt-in driver builds. Production dual boot packaging remains separate qualification work.
+The eight single-profile builds are 62K, plain 63K, MMS 63K and MMS 63K with TCAP on each platform. The driver media check distinguishes a genuinely absent installer from an unexpected change in an MMS profile. RomWBW trials use disposable media and the existing MD0 release and MMSINIT procedure. These remain opt-in driver builds. The selector test pairs the two complete base profiles on a disposable RomWBW slice. It covers automatic 63K and manual 62K selection, independent of distribution packaging.
 
-## Open work
+## Limits of the developer checks
 
-The driver scripts exercise the port and IRQ paths. They do not cover every driver mode, interrupted transactions, stack high-water marks, nested shell context, ECP, associations, monitor and completion, protected imports or the historical CPX corpus. Package replacement by copying a different schema is a reconstruction probe, not an atomic installer. The live reader is a bounded prototype. No decision to freeze its ABI or release these media has been made. Production integration, developer sign-off and independent Engineering Assurance remain pending.
+The driver harness exercises port and IRQ paths. The command tests separately cover paused and resumed nested shells, active-service removal refusal, associations, ECP, TCAP, the original CPX regression commands and profile transactions. The new reader is a trusted command acquisition module. Existing offline installations remain separate. Neither arbitrary hardware interrupts nor all third-party carriers have been simulated. Keep production merger and publication on hold.
 
 ## Measured cost
 
@@ -78,7 +78,7 @@ The existing cpmsim stack observer used the 1.4 packaged runtime sources with on
 
 The next trial reserves 3A80h inside the state service for append publication and 3ACFh for the one-based first pending index. A pending suffix is accepted after successful initialization. If reconstruction fails, the overlay restores the earlier count after cleanup and consumes the triggering command. The next dispatch rebuilds the committed prefix. The installer still validates the on-disk carrier before invoking the profile service. The callback failure is reported at reconstruction time. The negative fixture also supplies a same-named COM to distinguish cancellation from accidental fall-through. All eight profiles passed that fixture. The control executes the COM after explicit CPX removal. This recovery does not restore a backing file changed outside the profile service.
 
-For the RomWBW comparison, replace the single call to Z80ExecuteTStates in the private RC2014 build with the contents of romcounter.inc. Run romcost.py with the instrumented binary, stock ROM and each disposable base 63K driver image. The counter repeats the library execution loop and samples the same two service boundaries as the cpmsim counter. The trial includes pending profile support. No MMS activation or CTC setup was performed during timing. No interrupt occurred within the sampled Bank 2 command region. The two stack ranges in this observer share an endpoint, so the RomWBW stack depths are excluded.
+For the RomWBW comparison, replace the single call to Z80ExecuteTStates in the private RC2014 build with the contents of romcounter.inc. Run romcost.py with the instrumented binary, stock ROM and each disposable base 63K driver image. The counter repeats the library execution loop and samples the same two service boundaries as the cpmsim counter. The trial includes pending profile support. No MMS activation or CTC setup was performed during timing. No interrupt occurred within the sampled Bank 2 command region. The final counter excludes the shared 2E50h endpoint. It observed 14 loop bytes and 6 editor bytes on this short workload. It cannot distinguish an editor entry from complete loop-stack consumption at that endpoint.
 
 | RomWBW command | Control T-states | Trial T-states |
 | --- | ---: | ---: |
@@ -100,3 +100,28 @@ During development a misplaced helper interrupted the overlay CRC routine. A sec
 ## Host observer
 
 The cpmsim observer in gates.h checks instruction boundaries between entries to the relocated command loop using the emulator's IFF and EI-deferral state. Its counters are cumulative. An eligible boundary would indicate that a maskable interrupt can enter that region. A count of zero does not prove a bound for pending-interrupt latency, NMI behavior or untested instruction paths. The RomWBW driver fixture uses the release CTC ticks test with IRQ delivery enabled.
+
+
+### Interrupt latency
+
+[Instruction observations](evidence/2026-12-30-ccp-observers.json) report the largest gap in T-states between eligible boundaries, clipped to the dispatch window. The four commands on RomWBW gave the following results.
+
+| Command | 1.4.1 gap | Split gap |
+| --- | ---: | ---: |
+| REM test | 351 | 542 |
+| ECHO latency | 26,491 | 162,447 |
+| VAR a=One | 43,553 | 462,000 |
+| ECHO %A% | 27,457 | 162,901 |
+
+VAR ran for the entire observed interval with no eligible boundary on both builds. The split raises that interval by a factor of 10.6 on RomWBW. At an illustrative 10 MHz the new interval alone would take 46.2 ms. A pending peripheral may need to wait longer than the measured window. The measurements do not establish a worst-case duration. On cpmsim the six workloads recorded zero eligible boundaries in the sampled relocated region, paired gates and monitored mutation ranges. Those ranges overlap, so do not sum instruction counts. Ordinary maskable interrupts could not interleave there on the sampled paths. The warm-boot fixture exercises explicit loss of control during initialization separately.
+
+### Layout checks and remaining opportunities
+
+The linker checks every write to each physical bank against prior writes, the two environment snapshots, the Bank 2 persistent-data transfer buffer at 4EB0–5100 and the Bank 0 active and staging reader records. Relinking with these checks produced identical composed images for all eight profiles. These checks supplement the assembler's per-routine bounds and the B2STAT runtime probe. They do not infer that every unwritten byte is available. The transfer buffer is a copy of 70B0–7300 in Bank 0. Read and write gates execute at corresponding addresses in both banks.
+
+The 1,967-byte result is gross recovery relative to the original host. Net space outside the assigned features is 197 bytes, with no reduction in the disk slot or increase in TPA. The next candidates would be command expansion dependencies and more of the resident loader. Moving handlers that repeatedly access the original data would add transfers to an already expensive path. Keep the shared command environment, transient launch and recovery entry points in Bank 0 for this composition. No fourth bank, extra RSX slot, RAM disk or MMS allocation backs these records.
+
+
+### Console pacing
+
+On the same RomWBW host the generic terminal helper sends control bytes without waiting for a redraw. Sending echo casX, Backspace and e through that helper returned casXe on all three control runs and all three split runs. Reproduce with burst.py using the same arguments as romcost.py and the uninstrumented emulator. The result demonstrates a pre-existing input limitation under automation. It does not identify which layer lost the key. The separate boundary test waits for each redraw and requires case after Backspace and Reset after Ctrl-X. Both passed on the two MMS profiles per platform. The forward-history check also waits for each redraw and requires the selected command to execute. Avoid inferring sustained typeahead performance from paced tests.

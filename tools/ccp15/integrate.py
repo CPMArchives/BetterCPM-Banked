@@ -25,9 +25,20 @@ def link(w, old, symbols, source, rc, low, name, append=False, narrow=False):
         text = f'        ASEG\n        ORG {start}\n{prefix}{body}\n        END\n'
         return assemble(w, 'z80asm', tag, text, start)
 
+    # Track actual writes separately for the two physical banks. Refuse
+    # collisions with live scratch even where the assembler emits no payload.
+    used={0:[],
+          2:[(0x3990,0x3a90),(0x3df6,0x3ef6),(0x4eb0,0x5100)]}
     def put(buf, addr, data, end):
         off = addr - (0x1e00 if buf is slot else 0x3200)
         assert off >= 0 and addr + len(data) <= end, (hex(addr), len(data))
+        bank=0 if buf is slot else 2
+        stop=addr+len(data)
+        assert off+len(data)<=len(buf)
+        for lo,hi in used[bank]:
+            if lo<stop and addr<hi:
+                raise ValueError(f'Bank {bank} overlap {addr:04X}-{stop:04X} with {lo:04X}-{hi:04X}')
+        used[bank].append((addr,stop))
         buf[off:off+len(data)] = data
 
     def switch(bank):
@@ -182,6 +193,7 @@ PAINTSP: DW 0""",g)
     import os
     direct_state=os.getenv('BCPM_DIRECT')=='1'
     if direct_state:
+        used[0].append((0x298a,0x2a8a))
         assert runs.pop(0)==(0x218d,0x23a9)
         runs.remove((0x3990,0x3ad0))
         runs.remove((0x23ad,0x243f))

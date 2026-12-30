@@ -37,6 +37,15 @@ def collect(root):
             log=read(f'{test}/{profile}.log')
             assert log[0]==full[0] and log[-1]==test.upper()+' '+full[-1]
             tests[test]=log
+        if k=='63' and mode=='base':
+            log=read(f'history/{profile}.log')
+            assert log[0]==full[0] and log[-1]=='HISTORY '+full[-1]
+            tests['function176']=log
+        if resident is not None:
+            log=read(f'boundary/{profile}.log')
+            assert log[0]==full[0] and log[-1]=='BOUNDARY '+full[-1]
+            assert log.count("blocks 'QC PASS'")==2 and "limits 'QC PASS'" in log
+            tests['boundary']=log
         result.append(dict(**tests,rollback=rollback,integration=integration,stacks=stacks,profile=profile,source_sha256=image,resident_mms_bytes=resident,
             checks=[full[-1],limits[-1],drivers[-1],regression[-1]],combined=full[1:-1],limits=limits[1:-1]))
     faults=[line for line in read('descriptor.log') if line.startswith('descriptor recovery')]

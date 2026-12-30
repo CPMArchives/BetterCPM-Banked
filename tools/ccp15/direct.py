@@ -88,6 +88,19 @@ def run(root,lab,mode,machine,k):
         def put(name,data):
             (w/name).write_bytes(data)
             subprocess.run(['cpmcp','-T','raw','-f','bettercpm-romwbw','b',name,'0:'+name],cwd=w,check=True)
+        if os.getenv('CCP_BOUNDARY')=='1':
+            from banked_mms import module
+            put('BAD.VAR',bytes(128))
+            assert mode in ('base','tc') and k=='63'
+            for test in ('limits','blocks'):
+                binary=module(w,test,0xc000)[0]
+                put(test.upper()+'.COM',bytes.fromhex('f3210f011100c001')+
+                    struct.pack('<H',len(binary))+bytes.fromhex('edb0c300c0')+binary)
+        if os.getenv('CCP_HISTORY')=='1':
+            query=Path(__file__).with_name('query.mac').read_text()
+            items=["1,0,0,0,'????????'","2,0,0,0,'????????'","1,2,0,0,'RCP     '","1,1,0,0,'RCP     '"]
+            for idx,req in enumerate(items):
+                put(f'Q{idx}.COM',assemble(w,'z80asm',f'q{idx}',query.replace(items[0],req),256)[0])
         fault=os.environ.get('CCP_FAULT','')
         if fault:
             assert fault in ('missing','crc','both')
@@ -131,7 +144,7 @@ def run(root,lab,mode,machine,k):
             t.type_command(line)
             t.expect(prompt,600 if rc else 15)
             out=t.data[i:t.cursor].decode('latin1').split('\n',1)[-1].split('A0 [ROOT]>')[0].strip()
-            print(line,repr(out[:88]),flush=True)
+            print(line.encode('unicode_escape').decode(),repr(out[:88]),flush=True)
             assert marker in out,(line,marker,out)
             return out
         try:
@@ -161,6 +174,52 @@ def run(root,lab,mode,machine,k):
                 check('assign m:=')
                 check('mmsinit','MMS active')
             check('cpx list','RCP.CPX')
+            if os.getenv('CCP_BOUNDARY')=='1':
+                check('blocks','QC PASS')
+                check('limits','QC PASS')
+                # Pace control keys as well as printable bytes on the finite UART.
+                for line,answer in ((b'echo casX\x08e','case'),(b'echo nope\x18echo Reset','Reset')):
+                    typed=b''
+                    for key in line:
+                        os.write(t.master,bytes([key]))
+                        typed=typed[:-1] if key==8 else b'' if key==24 else typed+bytes([key])
+                        t.expect(r'\rA0 \[ROOT\]> '+typed.decode()+r' *\rA0 \[ROOT\]> '+typed.decode(),60)
+                    os.write(t.master,b'\r')
+                    t.expect(r'\n'+answer+r'\r',60)
+                    t.expect(prompt,60)
+                    print('edit',repr(line),answer)
+                check('var a=First')
+                check('alias greeting=echo Hi')
+                check('var /save trial')
+                check('epush')
+                check('var /clear')
+                check('ccp mini','CCP active')
+                check('var /load trial')
+                check('greeting %A%','Hi First')
+                check('var b=Second')
+                check('var /merge trial')
+                check('show %A% %B%','First Second')
+                check('var /load bad','VAR file invalid.')
+                check('show %A% %B%','First Second')
+                check('epop')
+                check('var b','VAR undefined.')
+                check('greeting %A%','Hi First')
+                check('ccp default','Default CCP')
+                check('blocks','QC PASS')
+                print('BOUNDARY PASS',mode,machine,k)
+                return
+            if os.getenv('CCP_HISTORY')=='1':
+                # Replay PR 108 against its Standard result, including each returned byte.
+                check('q0','01010000005243502020202020')
+                check('q1','FF020000003F3F3F3F3F3F3F3F')
+                check('q2','00010200005243502020202020')
+                check('q0','00010000003F3F3F3F3F3F3F3F')
+                check('dir /ver','DIR 1.0 (018-dev)')
+                check('q3','00010100005243502020202020')
+                check('q0','01010000005243502020202020')
+                check('dir /ver','DIR 1.0 (021-dev, Resident RCP)')
+                print('HISTORY PASS',mode,machine,k)
+                return
             if os.getenv('CCP_SWAP')=='1':
                 for ch in 'quv':
                     check('cpx load '+ch+'test')

@@ -303,5 +303,104 @@
     "gateway_eligible",
     "mutation_eligible"
   ],
-  "stack_units": "observed bytes"
+  "stack_units": "observed bytes",
+  "romwbw": {
+    "columns": [
+      "t_states",
+      "page_map_changes",
+      "cumulative_bank2_eligible",
+      "cumulative_bank2_eligible_with_request",
+      "cumulative_loop_bytes",
+      "cumulative_editor_bytes",
+      "largest_irq_gap_in_window"
+    ],
+    "control": {
+      "rem test": [
+        351,
+        0,
+        0,
+        0,
+        0,
+        0,
+        351
+      ],
+      "echo latency": [
+        63278,
+        72,
+        0,
+        0,
+        0,
+        0,
+        26491
+      ],
+      "var a=One": [
+        43553,
+        0,
+        0,
+        0,
+        0,
+        0,
+        43553
+      ],
+      "echo %A%": [
+        47196,
+        40,
+        0,
+        0,
+        0,
+        0,
+        27457
+      ]
+    },
+    "trial": {
+      "rem test": [
+        542,
+        4,
+        0,
+        0,
+        14,
+        6,
+        542
+      ],
+      "echo latency": [
+        199425,
+        3756,
+        0,
+        0,
+        14,
+        6,
+        162447
+      ],
+      "var a=One": [
+        462000,
+        10732,
+        0,
+        0,
+        14,
+        6,
+        462000
+      ],
+      "echo %A%": [
+        182831,
+        3708,
+        0,
+        0,
+        14,
+        6,
+        162901
+      ]
+    }
+  },
+  "romwbw_unpaced_backspace": {
+    "control": [
+      "casXe",
+      "casXe",
+      "casXe"
+    ],
+    "trial": [
+      "casXe",
+      "casXe",
+      "casXe"
+    ]
+  }
 }
