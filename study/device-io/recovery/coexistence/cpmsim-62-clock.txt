@@ -1,0 +1,41 @@
+image 16b178c6ffc21396d22287eb12df361af85b52a17da0b0384689c7769699cf15 common 63744
+register bytes 275 end 0x62fb leaf bytes 2044
+waiter 89
+budget 18
+control 91
+bios 475
+character-devices 116
+guard 99
+gateway 40
+aliases 154
+policy 157
+printer 127
+driver-register 275
+dripip 7424 3edca419e4fe5643d21ef62f064ed4c432344b568742f11aca5c887297f3a4ae
+dridump 384 f8dd3bb2c9c2082742307f5992f13f2d3057f9e40c55433637c0d59eac338044
+dried 6656 adeeb92c897bd6a07579f06d163bd6ded549842203a5459c88a93d26c65fe85f
+driddt 4864 d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf
+driasm 8192 ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c
+media be757e503b2fa0aafffb30a1117fb6f35bb8db5c75bab4358344854fa1912e4f
+clock media ebd56172458c67e63435022d7bca367213ae7bc82342f20391952375b5700c00
+RUN 'stat mem'
+'nk 2 gateway continuation\r\n70B4-72FF    588  Bank 0 history, MCL, VAR and header\r\n5000-55FF   1536  Bank 0 drive tables\r\n45F0-45FF     16  Bank 0 drive selectors\r\n7E00-7EAC    173  Bank 0 drive configuration\r\nMaximum loadable COM: 63488 bytes\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'62 KiB COM passed\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load time'
+'RSX updated\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'auto'
+'Route 1\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'sample'
+'43 seconds\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+seconds 43 host 43 43
+RUN 'sample'
+'44 seconds\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+seconds 44 host 44 44
+RUN 'off'
+'Route 5\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx unload time'
+'RSX updated\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'62 KiB COM passed\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+CLOCK VERIFIED

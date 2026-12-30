@@ -1,0 +1,19 @@
+        ASEG
+        ORG 0FA3H
+; Hold unrelated input. On saturation return to the caller with all
+; eight bytes intact instead of accepting a ninth into a full queue.
+        LD HL,01077H
+        BIT 3,(HL)
+        JR Z,READ
+        CALL 0F7EH
+        LD A,'S'
+        RET
+READ:   LD A,2
+        CALL 0642H
+        CP 29
+        JP NZ,0F8CH
+; A prefix reserves no FIFO space. A quoted suffix needs at most one slot.
+        LD A,2
+        CALL 0642H
+        JP SUFFIX
+        END

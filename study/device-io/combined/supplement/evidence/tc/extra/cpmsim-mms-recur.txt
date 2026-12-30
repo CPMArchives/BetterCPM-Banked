@@ -1,0 +1,61 @@
+image 307b7110b82fcaec782a976074c64a77071e72efd08dd3fd32344b78c1138855 common 64768
+resident 512 slot 512 9f7a315be22e999cda4a29b5863368d55a2ac4900e24610e5322e144fde2c82d
+register bytes 275 end 0x62fb leaf bytes 2047
+waiter 89
+budget 18
+control 104
+bios 447
+character-devices 116
+guard 99
+gateway 52
+aliases 154
+policy 157
+printer 127
+driver-register 275
+dripip 7424 3edca419e4fe5643d21ef62f064ed4c432344b568742f11aca5c887297f3a4ae
+dridump 384 f8dd3bb2c9c2082742307f5992f13f2d3057f9e40c55433637c0d59eac338044
+dried 6656 adeeb92c897bd6a07579f06d163bd6ded549842203a5459c88a93d26c65fe85f
+driddt 4864 d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf
+driasm 8192 ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c
+media 4c1ade290c4a922da458728837d516be72da92ad786cc4d74bb3671f640c05a5
+RUN 'stat mem'
+'s\r\nRAM banks: 16 x 36 KiB = 576 KiB banked + 28 KiB shared = 604 KiB total\r\nMMS 1.0 active   Extended memory\r\nManaged   128 KiB (131,072 bytes)\r\nFree      119.375 KiB (122,240 bytes)\r\nBytes: Metadata 128   Pinned 8704   Reserved 0   Payload 0\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'FD00h verified. BDOS and BIOS returned.\r\nPASS 64512 through FCFFh\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load bad'
+'RSX rejected\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load mask'
+'RSX rejected\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load vers'
+'RSX rejected\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load rtc'
+'RSX updated\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'auto'
+'Route 1\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load ctc'
+'RSX updated\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load sio'
+'RSX updated\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load both'
+'RSX rejected\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'first'
+'Route 1\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'list'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'againx'
+'RESOLVER HIT\r\n?\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'write'
+' done\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'ver /v'
+'BetterCP/M Banked 1.3   cpmsim\r\n\r\nTPA available: 63K\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'FD00h verified. BDOS and BIOS returned.\r\nPASS 64512 through FCFFh\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'againx'
+'RESOLVER HIT\r\n?\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'write'
+' done\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'ver /v'
+'BetterCP/M Banked 1.3   cpmsim\r\n\r\nTPA available: 63K\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'FD00h verified. BDOS and BIOS returned.\r\nPASS 64512 through FCFFh\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+ECP ONE REPLACEMENT VERIFIED

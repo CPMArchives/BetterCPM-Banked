@@ -1,0 +1,42 @@
+image c778ab47bf51a0d050a7c5bbeb5f212038a457c94d0d929c72e7a42f5a7d4255 common 63744
+register bytes 275 end 0x62fb leaf bytes 2048
+waiter 89
+budget 18
+control 104
+bios 445
+character-devices 116
+guard 99
+gateway 52
+aliases 154
+policy 157
+printer 127
+driver-register 275
+dripip 7424 3edca419e4fe5643d21ef62f064ed4c432344b568742f11aca5c887297f3a4ae
+dridump 384 f8dd3bb2c9c2082742307f5992f13f2d3057f9e40c55433637c0d59eac338044
+dried 6656 adeeb92c897bd6a07579f06d163bd6ded549842203a5459c88a93d26c65fe85f
+driddt 4864 d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf
+driasm 8192 ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c
+media 484bf9b690bb3e4780e68d743f46792b885066516e97cb3d3f5f5b3a15f53674
+clock media 7783916fe3af971e4897fe487348b7871b58de65ea7c7793f2a8e4a79a7f71f5
+ROM d05ce96c8d36dcf3b599a6c36c2b698c56198a7d54708f2d64e856b4f6bbd5cb
+RUN 'stat mem'
+'ateway continuation\r\r\n70B4-72FF    588  Bank 0 history, MCL, VAR and header\r\r\n5000-55FF   1536  Bank 0 drive tables\r\r\n45F0-45FF     16  Bank 0 drive selectors\r\r\n7E00-7EAC    173  Bank 0 drive configuration\r\r\nMaximum loadable COM: 63488 bytes\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'62 KiB COM passed\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load time'
+'RSX updated\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'auto'
+'Route 1\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'sample'
+'41 seconds\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+seconds 41 host 32 46
+RUN 'sample'
+'55 seconds\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+seconds 55 host 47 0
+RUN 'off'
+'Route 5\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx unload time'
+'RSX updated\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'62 KiB COM passed\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+CLOCK VERIFIED

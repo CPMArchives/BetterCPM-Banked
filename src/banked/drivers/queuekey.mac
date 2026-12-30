@@ -1,0 +1,7 @@
+        ASEG
+        ORG 05F34H
+        LD A,2
+        CALL 0642H
+        CALL 0F8CH
+        JP DRAIN
+        END

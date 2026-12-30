@@ -1,0 +1,68 @@
+; Bank 2. Both removal and replacement pass through the same guard.
+        ASEG
+        ORG 02484H
+        CALL IDLE
+        RET NZ
+        CALL MARK
+        JR NZ,FREE
+        LD A,(IX+89)
+        CP 1
+        JR Z,CLOCK
+        CP 2
+        JR NZ,STATUS
+; A standing printer assignment survives temporary IOBYTE changes.
+; FIND resolves the current alias and checks the admitted channel mask.
+        LD A,(PRINTER)
+        OR A
+        JR Z,STATUS
+        PUSH IX
+        CALL ALIAS
+        CALL FIND
+        LD B,(IX+0)
+        POP IX
+        JR NZ,STOP
+        LD A,(IX+0)
+        CP B
+        JR Z,STOP
+        JR STATUS
+CLOCK:  PUSH IX
+        CALL QUERY
+        POP IX
+        LD A,(IX+90)
+        SUB 191
+        CP L
+        JR Z,STOP
+FREE:   XOR A
+        RET
+STOP:   LD A,1
+        OR A
+        RET
+; Synthetic pending output or timer and interrupt flags by RSX ordinal.
+STATUS: LD A,(IX+0)
+        CALL FLAGPTR
+        LD A,(HL)
+        OR A
+        RET
+; Fixture only. Use with one live test controller. Set state flags 0..7.
+INJECT: SUB 16
+        CP 8
+        JP NC,ERROR
+        LD C,A
+        CALL SCAN
+        JP Z,ERROR
+        LD D,0
+LOOP:   LD A,(IX+0)
+        OR A
+        JR Z,NEXT
+        INC D
+        LD E,A
+NEXT:   CALL ADVANCE
+        DJNZ LOOP
+        DEC D
+        JP NZ,ERROR
+        LD A,E
+        CALL FLAGPTR
+        LD (HL),C
+        LD A,C
+        JP RESULT
+        END

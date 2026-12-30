@@ -1,0 +1,49 @@
+        ASEG
+        ORG 0E70H
+; Legacy writes. One outstanding transaction.
+WRITE:  LD A,(ACTIVE)
+        OR A
+        LD A,2
+        JR NZ,RETURN
+        LD A,C
+        LD (BYTE),A
+BEGIN:  LD HL,0FE00H
+        LD (COUNT),HL
+LOOP:   LD HL,COUNT
+        INC (HL)
+        LD D,080H
+        LD A,(ACTIVE)
+        OR A
+        LD A,(BYTE)
+        JR Z,SEND
+        INC D
+        LD A,7
+SEND:   LD E,A
+        CALL 017C0H
+        LD A,4
+        JR NZ,RETURN
+        LD A,L
+        CP 3
+        JR Z,DONE
+        CP 2
+        JR Z,PENDING
+        CP 1
+        JR NZ,RETURN
+        JR CHECK
+PENDING:LD (ACTIVE),A
+CHECK:  LD A,(MODE)
+        OR A
+        LD A,L
+        JR Z,RETURN
+        CALL LIMIT
+        JR Z,LOOP
+        JR RETURN
+DONE:   XOR A
+        LD (ACTIVE),A
+        LD A,3
+RETURN: LD (LAST),A
+        LD L,A
+        XOR A
+        LD H,A
+        RET
+        END

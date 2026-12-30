@@ -1,0 +1,71 @@
+--- device-io/product.py
++++ device-io/ordered.py
+@@ -162,31 +162,43 @@
+             test('write',' done')
+             before=initial+b'Aa'
+             assert out.read_bytes()==before
+-            for keys in ([b'RS\x03'] if mode=='burst' else [b'',b'R']):
+-                (w/'blocked').unlink(missing_ok=True)
+-                (w/'stall').touch()
+-                t.type_command('dripip lst:=letter.txt')
+-                deadline=time.monotonic()+180
+-                while not (w/'blocked').exists():
+-                    assert time.monotonic()<deadline
+-                    time.sleep(.02)
+-                if keys:send(keys)
+-                for _ in range(1+bool(keys)):
+-                    t.expect('R retry or S skip[.] LIST error',120)
+-                assert out.read_bytes()==before
+-                (w/'stall').unlink()
+-                if mode=='stall':
+-                    send('R')
+-                    before+=b'Z'
+-                else:
+-                    trace=(w/'overrun').read_text()
+-                    assert 'SIO 03' in trace
+-                    print(trace.strip())
+-                t.expect(prompt,150)
+-                if mode=='burst':
+-                    assert 'mask=04 before=06 after=02' in (w/'ack').read_text()
+-                assert out.read_bytes()==before
+-                print('STALL VERIFIED',repr(keys),'output',repr(before[len(initial):]))
++            if 'ctc' in sys.argv:
++                load('ctch')
++                test('ticks','PASS')
++            (w/'holdpoll').touch()
++            (w/'stall').touch()
++            t.type_command('dripip lst:=letter.txt')
++            until=time.monotonic()+150
++            while not (w/'blocked').exists():
++                assert time.monotonic()<until
++                time.sleep(.01)
++            print('Guest paused in first blocked poll, before ASK. Queue R S Ctrl-C.')
++            send(b'RS\x03')
++            time.sleep(.1)
++            (w/'holdpoll').unlink()
++            start=time.monotonic()
++            for i in range(2):
++                t.expect('R retry or S skip[.] LIST error',120)
++                print('question',i+1,time.monotonic()-start)
++            time.sleep(max(0,5-(time.monotonic()-start)))
++            (w/'stall').unlink()
++            t.expect(prompt,150)
++            print('ack', (w/'ack').read_text(),'overrun',(w/'overrun').read_text())
++            print('New B output',repr(out.read_bytes()[len(before):]))
++            assert out.read_bytes()==before
++            if 'ctc' in sys.argv:test('ticks','PASS')
++            print('Now simulate status mismatch after successful bind with TX ready')
++            (w/'blocked').unlink()
++            (w/'mismatch').touch()
++            (w/'stall').touch()
++            t.type_command('dripip lst:=letter.txt')
++            t.expect('R retry or S skip[.] LIST error',120)
++            assert (w/'blocked').exists() and out.read_bytes()==before
++            (w/'stall').unlink()
++            send('R')
++            t.expect(prompt,150)
++            assert out.read_bytes()==before+b'Z'
++            print('Mismatch refused. Retry delivered exactly Z')
+         test('ver /v','BetterCP/M Banked')
+         assert b'BAD INT' not in t.data
+         print('FAULT CHECK PASS',mode)

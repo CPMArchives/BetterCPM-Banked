@@ -1,0 +1,57 @@
+; Bank 2. Both removal and replacement pass through the same guard.
+        ASEG
+        ORG 02484H
+        CALL IDLE
+        RET NZ
+        CALL MARK
+        JR NZ,FREE
+        LD A,(IX+89)
+        CP 1
+        JR Z,CLOCK
+        CP 2
+        JR NZ,STATUS
+; A standing printer assignment survives temporary IOBYTE changes.
+; FIND resolves the current alias and checks the admitted channel mask.
+        LD A,(PRINTER)
+        OR A
+        JR Z,STATUS
+        PUSH IX
+        CALL ALIAS
+        CALL FIND
+        LD B,(IX+0)
+        POP IX
+        JR NZ,STOP
+        LD A,(IX+0)
+        CP B
+        JR Z,STOP
+        JR STATUS
+CLOCK:  PUSH IX
+        CALL QUERY
+        POP IX
+        LD A,(IX+90)
+        SUB 191
+        CP L
+        JR Z,STOP
+FREE:   XOR A
+        RET
+STOP:   LD A,1
+        OR A
+        RET
+; CTC has a live countdown in its private workspace until expiry or stop.
+STATUS: LD A,(IX+89)
+        CP 3
+        JR NZ,FLAGS
+        LD H,(IX+0)
+        INC H
+        INC H
+        LD L,1
+        LD A,(HL)
+        OR A
+        RET NZ
+FLAGS:  LD A,(IX+0)
+        CALL FLAGPTR
+        LD A,(HL)
+        OR A
+        RET
+INJECT: JP ERROR
+        END

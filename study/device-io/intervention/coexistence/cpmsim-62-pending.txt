@@ -1,0 +1,82 @@
+image 192d7324c3e9e671c43a91ca41e18b6dd4eb1729159581283d0119bec00e15ac common 63744
+register bytes 275 end 0x62fb leaf bytes 2044
+waiter 89
+budget 18
+control 91
+bios 475
+character-devices 116
+guard 99
+gateway 40
+aliases 154
+policy 157
+printer 127
+driver-register 275
+dripip 7424 3edca419e4fe5643d21ef62f064ed4c432344b568742f11aca5c887297f3a4ae
+dridump 384 f8dd3bb2c9c2082742307f5992f13f2d3057f9e40c55433637c0d59eac338044
+dried 6656 adeeb92c897bd6a07579f06d163bd6ded549842203a5459c88a93d26c65fe85f
+driddt 4864 d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf
+driasm 8192 ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c
+media a981b3d31ad442bdf216f485bef99aeeb399e74176acbafa8c112c411c506806
+pending media c5c1bd4bf13e1c1d79f0011938836275e9eb2edcef95cfe68864737f3402eb4e
+RUN 'stat mem'
+'nk 2 gateway continuation\r\n70B4-72FF    588  Bank 0 history, MCL, VAR and header\r\n5000-55FF   1536  Bank 0 drive tables\r\n45F0-45FF     16  Bank 0 drive selectors\r\n7E00-7EAC    173  Bank 0 drive configuration\r\nMaximum loadable COM: 63488 bytes\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'62 KiB COM passed\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load port'
+'RSX updated\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'first'
+'Route 1\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'list'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'write'
+' done\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'second'
+'Route 2\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'dripip lst:=letter.txt'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'screen'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'clear'
+'Route 0\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx unload port'
+'RSX updated\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+PORTS VERIFIED
+RUN 'rsx load both'
+'RSX updated\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'first'
+'Route 1\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'list'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'gone'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'raw'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RAW RETRY SKIP AND TYPEAHEAD VERIFIED
+RUN 'late'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+Printer unavailable. Press R to retry or S to skip.
+RUN 'held'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'clear'
+'Refused\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx unload both'
+'RSX rejected\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+Printer unavailable. Press R to retry or S to skip.
+RUN 'settled'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+PENDING RESOLVED
+RUN 'stuck'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'held'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'clear'
+'Refused\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx unload both'
+'RSX rejected\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+PERMANENT PENDING OWNERSHIP VERIFIED
+RUN 'big'
+'62 KiB COM passed\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'stat mem'
+'nk 2 gateway continuation\r\n70B4-72FF    588  Bank 0 history, MCL, VAR and header\r\n5000-55FF   1536  Bank 0 drive tables\r\n45F0-45FF     16  Bank 0 drive selectors\r\n7E00-7EAC    173  Bank 0 drive configuration\r\nMaximum loadable COM: 63488 bytes\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+BOOT COMPLETE
+MEDIA VERIFIED

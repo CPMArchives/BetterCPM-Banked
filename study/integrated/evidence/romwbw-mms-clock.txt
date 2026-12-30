@@ -1,0 +1,60 @@
+image 0f81d808c7b3ca62d8ac58af0000a8bde5b33f38927e27d3be0d1313293dcd9b common 64768
+resident 506 slot 512 8d5ee6fb88250822852fbe042cf0500cc67c05a4ac94539180959340a70bc031
+register bytes 275 end 0x62fb leaf bytes 2044
+waiter 122
+budget 22
+control 91
+bios 471
+character-devices 116
+guard 99
+gateway 40
+aliases 154
+policy 157
+printer 127
+driver-register 275
+dripip 7424 3edca419e4fe5643d21ef62f064ed4c432344b568742f11aca5c887297f3a4ae
+dridump 384 f8dd3bb2c9c2082742307f5992f13f2d3057f9e40c55433637c0d59eac338044
+dried 6656 adeeb92c897bd6a07579f06d163bd6ded549842203a5459c88a93d26c65fe85f
+driddt 4864 d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf
+driasm 8192 ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c
+media b0d597a280a133a169fede28c43f176cee9a8537bd7c8f33715d9c85a41d85cc
+clock media dfbfa026fa5a454e0e4650c8610f12a35cf4228831eb4952913283864ae70351
+ROM d05ce96c8d36dcf3b599a6c36c2b698c56198a7d54708f2d64e856b4f6bbd5cb
+RUN 'assign m:=md0:'
+'M:=MD0:0\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'assign m:='
+'M:=\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'mmsinit'
+'MMS active\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'stat mem'
+'\r\nRAM banks: 16 x 32 KiB = 512 KiB total    HBIOS application banks: 3\r\r\nMMS 1.0 active   Extended memory\r\r\nManaged   248 KiB (253,952 bytes)\r\r\nFree      239.25 KiB (244,992 bytes)\r\r\nBytes: Metadata 256   Pinned 8704   Reserved 0   Payload 0\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'FD00h verified. BDOS and BIOS returned.\r\r\nPASS 64512 through FCFFh\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load time'
+'RSX updated\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'auto'
+'Route 1\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'sample'
+'59 seconds\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+seconds 59 host 59 1
+RUN 'sample'
+'03 seconds\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+seconds 3 host 2 4
+RUN 'off'
+'Route 5\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx unload time'
+'RSX updated\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load ctc'
+'RSX updated\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load sio'
+'RSX updated\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load time'
+'RSX rejected\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx unload sio'
+'RSX updated\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx unload ctc'
+'RSX updated\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+UNSAFE PLACEMENT REFUSED
+RUN 'big'
+'FD00h verified. BDOS and BIOS returned.\r\r\nPASS 64512 through FCFFh\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+CLOCK VERIFIED

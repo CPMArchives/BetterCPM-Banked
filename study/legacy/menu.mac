@@ -1,0 +1,35 @@
+        ASEG
+        ORG 011B8H
+MENU:   LD HL,WAITING
+        LD A,(ACTIVE)
+        OR A
+        JR NZ,SHOW
+        LD HL,REFUSED
+        LD A,(COPY)
+        OR A
+        JR Z,SHOW
+        LD HL,OPTION
+SHOW:   PUSH HL
+MORE:   LD A,(HL)
+        INC HL
+        OR A
+        JR Z,KEY
+        CALL 07800H
+        JR MORE
+KEY:    CALL 0609H
+        AND 05FH
+        POP HL
+        CP 'A'
+        RET Z
+        CP (HL)
+        RET Z
+        CP 'E'
+        JR NZ,KEY2
+        INC HL
+        CP (HL)
+        RET Z
+KEY2:   JR MENU
+WAITING: DB 'C/A?',0
+REFUSED: DB 'R/A?',0
+OPTION: DB 'RE/A?',0
+        END

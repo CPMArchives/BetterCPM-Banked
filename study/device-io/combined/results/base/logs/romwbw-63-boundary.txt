@@ -1,0 +1,108 @@
+image 158704de450e554658ae14eb8433ada7713a8c3e77119be0be16d08a6972625d common 64768
+resident 506 slot 512 8d5ee6fb88250822852fbe042cf0500cc67c05a4ac94539180959340a70bc031
+register bytes 275 end 0x62fb leaf bytes 2048
+waiter 89
+budget 18
+control 104
+bios 441
+character-devices 116
+guard 99
+gateway 52
+aliases 154
+policy 157
+printer 127
+driver-register 275
+dripip 7424 3edca419e4fe5643d21ef62f064ed4c432344b568742f11aca5c887297f3a4ae
+dridump 384 f8dd3bb2c9c2082742307f5992f13f2d3057f9e40c55433637c0d59eac338044
+dried 6656 adeeb92c897bd6a07579f06d163bd6ded549842203a5459c88a93d26c65fe85f
+driddt 4864 d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf
+driasm 8192 ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c
+media a3f57bccd281648a18370194ecf34583bfa764091b688da802ebb136132f2ca7
+pending media a525d7745b602c132bc5a3770459c6c9528cc9aaab7623bf896846550f847517
+ROM d05ce96c8d36dcf3b599a6c36c2b698c56198a7d54708f2d64e856b4f6bbd5cb
+RUN 'assign m:=md0:'
+'M:=MD0:0\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'assign m:='
+'M:=\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'mmsinit'
+'MMS active\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'stat mem'
+'\r\nRAM banks: 16 x 32 KiB = 512 KiB total    HBIOS application banks: 3\r\r\nMMS 1.0 active   Extended memory\r\r\nManaged   248 KiB (253,952 bytes)\r\r\nFree      239.25 KiB (244,992 bytes)\r\r\nBytes: Metadata 256   Pinned 8704   Reserved 0   Payload 0\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'FD00h verified. BDOS and BIOS returned.\r\r\nPASS 64512 through FCFFh\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load both'
+'RSX updated\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'first'
+'Route 1\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'list'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'gone'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'raw'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RAW b'XS' bytearray(b'\x07LIST Ctrl-] R retry/S skip\r\r\n\x07LIST Ctrl-] R retry/S skip\r\r\n\x07LIST Ctrl-] R retry/S skip\r\r\n\x07LIST Ctrl-] R retry/S skip\r\r\n@XS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> ')
+RUN 'four'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+PROMPT ORDER ['TX 4C', 'RX 53', 'TX 49']
+RUN 'gone'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'raw'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RAW b'XR' bytearray(b'\x07LIST Ctrl-] R retry/S skip\r\r\n\x07LIST Ctrl-] R retry/S skip\r\r\n\x07LIST Ctrl-] R retry/S skip\r\r\n\x07LIST Ctrl-] R retry/S skip\r\r\n@XR\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> ')
+RUN 'four'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+PROMPT ORDER ['TX 4C', 'RX 52', 'TX 49']
+RUN 'gone'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'raw'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RAW b'R\x03' bytearray(b'\x07LIST Ctrl-] R retry/S skip\r\r\n\x07LIST Ctrl-] R retry/S skip\r\r\n\x07LIST Ctrl-] R retry/S skip\r\r\n\x07LIST Ctrl-] R retry/S skip\r\r\n@R\x03\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> ')
+RUN 'four'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'gone'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'raw'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RAW b'r\x03' bytearray(b'\x07LIST Ctrl-] R retry/S skip\r\r\n\x07LIST Ctrl-] R retry/S skip\r\r\n\x07LIST Ctrl-] R retry/S skip\r\r\n\x07LIST Ctrl-] R retry/S skip\r\r\n@r\x03\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> ')
+RUN 'four'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'gone'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'raw'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RAW b'S\x03' bytearray(b'\x07LIST Ctrl-] R retry/S skip\r\r\n\x07LIST Ctrl-] R retry/S skip\r\r\n\x07LIST Ctrl-] R retry/S skip\r\r\n\x07LIST Ctrl-] R retry/S skip\r\r\n@S\x03\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> ')
+RUN 'four'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'gone'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'raw'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RAW b's\x03' bytearray(b'\x07LIST Ctrl-] R retry/S skip\r\r\n\x07LIST Ctrl-] R retry/S skip\r\r\n\x07LIST Ctrl-] R retry/S skip\r\r\n\x07LIST Ctrl-] R retry/S skip\r\r\n@s\x03\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> ')
+RUN 'four'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'gone'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'raw'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RAW b'XRrSs12' bytearray(b'\x07LIST Ctrl-] R retry/S skip\r\r\n\x07LIST Ctrl-] R retry/S skip\r\r\n\x07LIST Ctrl-] R retry/S skip\r\r\n\x07LIST Ctrl-] R retry/S skip\r\r\n@XRrSs12\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> ')
+RUN 'four'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'gone'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'raw'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RAW b'X\x1d?S' bytearray(b'\x07LIST Ctrl-] R retry/S skip\r\r\n\x07LIST Ctrl-] R retry/S skip\r\r\n\x07LIST Ctrl-] R retry/S skip\r\r\n\x07LIST Ctrl-] R retry/S skip\r\r\n@X\x1d?S\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> ')
+RUN 'four'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'gone'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'raw'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RAW b'XABCDEFGH' bytearray(b'\x07LIST Ctrl-] R retry/S skip\r\r\nLIST skipped@XABCDEFGH\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> ')
+RUN 'zero'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'screen'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'FD00h verified. BDOS and BIOS returned.\r\r\nPASS 64512 through FCFFh\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RAW BOUNDARIES VERIFIED

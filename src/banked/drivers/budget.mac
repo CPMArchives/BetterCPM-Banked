@@ -1,0 +1,14 @@
+        ASEG
+        ORG 0FEDH
+; Three attempts in attended mode, eight between default retries.
+LIMIT:  LD A,(MODE)
+        DEC A
+        LD A,(COUNT)
+        JR NZ,AUTO
+        CP 3
+        JR FIN
+AUTO:   CP 8
+FIN:    SBC A,A
+        INC A
+        RET
+        END

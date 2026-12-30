@@ -1,0 +1,6 @@
+Boot selector reached
+-8 1167 bytes
+'RCBus [RCZ80_std] Z80 @ 1.776MHz'
+'ACIA0: IO=0x80 ACIA MODE=115200,8,N,1'
+'Char 0      ACIA0:      RS-232            115200,8,N,1'
+'RCBus [RCZ80_std] Boot Loader'

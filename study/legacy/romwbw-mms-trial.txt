@@ -1,0 +1,210 @@
+image d2058d2e7cffbe21ca0596623638f2ca2cb3495c09cf5f0a7c838656a1ae0072 common 64768
+resident 506 slot 512 8d5ee6fb88250822852fbe042cf0500cc67c05a4ac94539180959340a70bc031
+register bytes 275 end 0x62fb leaf bytes 2044
+waiter 128
+budget 22
+control 91
+bios 466
+character-devices 116
+guard 121
+gateway 40
+aliases 154
+policy 157
+printer 127
+driver-register 275
+dripip 7424 3edca419e4fe5643d21ef62f064ed4c432344b568742f11aca5c887297f3a4ae
+dridump 384 f8dd3bb2c9c2082742307f5992f13f2d3057f9e40c55433637c0d59eac338044
+dried 6656 adeeb92c897bd6a07579f06d163bd6ded549842203a5459c88a93d26c65fe85f
+driddt 4864 d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf
+driasm 8192 ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c
+ROM d05ce96c8d36dcf3b599a6c36c2b698c56198a7d54708f2d64e856b4f6bbd5cb
+RUN 'assign m:=md0:'
+'M:=MD0:0\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'assign m:='
+'M:=\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'mmsinit'
+'MMS active\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'stat mem'
+'\r\nRAM banks: 16 x 32 KiB = 512 KiB total    HBIOS application banks: 3\r\r\nMMS 1.0 active   Extended memory\r\r\nManaged   248 KiB (253,952 bytes)\r\r\nFree      239.25 KiB (244,992 bytes)\r\r\nBytes: Metadata 256   Pinned 8704   Reserved 0   Payload 0\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'FD00h verified. BDOS and BIOS returned.\r\r\nPASS 64512 through FCFFh\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load both'
+'RSX updated\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'list'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'write'
+' done\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'screen'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+SUITE free
+RUN 'dripip lst:=note.txt'
+'LINE-ONE\r\r\nLINE-TWO\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'dripip free.txt=note.txt'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'dridump note.txt'
+'\r\r\n0000 4C 49 4E 45 2D 4F 4E 45 0D 0A 4C 49 4E 45 2D 54\r\r\n0010 57 4F 0D 0A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A\r\r\n0020 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A\r\r\n0030 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A\r\r\n0040 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A\r\r\n0050 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A\r\r\n0060 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A\r\r\n0070 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'driasm tiny'
+'CP/M ASSEMBLER - VER 2.0\r\r\n0105\r\r\n000H USE FACTOR\r\r\nEND OF ASSEMBLY\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+driddt 'DDT VERS 2.2\r\r\n-d100,10f\r\r\r\n0100 01 BC 0F C3 3D 01 43 4F 50 59 52 49 47 48 54 20 ....=.COPYRIGHT \r\r\n-g0\r\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+dried free.doc '\r\r\nNEW FILE\r\r\n     : *i\r\r\n    1:  HELLO\r\r\n    2:  \r\r\n     : *e\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'first'
+'Route 1\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'list'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+SUITE bound
+RUN 'dripip lst:=note.txt'
+'LINE-ONE\r\r\nLINE-TWO\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'dripip bound.txt=note.txt'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'dridump note.txt'
+'\r\r\n0000 4C 49 4E 45 2D 4F 4E 45 0D 0A 4C 49 4E 45 2D 54\r\r\n0010 57 4F 0D 0A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A\r\r\n0020 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A\r\r\n0030 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A\r\r\n0040 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A\r\r\n0050 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A\r\r\n0060 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A\r\r\n0070 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'driasm tiny'
+'CP/M ASSEMBLER - VER 2.0\r\r\n0105\r\r\n000H USE FACTOR\r\r\nEND OF ASSEMBLY\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+driddt 'DDT VERS 2.2\r\r\n-d100,10f\r\r\r\n0100 01 BC 0F C3 3D 01 43 4F 50 59 52 49 47 48 54 20 ....=.COPYRIGHT \r\r\n-g0\r\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+dried bound.doc '\r\r\nNEW FILE\r\r\n     : *i\r\r\n    1:  HELLO\r\r\n    2:  \r\r\n     : *e\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'delay'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'dripip lst:=note.txt'
+'LINE-ONE\r\r\nLINE-TWO\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'retry'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+dripip lst:=note.txt 'R/A?R/A?R/A?LINE-ONE\r\r\nLINE-TWO\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'late'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+dripip lst:=letter.txt 'C/A?ZA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'check'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'gone'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+echot '#XRE/A?Y\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+hook 'R/A?INTERCEPTED\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'late'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+hook 'C/A?INTERCEPTED\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'clear'
+'Refused\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx unload both'
+'RSX rejected\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'finish'
+'Q PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'normal'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'screen'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'clear'
+'Route 0\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx unload both'
+'RSX updated\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'submit job'
+'A0 [ROOT]> DRIPIP BATCH.TXT=NOTE.TXT\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'FD00h verified. BDOS and BIOS returned.\r\r\nPASS 64512 through FCFFh\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'stat mem'
+'\r\nRAM banks: 16 x 32 KiB = 512 KiB total    HBIOS application banks: 3\r\r\nMMS 1.0 active   Extended memory\r\r\nManaged   248 KiB (253,952 bytes)\r\r\nFree      239.25 KiB (244,992 bytes)\r\r\nBytes: Metadata 256   Pinned 8704   Reserved 0   Payload 0\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+COMPLETE
+
+BATCH BOOT
+image d2058d2e7cffbe21ca0596623638f2ca2cb3495c09cf5f0a7c838656a1ae0072 common 64768
+resident 506 slot 512 8d5ee6fb88250822852fbe042cf0500cc67c05a4ac94539180959340a70bc031
+register bytes 275 end 0x62fb leaf bytes 2044
+waiter 128
+budget 22
+control 91
+bios 466
+character-devices 116
+guard 121
+gateway 40
+aliases 154
+policy 157
+printer 127
+driver-register 275
+dripip 7424 3edca419e4fe5643d21ef62f064ed4c432344b568742f11aca5c887297f3a4ae
+dridump 384 f8dd3bb2c9c2082742307f5992f13f2d3057f9e40c55433637c0d59eac338044
+dried 6656 adeeb92c897bd6a07579f06d163bd6ded549842203a5459c88a93d26c65fe85f
+driddt 4864 d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf
+driasm 8192 ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c
+ROM d05ce96c8d36dcf3b599a6c36c2b698c56198a7d54708f2d64e856b4f6bbd5cb
+RUN 'assign m:=md0:'
+'M:=MD0:0\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'assign m:='
+'M:=\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'mmsinit'
+'MMS active\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'stat mem'
+'\r\nRAM banks: 16 x 32 KiB = 512 KiB total    HBIOS application banks: 3\r\r\nMMS 1.0 active   Extended memory\r\r\nManaged   248 KiB (253,952 bytes)\r\r\nFree      239.25 KiB (244,992 bytes)\r\r\nBytes: Metadata 256   Pinned 8704   Reserved 0   Payload 0\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'FD00h verified. BDOS and BIOS returned.\r\r\nPASS 64512 through FCFFh\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load both'
+'RSX updated\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'first'
+'Route 1\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'list'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'delay'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'submit stream'
+'A0 [ROOT]> XSUB\r\r\nA0 [ROOT]> DRIED XB.TXT\r\r\n\r\r\nNEW FILE\r\r\n     : *IHELLO\x0c\x1a\r\r\n\r\n^L    2: **E\r\r\n\r\nA0 [ROOT]> DRIPIP LST:=XB.TXT\r\r\nHELLO\r\r\nA0 [ROOT]> DRIPIP XBCOPY.TXT=XB.TXT\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'FD00h verified. BDOS and BIOS returned.\r\r\nPASS 64512 through FCFFh\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+COMPLETE
+
+NEXT CALLER BOOT
+image d2058d2e7cffbe21ca0596623638f2ca2cb3495c09cf5f0a7c838656a1ae0072 common 64768
+resident 506 slot 512 8d5ee6fb88250822852fbe042cf0500cc67c05a4ac94539180959340a70bc031
+register bytes 275 end 0x62fb leaf bytes 2044
+waiter 128
+budget 22
+control 91
+bios 466
+character-devices 116
+guard 121
+gateway 40
+aliases 154
+policy 157
+printer 127
+driver-register 275
+dripip 7424 3edca419e4fe5643d21ef62f064ed4c432344b568742f11aca5c887297f3a4ae
+dridump 384 f8dd3bb2c9c2082742307f5992f13f2d3057f9e40c55433637c0d59eac338044
+dried 6656 adeeb92c897bd6a07579f06d163bd6ded549842203a5459c88a93d26c65fe85f
+driddt 4864 d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf
+driasm 8192 ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c
+ROM d05ce96c8d36dcf3b599a6c36c2b698c56198a7d54708f2d64e856b4f6bbd5cb
+RUN 'assign m:=md0:'
+'M:=MD0:0\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'assign m:='
+'M:=\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'mmsinit'
+'MMS active\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'stat mem'
+'\r\nRAM banks: 16 x 32 KiB = 512 KiB total    HBIOS application banks: 3\r\r\nMMS 1.0 active   Extended memory\r\r\nManaged   248 KiB (253,952 bytes)\r\r\nFree      239.25 KiB (244,992 bytes)\r\r\nBytes: Metadata 256   Pinned 8704   Reserved 0   Payload 0\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'FD00h verified. BDOS and BIOS returned.\r\r\nPASS 64512 through FCFFh\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load both'
+'RSX updated\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'first'
+'Route 1\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'list'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'late'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+hook 'C/A?INTERCEPTED\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+dripip lst:=letter.txt 'C/A?QZA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'normal'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'screen'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'clear'
+'Route 0\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx unload both'
+'RSX updated\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'FD00h verified. BDOS and BIOS returned.\r\r\nPASS 64512 through FCFFh\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+COMPLETE
+Verified file digests (SHA-256)
+doc 333ee686f94a7084f44f2c2f103b66ff553a2708a74413fb65b9b86dd08f8a32
+tiny.hex 16f9d33ebe60850eb98bd1fe7dcc581d559c2ad219bb7681a4d426f29cf05c68
+tiny.prn 11330782c53aae42d335d15e6456d9f133192348f622ebf0ee9e6f9441b8e46f
+submit.com 49202d87c65092d7271dad01fe4471db52b973c49b7eea1b44956dbb9329e0c7
+xb.txt 333ee686f94a7084f44f2c2f103b66ff553a2708a74413fb65b9b86dd08f8a32
+xbcopy.txt 333ee686f94a7084f44f2c2f103b66ff553a2708a74413fb65b9b86dd08f8a32
+xsub.com 826ee00c3156b3710627022416b4fa02e04eedafb6f7a31333b88f88328845d3

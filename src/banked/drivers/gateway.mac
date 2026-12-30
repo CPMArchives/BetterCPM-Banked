@@ -1,0 +1,31 @@
+        ASEG
+        ORG 017C0H
+        LD B,0
+        LD A,4
+        JP ROUTEX
+STATUS: CALL 0F7BH
+        JR NZ,LSYES
+        LD DE,08109H
+        CALL 017C0H
+        JR NZ,LSNO
+        LD A,L
+        OR A
+        JR NZ,LSNO
+LSYES:  LD A,255
+        OR A
+        RET
+LSNO:   XOR A
+        RET
+        DS 017DFH-$,0
+NAMES:  LD A,E
+        CP 10
+        JP C,017C0H
+        PUSH DE
+        LD HL,0200H
+        LD C,8
+        CALL GET
+        POP DE
+        OR A
+        RET NZ
+        JP 017C0H
+        END

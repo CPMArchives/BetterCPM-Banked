@@ -1,0 +1,35 @@
+image a3a2b704840a28016a2843c56321fb00d102adc2b166af5fee764ca4b444e9b5 common 64768
+resident 506 slot 512 8d5ee6fb88250822852fbe042cf0500cc67c05a4ac94539180959340a70bc031
+register bytes 275 end 0x62fb leaf bytes 2044
+gateway 40
+aliases 143
+policy 140
+printer 122
+driver-register 275
+ROM d05ce96c8d36dcf3b599a6c36c2b698c56198a7d54708f2d64e856b4f6bbd5cb
+RUN 'assign m:=md0:'
+'M:=MD0:0\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'assign m:='
+'M:=\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'mmsinit'
+'MMS active\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'stat mem'
+'\r\nRAM banks: 16 x 32 KiB = 512 KiB total    HBIOS application banks: 3\r\r\nMMS 1.0 active   Extended memory\r\r\nManaged   248 KiB (253,952 bytes)\r\r\nFree      239.25 KiB (244,992 bytes)\r\r\nBytes: Metadata 256   Pinned 8704   Reserved 0   Payload 0\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'FD00h verified. BDOS and BIOS returned.\r\r\nPASS 64512 through FCFFh\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+BOOT '\r\r\nRoute 4\r\r\nA0 [ROOT]> A0:RSX LOAD TWO\r\r\nRSX updated\r\r\nA0 [ROOT]> A0:RSX LOAD BOTH\r\r\nRSX updated\r\r\nA0 [ROOT]> A0:NAMEB\r\r\nRoute 2\r\r\nA0 [ROOT]> A0:ATTACH\r\r\nRoute 4\r\r\nA0 [ROOT]> A0:LIST\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> \rA0 [ROOT]> a \rA0 [ROOT]> a\rA0 [ROOT]> as \rA0 [ROOT]> as\rA0 [ROOT]> ass \rA0 [ROOT]> ass\rA0 [ROOT]> assi \rA0 [ROOT'
+RUN 'clock'
+'Route 4\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'resolve'
+'Route 2\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'printer'
+'Route 2\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'write'
+'Cc done\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'auto'
+'Route 2\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'namea'
+'Route 1\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'write'
+'Bb done\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+REPLAY COMPLETE

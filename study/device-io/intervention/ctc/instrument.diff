@@ -1,0 +1,25 @@
+--- rc2014.c
++++ rc2014.c
+@@ -990 +990,21 @@
+-	if ((trace & TRACE_CPU) == 0)
++	static unsigned base;
++ static FILE *fp;
++ unsigned pc=cpu_z80.M1PC;
++ if(!base && (pc&255)==0x6e && z80dis_byte_quiet(pc)==0xf3 &&
++     z80dis_byte_quiet(pc+1)==0xd5 && z80dis_byte_quiet(pc+3)==0x57 &&
++     z80dis_byte_quiet(pc+6)==0xed && z80dis_byte_quiet(pc+7)==0x47) {
++    base=pc-0x22;
++    if(!fp) { fp=fopen("ctc-state","w"); setbuf(fp,NULL); }
++ }
++ if(base) {
++    unsigned off=pc-base;
++    if(off==0x22 || off==0x4e || off==0x5a || off==0x6f || off==0x7c || off==0x86 || off==0x89 || off==0x8d) {
++        fprintf(fp,"%02x %04x %02x %d %d %04x %02x %04x\n",off,pc,cpu_z80.I,cpu_z80.IM,cpu_z80.IFF1,cpu_z80.R1.wr.SP,cpu_z80.R1.br.A,cpu_z80.R1.wr.HL);
++    }
++    if(off==0x4e && !access("inject",0)) {
++        fclose(fopen("armed","a"));
++        while(!access("inject",0)) usleep(1000);
++    }
++    if(off==0x7c) base=0;
++ }
++ if ((trace & TRACE_CPU) == 0)

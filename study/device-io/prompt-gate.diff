@@ -1,0 +1,16 @@
+--- acia.c
++++ acia.c
+@@ -0,0 +1,2 @@
++#include <unistd.h>
++static int recording;
+@@ -50,0 +53 @@
++    if(recording){FILE *f=fopen("order","a");fprintf(f,"RX %02X\n",acia->rxchar);fclose(f);}
+@@ -127 +130,7 @@
+-		acia->dev->put(acia->dev, val);
++		if(val=='L' && !access("pauseL",0)) {
++            recording=1;
++            fclose(fopen("atL","w"));
++            while(!access("pauseL",0)) usleep(1000);
++        }
++        if(recording) { FILE *f=fopen("order","a"); fprintf(f,"TX %02X\n",val); fclose(f); }
++        acia->dev->put(acia->dev, val);

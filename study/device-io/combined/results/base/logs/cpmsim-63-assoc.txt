@@ -1,0 +1,122 @@
+common 719 6e54189019649ed0716f6ee915d5cb736f994a22f6e889fbb1feff8de2a1b9cc
+mms-fixed 512 9f7a315be22e999cda4a29b5863368d55a2ac4900e24610e5322e144fde2c82d
+kernel 512
+delta [('verify', 60), ('budget', 18), ('waiter', 89), ('control', 104), ('driver-register', 275), ('policy', 157), ('printer', 127), ('aliases', 154), ('guard', 99), ('transport', 32), ('preflight', 12), ('replay', 31), ('fifo', 9), ('menu', 112), ('question', 64), ('rawread', 21), ('rawkey', 31), ('queuekey', 11), ('queued', 10), ('full', 13), ('legacy', 90), ('bios', -4), ('gateway', 52), ('character-devices', 11)]
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+RUN stat mem
+'ank 0 drive tables\r\n45F0-45FF     16  Bank 0 drive selectors\r\n7E00-7EAC    173  Bank 0 drive configuration\r\nMaximum loadable COM: 64512 bytes\r\nRAM banks: 16 x 36 KiB = 576 KiB banked + 28 KiB shared = 604 KiB total\r\nMMS 1.0 active   Extended memory\r\nManaged   128 KiB (131,072 bytes)\r\nFree      119.375 KiB (122,240 bytes)\r\nBytes: Metadata 128   Pinned 8704   Reserved 0   Payload 0\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN config /set b host mmi008
+'Drive changed. CONFIG /SAVE retains assignments.\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN mount b: doc.dsk
+'Image mounted read/write\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN config /assoc
+'End associations\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN rsx load shell
+'RSX updated\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN rsx list
+'NDR  2.0\r\nSHLL 1.0\r\n\r\nTPA available: 63K\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN config /assoc ws c lbview
+'Association saved\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN config /assoc sub s lbsub
+'Association saved\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN config /assoc
+'SSUBLBSUB   1\r\nCWS LBVIEW  1\r\nEnd associations\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN config /assoc ws 0
+'Association saved\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN config /assoc
+'SSUBLBSUB   1\r\nCWS LBVIEW  0\r\nEnd associations\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN config /assoc ws 1
+'Association saved\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN config /assoc com c lbview
+'CONFIG /ASSOC ext B|C|S handler or ext 0|1|-\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN a4:
+'A4> \rA4>  \rA4> '
+RUN note.ws
+'HERE=A4 LOCAL SAVED\r\nA4> \rA4>  \rA4> '
+RUN b7:note.ws
+'HERE=B7 TARGET SAVED\r\nA4> \rA4>  \rA4> '
+RUN b7:job.sub hello
+'A4> ECHO TARGET-HELLO\r\nTARGET-HELLO\r\nA4> A0:WHOAMI\r\nHERE=A4\r\nA4> ECHO QUEUEDONE\r\nQUEUEDONE\r\nA4> \rA4>  \rA4> '
+RUN config /assoc ws b lbview
+'Association saved\r\nA4> \rA4>  \rA4> '
+RUN b7:note.ws
+'HERE=A7 TARGET SAVED\r\nA4> \rA4>  \rA4> '
+RUN config /assoc bin c big
+'Association saved\r\nA4> \rA4>  \rA4> '
+RUN depth
+'\r\nPush 1\r\nA4> \r\nPush 2\r\nA4> \r\nPush 3\r\nA4> FD00h verified. BDOS and BIOS returned.\r\nPASS 64512 through FCFFh\r\nA4> \r\nPop 3\r\nA4> \r\nPop 2\r\nA4> \r\nPop 1\r\nA4> \rA4>  \rA4> '
+RUN inner
+'\r\nPush 1\r\nA4> \r\nPush 2\r\nA4> \r\nPush 3\r\nA4> \r\nA4> ECHO TARGET-NEST\r\nTARGET-NEST\r\nA4> A0:WHOAMI\r\nHERE=A4\r\nA4> ECHO QUEUEDONE\r\nQUEUEDONE\r\nA4> \r\nPop 3\r\nA4> \r\nPop 2\r\nA4> \r\nPop 1\r\nA4> \rA4>  \rA4> '
+RUN config /assoc sub s submit
+'Association saved\r\nA4> \rA4>  \rA4> '
+RUN b7:job.sub native
+'A4> ECHO TARGET-NATIVE\r\nTARGET-NATIVE\r\nA4> A0:WHOAMI\r\nHERE=A4\r\nA4> ECHO QUEUEDONE\r\nQUEUEDONE\r\nA4> \rA4>  \rA4> '
+RUN config /assoc sub s lbsub
+'Association saved\r\nA4> \rA4>  \rA4> '
+RUN config /assoc txt c big
+'Association saved\r\nA4> \rA4>  \rA4> '
+RUN note
+'AMBIGUOUS?\r\nA4> \rA4>  \rA4> '
+RUN config /assoc txt -
+'Association saved\r\nA4> \rA4>  \rA4> '
+RUN config /assoc ws c big
+'Association saved\r\nA4> \rA4>  \rA4> '
+RUN note
+'FD00h verified. BDOS and BIOS returned.\r\nPASS 64512 through FCFFh\r\nA4> \rA4>  \rA4> '
+RUN 7:other.ws
+'FD00h verified. BDOS and BIOS returned.\r\nPASS 64512 through FCFFh\r\nA4> \rA4>  \rA4> '
+RUN config /assoc bad c absent
+'Association saved\r\nA4> \rA4>  \rA4> '
+RUN broken
+'\r\nPush 1\r\nA4> \r\nPush 2\r\nA4> \r\nPush 3\r\nA4> ?\r\nA4> \r\nPop 3\r\nA4> \r\nPop 2\r\nA4> \r\nPop 1\r\nA4> \rA4>  \rA4> '
+RUN config /assoc esc c lbstop
+'Association saved\r\nA4> \rA4>  \rA4> '
+RUN brk.esc
+'ABORT NOW\r\nA4> \rA4>  \rA4> '
+RUN config /assoc zex c big
+'Association saved\r\nA4> \rA4>  \rA4> '
+RUN zrun
+'FD00h verified. BDOS and BIOS returned.\r\nPASS 64512 through FCFFh\r\nA4> \rA4>  \rA4> '
+RUN whoami
+'HERE=A4\r\nA4> \rA4>  \rA4> '
+RUN path a7: a0:
+'PATH: A7: | A0:[ROOT]\r\nA4> \rA4>  \rA4> '
+RUN a4:pathchk
+'?\r\nA4> \rA4>  \rA4> '
+RUN pathchk
+'FD00h verified. BDOS and BIOS returned.\r\nPASS 64512 through FCFFh\r\nA4> \rA4>  \rA4> '
+RUN other
+'?\r\nA4> \rA4>  \rA4> '
+RUN a0:stale save
+'A4> \rA4>  \rA4> '
+RUN b7:job.sub stale
+'QUEUE BUSY\r\nA4> \rA4>  \rA4> '
+RUN a0:whoami
+'HERE=A4\r\nA4> \rA4>  \rA4> '
+RUN a0:
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN rsx unload shll
+'RSX updated\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN stat mem
+'ank 0 drive tables\r\n45F0-45FF     16  Bank 0 drive selectors\r\n7E00-7EAC    173  Bank 0 drive configuration\r\nMaximum loadable COM: 64512 bytes\r\nRAM banks: 16 x 36 KiB = 576 KiB banked + 28 KiB shared = 604 KiB total\r\nMMS 1.0 active   Extended memory\r\nManaged   128 KiB (131,072 bytes)\r\nFree      119.375 KiB (122,240 bytes)\r\nBytes: Metadata 128   Pinned 8704   Reserved 0   Payload 0\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+COMPLETE

@@ -1,0 +1,76 @@
+image 2b6ee9828e0c100291eee76eb2da4d90e90a3230a0deb7d9d43ae1aaba63d8f5 common 64768
+resident 512 slot 512 9f7a315be22e999cda4a29b5863368d55a2ac4900e24610e5322e144fde2c82d
+register bytes 275 end 0x62fb leaf bytes 2044
+waiter 122
+budget 22
+control 91
+bios 477
+character-devices 116
+guard 99
+gateway 40
+aliases 154
+policy 157
+printer 127
+driver-register 275
+dripip 7424 3edca419e4fe5643d21ef62f064ed4c432344b568742f11aca5c887297f3a4ae
+dridump 384 f8dd3bb2c9c2082742307f5992f13f2d3057f9e40c55433637c0d59eac338044
+dried 6656 adeeb92c897bd6a07579f06d163bd6ded549842203a5459c88a93d26c65fe85f
+driddt 4864 d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf
+driasm 8192 ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c
+media 2d3cf18789aafbf771dbe647e9b0da4fefb7657dbd065facb6b08095f342bc9a
+pending media 8b04e6af00b264dd8e771d66ed0f2c86bfbe8adb07638d7b12d5c1747fc13081
+RUN 'stat mem'
+'s\r\nRAM banks: 16 x 36 KiB = 576 KiB banked + 28 KiB shared = 604 KiB total\r\nMMS 1.0 active   Extended memory\r\nManaged   128 KiB (131,072 bytes)\r\nFree      119.375 KiB (122,240 bytes)\r\nBytes: Metadata 128   Pinned 8704   Reserved 0   Payload 0\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'FD00h verified. BDOS and BIOS returned.\r\nPASS 64512 through FCFFh\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load port'
+'RSX updated\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'first'
+'Route 1\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'list'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'write'
+' done\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'second'
+'Route 2\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'dripip lst:=letter.txt'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'screen'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'clear'
+'Route 0\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx unload port'
+'RSX updated\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+PORTS VERIFIED
+RUN 'rsx load both'
+'RSX updated\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'first'
+'Route 1\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'list'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'late'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+Printer unavailable. Press R to retry or S to skip.
+RUN 'held'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'clear'
+'Refused\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx unload both'
+'RSX rejected\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+Printer unavailable. Press R to retry or S to skip.
+RUN 'settled'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+PENDING RESOLVED
+RUN 'normal'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'screen'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'clear'
+'Route 0\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx unload both'
+'RSX updated\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'FD00h verified. BDOS and BIOS returned.\r\nPASS 64512 through FCFFh\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'stat mem'
+'s\r\nRAM banks: 16 x 36 KiB = 576 KiB banked + 28 KiB shared = 604 KiB total\r\nMMS 1.0 active   Extended memory\r\nManaged   128 KiB (131,072 bytes)\r\nFree      119.375 KiB (122,240 bytes)\r\nBytes: Metadata 128   Pinned 8704   Reserved 0   Payload 0\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+BOOT COMPLETE

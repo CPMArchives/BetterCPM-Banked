@@ -1,0 +1,47 @@
+common 719 6e54189019649ed0716f6ee915d5cb736f994a22f6e889fbb1feff8de2a1b9cc
+mms-fixed 512 9f7a315be22e999cda4a29b5863368d55a2ac4900e24610e5322e144fde2c82d
+kernel 512
+delta [('budget', 18), ('waiter', 89), ('control', 104), ('driver-register', 275), ('policy', 157), ('printer', 127), ('aliases', 154), ('guard', 99), ('transport', 32), ('preflight', 12), ('replay', 31), ('fifo', 9), ('menu', 112), ('question', 64), ('rawread', 21), ('rawkey', 31), ('queuekey', 11), ('queued', 10), ('full', 13), ('legacy', 90), ('bios', -4), ('gateway', 52), ('character-devices', 11)]
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+RUN stat mem
+'ank 0 drive tables\r\n45F0-45FF     16  Bank 0 drive selectors\r\n7E00-7EAC    173  Bank 0 drive configuration\r\nMaximum loadable COM: 64512 bytes\r\nRAM banks: 16 x 36 KiB = 576 KiB banked + 28 KiB shared = 604 KiB total\r\nMMS 1.0 active   Extended memory\r\nManaged   128 KiB (131,072 bytes)\r\nFree      119.375 KiB (122,240 bytes)\r\nBytes: Metadata 128   Pinned 8704   Reserved 0   Payload 0\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN config /assoc
+'End associations\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN rsx load shell
+'RSX updated\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN rsx list
+'NDR  2.0\r\nSHLL 1.0\r\n\r\nTPA available: 63K\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN config /assoc ws c lbview
+'Association saved\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN config /assoc sub s lbsub
+'Association saved\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN a4:
+'A4> \rA4>  \rA4> '
+'> a7:child.subA4> a7:child.sub  A4> a7:child.sub A4> a7:child.sub f A4> a7:child.sub fA4> a7:child.sub fi A4> a7:child.sub fiA4> a7:child.sub fir A4> a7:child.sub firA4> a7:child.sub firs A4> a7:child.sub firsA4> a7:child.sub first A4> a7:child.sub firstA4> a7:child.sub first \nR/A - Bad Sector\nA4> ECHO CHILDBEGIN-FIRST\nCHILDBEGIN-FIRST\nA4> A0:WHOAMI\nHERE=A4\nA4> ECHO CHILDEND\nCHILDEND\nA4> A4>  A4> '
+RUN a0:whoami
+'HERE=A4\r\nA4> \rA4>  \rA4> '
+RUN a7:child.sub retry
+'A4> ECHO CHILDBEGIN-RETRY\r\nCHILDBEGIN-RETRY\r\nA4> A0:WHOAMI\r\nHERE=A4\r\nA4> ECHO CHILDEND\r\nCHILDEND\r\nA4> \rA4>  \rA4> '
+RUN a0:whoami
+'HERE=A4\r\nA4> \rA4>  \rA4> '
+COMPLETE

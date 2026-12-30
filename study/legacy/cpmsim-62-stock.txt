@@ -1,0 +1,83 @@
+image d24f2a966d99a25c9334b2db0de584d2903cc828fb8770949da47560636ccf18 common 63744
+register bytes 275 end 0x62fb leaf bytes 2044
+waiter 128
+budget 22
+control 91
+bios 470
+character-devices 116
+guard 121
+gateway 40
+aliases 154
+policy 157
+printer 127
+driver-register 275
+dripip 7424 3edca419e4fe5643d21ef62f064ed4c432344b568742f11aca5c887297f3a4ae
+dridump 384 f8dd3bb2c9c2082742307f5992f13f2d3057f9e40c55433637c0d59eac338044
+dried 6656 adeeb92c897bd6a07579f06d163bd6ded549842203a5459c88a93d26c65fe85f
+driddt 4864 d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf
+driasm 8192 ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c
+RUN 'stat mem'
+'nk 2 gateway continuation\r\n70B4-72FF    588  Bank 0 history, MCL, VAR and header\r\n5000-55FF   1536  Bank 0 drive tables\r\n45F0-45FF     16  Bank 0 drive selectors\r\n7E00-7EAC    173  Bank 0 drive configuration\r\nMaximum loadable COM: 63488 bytes\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'62 KiB COM passed\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'list'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'write'
+' done\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'screen'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+SUITE stock
+RUN 'dripip lst:=note.txt'
+'LINE-ONE\r\nLINE-TWO\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'dripip stock.txt=note.txt'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'dridump note.txt'
+'\r\n0000 4C 49 4E 45 2D 4F 4E 45 0D 0A 4C 49 4E 45 2D 54\r\n0010 57 4F 0D 0A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A\r\n0020 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A\r\n0030 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A\r\n0040 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A\r\n0050 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A\r\n0060 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A\r\n0070 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A 1A\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'driasm tiny'
+'CP/M ASSEMBLER - VER 2.0\r\n0105\r\n000H USE FACTOR\r\nEND OF ASSEMBLY\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+driddt 'DDT VERS 2.2\r\n-d100,10f\r\r\n0100 01 BC 0F C3 3D 01 43 4F 50 59 52 49 47 48 54 20 ....=.COPYRIGHT \r\n-g0\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+dried stock.doc '\r\nNEW FILE\r\n     : *i\r\n    1:  HELLO\r\n    2:  \r\n     : *e\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'submit job'
+'A0 [ROOT]> DRIPIP BATCH.TXT=NOTE.TXT\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'62 KiB COM passed\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'stat mem'
+'nk 2 gateway continuation\r\n70B4-72FF    588  Bank 0 history, MCL, VAR and header\r\n5000-55FF   1536  Bank 0 drive tables\r\n45F0-45FF     16  Bank 0 drive selectors\r\n7E00-7EAC    173  Bank 0 drive configuration\r\nMaximum loadable COM: 63488 bytes\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+COMPLETE
+
+BATCH BOOT
+image d24f2a966d99a25c9334b2db0de584d2903cc828fb8770949da47560636ccf18 common 63744
+register bytes 275 end 0x62fb leaf bytes 2044
+waiter 128
+budget 22
+control 91
+bios 470
+character-devices 116
+guard 121
+gateway 40
+aliases 154
+policy 157
+printer 127
+driver-register 275
+dripip 7424 3edca419e4fe5643d21ef62f064ed4c432344b568742f11aca5c887297f3a4ae
+dridump 384 f8dd3bb2c9c2082742307f5992f13f2d3057f9e40c55433637c0d59eac338044
+dried 6656 adeeb92c897bd6a07579f06d163bd6ded549842203a5459c88a93d26c65fe85f
+driddt 4864 d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf
+driasm 8192 ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c
+RUN 'stat mem'
+'nk 2 gateway continuation\r\n70B4-72FF    588  Bank 0 history, MCL, VAR and header\r\n5000-55FF   1536  Bank 0 drive tables\r\n45F0-45FF     16  Bank 0 drive selectors\r\n7E00-7EAC    173  Bank 0 drive configuration\r\nMaximum loadable COM: 63488 bytes\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'62 KiB COM passed\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'submit stream'
+'A0 [ROOT]> XSUB\r\nA0 [ROOT]> DRIED XB.TXT\r\n\r\nNEW FILE\r\n     : *IHELLO\x0c\x1a\r\n\n^L    2: **E\r\n\nA0 [ROOT]> DRIPIP LST:=XB.TXT\r\nHELLO\r\nA0 [ROOT]> DRIPIP XBCOPY.TXT=XB.TXT\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'62 KiB COM passed\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+COMPLETE
+Verified file digests (SHA-256)
+doc 333ee686f94a7084f44f2c2f103b66ff553a2708a74413fb65b9b86dd08f8a32
+tiny.hex 16f9d33ebe60850eb98bd1fe7dcc581d559c2ad219bb7681a4d426f29cf05c68
+tiny.prn 11330782c53aae42d335d15e6456d9f133192348f622ebf0ee9e6f9441b8e46f
+submit.com 49202d87c65092d7271dad01fe4471db52b973c49b7eea1b44956dbb9329e0c7
+xb.txt 333ee686f94a7084f44f2c2f103b66ff553a2708a74413fb65b9b86dd08f8a32
+xbcopy.txt 333ee686f94a7084f44f2c2f103b66ff553a2708a74413fb65b9b86dd08f8a32
+xsub.com 826ee00c3156b3710627022416b4fa02e04eedafb6f7a31333b88f88328845d3

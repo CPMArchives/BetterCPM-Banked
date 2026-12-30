@@ -1,0 +1,33 @@
+system 38c25efa44c81dd44d83d3d758e68f4ad12a3cd328b94c58a04d43239444af69
+image 77af7eec45fb17b068894da275129c07b04f067630c214db6e797cf0316f9177 common 63744
+dripip 7424 3edca419e4fe5643d21ef62f064ed4c432344b568742f11aca5c887297f3a4ae
+dridump 384 f8dd3bb2c9c2082742307f5992f13f2d3057f9e40c55433637c0d59eac338044
+dried 6656 adeeb92c897bd6a07579f06d163bd6ded549842203a5459c88a93d26c65fe85f
+driddt 4864 d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf
+driasm 8192 ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c
+ROM d05ce96c8d36dcf3b599a6c36c2b698c56198a7d54708f2d64e856b4f6bbd5cb
+RUN 'stat mem'
+'ateway continuation\r\r\n70B4-72FF    588  Bank 0 history, MCL, VAR and header\r\r\n5000-55FF   1536  Bank 0 drive tables\r\r\n45F0-45FF     16  Bank 0 drive selectors\r\r\n7E00-7EAC    173  Bank 0 drive configuration\r\r\nMaximum loadable COM: 63488 bytes\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'62 KiB COM passed\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load siob'
+'RSX updated\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'dvr b'
+'LIST route updated\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'dvr a'
+'LIST route refused\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'write'
+' done\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load ctch'
+'RSX updated\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'ticks'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+SIO 03 WR1=18
+PREPROMPT RS PRESERVED
+STALL VERIFIED b'RS\x03' output b'AaZ'
+RUN 'ticks'
+' PASS\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+POST-BIND REFUSAL AND RETRY VERIFIED
+RUN 'ver /v'
+'BetterCP/M Banked 1.3   RomWBW HBIOS\r\r\n\r\r\nTPA available: 62K\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+FAULT CHECK PASS burst

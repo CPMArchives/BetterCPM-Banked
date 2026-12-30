@@ -1,0 +1,11 @@
+        ASEG
+        ORG 0FD7H
+; Experimental 80h is still unused until a live assignment exists.
+; Q1.3.1 prevents administrative removal under that assignment.
+        PUSH BC
+        LD DE,09003H
+        CALL 017C0H
+        POP BC
+        RET NZ
+        JP 0ED8H
+        END

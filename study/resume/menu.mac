@@ -1,0 +1,39 @@
+        ASEG
+        ORG 011B8H
+; Native resume and framed resume share the reset. Pending ownership survives.
+RESUME: XOR A
+        LD (01BF8H),A
+        LD H,A
+        LD L,A
+        RET
+        DS 011C0H-$,0
+PUMP:   CALL 01BC8H
+        CP 'R'
+        CALL Z,RESUME
+        LD A,(01BF8H)
+        OR A
+        RET
+        DS 011D0H-$,0
+INPUT:  PUSH BC
+        PUSH DE
+        LD B,A
+NEXT:   CALL PUMP
+        LD HL,04EF6H
+        LD A,(HL)
+        DEC B
+        JR Z,EXIT
+        INC B
+        OR A
+        JR Z,NEXT
+        DEC (HL)
+        INC HL
+        LD A,(HL)
+        LD D,H
+        LD E,L
+        INC HL
+        LD BC,7
+        LDIR
+EXIT:   POP DE
+        POP BC
+        RET
+        END

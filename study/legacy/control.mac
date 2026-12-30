@@ -1,0 +1,52 @@
+        ASEG
+        ORG 01BA4H
+; D=90h binding controls, D=91h private wait test.
+CTRL:   CP 091H
+        JR Z,TEST
+        LD A,(ACTIVE)
+        OR A
+        RET NZ
+        JP 0523H
+TEST:   LD A,E
+        CP 5
+        JR NC,READ
+        LD (MODE),A
+        JR OK
+READ:   JR NZ,CHECK
+        LD A,(LAST)
+        JR OK
+CHECK:  CP 6
+        JR NZ,NEXT
+        LD A,(COUNT)
+        JR OK
+NEXT:   CP 7
+        JR NZ,NEW
+        LD A,(ACTIVE)
+        OR A
+        JP NZ,BEGIN
+        LD A,4
+        JR OK
+NEW:    CP 8
+        LD C,65
+        JP Z,WRITE
+        LD A,(ACTIVE)
+        OR A
+        JR Z,STEP
+        LD A,E
+        CP 20
+        JR NC,STEP
+        LD A,2
+        JR OK
+STEP:   LD D,081H
+        JP 0510H
+OK:     LD L,A
+        LD H,0
+        XOR A
+        RET
+MODE:   DB 2
+LAST:   DB 0
+COUNT:  DB 0
+TICK:   DB 0
+ACTIVE: DB 0
+BYTE:   DB 0
+        END

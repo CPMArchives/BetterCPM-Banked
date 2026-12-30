@@ -1,0 +1,8 @@
+cpmsim-63 MMS writes 0x13e8 0x13fb
+cpmsim-63 MMS writes 0x12f4 0x12ff
+cpmsim-63 layout verified
+romwbw-63 MMS writes 0x13e8 0x13ff
+romwbw-63 MMS writes 0x12d8 0x12fa
+romwbw-63 layout verified
+cpmsim-62 layout verified
+romwbw-62 layout verified

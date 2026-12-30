@@ -1,0 +1,29 @@
+--- coexistence/run.py
++++ coexistence/adapter.py
+@@ -227,7 +227,7 @@
+ probe('right',[(20,0),('S',255)])
+ probe('letter',[(20,1),(22,90)])
+ put('multi.txt',b'ABCDEFGHIJKLMNOP'.ljust(128,b'\x1a'))
+-from credit import Managed,Paste
++from prior import Managed,Paste
+ data=(b'\x1dR\x1dS'+bytes(range(33,127)))*2+b'END!'
+ assert len(data)==200
+ put('burst.com',asm('burst',256,(P/'burst.inc').read_text())+data)
+@@ -406,16 +406,8 @@
+         operator,adapter=socket.socketpair()
+         def wire(data):
+             for c in data:
+-                before=t.receipts
+                 send(bytes([c]))
+-                if not updated:
+-                    time.sleep(.12 if rc else .025)
+-                    continue
+-                deadline=time.monotonic()+20
+-                while t.receipts==before:
+-                    assert time.monotonic()<deadline,(c,before,t.data[-100:])
+-                    t.drain(.05)
+-                assert t.receipts==before+1
++                time.sleep(.12 if rc else .025)
+         def action(c):
+             operator.sendall(c)
+             code=adapter.recv(1)

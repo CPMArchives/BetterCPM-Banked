@@ -1,0 +1,4 @@
+*lst:=letter.txt
+LIST R retry/S skip
+*RS.txt=multi.txt
+*

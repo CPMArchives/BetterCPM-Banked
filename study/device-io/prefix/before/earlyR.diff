@@ -1,0 +1,301 @@
+--- run.py
++++ earlyR.py
+@@ -244,0 +245,30 @@
++    probe('count',[(20,0),(21,2)])
++    put('rawtest.com',asm('rawtest',256,'''        LD HL,(1)
++        LD DE,3
++        ADD HL,DE
++        LD (STATUS+1),HL
++        ADD HL,DE
++        LD (KEY+1),HL
++        ADD HL,DE
++        LD (OUTP+1),HL
++        ADD HL,DE
++        LD (PRINT+1),HL
++        LD C,35
++        CALL OUTP
++WAIT:   CALL STATUS
++        OR A
++        JR Z,WAIT
++        LD C,90
++        CALL PRINT
++        LD C,64
++        CALL OUTP
++READ:   CALL KEY
++        CP 33
++        JP Z,0
++        LD C,A
++        CALL OUTP
++        JR READ
++KEY:    JP 0
++STATUS: JP 0
++OUTP:   JP 0
++PRINT:  JP 0'''))
+@@ -252,2 +281,0 @@
+-        probe('busy',[(2,2),(11,0)])
+-        probe('quiet',[(20,0),(21,16),('S',0)])
+@@ -309 +337 @@
+-    t.expect(prompt,240 if rc else 7)
++    t.expect(prompt,900 if rc else 20)
+@@ -319 +347 @@
+-        t.expect(r'Boot \[H=Help\]:',300)
++        t.expect(r'Boot \[H=Help\]:',900)
+@@ -321 +349 @@
+-    t.expect(prompt,360 if rc else 7)
++    t.expect(prompt,1800 if rc else 20)
+@@ -426,13 +453,0 @@
+-        if os.getenv('ADMISSION_PROBE'):
+-            # Three successful loads above. Failed trials must not spend a slot.
+-            for _ in range(3):
+-                load('rtc')
+-                unload('rtc')
+-            load('rtc')
+-            test('rsx load ctc','RSX rejected')
+-            route('auto',1)
+-            test('seconds','PASS')
+-            route('off',5)
+-            unload('rtc')
+-            test('rsx load ctc','RSX rejected')
+-            print('SEVEN ADMISSIONS VERIFIED')
+@@ -453 +468 @@
+-                deadline=time.monotonic()+20
++                deadline=time.monotonic()+120
+@@ -464 +479 @@
+-            t.expect(rx,120 if rc else 6)
++            t.expect(rx,900 if rc else 20)
+@@ -467,17 +481,0 @@
+-        if pending and not rc and not os.getenv('QUEUE_PROBE'):
+-            load('port')
+-            route('first',1)
+-            test('list')
+-            test('write',' done')
+-            route('second',2)
+-            test('dripip lst:=letter.txt')
+-            test('screen')
+-            route('clear',0)
+-            unload('port')
+-            deadline=time.monotonic()+5
+-            while not (w/'auxiliaryout.txt').exists() or not (w/'auxiliaryout.txt').stat().st_size:
+-                assert time.monotonic()<deadline
+-                time.sleep(.02)
+-            assert (w/'printer.txt').read_bytes()==b'Aa'
+-            assert (w/'auxiliaryout.txt').read_bytes()==b'Z'
+-            print('PORTS VERIFIED')
+@@ -487,178 +485,26 @@
+-        if pending:
+-            if os.getenv('QUEUE_PROBE'):
+-                test('busy','PASS')
+-                t.type_command('dripip lst:=letter.txt')
+-                event('LIST R retry/S skip')
+-                send('r')
+-                event('LIST R retry/S skip')
+-                send('s')
+-                event(prompt)
+-                test('quiet','PASS')
+-                print('BUSY VERIFIED, 16 attempts, no accepted byte')
+-                test('gone','PASS')
+-                test('raw','PASS')
+-                t.type_command('dripip')
+-                event(r'\*')
+-                def enter(data):
+-                    for ch in data:
+-                        send(ch)
+-                        event(re.escape(ch))
+-                    send('\r')
+-                enter('lst:=multi.txt')
+-                event('LIST R retry/S skip')
+-                for ch in 'copy.txt':
+-                    send(ch)
+-                    time.sleep(.15)
+-                event('LIST skipped')
+-                event(r'\*')
+-                event('copy[.]txt')
+-                enter('=multi.txt')
+-                event(r'\*')
+-                send('\r')
+-                event(prompt)
+-                test('zero','PASS')
+-                print('QUEUE FULL SKIP VERIFIED, ninth key = copied file')
+-                t.type_command('early')
+-                event('QUEUE NOW')
+-                send('S')
+-                event('LIST R retry/S skip')
+-                send('r')
+-                event('LIST R retry/S skip')
+-                send('s')
+-                event('EARLY S PRESERVED')
+-                event(prompt)
+-            elif updated:
+-                test('gone','PASS')
+-                test('raw','PASS')
+-                t.type_command('dripip')
+-                event(r'\*')
+-                def line(data):
+-                    for ch in data:
+-                        send(ch)
+-                        event(re.escape(ch))
+-                    send('\r')
+-                line('lst:=multi.txt')
+-                question='LIST R retry/S skip'
+-                event(question)
+-                send('r')
+-                event(question)
+-                send('c')
+-                time.sleep(.2)
+-                send('s')
+-                event(r'\*')
+-                event('c')
+-                line('opy.txt=multi.txt')
+-                event(r'\*')
+-                send('\r')
+-                event(prompt)
+-                print('RAW RETRY SKIP AND TYPEAHEAD VERIFIED')
+-            if not os.getenv('QUEUE_PROBE'):
+-                test('late','PASS')
+-                t.type_command('dripip lst:=letter.txt')
+-                event('\x07')
+-                if updated:
+-                    # No operator socket. Follow the guest instruction directly.
+-                    event(r'\^\] LIST R retry/S skip')
+-                    send(b'\x1d')
+-                    timeout=time.monotonic()+10
+-                    received=t.receipts
+-                    while t.receipts==received:
+-                        assert time.monotonic()<timeout
+-                        t.drain(.05)
+-                    send(b'S')
+-                else:
+-                    action(b'S')
+-                event(prompt)
+-                test('held','PASS')
+-                route('clear',-1)
+-                test('rsx unload both','RSX rejected')
+-                t.type_command('dripip lst:=letter.txt')
+-                event('\x07')
+-                action(b'R')
+-                event(prompt)
+-                # The first transfer settled. The second was accepted once.
+-                test('settled','PASS')
+-                print('PENDING RESOLVED')
+-        else:
+-            test('gone','PASS')
+-            t.type_command('burst')
+-            event(r'\x1e\+\x07')
+-            assert (w/'burst.com').read_bytes().endswith(data) and len(data)==200
+-            paste=Paste(t,data,wire)
+-            paste.fill()
+-            assert paste.sent==8
+-            import termios
+-            try:
+-                termios.tcsendbreak(t.master,0)
+-            except OSError as err:
+-                print('PTY BREAK unavailable',err.errno)
+-            else:
+-                before=len(t.data)
+-                for _ in range(5):t.drain(.1)
+-                print('PTY BREAK visible output',repr(t.data[before:]))
+-            action(b'R')
+-            event('\x07')
+-            assert paste.outstanding()==8
+-            print('RETRY serviced with 8 outstanding, 192 host-held, zero credit')
+-            action(b'S')
+-            event('#')
+-            print('SKIP serviced without an application read')
+-            paste.finish()
+-            assert not (w/'overrun').exists()
+-            print('Wire receipts',t.receipts,'credits',t.returns-paste.start)
+-            event('ORDER OK')
+-            event(prompt)
+-            print('ORDER OK 200 bytes, 200 credit returns, quoted control sequences intact')
+-            test('gone','PASS')
+-            t.type_command('dripip lst:=multi.txt')
+-            event('\x07')
+-            action(b'S')
+-            event(prompt)
+-            test('zero','PASS')
+-            test('retry','PASS')
+-            t.type_command('dripip')
+-            event(r'\*')
+-            i=len(t.data)
+-            def pip(line):
+-                for ch in line:
+-                    send(ch)
+-                    event(re.escape(ch))
+-                send('\r')
+-            pip('lst:=multi.txt')
+-            event('\x07')
+-            action(b'S')
+-            event(r'\*')
+-            pip('copy.txt=multi.txt')
+-            event(r'\*')
+-            action(b'R')
+-            pip('lst:=letter.txt')
+-            for _ in range(2):
+-                event('\x07')
+-                action(b'R')
+-            event(r'\*')
+-            print('PIP',repr(t.data[i:].decode('latin1')))
+-            pip('')
+-            event(prompt)
+-            test('one','PASS')
+-        if pending and os.getenv('QUEUE_PROBE'):
+-            test('screen')
+-        elif updated and pending:
+-            test('stuck','PASS')
+-            t.type_command('dripip lst:=letter.txt')
+-            event(question)
+-            send('R')
+-            event(question)
+-            send('S')
+-            event(prompt)
+-            test('held','PASS')
+-            route('clear',-1)
+-            test('rsx unload both','RSX rejected')
+-            print('PERMANENT PENDING OWNERSHIP VERIFIED')
+-        else:
+-            test('normal','PASS')
+-            test('screen')
+-            route('clear',0)
+-            unload('both')
+-        big()
+-        test('stat mem','MMS 1.0 active' if mms else 'KiB')
+-        print('BOOT COMPLETE')
++        test('gone','PASS')
++        test('raw','PASS')
++        q='LIST R retry/S skip'
++        t.type_command('rawtest')
++        event('#')
++        start=len(t.data)
++        (w/'pauseL').touch()
++        send('X')
++        limit=time.monotonic()+120
++        while not (w/'atL').exists():
++            assert time.monotonic()<limit
++            time.sleep(.01)
++        send('R')
++        time.sleep(.1)
++        (w/'pauseL').unlink()
++        event(q)
++        event(q)
++        print('SECOND PROMPT BEFORE REPLY',repr(t.data[start:]))
++        send('s')
++        event('@X')
++        send('!')
++        event(prompt)
++        print('END',repr(t.data[start:]))
++        print((w/'order').read_text())
++        assert not (w/'overrun').exists()
++        test('count','PASS')
+@@ -666 +511,0 @@
+-    (w/'raw').write_bytes(t.data)
+@@ -668,10 +512,0 @@
+-disk=(w/'session.ide').read_bytes()[1024:] if rc else (w/'disks/drivea.dsk').read_bytes()
+-(w/'after.img').write_bytes(disk)
+-if counter or live or (pending and not updated):sys.exit(0)
+-for file in [a+'.com' for a in apps]+(['live.txt','live.doc','tiny.hex'] if core else ['copy.txt']):
+-    cpm('cpmcp','after.img','0:'+file,'back-'+file)
+-    got=(w/('back-'+file)).read_bytes()
+-    if file=='live.doc':assert got.startswith(b'HELLO\r\n')
+-    elif file=='tiny.hex':assert b'0E00C30500' in got.upper()
+-    else:assert got==(w/{'copy.txt':'multi.txt','live.txt':'note.txt'}.get(file,file)).read_bytes()
+-print('MEDIA VERIFIED')

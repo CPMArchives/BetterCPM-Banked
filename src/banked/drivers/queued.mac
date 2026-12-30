@@ -1,0 +1,9 @@
+        ASEG
+        ORG 0FE3H
+; Called only when room remains. Report empty without reading the UART.
+        LD A,1
+        CALL 0642H
+        OR A
+        RET Z
+        JP 05F34H
+        END

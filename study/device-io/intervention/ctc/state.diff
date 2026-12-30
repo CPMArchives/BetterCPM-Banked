@@ -1,0 +1,63 @@
+--- product.py
++++ state.py
+@@ -129 +129 @@
+-    sim=root/'RC2014/rc2014-usb'
++    sim=Path(os.environ['CTCSIM'])
+@@ -281,26 +281,20 @@
+-    if not rc or serial:
+-        port='siob' if serial else 'port'
+-        load(port)
+-        if serial:
+-            test('dvr a','LIST route refused')
+-            before=(w/'channel-b.bin').read_bytes() if (w/'channel-b.bin').exists() else b''
+-        else:
+-            test('dvr a','LIST route updated')
+-            test('write',' done')
+-        test('dvr b','LIST route updated')
+-        test('write',' done')
+-        if serial:test('ticks','PASS')
+-        test('dripip lst:=multi.txt')
+-        test('rsx unload '+port,'RSX rejected')
+-        test('dvr x','LIST route updated')
+-        unload(port)
+-        path=w/('channel-b.bin' if serial else 'auxiliaryout.txt')
+-        if not serial:
+-            before=b''
+-            assert (w/'printer.txt').read_bytes()==b'Aa'
+-        assert path.read_bytes()==before+b'AaABCDEFGHIJKLMNOP',path.read_bytes()
+-        print('EXACT OUTPUT VERIFIED',port)
+-    test('get note.txt','LOADED')
+-    test('get note.txt','LOADED')
+-    test('ver /v','BetterCP/M Banked')
+-    if rc:
++    if mode=='irq':
++        assert (w/'ctc-state').exists()
++        (w/'inject').touch()
++        t.type_command('ticks')
++        deadline=time.monotonic()+240
++        while not (w/'armed').exists():
++            assert time.monotonic()<deadline
++            time.sleep(.05)
++        send('v')
++        time.sleep(.1)
++        (w/'inject').unlink()
++        t.expect(' FAIL',240)
++        t.expect(r'ROOT\]> v',240)
++        for ch in 'er /v':
++            send(ch)
++            t.expect(re.escape(ch),30)
++        send('\r')
++        t.expect('BetterCP/M Banked',240)
++        t.expect(prompt,240)
++        print('CONSOLE v RETAINED')
+@@ -308,7 +302,3 @@
+-        unload('ctch')
+-        test('ticks','FAIL')
+-        print('CTC RESULT',mode,15 if serial else 10,'requests')
+-    unload('time')
+-    big()
+-    test('stat mem','MMS 1.0 active' if mms else 'KiB')
+-    print('DRIVERS VERIFIED')
++    unload('ctch')
++    test('ticks','FAIL')
++    print('DYNAMIC CTC END')

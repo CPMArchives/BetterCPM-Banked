@@ -1,0 +1,4 @@
+        ASEG
+        ORG 05FF3H
+        DB 'LIST skipped',0
+        END

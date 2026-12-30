@@ -1,0 +1,3 @@
+After burst bytearray(b'\r\r\n\r\r\n+++ BAD INT @054B[1044:0082:FF00:0540:FEF4:8D72:25B5] \r\r\n\r\r\n\r\r\n+++ BAD INT @054B[1044:0082:FF00:0540:FEF4:8D72:25B5] \r\r\n\r\r\n\r\r\n+++ BAD ')
+BAD INT count 676
+Receive overrun SIO 03 WR1=18

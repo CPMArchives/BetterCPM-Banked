@@ -1,0 +1,46 @@
+        ASEG
+        ORG 01798H
+ECHO:   LD A,1
+        LD (COPY),A
+        CALL 060FH
+        XOR A
+        LD (COPY),A
+        RET
+        DS 017A6H-$,0
+LIST:   LD A,C
+        LD (SAVE),A
+        LD A,(ACTIVE)
+        OR A
+; Finish a previous caller's pending byte, then submit this caller's byte.
+        CALL NZ,ASK
+RETRY:  LD A,(SAVE)
+        LD C,A
+        CALL WRITE
+RESULT: LD A,L
+        CP 3
+        RET Z
+ASK:    LD A,(MODE)
+        CP 1
+        JR NZ,AGAIN
+        CALL MENU
+        CP 'A'
+        JR Z,STOP
+        CP 'E'
+        JR NZ,AGAIN
+        XOR A
+        LD (UB_LISTE),A
+        RET
+AGAIN:  LD A,(ACTIVE)
+        OR A
+        JR Z,RETRY
+        CALL BEGIN
+        JR RESULT
+STOP:   XOR A
+        LD (COPY),A
+        LD HL,01895H
+        SET 2,(HL)
+        JP ABORT
+        DS 017F2H-$,0
+COPY:   DB 0
+SAVE:   DB 0
+        END

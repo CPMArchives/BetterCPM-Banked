@@ -1,0 +1,25 @@
+        ASEG
+        ORG 0F24H
+        LD A,(018EDH)
+        DEC A
+        CALL NZ,DRAIN
+        LD HL,TEXT
+        JR NEXT
+; The saturation notice also enters here through 0F7Eh.
+NEXT:   LD A,(HL)
+        OR A
+        RET Z
+        CALL 07800H
+        INC HL
+        JR NEXT
+TEXT:   DB 7,'LIST Ctrl-] R retry/S skip',13,10,0
+; Only a raw prefix reaches this decoder. Quote all other suffixes.
+SUFFIX: LD B,A
+        AND 0DFH
+        CP 'R'
+        RET Z
+        CP 'S'
+        RET Z
+        LD A,B
+        JP 0F8CH
+        END

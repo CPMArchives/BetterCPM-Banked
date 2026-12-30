@@ -1,0 +1,15 @@
+        ASEG
+        ORG 016E4H
+BUDGET: LD A,(COUNT)
+        CP 8
+        LD A,7
+        JR FIN
+CANCEL: LD A,(COUNT)
+        CP 4
+        LD A,8
+FIN:    JR Z,EXPIRE
+        XOR A
+        RET
+EXPIRE: OR A
+        RET
+        END

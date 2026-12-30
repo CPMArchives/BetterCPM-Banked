@@ -1,0 +1,84 @@
+image c06f03a4094dc02551503a25e8a176e35d542a7257c1180294e6d50fb36d0063 common 63744
+register bytes 275 end 0x62fb leaf bytes 2044
+waiter 89
+budget 18
+control 91
+bios 475
+character-devices 116
+guard 99
+gateway 40
+aliases 154
+policy 157
+printer 127
+driver-register 275
+dripip 7424 3edca419e4fe5643d21ef62f064ed4c432344b568742f11aca5c887297f3a4ae
+dridump 384 f8dd3bb2c9c2082742307f5992f13f2d3057f9e40c55433637c0d59eac338044
+dried 6656 adeeb92c897bd6a07579f06d163bd6ded549842203a5459c88a93d26c65fe85f
+driddt 4864 d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf
+driasm 8192 ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c
+media 28a00b889fee36e7238cddfd964f1bd0708d8bc773cf0b18c448cba495371efe
+pending media e93294408a57b8cfa9ae3452dcbde413960d4d11678132d6779c6410df09303d
+RUN 'stat mem'
+'nk 2 gateway continuation\r\n70B4-72FF    588  Bank 0 history, MCL, VAR and header\r\n5000-55FF   1536  Bank 0 drive tables\r\n45F0-45FF     16  Bank 0 drive selectors\r\n7E00-7EAC    173  Bank 0 drive configuration\r\nMaximum loadable COM: 63488 bytes\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'62 KiB COM passed\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load both'
+'RSX updated\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'first'
+'Route 1\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'list'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'gone'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'raw'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RAW b'R\x03' bytearray(b'\x07LIST Ctrl-] R retry/S skip\r\n\x07LIST Ctrl-] R retry/S skip\r\n\x07LIST Ctrl-] R retry/S skip\r\n\x07LIST Ctrl-] R retry/S skip\r\n@R\x03\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> ')
+RUN 'four'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'gone'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'raw'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RAW b'r\x03' bytearray(b'\x07LIST Ctrl-] R retry/S skip\r\n\x07LIST Ctrl-] R retry/S skip\r\n\x07LIST Ctrl-] R retry/S skip\r\n\x07LIST Ctrl-] R retry/S skip\r\n@r\x03\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> ')
+RUN 'four'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'gone'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'raw'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RAW b'S\x03' bytearray(b'\x07LIST Ctrl-] R retry/S skip\r\n\x07LIST Ctrl-] R retry/S skip\r\n\x07LIST Ctrl-] R retry/S skip\r\n\x07LIST Ctrl-] R retry/S skip\r\n@S\x03\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> ')
+RUN 'four'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'gone'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'raw'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RAW b's\x03' bytearray(b'\x07LIST Ctrl-] R retry/S skip\r\n\x07LIST Ctrl-] R retry/S skip\r\n\x07LIST Ctrl-] R retry/S skip\r\n\x07LIST Ctrl-] R retry/S skip\r\n@s\x03\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> ')
+RUN 'four'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'gone'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'raw'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RAW b'XRrSs12' bytearray(b'\x07LIST Ctrl-] R retry/S skip\r\n\x07LIST Ctrl-] R retry/S skip\r\n\x07LIST Ctrl-] R retry/S skip\r\n\x07LIST Ctrl-] R retry/S skip\r\n@XRrSs12\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> ')
+RUN 'four'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'gone'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'raw'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RAW b'X\x1d?S' bytearray(b'\x07LIST Ctrl-] R retry/S skip\r\n\x07LIST Ctrl-] R retry/S skip\r\n\x07LIST Ctrl-] R retry/S skip\r\n\x07LIST Ctrl-] R retry/S skip\r\n@X\x1d?S\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> ')
+RUN 'four'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'gone'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'raw'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RAW b'XABCDEFGH' bytearray(b'\x07LIST Ctrl-] R retry/S skip\r\nLIST skipped@XABCDEFGH\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> ')
+RUN 'zero'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'screen'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'62 KiB COM passed\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RAW BOUNDARIES VERIFIED
