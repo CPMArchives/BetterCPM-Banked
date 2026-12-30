@@ -1,0 +1,42 @@
+"""Extract compact evidence from completed developer runs. Require matching input hashes."""
+import json,sys
+from pathlib import Path
+from hashlib import sha256
+
+def collect(root,stack_images):
+    def read(name):
+        return (root/name).read_text().splitlines()
+    result=[]
+    for profile in ('plain-cpmsim-63','plain-romwbw-63','base-cpmsim-62','base-cpmsim-63','tc-cpmsim-63',
+                    'base-romwbw-62','base-romwbw-63','tc-romwbw-63'):
+        mode,machine,k=profile.split('-')
+        full,limits,drivers=[read(f'{stage}/{profile}.log') for stage in ('full','limits','drivers')]
+        image=next(s for s in drivers if s.startswith('image ')).split()[1]
+        assert full[0]==limits[0]=='source '+image
+        assert full[1]=='fallback crc' and limits[1]=='fallback missing'
+        assert full[-1]=='PASS '+profile.replace('-',' ')
+        assert limits[-1]=='LIMIT '+full[-1]
+        assert drivers[-1]=='DRIVERS VERIFIED'
+        assert drivers.count("RUN 'b2stat'")==2
+        assert "history 'priorTWO'" in full
+        resident=next((int(s.split()[1]) for s in drivers if s.startswith('resident ')),None)
+        assert resident==({'cpmsim':512,'romwbw':506}[machine] if k=='63' and mode!='plain' else None)
+        assert image==sha256((root/'composed'/mode/(machine+'-'+k)/'drivers.img').read_bytes()).hexdigest()
+        regression=read(f'regress/{profile}.log')
+        assert regression[-1]=='PASS drivers.img '+k+' '+('RomWBW' if machine=='romwbw' else machine)
+        assert any('124ba' in line for line in regression)
+        stacks=read(f'stacks/{profile}.log')
+        assert stacks[-1]=='STACK PASS '+profile.replace('-',' ')
+        digest=sha256((stack_images/mode/(machine+'-'+k)/'drivers.img').read_bytes()).hexdigest()
+        assert stacks[0]=='source '+digest
+        result.append(dict(stacks=stacks,profile=profile,source_sha256=image,resident_mms_bytes=resident,
+            checks=[full[-1],limits[-1],drivers[-1],regression[-1]],session=full[1:-1],limits=limits[1:-1]))
+    faults=[line for line in read('descriptor.log') if line.startswith('descriptor recovery')]
+    assert len(faults)==5 and read('retry.log')[-1]=='RETRY PASS base cpmsim 63'
+    return dict(baseline='banked-v1.4.1',profiles=result,descriptor_probes=faults,
+        both_missing=read('retry.log')[-1])
+
+if __name__=='__main__':
+    if not __debug__: raise SystemExit('Assertions required')
+    root=Path(sys.argv[1])
+    print(json.dumps(collect(root,Path(sys.argv[2]) if len(sys.argv)>2 else root/'composed'),indent=2))

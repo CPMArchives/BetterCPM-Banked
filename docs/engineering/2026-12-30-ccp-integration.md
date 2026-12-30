@@ -1,0 +1,73 @@
+# Banked 1.5 CCP integration checkpoint
+
+30 December 2026. Experimental developer build from [Banked 1.4.1](https://github.com/CPMArchives/BetterCPM-Banked/releases/tag/banked-v1.4.1) at b9311a6366d6393922a3a9df5575f0f3ae0881c0. No release or independent qualification is claimed. Use disposable media only.
+
+## What was integrated
+
+The [roadmap](BANKED-1.x-ROADMAP.md) and [scope candidate](decisions/pending/2026-12-30-banked-15-ccp.md) describe the programme. The trial continues the placement and reconstruction work in PRs 82, 84 and 85. The historical package examples in PR 108 still need a compatibility run. PRs 112, 115 and 117 informed the mutable record trial. Unlike the dedicated bank experiment in PR 116, this uses the streaming receiver from PR 118 and the split host developed through PRs 119, 121 and 122. No experimental branch was merged wholesale.
+
+The opt-in build stages shells, associations, optional TCAP and the released drivers before changing the layout. Compact and extended carriers share seven allocation slots. Classification now checks the validated carrier length, since page number no longer indicates format. Group validation still excludes hardware. Rejecting standalone hardware as a group broke the RTC in the first trial.
+
+## Ownership and entry points
+
+All ranges below are hexadecimal, with an exclusive upper bound. These are private experimental addresses. The 8,704-byte CCP container stays the same size. Relocation recovers space *inside* it.
+
+| Bank 0 interval | Bytes | Owner |
+| --- | ---: | --- |
+| 218D–23A9 | 540 | Four 128-byte state records and 28 reserved bytes |
+| 23AD–243F | 146 | Diagnostic |
+| 245C–248D | 49 | Diagnostic |
+| 2493–2566 | 211 | Reader installer |
+| 2636–2688 | 82 | Diagnostic |
+| 288A–2AB3 | 553 | Reader selector, live record at 298A, staging at 2A0A and padding |
+| 3990–3AD0 | 320 | State access and retirement |
+| 3C3F–3C81 | 66 | Diagnostic |
+
+The initial 1,967 bytes had a 553-byte largest extent. Reservations now cover 1,624 bytes. B2STAT checks and complements the remaining 343 bytes across four regions. The largest is 146 bytes. Padding inside reservations has no other owner. The Bank 2 segment owns 3200–5200 for the dispatcher, variable handling, editor, monitor, history, display, switching code and scratch. The handler slots start on pages 01, 04, 07, 0A, 0D, 20 and 2B. Full stack and interrupt qualification remains open.
+
+Cold entry reads B2HI.SYS or B2LO.SYS from A0 and checks the 8 KiB segment before copying it to Bank 2. On error it tries the matching .BAK file with the same CRC. Both copies must match the host. Preserve the original disk when experimenting. If neither copy works, rebuild the disposable image from matching inputs and reboot. The retry prompt is for a repaired source. It does not make a live disk swap safe.
+
+## Trial interfaces
+
+Use CPX LIST, CPX LOAD name and CPX UNLOAD name. RCP.CPX is first in the tested boot profile. Three more test packages fit the four-entry profile. Image reconstruction still uses the backing files. The state service consumes no optional RSX admission. During command dispatch a trusted package may call 3990h with HL pointing at its uppercase eight-byte space-padded stem, DE a nonzero schema and B a size from 1 through 124. Carry reports failure. On success HL addresses zero-initialized or retained bytes for that invocation. Do not retain the pointer across calls into another command or a change of profile. Schema or size changes reset the record. Explicit unload compacts later records and clears the retired tail. The host uses 3993h internally. This cooperative lookup does not isolate malicious packages. Failed initialization, interrupted replacement and shell ownership need additional testing.
+
+CCP MINI selects a trusted A0 file MINI.CCP. CCP DEFAULT restores the built-in reader. The file comprises one 128-byte record containing BCP, version byte 1, code assembled for 298Eh and a big-endian CRC-CCITT over the first 126 bytes with initial value FFFFh. The built-in reader is callable at 1EB0h. It returns the count at 3CF7h followed by the line at 3CF8h. MINI maps SHOW to ECHO and returns to shared processing. A rejected file leaves the previous reader active. The selector is cleared before copying and set after copying. This is a replacement for command acquisition only. The [offline CCP format](2026-12-28-current-ccp.md) is separate. CRC does not establish trust.
+
+The released cpmsim 63K driver control recognized VAR /SAVE, /LOAD and /MERGE. EPUSH, EPOP, PUSH and POP each returned a question mark. The 1.x roadmap describes these commands, but the release source has no handlers for them. The owner has since included both stacks in 1.5. The VAR file handler distinguishes plain v1 and marked v2 tables. Alias marks alone do not demonstrate protection.
+
+## Independent session stacks
+
+EPUSH saves the full 256-byte variable and alias owner table. EPOP restores it without changing the current drive or user. The two snapshots occupy Bank 2 at 3990–3A90 and 3DF6–3EF6. These are different physical bytes from the identically addressed Bank 0 state routine and command line. PUSH records the drive and user. POP selects the drive before restoring the user and consumes the entry only after a successful selection. Eight location pairs and both depth counters share the command handler allocation at 4D00–4EB0. Neither stack requires a file or an RSX. Both start empty on cold entry. Full and empty operations report an error. These zero-argument commands operate on the current session. The trial does not snapshot the named directory database, search path or history, or establish shell-local ownership.
+
+## Reproduction
+
+From the repository root with the existing driver study prerequisites, a fresh output directory and the same input kit, run the following commands.
+
+```sh
+bash tools/ccp15/build.sh "$KIT" "$OUT"
+bash tools/ccp15/verify.sh "$OUT" "$PLATFORM_LAB" "$RAW_KEY_LAB"
+python3 -B tools/ccp15/evidence.py "$OUT"
+```
+
+Only use the composed images. Intermediate profile images have a BIOS unload hook without its matching host. The script rejects mismatched build settings. The release emulator lab supplies the driver harness. The raw key lab uses RC2014/rc2014-usb and the unchanged RCZ80_std.rom. The trial used a staged EmulatorKit build with the corrected serial and host input paths. A clean pinned rebuild of the script remains to be confirmed. The host previously turned Ctrl-J into CR. Raw mode must also disable input CR/LF translation so physical Enter continues to work. Send CR explicitly when automating Enter.
+
+The eight single-profile builds are 62K, plain 63K, MMS 63K and MMS 63K with TCAP on each platform. The driver media check distinguishes a genuinely absent installer from an unexpected change in an MMS profile. RomWBW trials use disposable media and the existing MD0 release and MMSINIT procedure. These remain opt-in driver builds. Production dual boot packaging remains separate qualification work.
+
+## Open work
+
+The driver scripts exercise the port and IRQ paths. They do not cover every driver mode, interrupted transactions, stack high-water marks, nested shell context, ECP, associations, monitor and completion, protected imports or the historical CPX corpus. Package replacement by copying a different schema is a reconstruction probe, not an atomic installer. The live reader is a bounded prototype. No decision to freeze its ABI or release these media has been made. Production integration, developer sign-off and independent Engineering Assurance remain pending.
+
+## Measured cost
+
+[Guest counter results](evidence/2026-12-30-ccp-cost.json) cover identical cpmsim base 63K commands after acquisition, beginning at Bank 0 CCP_REM (25E7h) and ending at the next ECP_RESUME (4994h). The second execution of each command gives these T-states.
+
+| Command | 1.4.1 control | Split | Optional shorter import |
+| --- | ---: | ---: | ---: |
+| REM test | 351 | 500 | 500 |
+| ECHO latency | 41,318 | 138,783 | 76,876 |
+| VAR a=One | 44,861 | 351,223 | 289,058 |
+| ECHO %A% | 34,977 | 132,098 | 69,847 |
+
+The regular split path switches banks 1,842 times on ECHO latency. The optional import reduces that to 626. The remaining cost is substantial, especially for VAR. BCPM_CCP15_FAST=1 enables the experiment. It is off for the principal matrix. This is an emulator instruction counter, excluding editing and the next prompt. The earlier host latency comparison of 9.41 and 9.56 ms per ECHO included PTY echo and scheduling on the pre-stack trial. It cannot establish CPU cost.
+
+The existing cpmsim stack observer used the 1.4 packaged runtime sources with only the unused srctools copy omitted from the host builder. The observed bands were 2E00–2E50 for the editor and 2E50–2EB0 for the command loop. The cpmsim 63K session, stacks and release regression workloads reached respectively 14, 16 and 18 bytes on the loop stack and 6 bytes each on the editor stack. These are observed depths. No interrupt was injected. To repeat the cycle measurement, substitute cycles.h for the observer header when building a second private simulator and pass its binary, the control drivers.img and the trial drivers.img to cycles.py with PYTHONPATH=tools.

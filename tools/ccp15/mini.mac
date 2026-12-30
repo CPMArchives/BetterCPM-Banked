@@ -1,0 +1,33 @@
+        ASEG
+        ORG 0298AH
+        DB 'BCP',1
+; A sample reader with its own SHOW verb and the default command services.
+        CALL 01EB0H
+        LD A,(03CF7H)
+        CP 5
+        RET C
+        LD HL,03CF8H
+        LD DE,WORD
+        LD B,4
+NEXT:   LD A,(HL)
+        AND 05FH
+        LD C,A
+        LD A,(DE)
+        AND 05FH
+        CP C
+        RET NZ
+        INC DE
+        INC HL
+        DJNZ NEXT
+        LD A,(HL)
+        CP ' '
+        RET NZ
+        LD HL,ECHO
+        LD DE,03CF8H
+        LD BC,4
+        LDIR
+        RET
+WORD:   DB 'SHOW '
+ECHO:   DB 'echo'
+        DS 0298AH+126-$,0
+        END

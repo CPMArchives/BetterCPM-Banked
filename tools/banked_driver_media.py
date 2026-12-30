@@ -3,7 +3,7 @@ from pathlib import Path
 import sys,subprocess,shutil,re
 ROOT=Path(__file__).resolve().parents[1]
 D=ROOT/'src/banked/drivers'
-def publish(out,profile,report):
+def publish(out,profile,report,*,plain=False):
     from check_banked_calls import assemble
     from romwbw_media import DISKDEFS
     sys.path.insert(0,str(ROOT/'sdk/banked'))
@@ -20,7 +20,9 @@ def publish(out,profile,report):
             raise ValueError('Optional shell reader overlaps '+key)
     raw=(out/'complete.img').read_bytes()
     moves=list(re.finditer(rb'\x11\xe8\x13\x01(..)\xed\xb0\x21..\x11(..)\x01(..)\xed\xb0',raw,re.S))
-    if len(moves)!=int(high):raise ValueError('Unknown MMS installer')
+    if plain and (not high or 'mms-fixed' in parts):
+        raise ValueError('Expected a plain 63K image')
+    if len(moves)!=int(high and not plain):raise ValueError('Unknown MMS installer')
     for move in moves:
         n,a,b=[int.from_bytes(x,'little') for x in move.groups()]
         if (n,a,b)!=((24,0x12d8,35) if rc else (20,0x12f4,12)):
