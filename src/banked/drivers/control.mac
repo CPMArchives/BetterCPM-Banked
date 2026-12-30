@@ -1,15 +1,15 @@
         ASEG
-        ORG 01BA4H
+        ORG 01898H
 CTRL:   CP 091H
         JR Z,TEST
         LD HL,ACTIVE
-        LD A,(01BF8H)
+        LD A,(018ECH)
         OR (HL)
         RET NZ
-        JP 0523H
+        JP 017DFH
 TEST:   LD A,E
         CP 5
-        JP Z,04B80H
+        JP Z,0E00H
         JR NC,STEP
         LD (MODE),A
         LD L,A
@@ -17,14 +17,14 @@ TEST:   LD A,E
         XOR A
         RET
 STEP:   LD D,081H
-        JP 0510H
-        DS 01BC8H-$,0
+        JP 017C0H
+        DS 018BCH-$,0
 ; POLL returns 0 if incomplete, 1 for data, or a framed operator code.
 POLL:   LD A,1
         CALL 0642H
         OR A
         RET Z
-        CALL 04BD0H
+        CALL 0E50H
         AND 127
         LD HL,PREFIX
         DEC (HL)
@@ -37,14 +37,14 @@ NONE:   XOR A
         RET
 ESC:    CP 29
         RET NZ
-DATA:   LD HL,005DAH
+DATA:   LD HL,01077H
         BIT 3,(HL)
-        JP Z,04EDCH
+        JP Z,0F8CH
 ; Protocol violation. Emit a visible fault instead of indexing past the FIFO.
         LD A,33
         JP 07800H
 PREFIX: DB 0
-        DS 01BF8H-$,0
+        DS 018ECH-$,0
 MUTED:  DB 0
 MODE:   DB 2
 LAST:   DB 0
@@ -52,4 +52,10 @@ COUNT:  DB 0
 TICK:   DB 0
 ACTIVE: DB 0
 BYTE:   DB 0
+LSTST:  LD A,(0003H)
+        AND 0C0H
+        CP 080H
+        LD A,255
+        RET NZ
+        JP 017C7H
         END

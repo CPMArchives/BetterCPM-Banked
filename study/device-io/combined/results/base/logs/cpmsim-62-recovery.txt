@@ -1,0 +1,65 @@
+image 7078c8fc924042256a2ea22aa6a9052c3615e83cd936ab9990fc338bce04f239 common 63744
+register bytes 275 end 0x62fb leaf bytes 2048
+waiter 89
+budget 18
+control 104
+bios 445
+character-devices 116
+guard 99
+gateway 52
+aliases 154
+policy 157
+printer 127
+driver-register 275
+dripip 7424 3edca419e4fe5643d21ef62f064ed4c432344b568742f11aca5c887297f3a4ae
+dridump 384 f8dd3bb2c9c2082742307f5992f13f2d3057f9e40c55433637c0d59eac338044
+dried 6656 adeeb92c897bd6a07579f06d163bd6ded549842203a5459c88a93d26c65fe85f
+driddt 4864 d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf
+driasm 8192 ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c
+media 1cba7cb68f516374fe5f44e0e69da87d413faba60c3ca1c6e5f481d920e7fb2f
+RUN 'stat mem'
+'nk 2 gateway continuation\r\n70B4-72FF    588  Bank 0 history, MCL, VAR and header\r\n5000-55FF   1536  Bank 0 drive tables\r\n45F0-45FF     16  Bank 0 drive selectors\r\n7E00-7EAC    173  Bank 0 drive configuration\r\nMaximum loadable COM: 63488 bytes\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'62 KiB COM passed\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load both'
+'RSX updated\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'first'
+'Route 1\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'list'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'gone'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+Printer unavailable. Press Ctrl-] then R to retry or S to skip.
+PTY BREAK visible output bytearray(b'')
+Printer unavailable. Press Ctrl-] then R to retry or S to skip.
+RETRY serviced with 8 outstanding, 192 host-held, zero credit
+SKIP serviced without an application read
+Wire receipts 214 credits 200
+ORDER OK 200 bytes, 200 credit returns, quoted control sequences intact
+RUN 'gone'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+Printer unavailable. Press Ctrl-] then R to retry or S to skip.
+RUN 'zero'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'retry'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+Printer unavailable. Press Ctrl-] then R to retry or S to skip.
+Printer unavailable. Press Ctrl-] then R to retry or S to skip.
+Printer unavailable. Press Ctrl-] then R to retry or S to skip.
+PIP 'lst:=multi.txt\r\r\n\x07LIST Ctrl-] R retry/S skip\r\n*copy.txt=multi.txt\r\r\n*lst:=letter.txt\r\r\n\x07LIST Ctrl-] R retry/S skip\r\n\x07LIST Ctrl-] R retry/S skip\r\n*'
+RUN 'one'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'normal'
+' PASS\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'screen'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'clear'
+'Route 0\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx unload both'
+'RSX updated\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'62 KiB COM passed\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'stat mem'
+'nk 2 gateway continuation\r\n70B4-72FF    588  Bank 0 history, MCL, VAR and header\r\n5000-55FF   1536  Bank 0 drive tables\r\n45F0-45FF     16  Bank 0 drive selectors\r\n7E00-7EAC    173  Bank 0 drive configuration\r\nMaximum loadable COM: 63488 bytes\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+BOOT COMPLETE
+MEDIA VERIFIED

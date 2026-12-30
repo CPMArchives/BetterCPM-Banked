@@ -1,18 +1,25 @@
         ASEG
-        ORG 0510H
+        ORG 017C0H
         LD B,0
         LD A,4
         JP ROUTEX
-        DS 0518H-$,0
-        LD D,081H
-        LD E,C
-        CALL 0510H
-        RET NZ
+STATUS: CALL 0F7BH
+        JR NZ,LSYES
+        LD DE,08109H
+        CALL 017C0H
+        JR NZ,LSNO
         LD A,L
-        JP 07800H
+        OR A
+        JR NZ,LSNO
+LSYES:  LD A,255
+        OR A
+        RET
+LSNO:   XOR A
+        RET
+        DS 017DFH-$,0
 NAMES:  LD A,E
         CP 10
-        JP C,0510H
+        JP C,017C0H
         PUSH DE
         LD HL,0200H
         LD C,8
@@ -20,5 +27,5 @@ NAMES:  LD A,E
         POP DE
         OR A
         RET NZ
-        JP 0510H
+        JP 017C0H
         END

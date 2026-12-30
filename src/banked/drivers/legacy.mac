@@ -1,25 +1,25 @@
         ASEG
-        ORG 01798H
-SKIP:   LD (01BF8H),A
+        ORG 0ECAH
+SKIP:   LD (018ECH),A
         RET
 SAVE:   DB 0
-        DS 0179DH-$,0
+        DS 0ECFH-$,0
 ; Quote output prefix on the normal BIOS monitor path.
         CP 30
-        JP Z,04EE9H
+        JP Z,0F99H
         XOR A
         JP 0642H
-        DS 017A6H-$,0
+        DS 0ED8H-$,0
 LIST:   LD A,C
         LD (SAVE),A
-        LD A,(01BF8H)
+        LD A,(018ECH)
         OR A
-        CALL NZ,07F5H
+        CALL NZ,0F7BH
         RET NZ
         LD A,(ACTIVE)
         OR A
         CALL NZ,AGAIN
-        LD A,(01BF8H)
+        LD A,(018ECH)
         OR A
         RET NZ
 RETRY:  LD A,(SAVE)
@@ -28,13 +28,13 @@ RETRY:  LD A,(SAVE)
         LD A,L
         CP 3
         RET Z
-ASK:    CALL 058C0H
+ASK:    CALL 0F24H
 WAIT:   LD A,(MODE)
         CP 1
         JR Z,FRAME
-        CALL 05861H
+        CALL 0FA3H
         JR DECIDE
-FRAME:  CALL 01BC8H
+FRAME:  CALL 018BCH
 DECIDE:
         CP 'S'
         JR Z,SKIP

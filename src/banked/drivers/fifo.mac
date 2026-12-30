@@ -1,4 +1,4 @@
         ASEG
-        ORG 005DAH
+        ORG 01077H
         DS 9,0
         END

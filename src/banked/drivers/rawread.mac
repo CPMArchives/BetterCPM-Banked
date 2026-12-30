@@ -1,7 +1,7 @@
         ASEG
-        ORG 041EBH
+        ORG 0FC2H
 ; While raw, drain only the keys held during a LIST question.
-        LD HL,005DAH
+        LD HL,01077H
         PUSH AF
         LD A,(HL)
         OR A

@@ -1,5 +1,5 @@
         ASEG
-        ORG 0580H
+        ORG 0E70H
 ; Legacy writes. One outstanding transaction.
 WRITE:  LD A,(ACTIVE)
         OR A
@@ -19,7 +19,7 @@ LOOP:   LD HL,COUNT
         INC D
         LD A,7
 SEND:   LD E,A
-        CALL 0510H
+        CALL 017C0H
         LD A,4
         JR NZ,RETURN
         LD A,L

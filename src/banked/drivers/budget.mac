@@ -1,5 +1,5 @@
         ASEG
-        ORG 016E2H
+        ORG 0FEDH
 ; Three attempts in attended mode, eight between default retries.
 LIMIT:  LD A,(MODE)
         DEC A

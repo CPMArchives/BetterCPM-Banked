@@ -1,5 +1,5 @@
         ASEG
-        ORG 04EF3H
+        ORG 0FE3H
 ; Called only when room remains. Report empty without reading the UART.
         LD A,1
         CALL 0642H

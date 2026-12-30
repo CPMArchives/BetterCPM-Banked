@@ -1,0 +1,43 @@
+common 1194 2d95ea2c946c6af267d7e60137b0fae2762fb9351887315e6d0978aabb5d803e
+delta [('verify', 60), ('budget', 18), ('waiter', 89), ('control', 104), ('driver-register', 275), ('policy', 157), ('printer', 127), ('aliases', 154), ('guard', 99), ('transport', 32), ('preflight', 12), ('replay', 31), ('fifo', 9), ('menu', 112), ('question', 64), ('rawread', 21), ('rawkey', 31), ('queuekey', 11), ('queued', 10), ('full', 13), ('legacy', 90), ('bios', -4), ('gateway', 52), ('character-devices', 11)]
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+RUN config /assoc
+'End associations\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN rsx load shell
+'RSX updated\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN rsx list
+'NDR  2.0\r\r\nSHLL 1.0\r\r\n\r\r\nTPA available: 62K\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN config /assoc ws c lbview
+'Association saved\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN config /assoc sub s lbsub
+'Association saved\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN a4:
+'A4> \rA4>  \rA4> '
+'A4> a7:child.A4> a7:child.s A4> a7:child.sA4> a7:child.su A4> a7:child.suA4> a7:child.sub A4> a7:child.subA4> a7:child.sub  A4> a7:child.sub A4> a7:child.sub f A4> a7:child.sub fA4> a7:child.sub fi A4> a7:child.sub fiA4> a7:child.sub fir A4> a7:child.sub firA4> a7:child.sub firs A4> a7:child.sub firsA4> a7:child.sub first A4> a7:child.sub firstA4> a7:child.sub first \nR/A - Bad Sector\nA4> A4>  A4> '
+RUN a0:whoami
+'HERE=A4\r\r\nA4> \rA4>  \rA4> '
+RUN a7:child.sub retry
+'A4> ECHO CHILDBEGIN-RETRY\r\r\nCHILDBEGIN-RETRY\r\r\nA4> A0:WHOAMI\r\r\nHERE=A4\r\r\nA4> ECHO CHILDEND\r\r\nCHILDEND\r\r\nA4> \rA4>  \rA4> '
+RUN a0:whoami
+'HERE=A4\r\r\nA4> \rA4>  \rA4> '
+COMPLETE

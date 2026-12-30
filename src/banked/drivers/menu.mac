@@ -1,24 +1,24 @@
         ASEG
-        ORG 04B80H
+        ORG 0E00H
 ; Native resume and framed resume share the reset. Pending ownership survives.
 RESUME: XOR A
-        LD (01BF8H),A
+        LD (018ECH),A
         LD H,A
         LD L,A
         RET
-        DS 04B88H-$,0
-PUMP:   CALL 01BC8H
+        DS 0E08H-$,0
+PUMP:   CALL 018BCH
         CP 'R'
         CALL Z,RESUME
-        LD A,(01BF8H)
+        LD A,(018ECH)
         OR A
         RET
-        DS 04B98H-$,0
+        DS 0E18H-$,0
 INPUT:  PUSH BC
         PUSH DE
         LD B,A
 NEXT:   CALL PUMP
-        LD HL,005DAH
+        LD HL,01077H
         LD A,(HL)
         DEC B
         JR Z,EXIT
@@ -30,7 +30,7 @@ NEXT:   CALL PUMP
         CALL 07800H
         LD A,43
         CALL 07800H
-        LD HL,005DAH
+        LD HL,01077H
 TAKE:   DEC (HL)
         INC HL
         LD A,(HL)
@@ -43,11 +43,11 @@ EXIT:   POP DE
         POP BC
         RET
 ; Keep already readable typeahead literal before entering raw recovery.
-DRAIN:  LD A,(005DAH)
+DRAIN:  LD A,(01077H)
         CP 8
         RET Z
-        JP 04EF3H
-        DS 04BD0H-$,0
+        JP 0FE3H
+        DS 0E50H-$,0
 ; Wire receipt (1E 2E) differs from application consumption (1E 2B).
         LD A,2
         CALL 0642H
@@ -58,11 +58,11 @@ DRAIN:  LD A,(005DAH)
         CALL 07800H
         POP AF
         RET
-        DS 04BE4H-$,0
-        LD A,(01BF9H)
+        DS 0E64H-$,0
+        LD A,(018EDH)
         CP 1
         JR Z,PUMP
-        LD A,(01BF8H)
+        LD A,(018ECH)
         OR A
         RET
         END
