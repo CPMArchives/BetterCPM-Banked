@@ -1,6 +1,8 @@
-# Banked 1.5 CCP integration checkpoint
+# Banked 1.5 CCP integration
 
 30 December 2026. Experimental developer build from [Banked 1.4.1](https://github.com/CPMArchives/BetterCPM-Banked/releases/tag/banked-v1.4.1) at b9311a6366d6393922a3a9df5575f0f3ae0881c0. No release or independent qualification is claimed. Use disposable media only.
+
+The [assurance handoff](2026-12-30-ccp-assurance.md) maps the acceptance criteria to the [final developer matrix](evidence/2026-12-30-ccp-matrix.json). Earlier results below document the development sequence and are excluded from the final totals.
 
 ## What was integrated
 
@@ -125,3 +127,11 @@ The 1,967-byte result is gross recovery relative to the original host. Net space
 ### Console pacing
 
 On the same RomWBW host the generic terminal helper sends control bytes without waiting for a redraw. Sending echo casX, Backspace and e through that helper returned casXe on all three control runs and all three split runs. Reproduce with burst.py using the same arguments as romcost.py and the uninstrumented emulator. The result demonstrates a pre-existing input limitation under automation. It does not identify which layer lost the key. The separate boundary test waits for each redraw and requires case after Backspace and Reset after Ctrl-X. Both passed on the two MMS profiles per platform. The forward-history check also waits for each redraw and requires the selected command to execute. Avoid inferring sustained typeahead performance from paced tests.
+
+### Reproducibility and startup
+
+A second build in a fresh directory with the same inputs reproduced [all 20 composed disk images](evidence/2026-12-30-ccp-images.json) byte for byte. These hashes identify unmodified inputs to disposable tests. The fault and fixture copies intentionally differ. The selector slice has its own hash. This is a same-toolchain reproduction. It does not qualify distribution packages.
+
+The production startup sequence dispatches commands before the first interactive prompt. Cold entry requests RCP, and the first external lookup reconstructs the package chain. The startup fixture places an observable public carrier in the RCP position on a private copy. Its initialization and shutdown emit 7 and g respectively. Both must appear before the first keyboard command. Typing RCP must then invoke the carrier. The ordinary regression retains the actual RCP and verifies resident DIR, explicit transient DIR, removal and restoration. The historic Function 176 sequence matches the six service replies and both DIR identities from PR 108 on both base 63K images.
+
+For lifecycle entry points and calling conventions see the [programmer guide](../programmers/Banked-15-CCP.md). The original [runtime description](2026-12-28-banked-cpx-runtime.md) remains historical evidence. The new protocol supersedes its behavior on pending initializer failure.

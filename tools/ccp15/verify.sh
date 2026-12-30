@@ -5,7 +5,7 @@ out=$(cd "${1:?build root required}" && pwd)
 lab=$(cd "${2:?release PlatformLab required}" && pwd)
 rom=$(cd "${3:?raw Ctrl-J emulator lab required}" && pwd)
 export PYTHONPATH=tools DRIVER_LAB="$lab"
-mkdir "$out/history" "$out/boundary" "$out/session" "$out/interrupted" "$out/swap" "$out/integration" "$out/rollback" "$out/stacks" "$out/regress" "$out/full" "$out/limits" "$out/drivers"
+mkdir "$out/startup" "$out/history" "$out/boundary" "$out/session" "$out/interrupted" "$out/swap" "$out/integration" "$out/rollback" "$out/stacks" "$out/regress" "$out/full" "$out/limits" "$out/drivers"
 for mode in base tc plain; do
  for machine in cpmsim romwbw; do
   sim=$lab
@@ -21,6 +21,7 @@ for mode in base tc plain; do
    if [[ $mode == base && $k == 63 ]]; then
     CCP_HISTORY=1 python3 -Bu tools/ccp15/direct.py "${args[@]}" > "$out/history/$name.log"
    fi
+   CCP_STARTUP=1 python3 -Bu tools/ccp15/direct.py "${args[@]}" > "$out/startup/$name.log"
    CCP_SWAP=1 python3 -Bu tools/ccp15/direct.py "${args[@]}" > "$out/swap/$name.log"
    CCP_INTERRUPTED=1 python3 -Bu tools/ccp15/direct.py "${args[@]}" > "$out/interrupted/$name.log"
    CCP_SESSION=1 python3 -Bu tools/ccp15/direct.py "${args[@]}" > "$out/session/$name.log"

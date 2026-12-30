@@ -18,7 +18,7 @@ ECHO %project%
 
 MINI accepts SHOW as an additional spelling of ECHO. Both readers use the same editor, history, expansion, directory services, extensions and transient loader. Press Ctrl-K to step back in history and Ctrl-J to step forward. A previously installed RC2014 emulator may translate Ctrl-J to Enter. Use the matching host build. The ROM is unchanged.
 
-CCP reads a one-record file from A0. If the name, header, size or checksum fails validation, the command reports **CCP refused** and the previous reader stays available. CCP DEFAULT requires no file. Reboot the matched image to restore the built-in reader if trusted replacement code malfunctions. A reboot discards unsaved session data. The older offline BCP1 installation process does not preserve a live session.
+CCP reads a one-record file from A0. If the name, header, size or checksum fails validation, the command reports **CCP refused** and the previous reader stays available. CCP DEFAULT requires no file. Reboot the matched image to restore the built-in reader if trusted replacement code malfunctions. A reboot discards unsaved session data. See the [programmer guide](../programmers/Banked-15-CCP.md) for the replacement file layout and extension interfaces. The older offline BCP1 installation process does not preserve a live session.
 
 ## Restore definitions or locations
 

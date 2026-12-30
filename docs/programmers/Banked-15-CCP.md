@@ -23,7 +23,7 @@ Use a BCPX2 carrier with the public zero binding or the matched Banked private b
 
 The relocated descriptor contains four little-endian words at offsets 0, 2, 4 and 6. They identify the next module, dispatch, initialization and shutdown respectively. An absent lifecycle entry is zero. Initialization receives HL pointing at the module base. Return A zero for success. Initialize in profile order and release resources in reverse order. If initialization fails, the failing module must have cleaned up its own partial effects. The host rolls back completed initializers. A warm boot from an initializer abandons the call stack. The pending profile can be restored, but external effects cannot be unwound automatically.
 
-A command handler receives DE pointing to the command and B giving its byte count. Return carry set to consume it, clear to continue the chain. Normal shutdown runs before reuse of transient space. Reacquire state on every command that needs it.
+A command handler receives DE pointing to the uppercase command and B giving its byte count. Preserve SP, IX, IY and the command buffer. Return carry set to consume it, clear to continue the chain. Normal shutdown runs before reuse of transient space. Reacquire state on every command that needs it.
 
 ### Mutable bytes
 

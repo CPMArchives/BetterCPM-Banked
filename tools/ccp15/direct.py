@@ -101,6 +101,11 @@ def run(root,lab,mode,machine,k):
             items=["1,0,0,0,'????????'","2,0,0,0,'????????'","1,2,0,0,'RCP     '","1,1,0,0,'RCP     '"]
             for idx,req in enumerate(items):
                 put(f'Q{idx}.COM',assemble(w,'z80asm',f'q{idx}',query.replace(items[0],req),256)[0])
+        if os.getenv('CCP_STARTUP')=='1':
+            # Observe initialization separately from inventory and lazy first keyboard use.
+            from check_banked_cpx import fixture as startup_fixture
+            subprocess.run(['cpmrm','-T','raw','-f','bettercpm-romwbw','b','0:RCP.CPX'],cwd=w,check=True)
+            put('RCP.CPX',startup_fixture(w,'RCP',7))
         fault=os.environ.get('CCP_FAULT','')
         if fault:
             assert fault in ('missing','crc','both')
@@ -169,6 +174,13 @@ def run(root,lab,mode,machine,k):
                 os.write(t.master,b'6' if k=='62' else b'\r')
                 t.expect('62K / manual' if k=='62' else '63K / qualified RCZ80',180)
             t.expect(prompt,700 if rc else 15)
+            if os.getenv('CCP_STARTUP')=='1':
+                before=bytes(t.data[:t.cursor])
+                print('startup',repr(before[-350:]))
+                assert b'7g' in before and b'CPX?' not in before
+                check('rcp','@')
+                print('STARTUP PASS',mode,machine,k)
+                return
             if rc and k=='63' and mode!='plain':
                 check('assign m:=md0:','MD0')
                 check('assign m:=')

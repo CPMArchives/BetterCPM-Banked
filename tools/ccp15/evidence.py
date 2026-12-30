@@ -32,11 +32,24 @@ def collect(root):
         integration=read(f'integration/{profile}.log')
         for label,log in [('ROLLBACK',rollback),('INTEGRATION',integration)]:
             assert log[0]==full[0] and log[-1]==label+' '+full[-1]
-        tests={}
+        startup=read(f'startup/{profile}.log')
+        assert startup[0]==full[0] and startup[-1]=='STARTUP '+full[-1]
+        assert '7g' in startup[1] and 'CPX?' not in startup[1]
+        probes=[drivers[i+1][1:2] for i,line in enumerate(drivers) if line=="RUN 'b2stat'"]
+        assert probes==['+','-']
+        examples=[line[:100] for line in regression if line.startswith(('get 1d81','get 00ff','observe ', 'poke ')) or '124ba' in line]
+        for expected in ['FILE WILL NOT FIT','PROTECTED MEMORY','Application bytes OK','124ba','cba']:
+            assert any(expected in line for line in examples), (profile,expected)
+        tests=dict(startup=startup,bank0_probe=probes,monitor_and_cleanup=examples,
+                   driver_commands=[line[4:] for line in drivers if line.startswith('RUN ')])
         for test in ('swap','session','interrupted'):
             log=read(f'{test}/{profile}.log')
             assert log[0]==full[0] and log[-1]==test.upper()+' '+full[-1]
             tests[test]=log
+        if machine=='romwbw':
+            ticks=[drivers[i+1].split()[1].split('\\')[0] for i,line in enumerate(drivers) if line=="RUN 'ticks'"]
+            assert ticks==['PASS','PASS','FAIL'], (profile,ticks)
+            tests['ticks_before_after_monitor_after_unload']=ticks
         if k=='63' and mode=='base':
             log=read(f'history/{profile}.log')
             assert log[0]==full[0] and log[-1]=='HISTORY '+full[-1]
