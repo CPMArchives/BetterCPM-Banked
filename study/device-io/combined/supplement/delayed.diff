@@ -1,0 +1,91 @@
+--- study/integrated/run.py	2026-12-30 07:36:07
++++ study/integrated/delayed.py	2026-12-30 07:40:57
+@@ -505,63 +505,42 @@
+             route('first',1)
+             test('list')
+             question='LIST Ctrl-] R retry/S skip'
+-            def case(first, following, expected, gate=None, full=False):
++            for eighth in (False, True):
+                 test('gone','PASS')
+                 test('raw','PASS')
+                 t.type_command('rawtest')
+                 event('#')
+                 start=len(t.data)
+-                if gate:
+-                    (w/'atL').unlink(missing_ok=True)
+-                    (w/'pauseL').touch()
+-                send(first)
+-                if gate:
+-                    limit=time.monotonic()+120
+-                    while not (w/'atL').exists():
+-                        assert time.monotonic()<limit, 'missing ACIA gate'
+-                        time.sleep(.01)
+-                    send(gate)
+-                    time.sleep(.1)
+-                    (w/'pauseL').unlink()
+-                event(question)
+-                for byte in following:
+-                    send(bytes([byte]))
+-                    time.sleep(.15)
+-                if full:
++                send(b'X')
++                event(question)
++                for c in b'RrSs12':
++                    send(bytes([c]))
++                    time.sleep(.35)
++                send(b'\x1d')
++                limit=time.monotonic()+1.5
++                while time.monotonic()<limit:t.drain(.1)
++                assert t.data[start:].count(question.encode())==1 and b'@' not in t.data[start:]
++                if eighth:
++                    send(b'\x1d')
+                     event('LIST skipped')
++                    event('@XRrSs12\x1d')
++                    send(b'R')
++                    event('R')
+                 else:
+-                    for _ in range(8):t.drain(.1)
+-                    before=t.data[start:]
+-                    assert b'@' not in before and before.count(question.encode())==1,before
+-                    for key in 'RrR':
+-                        raw_action(key)
+-                        event(question)
+-                    raw_action('s')
+-                event(re.escape('@'+expected.decode('ascii')))
+-                send('!')
++                    send(b'r')
++                    event(question)
++                    raw_action('S')
++                    event('@XRrSs12')
++                send(b'!')
+                 event(prompt)
+-                result=t.data[start:]
+-                assert result.count(question.encode())==(1 if full else 4)
+-                assert result.split(b'@',1)[1].startswith(expected+b'\r'),result
++                row=t.data[start:]
++                assert (b'LIST skipped' in row)==eighth
++                assert row.split(b'@')[1].startswith(b'XRrSs12'+(b'\x1dR' if eighth else b'')+b'\r')
+                 assert not (w/'overrun').exists()
+-                print('RAW',repr(expected),repr(result))
+-                test('zero' if full else 'four','PASS')
+-                if gate:
+-                    log=(w/'order').read_text().splitlines()
+-                    order=['TX 4C','RX %02X'%gate[0],'TX 49']
+-                    assert any(log[i:i+3]==order for i in range(len(log)-2)),order
+-                    print('PROMPT ORDER',order)
+-            if rc:
+-                for key in (b'S',b'R'):
+-                    case(b'X',b'',b'X'+key,key)
+-            for key in (b'R',b'r',b'S',b's'):
+-                case(key,b'\x03',key+b'\x03')
+-            case(b'X',b'RrSs12',b'XRrSs12')
+-            case(b'X',b'\x1d\x1d\x1d?S',b'X\x1d?S')
+-            case(b'X',b'ABCDEFGH',b'XABCDEFGH',full=True)
++                print('DELAYED PREFIX',eighth,repr(row))
+             test('screen')
+             big()
+-            print('RAW BOUNDARIES VERIFIED')
++            print('DELAYED PREFIX VERIFIED')
+             sys.exit(0)
+         if pending and not rc and not os.getenv('QUEUE_PROBE'):
+             load('port')

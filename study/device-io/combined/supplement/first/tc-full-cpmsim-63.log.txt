@@ -1,0 +1,70 @@
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+189444e803c704762aa363bbaaae24d32207e3a66b4f0f514f33ef08fb541bcb  PIP: 17482 bytes
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+698bdba1fb2bd7e7f2caf10f34fd450b5e2276c2106e213ad9488d23fb64ad34  build/utilities/ERA.COM
+ERA bytes: 8539
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+be488e508f16adc022fccf514ec8ace1cc54f9672b9cc0b9010f99907b838cdf  build/utilities/TYPE.COM
+TYPE bytes: 4972
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+a2b9a5b7558da42dd69825a91e064abf61b6a3d69df538164375b99dca2b7924  build/utilities/REN.COM
+REN bytes: 6629
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+d94da7240f1404e6e1843c0ad902474470cb4a3ba7386ff97ca1fe1b06389803  build/utilities/DIR.COM
+DIR transient bytes: 11909
+26259884be933e9bc1020ec269508877933469d6fee53bbd480a520466a496e2  build/utilities/USER.COM
+USER transient bytes: 7263
+78bc48f38117e54b4e44173c9df987573fc4c9d70316fd605578316cda3c8b6d  build/utilities/CLS.COM
+CLS transient bytes: 7263
+a6b7473a2f8a70479bd75463fba6233473a73d3c1f40e8661cc67998d063dff0  build/utilities/VER.COM
+VER transient bytes: 7263
+2d0b8571531cf17104e00825ba29460b94e23d0b0a2c4cf36ac1c38cdb0505f2  build/utilities/COPY.COM
+COPY transient bytes: 14793
+17bbe22086bce0e63fc78c0799a8673bc80fb1482c7002807f8be51dbfbd5a5c  build/utilities/MOVE.COM
+MOVE transient bytes: 7263
+NOAH.COM production phases: 18886 bytes; SHA-256 56e8db13a70866a3c77dc3e462629bff6c6320c6a68a7c90a929058bd0d66e42
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+TIME: 1919 bytes
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+Z80/8080-Macro-Assembler  Release 2.1
+Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt
+0 error(s)
+Traceback (most recent call last):
+  File "WORK/clean/tcap/tools/build_banked_drivers.py", line 152, in <module>
+    report=target.link(out,kit,usb=True,linear=linear)
+  File "WORK/clean/tc-full-cpmsim-63/linear/tools/check_banked_hbios_62k.py", line 33, in link
+    stage(tree)
+  File "WORK/clean/tcap/tools/build_banked_drivers.py", line 34, in prepare
+    replace(src/'rsx-leaf.mac','CHECKFILE:\n        LD HL,IMAGE\n        LD DE,MAGIC\n        LD B,6','CHECKFILE:\n        CALL 061B0H\n        RET NZ\n        LD DE,MAGIC\n        NOP')
+  File "WORK/clean/tcap/tools/build_banked_drivers.py", line 28, in replace
+    assert data.count(old)==1,old
+AssertionError: CHECKFILE:
+        LD HL,IMAGE
+        LD DE,MAGIC
+        LD B,6
