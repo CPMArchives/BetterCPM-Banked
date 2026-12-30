@@ -15,6 +15,8 @@ def compose(profile, output, rc, low):
     config=(profile/'tree/src/bios/config.mac').read_text()
     if ('BCX_UNLOAD: CALL 03993H' in config) != direct:
         raise ValueError('Incompatible state service and host')
+    if direct and 'CALL    03A80H' not in config:
+        raise ValueError('Host requires pending profile support')
     output.mkdir(parents=True)
     src=(profile/'tree/ccp.expanded.mac').read_text()
     with TemporaryDirectory() as tmp:

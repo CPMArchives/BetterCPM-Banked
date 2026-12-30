@@ -5,7 +5,7 @@ out=$(cd "${1:?build root required}" && pwd)
 lab=$(cd "${2:?release PlatformLab required}" && pwd)
 rom=$(cd "${3:?raw Ctrl-J emulator lab required}" && pwd)
 export PYTHONPATH=tools DRIVER_LAB="$lab"
-mkdir "$out/stacks" "$out/regress" "$out/full" "$out/limits" "$out/drivers"
+mkdir "$out/integration" "$out/rollback" "$out/stacks" "$out/regress" "$out/full" "$out/limits" "$out/drivers"
 for mode in base tc plain; do
  for machine in cpmsim romwbw; do
   sim=$lab
@@ -15,6 +15,8 @@ for mode in base tc plain; do
    name=$mode-$machine-$k
    echo "$name"
    args=( "$out/composed" "$sim" "$mode" "$machine" "$k" )
+   CCP_ROLLBACK=1 python3 -Bu tools/ccp15/direct.py "${args[@]}" > "$out/rollback/$name.log"
+   CCP_INTEGRATION=1 python3 -Bu tools/ccp15/direct.py "${args[@]}" > "$out/integration/$name.log"
    CCP_STACKS=1 python3 -Bu tools/ccp15/direct.py "${args[@]}" > "$out/stacks/$name.log"
    CCP_FAULT=crc python3 -Bu tools/ccp15/direct.py "${args[@]}" > "$out/full/$name.log"
    CCP_FAULT=missing CCP_LIMITS=1 python3 -Bu tools/ccp15/direct.py "${args[@]}" > "$out/limits/$name.log"

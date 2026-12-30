@@ -93,7 +93,20 @@ RECORD: LD H,0
         RET
 REMOVE: PUSH HL
         PUSH BC
-        CALL RECORD
+        LD A,(PENDING)
+        OR A
+        JR Z,SHIFTREC
+        DEC A
+        CP C
+        JR C,SHIFTREC
+        JR NZ,EARLIER
+        LD A,(COUNT)
+        LD HL,PENDING
+        CP (HL)
+        JR NZ,SHIFTREC
+        XOR A
+EARLIER: LD (PENDING),A
+SHIFTREC: CALL RECORD
         LD A,3
         SUB C
         JR Z,LAST
@@ -118,3 +131,16 @@ WIPE:   LD (HL),A
         INC HL
         DJNZ WIPE
         RET
+; The public append path calls this instead of its three-byte count store.
+        DS 03A80H-$,0
+APPEND: LD HL,PENDING
+        LD B,A
+        LD A,(HL)
+        OR A
+        LD A,B
+        JR NZ,STORE
+        LD (HL),A
+STORE:  LD (COUNT),A
+        RET
+        DS 03ACFH-$,0
+PENDING: DB 0

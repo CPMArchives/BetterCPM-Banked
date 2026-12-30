@@ -71,3 +71,18 @@ The driver scripts exercise the port and IRQ paths. They do not cover every driv
 The regular split path switches banks 1,842 times on ECHO latency. The optional import reduces that to 626. The remaining cost is substantial, especially for VAR. BCPM_CCP15_FAST=1 enables the experiment. It is off for the principal matrix. This is an emulator instruction counter, excluding editing and the next prompt. The earlier host latency comparison of 9.41 and 9.56 ms per ECHO included PTY echo and scheduling on the pre-stack trial. It cannot establish CPU cost.
 
 The existing cpmsim stack observer used the 1.4 packaged runtime sources with only the unused srctools copy omitted from the host builder. The observed bands were 2E00–2E50 for the editor and 2E50–2EB0 for the command loop. The cpmsim 63K session, stacks and release regression workloads reached respectively 14, 16 and 18 bytes on the loop stack and 6 bytes each on the editor stack. These are observed depths. No interrupt was injected. To repeat the cycle measurement, substitute cycles.h for the observer header when building a second private simulator and pass its binary, the control drivers.img and the trial drivers.img to cycles.py with PYTHONPATH=tools.
+
+## Rollback and additional integration
+
+[Preliminary evidence](evidence/2026-12-30-ccp-preliminary.json) identifies the source for each run. The initial matrix used the pre-stack host and separate stack images. Do not combine those results as a single production pass.
+
+The next trial reserves 3A80h inside the state service for append publication and 3ACFh for the one-based first pending index. A pending suffix is accepted after successful initialization. If reconstruction fails, the overlay restores the earlier count after cleanup and consumes the triggering command. The next dispatch rebuilds the committed prefix. The installer still validates the on-disk carrier before invoking the profile service. The callback failure is reported at reconstruction time. The negative fixture also supplies a same-named COM to distinguish cancellation from accidental fall-through. All eight profiles passed that fixture. The control executes the COM after explicit CPX removal. This recovery does not restore a backing file changed outside the profile service.
+
+For the RomWBW comparison, replace the single call to Z80ExecuteTStates in the private RC2014 build with the contents of romcounter.inc. Run romcost.py with the instrumented binary, stock ROM and each disposable base 63K driver image. The counter repeats the library execution loop and samples the same two service boundaries as the cpmsim counter. The trial includes pending profile support. No MMS activation or CTC setup was performed during timing. No interrupt occurred within the sampled Bank 2 command region. The two stack ranges in this observer share an endpoint, so the RomWBW stack depths are excluded.
+
+| RomWBW command | Control T-states | Trial T-states |
+| --- | ---: | ---: |
+| REM test | 351 | 542 |
+| ECHO latency | 63,278 | 199,425 |
+| VAR a=One | 43,553 | 462,000 |
+| ECHO %A% | 47,196 | 182,831 |

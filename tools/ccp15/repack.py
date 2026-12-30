@@ -105,3 +105,44 @@ STATEPTR:
         marker='BCX_UNLOAD:'
         assert config.read_text().count(marker)==1
         config.write_text(config.read_text().replace(marker,marker+' CALL 03993H\n;'))
+
+        s=config.read_text()
+        i=s.index('BCX_LOAD:')
+        j=s.index('BCX_OK:',i)
+        store='LD      (CPTCOUNT),A'
+        assert s[i:j].count(store)==1
+        config.write_text(s[:i]+s[i:j].replace(store,'CALL    03A80H')+s[j:])
+        overlay=bank/'cpx-overlay.mac'
+        s=overlay.read_text()
+        assert s.count('SKIP:   LD DE,CRCPXERR')==1
+        s=s.replace('SKIP:   LD DE,CRCPXERR',"""SKIP:   LD A,(03ACFH)
+        OR A
+        JR Z,SKIPMSG
+        POP HL
+        POP AF
+        POP AF
+        LD E,A
+        CALL USER
+        LD DE,128
+        LD C,26
+        CALL 5
+        JP UNDO
+SKIPMSG: LD DE,CRCPXERR""")
+        assert s.count('        RET Z\n        LD (VALID),A')==1
+        overlay.write_text(s.replace('        RET Z\n        LD (VALID),A',"""        JR Z,UNDO
+        LD (VALID),A
+        XOR A
+        LD (03ACFH),A""").replace('USER:   LD C,32',"""UNDO:   LD A,(03ACFH)
+        OR A
+        RET Z
+        DEC A
+        LD (CPTCOUNT),A
+        XOR A
+        LD (03ACFH),A
+        LD DE,ABORTED
+        LD C,9
+        CALL 5
+        SCF
+        RET
+ABORTED: DB 'CPX load rolled back',13,10,'$'
+USER:   LD C,32"""))

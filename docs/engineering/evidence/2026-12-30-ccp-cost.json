@@ -273,5 +273,66 @@
         0
       ]
     ]
+  },
+  "romwbw": {
+    "columns": [
+      "t_states",
+      "page_map_changes",
+      "cumulative_unmasked_bank2_samples",
+      "cumulative_accepted_irq_samples"
+    ],
+    "note": "Single runs. Discarded overlapping stack bands. No stack conclusion from this trace.",
+    "control": {
+      "rem test": [
+        351,
+        0,
+        0,
+        0
+      ],
+      "echo latency": [
+        63278,
+        72,
+        0,
+        0
+      ],
+      "var a=One": [
+        43553,
+        0,
+        0,
+        0
+      ],
+      "echo %A%": [
+        47196,
+        40,
+        0,
+        0
+      ]
+    },
+    "trial": {
+      "rem test": [
+        542,
+        4,
+        0,
+        0
+      ],
+      "echo latency": [
+        199425,
+        3756,
+        0,
+        0
+      ],
+      "var a=One": [
+        462000,
+        10732,
+        0,
+        0
+      ],
+      "echo %A%": [
+        182831,
+        3708,
+        0,
+        0
+      ]
+    }
   }
 }

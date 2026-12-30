@@ -79,6 +79,11 @@ def run(root,lab,mode,machine,k):
                 if fault=='crc':
                     put(file,bytes(8192))
         for ch in 'QUVW':put(ch+'TEST.CPX',fixture(w,ch))
+        if os.getenv('CCP_ROLLBACK')=='1':
+            from check_banked_cpx import fixture as legacy_fixture
+            put('FAIL.CPX',legacy_fixture(w,'FAIL',4,True))
+            # A command with the same stem must not launch after failed initialization.
+            put('QTEST.COM',bytes.fromhex('110b010e09cd0500c30000')+b'COM LAUNCHED$')
         put('BAD.CCP',bytes(128))
         put('NEW.CPX',fixture(w,'Q',2))
         def carrier(i):
@@ -130,6 +135,65 @@ def run(root,lab,mode,machine,k):
                 check('assign m:=')
                 check('mmsinit','MMS active')
             check('cpx list','RCP.CPX')
+            if os.getenv('CCP_INTEGRATION')=='1':
+                check('rsx load shell','RSX updated')
+                check('var keep=Shared')
+                check('epush')
+                check('ccp mini','CCP active')
+                check('config /assoc txt c type','Association saved')
+                check('banked.txt','CONFIG /SHOW')
+                menu=r'Menu \(number, P pause, X exit\) '
+                files=r'Files \(number, P pause, X exit\) '
+                def key(byte,marker):
+                    os.write(t.master,byte)
+                    t.expect(marker,150 if rc else 10)
+                    print('key',byte)
+                t.type_command('menu')
+                t.expect(menu,150 if rc else 10)
+                key(b'1',files)
+                key(b'p',prompt)
+                check('rsx unload shll','RSX rejected')
+                check('show %KEEP%','Shared')
+                check('var keep=Child')
+                t.type_command('wake')
+                t.expect(files,150 if rc else 10)
+                key(b'x',menu)
+                key(b'x',prompt)
+                check('epop')
+                check('show %KEEP%','Shared')
+                check('ccp default','Default CCP')
+                check('dir /ver','Resident RCP')
+                if mode=='tc':
+                    check('monitor','Basic console')
+                    for cmd in ('monitor ansi','monitor'):
+                        t.type_command(cmd)
+                        t.expect(r'ANSI console, TCAP 2\.0',180)
+                        t.expect(r'A0 \[ROOT\]> ',60)
+                        print(cmd,'ANSI console, TCAP 2.0')
+                    t.type_command('monitor basic')
+                    t.expect('Basic console',180)
+                    t.expect(prompt,60)
+                    check('monitor','Basic console')
+                print('INTEGRATION PASS',mode,machine,k)
+                return
+            if os.getenv('CCP_ROLLBACK')=='1':
+                check('cpx load qtest')
+                check('qtest','Q=1')
+                check('cpx load fail')
+                failure=check('qtest','CPX load rolled back')
+                assert '?' not in failure and 'COM LAUNCHED' not in failure
+                assert 'FAIL.CPX' not in check('cpx list','QTEST.CPX')
+                check('qtest','Q=2')
+                check('cpx load utest')
+                check('utest','U=1')
+                check('cpx load vtest')
+                check('vtest','V=1')
+                check('big','64512' if k=='63' else '62 KiB')
+                check('qtest','Q=3')
+                check('cpx unload qtest')
+                check('qtest','COM LAUNCHED')
+                print('ROLLBACK PASS',mode,machine,k)
+                return
             if os.environ.get('CCP_STACKS')=='1':
                 def location(command,user):
                     t.type_command(command)

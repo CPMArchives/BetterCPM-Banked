@@ -3,7 +3,7 @@ import json,sys
 from pathlib import Path
 from hashlib import sha256
 
-def collect(root,stack_images):
+def collect(root):
     def read(name):
         return (root/name).read_text().splitlines()
     result=[]
@@ -27,9 +27,13 @@ def collect(root,stack_images):
         assert any('124ba' in line for line in regression)
         stacks=read(f'stacks/{profile}.log')
         assert stacks[-1]=='STACK PASS '+profile.replace('-',' ')
-        digest=sha256((stack_images/mode/(machine+'-'+k)/'drivers.img').read_bytes()).hexdigest()
+        digest=image
         assert stacks[0]=='source '+digest
-        result.append(dict(stacks=stacks,profile=profile,source_sha256=image,resident_mms_bytes=resident,
+        rollback=read(f'rollback/{profile}.log')
+        integration=read(f'integration/{profile}.log')
+        for label,log in [('ROLLBACK',rollback),('INTEGRATION',integration)]:
+            assert log[0]==full[0] and log[-1]==label+' '+full[-1]
+        result.append(dict(rollback=rollback,integration=integration,stacks=stacks,profile=profile,source_sha256=image,resident_mms_bytes=resident,
             checks=[full[-1],limits[-1],drivers[-1],regression[-1]],session=full[1:-1],limits=limits[1:-1]))
     faults=[line for line in read('descriptor.log') if line.startswith('descriptor recovery')]
     assert len(faults)==5 and read('retry.log')[-1]=='RETRY PASS base cpmsim 63'
@@ -39,4 +43,4 @@ def collect(root,stack_images):
 if __name__=='__main__':
     if not __debug__: raise SystemExit('Assertions required')
     root=Path(sys.argv[1])
-    print(json.dumps(collect(root,Path(sys.argv[2]) if len(sys.argv)>2 else root/'composed'),indent=2))
+    print(json.dumps(collect(root),indent=2))
