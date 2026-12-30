@@ -1,6 +1,6 @@
-# Nested shells for BetterCP/M Banked 1.3
+# Nested shells for BetterCP/M Banked 1.4
 
-Banked 1.3 lets a menu run a file selector, let the selector run a program and then return through both screens. The foreground program gets the entire TPA. The CCP reloads each parent and gives it a small saved record so it can rebuild its display. A parent cannot keep live code, a stack or unsaved editor text in the TPA.
+Banked 1.4 lets a menu run a file selector, let the selector run a program and then return through both screens. The foreground program gets the entire TPA. The CCP reloads each parent and gives it a small saved record so it can rebuild its display. A parent cannot keep live code, a stack or unsaved editor text in the TPA.
 
 ![Shell launch and return paths](SHELLS.svg)
 

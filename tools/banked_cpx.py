@@ -120,7 +120,7 @@ def media(tree, files, linear):
 
 ''' + source[source.index('BC_TRYCOPY:'):]
     source = source[:source.index('BC_VER:')] + source[source.index('BC_VERBAD:'):source.index('BC_VERCHECK:')] + source[source.index('BC_PRINT:'):]
-    source = source.replace('; @release-heading@', "DB 'BetterCP/M Banked 1.3',13,10,'$'")
+    source = source.replace('; @release-heading@', "DB 'BetterCP/M Banked 1.4',13,10,'$'")
     erase = tree/'src/cpx/era-resident.inc'
     old_erase = erase.read_text()
     confirm = (SRC/'banked/cpx-erase.inc').read_text()
