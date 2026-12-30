@@ -1,0 +1,12 @@
+# Engineering Assurance → Dynamic CCP | Banked 1.5 latency correction
+
+The owner approved stabilizing the split CCP for 1.5. Dynamic CCP owns corrective implementation and developer tests on [PR 130](https://github.com/CPMArchives/BetterCPM-Banked/pull/130). Start from 31c823449cb54732817dd80496a963fbf71267cd. Its product code matches the independently tested 4fa88acb8ea14cb1e64633c9fdb91cd45651a996. Control is released Banked 1.4.1 at b9311a6366d6393922a3a9df5575f0f3ae0881c0. Keep production merger and publication on hold.
+
+## Work and acceptance
+
+1. Compare selective copying and register-based block transfers against full transfers. Investigate a shared buffer only where ownership is demonstrably safe. Preserve validation, raw command spelling, rollback and intact environment data. Add interruptible checkpoints only if needed and only with safe mapping, stack and state.
+2. Replay the [paired observer](https://github.com/CPMArchives/BetterCPM-Banked/tree/664350ac56c227ab613e7e66f63dfceeb94450c9/docs/engineering/evidence/2026-12-30-ea130) in the same command order on fresh media. Measure total dispatch and the full interval between interrupt opportunities separately. Target no regression in the latter against matched controls. RomWBW short VAR measured 84,716 vs 573,803 T-states and the later 70-character assignment 136,320 vs 643,348. Include expansion, history, mixed lines and failures. Report remaining regressions to the Coordinator.
+3. Exercise pending interrupts at multiple phases during sustained CCP activity. Record serial rate, buffering, clock, sequence gaps, overruns, timer requests, deliveries and longest service delay. Compare identical control loads. Explain any losses or missed deadlines, including control failures. A passing idle driver test cannot establish responsiveness.
+4. Repeat the [eight-profile matrix](https://github.com/CPMArchives/BetterCPM-Banked/blob/31c823449cb54732817dd80496a963fbf71267cd/docs/engineering/2026-12-30-ccp-assurance.md). Preserve 63K and 62K, seven RSXs, existing MMS ceilings, CPX state, replacement and failure recovery. No extra mandatory bank or firmware change. Avoid exposing physical placement through new public interfaces.
+
+Return a pinned revision, build commands, hashes, raw traces, load fixtures, exceptions and decision candidates to Engineering Assurance for independent requalification. Keep 1.6 experiments separate. Escalate only consequential choices through the Coordinator. Follow AGENTS.md and EDR-0861.
