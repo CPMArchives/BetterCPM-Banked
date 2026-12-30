@@ -15,6 +15,19 @@
         OR A
         SBC HL,DE
         JP NZ,BAD
+; Both maxima are 128-byte aligned. Increment the low byte without carry.
+; The descriptor and extent charges must still fit after rollback.
+        LD HL,MAX+2
+        LD DE,OVER+2
+        LD BC,4
+        LDIR
+        LD HL,OVER+2
+        INC (HL)
+        LD DE,OVER
+        LD C,190
+        CALL 5
+        CP 9
+        JP NZ,BAD
         LD DE,MAX
         LD HL,0000AH
         LD (MAX),HL
@@ -163,6 +176,8 @@ FAIL:   DB 'Sweep failed$'
 GOOD:   DB 'Sweep passed$'
 INDEX:  DW 0
 CLEAN:  DB 2,11
+OVER:   DB 10,0
+        DS 8,0
 MAX:    DB 6,12
         DS 8,0
 IO:     DB 192,3
