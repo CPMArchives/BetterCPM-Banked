@@ -1,0 +1,130 @@
+; Private comparison routines only. No version advertised. No installed hook.
+ZSTATUS:LD HL,0
+        LD DE,0
+        LD A,255
+        RET
+ZENTRY: LD A,D
+        CP 090H
+        JP C,ZADDR
+        LD HL,0FCFEH
+        SBC HL,DE
+        JP C,ZADDR
+        LD A,(DE)
+        LD B,A
+        INC DE
+        LD A,(DE)
+        INC DE
+        CP 14
+        JP NC,ZOP
+        LD C,A
+        CP 10
+        JR NZ,ZFORM
+        LD A,B
+        CP 4
+        JR Z,ZSPAN
+ZFORM:  LD HL,ZLENS
+        LD A,L
+        ADD A,C
+        LD L,A
+        JR NC,ZLEN
+        INC H
+ZLEN:   LD A,(HL)
+        CP B
+        JP NZ,ZBAD
+ZSPAN:  LD H,0
+        LD L,B
+        ADD HL,DE
+        DEC HL
+        DEC HL
+        DEC HL
+        LD A,H
+        CP 0FDH
+        JP NC,ZADDR
+        LD A,C
+        CP 11
+        JR Z,ZOK
+        CP 12
+        JR Z,ZMAX
+        CP 10
+        JR Z,ZINFO
+        CP 8
+        JR Z,ZSIZE
+        OR A
+        JR Z,ZSIZE
+        CP 9
+        LD A,6
+        RET Z
+        LD A,5
+        RET
+ZSIZE:  EX DE,HL
+        LD A,(HL)
+        INC HL
+        OR (HL)
+        INC HL
+        OR (HL)
+        INC HL
+        LD C,A
+        LD A,(HL)
+        OR A
+        JR NZ,ZRANGE
+        LD A,C
+        OR A
+        JR Z,ZRANGE
+        LD A,9
+        RET
+ZINFO:  LD A,B
+        CP 4
+        JR Z,ZROWS
+        EX DE,HL
+        PUSH HL
+        LD BC,32
+        CALL ZCLR
+        POP HL
+        INC HL
+        LD (HL),1
+        LD BC,6
+        ADD HL,BC
+        LD (HL),128
+ZOK:    XOR A
+        RET
+ZROWS:  EX DE,HL
+        LD E,(HL)
+        INC HL
+        LD D,(HL)
+        LD A,D
+        CP 090H
+        JR C,ZADDR
+        PUSH HL
+        LD HL,0F700H
+        OR A
+        SBC HL,DE
+        POP HL
+        JR C,ZADDR
+        OR A
+        SBC HL,DE
+        JR C,ZROWOK
+        LD BC,1539
+        SBC HL,BC
+        JR C,ZADDR
+ZROWOK: LD BC,1536
+        JR ZDO
+ZMAX:   LD BC,4
+ZDO:    EX DE,HL
+ZCLR:   LD (HL),0
+        LD D,H
+        LD E,L
+        INC DE
+        DEC BC
+        LDIR
+        XOR A
+        RET
+ZOP:    LD A,1
+        RET
+ZBAD:   LD A,2
+        RET
+ZADDR:  LD A,3
+        RET
+ZRANGE: LD A,4
+        RET
+ZLENS:  DB 10,6,192,192,15,22,15,10,10,11,34,2,6,14
+ZEND:   NOP
