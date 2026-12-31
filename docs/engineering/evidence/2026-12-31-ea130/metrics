@@ -1,0 +1,20 @@
+windows dispatch gap regressions []
+control max in gap 136320 max outside between commands 284768
+short and long (43553, 84716) (80411, 136320)
+c3 max in gap 35178 max outside between commands 285107
+short and long (266530, 34372) (334448, 34244)
+old max in gap 643348 max outside between commands 355904
+short and long (462000, 573803) (516799, 643348)
+table dispatch gap regressions []
+control max in gap 217147 max outside between commands 284768
+c3 max in gap 80781 max outside between commands 285107
+load control {61440: [45, 3, 48655, 0], 7680: [13, 35, 6210, 0], 73720: [45, 3, 110002, 0], 14744: [11, 37, 112032, 0]}
+load c3 {61440: [48, 0, 24284, 0], 7680: [39, 9, 27752, 0], 73720: [48, 0, 27270, 0], 14744: [15, 33, 53540, 0]}
+stress control {61440: [126, 2, 45372, 126], 7680: [74, 54, 13869, 74], 73720: [126, 2, 106281, 126], 14744: [35, 93, 108304, 35]}
+stress c3 {61440: [128, 0, 25124, 128], 7680: [100, 28, 25670, 98], 73720: [128, 0, 25014, 128], 14744: [40, 88, 55012, 40]}
+dense control {61440: [119, 9, 57564, 119], 73720: [121, 7, 192077, 121]}
+dense c3 {61440: [128, 0, 54529, 128], 73720: [128, 0, 66812, 128]}
+long control {73720: [510, 2, 109727, 510], 14744: [136, 376, 112032, 136]}
+long c3 {73720: [512, 0, 30710, 512], 14744: [140, 372, 54995, 140]}
+flow control {61440: [62, 2, 48655, 62], 7680: [33, 31, 16780, 33]}
+flow c3 {61440: [64, 0, 24956, 64], 7680: [49, 15, 7345, 49]}

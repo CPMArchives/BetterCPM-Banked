@@ -1,0 +1,17 @@
+0f13739e4478ea189199873675747bc526965e682564c0e5e9abb381a444791c  matrix.json
+All 20 images and 5 timing references match
+cpmsim stack, cycles match
+Gate delta regress [146868, 1874640, 0, 677498, 0, 0] [139780, 1821480, 0, 627882, 0, 0]
+control.load byte-identical True
+control.gap byte-identical True
+c3.load byte-identical True
+c3.gap byte-identical False
+matrix comparison True
+plain-cpmsim-63 None None []
+plain-romwbw-63 None ['PASS', 'PASS', 'FAIL'] []
+base-cpmsim-62 None None []
+base-cpmsim-63 512 None []
+tc-cpmsim-63 512 None []
+base-romwbw-62 None ['PASS', 'PASS', 'FAIL'] []
+base-romwbw-63 506 ['PASS', 'PASS', 'FAIL'] []
+tc-romwbw-63 506 ['PASS', 'PASS', 'FAIL'] []

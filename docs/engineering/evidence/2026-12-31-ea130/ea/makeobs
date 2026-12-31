@@ -1,0 +1,14 @@
+set -e
+cd obsbuild
+python3 - "$1" <<'PY'
+import sys,pathlib
+P=pathlib.Path
+s=P('rc2014.c').read_text()
+if 'load' in sys.argv[1]:s=s.replace('#include "serialdevice.h"','').replace('#include "acia.h"', '#include "acia.c"')
+P('audit.c').write_text(s.replace('Z80ExecuteTStates(&cpu_z80, tstates);',P('../ea/'+sys.argv[1]+'.inc').read_text()))
+PY
+cc -O2 -c audit.c -o audit.o
+link=$(make -nB rc2014 | tail -1)
+link=${link/rc2014.o/audit.o}
+if [[ $1 == *load* ]];then link=${link/ acia.o / };fi
+${link% -o rc2014} -o "$1"
