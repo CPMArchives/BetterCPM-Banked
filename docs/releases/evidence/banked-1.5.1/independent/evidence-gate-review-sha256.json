@@ -1,0 +1,7 @@
+{
+  "tools/association151/packages/check.py": "ac22777cdfdb0ee95539ef50fa39fac9e4e9d2dd85e786e772e42f66b41c96e4",
+  "tools/association151/packages/collect.py": "49326a5d01c021e77e786cbd932206ef1dac170f5236609ffe9ec52a49aecfae",
+  "tools/association151/check.py": "f17722c4ee21c54269060d0dabab8ce20cb07f87959c80267b2f8ca5283b3932",
+  "tools/association151/campaign.py": "3c26abe71f2f22a981e91635ab6bec006cde3e926c4e3467b254665c0944488b",
+  "tools/association151/regress.py": "8ca615e2acc5550af1846ca39380de6fc4703a930064ef85f2696a3084d0e044"
+}

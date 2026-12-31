@@ -74,3 +74,24 @@ patches only those host paths on a disposable copy. It does not patch guest code
 The regression campaign runs serially and stops on the first failure. It checks
 behavior, not timing or physical hardware. Existing release limitations remain
 outside the scope of this maintenance correction.
+
+The retained SHLL continuation is checked by `layout.py` against the staged
+binding and actual installed overlay. Run ordinary SHLL execution after input
+on all eight corrected profiles at counts 0, 8 and 255:
+
+```sh
+python3 -Bu tools/association151/shell.py BUILD/composed CP RC ROM SHELL_RUNS
+```
+
+This preflights the corrected binding before boot, verifies returned input and
+an application sentinel, executes ECHO through SHRUN and queries the restored A4
+context. The old initial campaign omitted this retained caller and is explicitly
+superseded. Use the corrected image catalog; never substitute the old results.
+
+The separate [package recipes](packages/README.md) cover matching release ZIPs,
+launchers/SDK, selectors, native installs/upgrades and offline HTML installers.
+After every campaign completes, `packages/check.py WORKSPACE` requires exact
+expected case sets, all PASS, matching image/source/archive hashes, a standalone
+reader output line and completion of all 38 retained regressions. The checker
+emits an aggregate JSON report. Passing it does not waive central decision intake
+or confer merge/publication authority.

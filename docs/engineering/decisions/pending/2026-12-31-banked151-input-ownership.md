@@ -58,7 +58,22 @@ central register intake before the strict release check can pass.
 
 ## Assessment evidence
 
-Fresh independent-agent review is in progress on the corrected continuation
-binding and package recipe. Its final revision-bound report is pending. The
-first review's retained-caller finding is recorded above; its incomplete session
-is not a completed assessment. No human assurance or release approval is claimed.
+Fresh independent-agent review of corrected source 15025239a52890595104f8063cd0a9e5e1f5dda0
+is complete for layout, retained callers, reader compatibility, full source
+rebuild and deterministic package integrity. The [revision-bound report](../../../releases/evidence/banked-1.5.1/independent/report.md)
+records no unresolved finding within that scope. It independently reproduced
+all 20 images and all six ZIPs. A [static qualification-recipe addendum](../../../releases/evidence/banked-1.5.1/independent/qualification-review.md)
+records two harness assertions strengthened by the coordinator. Runtime tests
+remain coordinator-owned and in progress. The first review's retained-caller
+finding is recorded above; its incomplete session is not a completed assessment.
+This records another reviewer's bounded evidence; no human or organizational
+assessment status, residual-risk acceptance or release approval is assigned.
+
+The reviewer also assessed the coordinator's evidence harness. It identified
+assertions needing stronger case identity and source/archive binding; these are
+qualification-harness findings, not new guest defects. Final collection must
+require exact case sets, corrected catalog hashes for input/queue/regression
+media, the independently reproduced six-archive manifest and provenance, and an
+exact unpacked-file comparison. It must reject missing statuses and stale or
+path-bearing output, staging a fresh evidence directory only after all checks
+pass. Runtime results remain separate from the reviewer's static observations.

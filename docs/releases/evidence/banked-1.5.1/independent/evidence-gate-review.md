@@ -1,0 +1,16 @@
+# Read-only evidence gate and collector review
+
+Reviewed uncommitted packages/check.py and collect.py plus their input/regression validator dependencies. File hashes: evidence-gate-review-sha256.json. No guest execution, source edits or external posting was performed. This does not alter the completed source/package conclusion at 15025239.
+
+The gate correctly enumerates native (24), standalone (4), slice (4), browser (4), shell (24) and regression (38) expected case sets, and validates multiple explicit outcome fields. It checks reviewed source hashes and shell row hashes against the corrected catalog. It requires standalone non-system preservation flags, slice CONFIG/PIP outcome, browser placement/network flags, launcher outcomes and a standalone READERCHECK output line. These are evidence-consistency checks, not independent runtime observation.
+
+Weaknesses sent to coordinator for correction before a final all-evidence PASS claim:
+
+1. The archive loop trusts the workspace SHA256SUMS and does not require the six expected archive names; an empty or partial manifest is not rejected. Pin it to the independently reproduced committed package manifest, require exact names, verify provenance, and compare exact unpacked file sets (currently extra unpacked files are not checked).
+2. The delegated input checker compares image hashes to matrix files only when files exist and never compares them to the corrected catalog. The gate should require those files, map every input row to its corrected image digest, and bind queue row image hashes to corrected base 63K images. Otherwise historical results retaining version labels could pass this binding check.
+3. Beyond two native/matrix input groups, the delegated checker uses counts/per-row assertions rather than complete profile/mode/size case sets. Duplicated cases can mask absent expected cases. Validate campaign.py tuples for all input groups before claiming complete coverage.
+4. Regression logs are hashed and their terminal markers checked, but the media/profile symlink targets are not bound to the corrected catalog. Check the referenced composed images; log suffixes alone establish no media identity.
+5. exact() defaults absent status to PASS. Require explicit status for campaigns that emit it; retain separate explicit outcome checks for slice/shell schemas without status.
+6. Collector redaction handles qualification/workspace paths plus selected temporary prefixes, not arbitrary local absolute paths; copied JSONLs and summary bypass the scrubber. A claim that all local paths are omitted needs a final retained-content scan/redaction or narrower wording. Existing output directories can retain stale corrected-input JSONLs; use fresh/staged output or clear expected generated content.
+
+The collector runs the gate before copying, records original and retained hashes for selected logs, and produces deterministic tar/gzip metadata. It selects log/terminal files in named campaign directories; it does not collect all top-level campaign logs or .err streams. Any completeness claim should describe this scope. Runtime campaigns were still ongoing; no final combined evidence status was independently established in this review.

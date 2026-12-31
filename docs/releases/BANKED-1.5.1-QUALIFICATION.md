@@ -89,7 +89,24 @@ Packaged MENU, FILES, shell-service and MINI sources assemble; the service packs
 The assembled custom reader installs as CHECK.CCP, transforms SHOW, and returns
 to DEFAULT successfully using the preserved interface.
 
-Further native/selector/input/regression results will be recorded when complete.
+All 24 ordinary SHLL-after-input cases passed: eight profiles × counts 0, 8 and
+255. Each verifies input count/content, an unchanged application sentinel,
+SHRUN ECHO execution, the original A4 context and the next 1.5.1 VER response.
+The installed-overlay binding is checked before boot.
+
+All four standalone cases passed: ordinary/MMS × automatic 63K/manual 62K.
+They report 1.5.1, run the matching maximum-size application and inspect HD512
+configuration. All fifteen non-system slices remain byte-identical after boot.
+
+All four native-slice runtime cases passed: ordinary/MMS × HD512/HD1K, using
+the actual browser-produced Combo insertion. Each boots both memory modes,
+checks CONFIG replay, copies VER through PIP, compares copied bytes, checks the
+filesystem and proves every byte outside the destination slice unchanged.
+HD1K reserved extents remain unchanged. Only expected configuration kernel
+sectors change. These are byte-preservation and Banked boot checks; they do not
+claim functional boot testing of the six original Combo operating systems.
+
+Further native-install/input/regression results will be recorded when complete.
 
 ## Remaining release gates and limits
 

@@ -32,3 +32,10 @@ of the isolated concurrent campaign; it is not a passing result.
 
 Use the completed evidence report for exact outcomes and limitations. These
 scripts do not grant release approval or perform central decision intake.
+
+After all campaigns complete, run `check.py WORKSPACE` and then
+`collect.py WORKSPACE FRESH_EVIDENCE_DEST`. Collection refuses incomplete campaigns,
+checks retained bytes for local absolute paths, publishes a fresh evidence
+directory only after complete collection, and retains JSON rows and a deterministic log archive, and records hashes of both
+original logs and any copy with local workspace paths removed. Disk images and
+build trees are excluded. Keep the unpublished six candidate ZIPs separately.

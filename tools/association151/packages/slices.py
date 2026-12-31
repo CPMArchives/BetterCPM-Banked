@@ -5,7 +5,6 @@ import sys,shutil,json
 root=Path(sys.argv[1]).resolve()
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'tools'))
 from check_banked_slices import exercise
-from check_banked_combo import original_os
 out=root/'slice-tests-15025239';out.mkdir(exist_ok=True)
 for suffix in ('','-MMS'):
  kit=root/'unpacked-15025239'/f'BetterCPM-Banked-1.5.1-Slices{suffix}'

@@ -33,7 +33,7 @@ b=(work/'mini.bin').read_bytes();assert len(b)==126
 disk=kit/'state/63/disks/drivea.dsk';(work/'diskdefs').write_text(DISKDEFS)
 for source,name in [(work/'mini.ccp','CHECK.CCP')]:
  subprocess.run(['cpmcp','-T','raw','-f','bettercpm-romwbw',str(disk),str(source),'0:'+name],cwd=work,check=True)
-boot('63',[('ccp check','CCP active'),('show READERCHECK','READERCHECK'),('ccp default','Default CCP'),('ver','1.5.1')])
+boot('63',[('ccp check','CCP active'),('show READERCHECK',r'\r+\nREADERCHECK\r+\n'),('ccp default','Default CCP'),('ver','1.5.1')])
 boot(None,[('ver','1.5.1')])
 assert factory=={str(p.relative_to(kit)):sha(p) for p in (kit/'factory').glob('*/*')}
 assert (kit/'state/63/disks/drivea.dsk').read_bytes()!= (kit/'factory/63/drivea.dsk').read_bytes()
