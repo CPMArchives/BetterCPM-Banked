@@ -1,0 +1,8 @@
+{
+  "tools/association151/packages/regress-resume.py": "0ae7220e1d00e7cb527705f7782fcd3686a4645457b47168508aba8a11e9b959",
+  "tools/association151/packages/check.py": "8a5628f00a87c52ee4ab8c3056d93c0b37735ede44aff1f2052965bf3ff2772f",
+  "tools/ccp15/direct.py": "85a5b307ac50e2b424a99c9372f7765d0a5fbc74a9602d30ac468a0de4a46fb6",
+  "tools/ccp15/test_combined.py": "56affd25cc385c86fe524c2c190d047dda4673c4bf066eacfb4ed17eceb29972",
+  "study/device-io/private_aux.py": "52d48dfa79e9f4d7c1c4c2f3e1900bafcf53d3de606920bef5517c9c7b1566fc",
+  "study/device-io/product.py": "dc9b1064ca655874033cc0f75096db43a18afe4cd836c0a63a33395d42004962"
+}

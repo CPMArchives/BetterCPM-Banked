@@ -1,8 +1,9 @@
 # Banked 1.5.1 release qualification
 
-Qualification is in progress. PR #150 remains a draft; merger and publication
-are withheld. The strict decision release gate is blocked by the outstanding
-central-intake candidate. This report does not authorize a release.
+Technical qualification is complete and the aggregate evidence gate passed.
+PR #150 remains a draft; merger and publication are withheld. The strict decision
+release gate is blocked by the outstanding central-intake candidate. This report
+does not authorize a release.
 
 ## Candidate and assurance
 
@@ -21,6 +22,10 @@ no unresolved finding within that scope. Its fresh eight-profile build reproduce
 all 20 image hashes, and its independent assembly reproduced all six ZIPs
 byte-for-byte. Runtime tests below belong to the coordinator; the reviewer did
 not observe them. No human or organizational assurance sign-off is claimed.
+The reviewer also checked the qualification harness and its evidence gates.
+Reported case-identity, archive-binding, status and path/stale-output gaps were
+corrected before any combined PASS verdict is issued. The [resolution addendum](evidence/banked-1.5.1/independent/evidence-gate-resolution.md)
+records no unresolved static concern. Runtime observations remain separate.
 
 The first review identified the retained SHLL PENDING binding to the old 248Dh
 continuation, inside the new input buffer. The corrected stage binds it to 255Dh;
@@ -71,7 +76,21 @@ to disposable image copies. Browser HTTP requests are blocked. No tag, asset
 upload, release publication or physical-device operation forms part of these
 recipes.
 
-## Completed package checks
+## Completed qualification
+
+| Campaign | Completed result |
+| --- | --- |
+| Independent build/package reproduction | 20 images and 6 ZIPs, byte-identical |
+| Corrected input/queue | 81 cases; 230 overlay and 230 retained-jump snapshots |
+| SHLL after input | 24 cases across eight profiles |
+| Retained regression | 38 invocations |
+| Native installation/1.5 upgrade | 24 combinations |
+| Standalone selector | 4 cases, both memory modes/editions |
+| Native slice runtime | 4 combinations, both memory modes |
+| Offline HTML installer | 4 combinations, 8 placements |
+| Packaged launcher/SDK | Fresh build, profiles, persistence, reader and samples |
+| Aggregate evidence gate | PASS |
+
 
 All four offline browser-installer combinations passed using matching headless
 Chromium through Playwright 1.60.0: ordinary/MMS × HD512/HD1K. For each, actual
@@ -106,7 +125,51 @@ HD1K reserved extents remain unchanged. Only expected configuration kernel
 sectors change. These are byte-preservation and Banked boot checks; they do not
 claim functional boot testing of the six original Combo operating systems.
 
-Further native-install/input/regression results will be recorded when complete.
+All 24 native installer combinations passed: ordinary/MMS × HD512/HD1K ×
+stock/62K/63K host × fresh/upgrade. Every upgrade uses the published matching
+1.5 slice as prior media. Checks cover target boot bytes and the complete logical
+file map, including protected startup/configuration data and a user 9 personal
+file, then reboot the installed destination and run the matching maximum-size
+application. Every byte outside the destination slice remains unchanged. Stock
+hosts also exercise refusal of protected/occupied destinations and a blank
+upgrade. File preservation is logical content preservation; it is not a claim
+that all directory/free-allocation bytes retain their old layout.
+
+The retained regression campaign began serially, then resumed incomplete
+independent fixtures concurrently on private copies. Completed matching-image
+logs are retained; the interrupted case is rerun. A separate static review
+confirmed isolation. Final evidence validation checks each log's embedded source
+or provider image digest against the corrected catalog.
+
+All 38 retained release-fixture invocations passed on corrected media. They
+cover reader installation/refusal and DEFAULT restoration, CPX state/lifecycle
+rollback and interrupted callbacks, both stacks, nested shells/ECP, TCAP, MMS
+and driver coexistence, all seven optional services, maximum COM and oversize
+refusal, B2 SYS/BAK recovery and B2STAT free-tail diagnostics. The final gate
+verified every completed log's embedded source/provider image digest against
+the corrected catalog.
+
+All 81 corrected input/queue cases passed: 73 input cases plus eight queue
+cases across both platforms. They cover native direct/associated pairs in
+62K, ordinary 63K, MMS 63K and TCAP 63K, empty/short/full lines, active ANSI,
+editing, repetition, RET/JP 0, cancellation, cross-drive A4 restoration and
+queue commit/abort recovery. The checker verified 230 complete 512-byte
+association-overlay snapshots and 230 six-byte retained-jump snapshots. Saved
+drive/user bytes remain intact; only the documented synthetic S queue-state
+transition is allowed. Prompt success is therefore supplemented by exact
+protected-memory and environment checks. The renewed observers include the
+adjacent jumps in every snapshot; the superseded campaign's 92-jump-snapshot
+count is not reused.
+
+The [aggregate result](evidence/banked-1.5.1/runtime/qualification-summary.json)
+is PASS. It requires exact unique case sets, explicit passing statuses, every
+input/queue/regression image digest bound to the corrected catalog, all reviewed
+product source hashes, all six independently reproduced archive hashes and
+provenance, and an exact byte/file-set comparison of the unpacked kits. The
+[log index](evidence/banked-1.5.1/runtime/log-index.json) identifies 134 retained
+logs; the deterministic archive contains copies with local paths removed, with
+original and retained hashes recorded. The collector scanned retained bytes
+and published a fresh evidence directory only after all checks passed.
 
 ## Remaining release gates and limits
 

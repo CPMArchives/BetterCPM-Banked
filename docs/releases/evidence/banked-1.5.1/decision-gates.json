@@ -1,0 +1,25 @@
+{
+  "results": [
+    {
+      "command": "python3 tools/decisions.py check",
+      "exit_code": 0,
+      "status": "PASS",
+      "reason": null
+    },
+    {
+      "command": "python3 tools/test_decision_register.py",
+      "exit_code": 0,
+      "status": "PASS",
+      "reason": null
+    },
+    {
+      "command": "python3 tools/decisions.py release",
+      "exit_code": 1,
+      "status": "BLOCKED",
+      "reason": "Outstanding candidate records require release review"
+    }
+  ],
+  "release_authorized": false,
+  "central_role_designation": "Pending owner decision",
+  "merger_publication": "Withheld"
+}

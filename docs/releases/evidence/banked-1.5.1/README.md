@@ -1,6 +1,7 @@
 # Corrected 1.5.1 candidate evidence
 
-Status: runtime qualification in progress; no release approval.
+Status: technical qualification complete; aggregate gate PASS. Central decision
+registration still blocks the strict release check. No merge/release approval.
 
 Candidate source: `15025239a52890595104f8063cd0a9e5e1f5dda0`.
 The six ZIPs are local unpublished artifacts, identified by
@@ -28,3 +29,14 @@ Merge and publication remain subject to the owner's explicit approval.
 The qualification recipes are retained in `tools/association151/packages/`.
 Physical hardware, sustained-stream/timing guarantees and unpaced UART input are
 outside this emulator qualification; existing 1.5 limitations remain.
+
+Completed corrected runtime results are in [runtime/qualification-summary.json](runtime/qualification-summary.json):
+24 native fresh/upgrade combinations, 81 input/queue cases, 24 SHLL cases,
+38 retained regressions, four standalone selector cases, four native-slice cases,
+four browser combinations/eight insertions and packaged launcher/SDK checks.
+The final gate binds every expected case and source/image/archive digest and
+verifies the exact unpacked kit contents. [The log index](runtime/log-index.json)
+records 134 logs, their original/retained hashes and any local-path removal;
+[runtime-logs.tar.gz](runtime/runtime-logs.tar.gz) contains the retained copies.
+All runtime execution was coordinator-owned; independent review of evidence
+consistency does not imply independent runtime observation.

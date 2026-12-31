@@ -84,9 +84,13 @@ for mode,machine,k in [('base',m,k) for m in ('cpmsim','romwbw') for k in (62,63
  for name in cases:
   p=root/'regression-fixed'/f'{mode}-{machine}-{k}-{name}.log';text=p.read_text();last=text.splitlines()[-1]
   assert 'Traceback' not in text
+  bound=re.search(r'^(?:source|image) ([0-9a-f]{64})(?: |$)',text,re.M)
+  assert bound and bound.group(1)==images[f'{mode}/{machine}-{k}/drivers.img'],p.name
   assert last=='DRIVERS VERIFIED' if name=='drivers' else 'PASS' in last
   reg.append(dict(case=p.stem,sha256=hashlib.sha256(p.read_bytes()).hexdigest()))
 assert len(reg)==38
+invocations=json.loads((root/'regression-fixed/invocations.json').read_text())
+exact(invocations,['case'],{(r['case'],) for r in reg},status=True)
 manifest=(root/'candidate-15025239/SHA256SUMS').read_bytes()
 assert manifest==(repo/'docs/releases/evidence/banked-1.5.1/package-SHA256SUMS').read_bytes()
 checks=dict((n,h) for h,n in (line.split() for line in manifest.decode().splitlines()))

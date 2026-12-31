@@ -4,7 +4,8 @@ This maintenance correction starts at released `banked-v1.5` (`6398a999`). It
 contains no 1.6 redesign or command-reader retirement. Merge, publication and
 release approval remain withheld. The initial developer campaign below was superseded by a later independent
 review finding. This report does not establish release readiness or claim
-independent assurance.
+independent assurance. Current corrected qualification and bounded independent
+review are recorded in the [release qualification report](../releases/BANKED-1.5.1-QUALIFICATION.md).
 
 ## Verified defect and status
 

@@ -1,0 +1,191 @@
+{
+  "source_revision": "15025239a52890595104f8063cd0a9e5e1f5dda0",
+  "native_cases": 24,
+  "standalone_cases": 4,
+  "slice_cases": 4,
+  "browser_cases": 4,
+  "browser_placements": 8,
+  "shell_cases": 24,
+  "input": {
+    "input_runs": 73,
+    "neighbor_jump_snapshots": 230,
+    "overlay_snapshots": 230,
+    "queue_cases": 8
+  },
+  "retained_regressions": [
+    {
+      "case": "base-cpmsim-62-main",
+      "sha256": "dce7e76ba1f496ef8617665218a671a0404e1bcf500d51905b6f38fe3dcbb591"
+    },
+    {
+      "case": "base-cpmsim-62-drivers",
+      "sha256": "7a6cb09856a778ce570a4a73beca619de36c38eca9dcfdce142e214eb4a0d698"
+    },
+    {
+      "case": "base-cpmsim-63-main",
+      "sha256": "8f1dbb398566405af084206e4657b31605eaaf609c7d0606560a2615f5c82105"
+    },
+    {
+      "case": "base-cpmsim-63-drivers",
+      "sha256": "25fd41072a4064d9aa2a90d1e4c65cfb734ba4dc85ba9099795da99627639604"
+    },
+    {
+      "case": "base-cpmsim-63-startup",
+      "sha256": "6c9c745581cb7695f0dc4fd2a59856cfb92735230df15c18d33e0347eb057c0d"
+    },
+    {
+      "case": "base-cpmsim-63-session",
+      "sha256": "39157bd733af8e5a6e395d699f511a041902c4ade3448a39e6f1d6281b096579"
+    },
+    {
+      "case": "base-cpmsim-63-swap",
+      "sha256": "4d21edaf9002d81e19d6c994369b5e969d851967c8b35aa25854061b71df258c"
+    },
+    {
+      "case": "base-cpmsim-63-interrupted",
+      "sha256": "306da087cf73f37c005979dea8ea6c8c87bdf431d4b90ef5197266adb0c9c1b6"
+    },
+    {
+      "case": "base-cpmsim-63-rollback",
+      "sha256": "9d8fc9800346665f1a705540f186dec567c4c2c66bb7da35019e97da2673f30b"
+    },
+    {
+      "case": "base-cpmsim-63-stacks",
+      "sha256": "57ef31eec7d34ce3a6e4f5d64a66737047bf958a8fa38a6be0a104ace40dde66"
+    },
+    {
+      "case": "base-cpmsim-63-boundary",
+      "sha256": "00bbd2d57eb34645db4e13f3296b64848574eaccd023de647080fd9db2790188"
+    },
+    {
+      "case": "base-cpmsim-63-integration",
+      "sha256": "5b2ad2f21e34094c407486d5cb11ac183be1ac7e80dd7e52ea4a0433c6261426"
+    },
+    {
+      "case": "base-cpmsim-63-fallback",
+      "sha256": "f3e3681a48bcddf333903462f517ecd9f0c2f25546c2134b0e5dfbba7c6ff7b4"
+    },
+    {
+      "case": "base-cpmsim-63-limits",
+      "sha256": "dcc42edfea957da0085c3534280860aa502c658669bf9b24cc54db7551e51a59"
+    },
+    {
+      "case": "base-romwbw-62-main",
+      "sha256": "5ff567f5ff8a033b42863ea5da0c29d6f6b84a1c98c9d6420dcbaa8834bc132b"
+    },
+    {
+      "case": "base-romwbw-62-drivers",
+      "sha256": "12556f58f698651f22a613cf2d4fbaba5f5eae08641ff14d21246f46a1c60f18"
+    },
+    {
+      "case": "base-romwbw-63-main",
+      "sha256": "c49187468222d398b099b9a29a36185ff89f89f83fe7f5b760e00e8e8e488f5d"
+    },
+    {
+      "case": "base-romwbw-63-drivers",
+      "sha256": "ed5b45e37fd4a43def2daf51c6ac233833c68e47c402ab41c945b1ee217df187"
+    },
+    {
+      "case": "base-romwbw-63-startup",
+      "sha256": "b32a3f3a9602dd4849f87dfaeeabaef35654489ac038440d2196f5fa56834071"
+    },
+    {
+      "case": "base-romwbw-63-session",
+      "sha256": "1070661e96a7472051710d73f3ed3b21793cb293a2c9f4b6ca83e6b04ee320d2"
+    },
+    {
+      "case": "base-romwbw-63-swap",
+      "sha256": "9acfccd6f7fdb0c25c024a5d234056d9b9773c074b9b8e79050415e7b62e5bed"
+    },
+    {
+      "case": "base-romwbw-63-interrupted",
+      "sha256": "ce7e41623912f8df45e74604c1335d6f80836913a00f449aac3b0859fc2afe8c"
+    },
+    {
+      "case": "base-romwbw-63-rollback",
+      "sha256": "2460d1dbe4c17ba949d8eef6d941aecd8fc1344f0af3c40116f0bb31580ae004"
+    },
+    {
+      "case": "base-romwbw-63-stacks",
+      "sha256": "9b9796c31bd73aa26c62222ea2a7e62b4c6a07c7d07bef6b1560df4878c3096e"
+    },
+    {
+      "case": "base-romwbw-63-boundary",
+      "sha256": "0345f90817c78c9c09573af62c626952f3a4e54f7a159298dd3b5a816e2d3a7d"
+    },
+    {
+      "case": "base-romwbw-63-integration",
+      "sha256": "81cf5adb23e4722c9f3a38977bc5fa3e34348a114e512889699d3bf847ecf9d9"
+    },
+    {
+      "case": "base-romwbw-63-fallback",
+      "sha256": "af1988e20058145f0f5de2b9541e0831d637defd467f3436d79843adfb89ba62"
+    },
+    {
+      "case": "base-romwbw-63-limits",
+      "sha256": "b51822ed00de2ec03fad95b546de071abad99ca811a1b672dc19cfc57cf9152f"
+    },
+    {
+      "case": "plain-cpmsim-63-main",
+      "sha256": "a15aab8a4775eaf7afd2c9068789fad1daee0f57f13967d59d819e31dd832beb"
+    },
+    {
+      "case": "plain-cpmsim-63-drivers",
+      "sha256": "465bd1c48801d9ce9656a7928ef0910a70e3135b677c3e50e29983f2de314101"
+    },
+    {
+      "case": "plain-romwbw-63-main",
+      "sha256": "27e712193a9ee6d78d982980e92beab6d60c3950a2197cb13a033c782361deb6"
+    },
+    {
+      "case": "plain-romwbw-63-drivers",
+      "sha256": "8dd9fef05076f556253b3afe9c895abfc590649fae720dceb6cf9f12c176e337"
+    },
+    {
+      "case": "tc-cpmsim-63-main",
+      "sha256": "34c5b168e4866ad5746551ff785402c0c12a2b7dd7c019c16b84dbdee141e3f5"
+    },
+    {
+      "case": "tc-cpmsim-63-drivers",
+      "sha256": "ebadf2b86e452497dcb871176a2d388ae93bb08203aea825c81a9e99d7c5f1aa"
+    },
+    {
+      "case": "tc-cpmsim-63-integration",
+      "sha256": "0e9f94b3ef0dedbe324a722a3845c39cd2c807eb093e8e998bfebe096798841d"
+    },
+    {
+      "case": "tc-romwbw-63-main",
+      "sha256": "1d06ba7a9a2984295709f2d89ca8bcc4744415e73a11def24d89d30639bd69b9"
+    },
+    {
+      "case": "tc-romwbw-63-drivers",
+      "sha256": "f0898d8277b51f71605a031b3c7117ffb075f36c8847f5b571a194bc618909af"
+    },
+    {
+      "case": "tc-romwbw-63-integration",
+      "sha256": "bf39263c645f63040edb7f26e71598c5da6b6614a8f20575221eded3ef4ad688"
+    }
+  ],
+  "launcher_sdk": {
+    "profiles": [
+      "mms",
+      "63",
+      "62"
+    ],
+    "fresh_runtime_build": true,
+    "restart_preserves_working_disk": true,
+    "factories_unchanged": true,
+    "default": "mms",
+    "sdk_examples": [
+      "menu",
+      "files",
+      "service",
+      "mini"
+    ],
+    "reader_install_transform_default": "PASS",
+    "existing_63_default_preserved": true,
+    "create_write_ordinary_image": "PASS",
+    "session_lock": "PASS"
+  },
+  "status": "PASS"
+}

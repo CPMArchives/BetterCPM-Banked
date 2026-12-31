@@ -11,7 +11,7 @@ def collect(root,dest):
  json.loads(summary)
  dest.mkdir(parents=True,exist_ok=True)
  (dest/'qualification-summary.json').write_bytes(summary)
- for src,name in [('shell-validation.jsonl','shell.jsonl'),('browser-tests-15025239/results.jsonl','browser.jsonl'),('standalone-tests-15025239/results.jsonl','standalone.jsonl'),('slice-tests-15025239/results.jsonl','slices.jsonl'),('launcher-tests-15025239-v4/results.json','launcher-sdk.json')]:
+ for src,name in [('regression-fixed/invocations.json','regression-invocations.json'),('shell-validation.jsonl','shell.jsonl'),('browser-tests-15025239/results.jsonl','browser.jsonl'),('standalone-tests-15025239/results.jsonl','standalone.jsonl'),('slice-tests-15025239/results.jsonl','slices.jsonl'),('launcher-tests-15025239-v4/results.json','launcher-sdk.json')]:
   shutil.copyfile(root/src,dest/name)
  input_dir=dest/'corrected-input';input_dir.mkdir(exist_ok=True)
  for p in (root/'input-fixed').glob('*.jsonl'):shutil.copyfile(p,input_dir/p.name)

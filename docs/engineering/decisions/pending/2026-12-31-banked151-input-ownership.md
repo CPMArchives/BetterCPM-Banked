@@ -29,7 +29,21 @@ All relocated jumps and callers, the shell initialization path, reader selector 
 
 ## Evidence
 
-[Incident investigation](https://github.com/CPMArchives/BetterCPM-Banked/pull/148), [immutable investigation](https://github.com/CPMArchives/BetterCPM-Banked/blob/bff40297f89ee28d9659e0cd3173d3768cea5efd/docs/engineering/2026-12-31-banked15-association-line.md). Fresh checks reproduced the 13-image capacity calculation and validated the 32 recorded rows against disk hashes. Fresh uninstrumented cpmsim and RomWBW MMS pairs reproduced associated failure and direct success. Separate reassembly checks cover all 20 composed images, their matching B2 copies, unchanged common/MMS bytes, TPA and admission limits. Developer qualification passed 81 input/queue cases (230 full-overlay and 92 retained-jump snapshots) and 38 retained release-fixture runs. All 20 composed images reassembled and the required decision checks passed; no merge, release, publication or independent assessment is claimed.
+[Incident investigation](https://github.com/CPMArchives/BetterCPM-Banked/pull/148),
+[immutable investigation](https://github.com/CPMArchives/BetterCPM-Banked/blob/bff40297f89ee28d9659e0cd3173d3768cea5efd/docs/engineering/2026-12-31-banked15-association-line.md).
+The original 13-image capacity and 32 recorded observations were checked against
+the evidence. Initial developer campaigns are superseded by the later retained
+SHLL caller finding; they are not current qualification.
+
+The [corrected release qualification](../../../releases/BANKED-1.5.1-QUALIFICATION.md)
+pins product source 15025239a52890595104f8063cd0a9e5e1f5dda0. Fresh independent-agent
+review reproduced all 20 images and all six ZIPs byte-for-byte, finding no
+unresolved concern within its bounded corrected-code/build/package scope.
+Coordinator runtime passed 81 input/queue cases, 24 ordinary SHLL-after-input
+cases, 38 retained regressions, 24 native install/upgrade combinations and the
+standalone/slice/browser/launcher/SDK campaigns. The final aggregate gate passed
+with exact case sets and source/image/archive binding. No human organizational
+sign-off, central register admission, merger or publication approval is claimed.
 
 ## Subsequent assurance and package work
 
@@ -39,11 +53,11 @@ first review identified a missed retained SHLL PENDING binding: it still named
 the old 248Dh continuation, now inside the new buffer. Initial passing tests did
 not establish that path's correctness. The staging rule now binds SHLL PENDING
 to 255Dh, and the layout audit checks the actual installed overlay. Ordinary
-SHLL command execution after buffered input is added to qualification.
+SHLL command execution after buffered input is included in the completed qualification.
 
 The first review session ended before a final assessment. A separate fresh
-reviewer is assessing the corrected code and package integrity within a bounded
-static, reproducibility and ordinary-functional scope. No human or organizational
+reviewer assessed the corrected code and package integrity within a bounded
+static, reproducibility and package-integrity scope. No human or organizational
 assurance sign-off is implied.
 
 The package implementer chose checksum-verified published 1.5 kits as six
@@ -52,8 +66,8 @@ preservation templates, replacing system/provider images from the corrected
 The historical 1.5 recipe is unchanged. The new recipe requires a clean pinned
 source revision and exposes its output only after complete assembly. Non-system
 standalone slices, runtime sources, firmware and existing SDK interfaces remain
-preserved. Full installer, upgrade, selector, launcher and archive checks are
-required before calling the packages qualified. The new decision still requires
+preserved. Full installer, upgrade, selector, launcher and archive checks
+completed and the aggregate evidence gate passed. The new decision still requires
 central register intake before the strict release check can pass.
 
 ## Assessment evidence
@@ -64,8 +78,8 @@ rebuild and deterministic package integrity. The [revision-bound report](../../.
 records no unresolved finding within that scope. It independently reproduced
 all 20 images and all six ZIPs. A [static qualification-recipe addendum](../../../releases/evidence/banked-1.5.1/independent/qualification-review.md)
 records two harness assertions strengthened by the coordinator. Runtime tests
-remain coordinator-owned and in progress. The first review's retained-caller
-finding is recorded above; its incomplete session is not a completed assessment.
+remain coordinator-owned; the completed aggregate result is PASS. The first
+review's retained-caller finding is recorded above; its incomplete session is not a completed assessment.
 This records another reviewer's bounded evidence; no human or organizational
 assessment status, residual-risk acceptance or release approval is assigned.
 

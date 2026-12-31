@@ -39,3 +39,10 @@ checks retained bytes for local absolute paths, publishes a fresh evidence
 directory only after complete collection, and retains JSON rows and a deterministic log archive, and records hashes of both
 original logs and any copy with local workspace paths removed. Disk images and
 build trees are excluded. Keep the unpublished six candidate ZIPs separately.
+
+The recorded regression campaign began with the existing serial runner, then
+resumed incomplete cases concurrently through `regress-resume.py WORKSPACE
+RUNTIME AUX_RUNTIME`. Stop the serial runner first. Each fixture uses its own
+temporary image. Completed cases retain their matching-image logs; an interrupted
+case is rerun. The final gate verifies all 38 log markers and their embedded
+source/provider image hashes against the corrected catalog.

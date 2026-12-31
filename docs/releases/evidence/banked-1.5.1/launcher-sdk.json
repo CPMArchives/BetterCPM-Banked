@@ -17,6 +17,5 @@
   "reader_install_transform_default": "PASS",
   "existing_63_default_preserved": true,
   "create_write_ordinary_image": "PASS",
-  "session_lock": "PASS",
-  "reader_transform_output_line": "standalone READERCHECK line verified from retained terminal"
+  "session_lock": "PASS"
 }
