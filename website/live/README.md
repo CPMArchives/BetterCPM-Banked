@@ -1,7 +1,7 @@
-# Try It Live! · BetterCP/M Banked 1.3.1
+# Try It Live! · BetterCP/M Banked 1.5
 
-The console boots the cpmsim 1.3.1 63K MMS disk. Click inside the frame or
-select **Try It Live!** and type a command. The first boot runs VER and
+The console boots the cpmsim 1.5 63K MMS disk. Click inside the frame or
+select **Try It Live!** and type a command. The first boot runs A0:VER and
 RSX LIST. Use **Expand** for the 80 × 24 console and the session selector.
 
 Use the arrows on each Explore card to move through the examples. The bright dot shows your current page. Select **Try it live**
@@ -12,14 +12,24 @@ an editor or menu, leave it before starting another example.
 - [02] and [05] use the RomWBW storage demo. `ASSIGN /L` lists the IDE
   slice. `MOUNT /HOSTS` finds the FAT12 card, and `MOUNT /DIR SD0:/`
   lists WORK.DSK. This disk image is separate from the cpmsim floppy.
-- Other cards use cpmsim 1.3.1 with MMS. **BIG** tests all 64,512 bytes.
-  Use the selector to try the original 63K and 62K layouts as well.
+- Other cards use cpmsim 1.5 with MMS. **BIG** tests all 64,512 bytes.
+  Use the selector to try the ordinary 63K and 62K layouts as well.
 - Changing sessions pauses the previous machine and retains its temporary
   disks. Reset affects only the active machine. Reloading the page clears all.
 - On [09], `CONFIG /ASSOC TXT C TED` saves an association on the temporary
   disk. Use `CONFIG /ASSOC TXT -` to remove it.
 - On [13], the ANSI terminal sends Escape to Banked. Use **Return** to
   close the expanded view. Three Esc presses dismiss both windows and the menu.
+
+## Try the 1.5 command environment
+
+Run `VER /V` to check the release and TPA. The startup sequence explicitly
+runs `A0:VER` because the short resident `VER` still displays 1.4.1. Some
+independent utilities retain earlier banners too.
+
+- [03] and [07] show how to save and restore locations and definitions separately.
+- [14] switches to MINI, uses SHOW and returns with CCP DEFAULT.
+- [15] lists CPX extensions and compares the resident DIR with A0:DIR.
 
 ## Try a virtual floppy in cpmsim
 
@@ -36,7 +46,7 @@ TYPE B:BANKED.TXT
 ```
 
 Use **Q** to leave HELP, **Space** to continue a paged report and
-**Ctrl-K** to recall a command. For a RAM disk, try `CONFIG /SET M RAM`,
+**Ctrl-K** to recall a command and **Ctrl-J** to move forward. For a RAM disk, try `CONFIG /SET M RAM`,
 then `PIP M:=A:BIG.COM[OV]` and `M:BIG`.
 
 - Return restores the inline view. The session keeps running.
@@ -56,26 +66,31 @@ SHA-256 before boot. Browsers without gzip streams restore the omitted
 E5 padding. Both paths reconstruct identical disk bytes.
 
 [romwbw.js](romwbw.js) supplies a subset of HBIOS services for the Z80
-storage demo. The guest runs Banked 1.3.1 ASSIGN, MOUNT and PIP against an HD512
+storage demo. The guest runs Banked 1.5 ASSIGN, MOUNT and PIP against an HD512
 slice and a separate 4 MiB virtual SD card. The adapter implements console
 I/O, banking, device queries and sector transfers. It does not include
 RomWBW firmware or emulate every RC2014 peripheral.
 
-The four disk pairs are checked in. To reproduce the two additional pairs,
-run `python3 tools/pack_explore_media.py` with the 1.3.1 cpmsim ZIP
-and the 1.3.1 plain 63K RC2014 HD512 disk.img followed by the matching MMS demonstration disk as arguments. The packer
-checks both input digests and retains the storage utilities and boot files
-on the demo slice. The MMS demo retains the expanded STAT.COM built by applying the STAT source changes in 7427b3a1 (src/banked/mms and tools/banked_mms.py) to the 1.3.1 source before building the enabled disk for the memory examples. The downloadable kits are unchanged.
+All four profiles use matched 1.5 media. The three cpmsim profiles use
+the factory disk selection from the release packer. The RomWBW demo uses
+the complete ordinary 63K HD512 profile with the browser HBIOS adapter.
 
-From the repository root, use Python 3 and Node 22 or newer.
+Start with the [1.5 build instructions](../../docs/engineering/2026-12-30-ccp15-requalification.md)
+and run `tools/ccp15/build.sh` with the verified input kit and a new output
+directory. From the repository root, use the same build environment and
+Node 22 or later. Set OUT to the output directory.
 
 ```sh
-python3 tools/pack_banked_13_live.py build/1.3.1/BetterCPM-Banked-1.3.1-cpmsim.zip
+python3 tools/pack_explore_media.py "$OUT/composed"
 node tools/check_banked_13_live.mjs
 python3 tools/preview_banked_live.py
 ```
 
-The tests read the command blocks from the 13 cards. They exercise all 37 examples in sequence with gzip media and from fresh sessions with raw media. They use the browser guest code with simulated controls.
+The packer verifies the qualified hashes, applies the release version stamp
+and writes both encodings. The console checks each reconstructed disk against
+its SHA-256 before starting. The tests exercise all 42 examples across 15
+cards in sequence with gzip media and from fresh sessions with raw media.
+They use the browser guest code with simulated controls.
 
 The preview embeds the same scripts and media for offline testing.
 Serve the website over HTTPS or localhost for live use.

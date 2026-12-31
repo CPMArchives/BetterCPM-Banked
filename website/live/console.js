@@ -8,7 +8,7 @@
   const toggle = byId("live-switch");
   const inline = byId('inline-console'), expanded = byId('expanded-console');
   const glass = screen.parentElement, hint = byId('inline-state');
-  let intro = ['VER', 'RSX LIST'];
+  let intro = ['A0:VER', 'RSX LIST'];
   const sessions = new Map();
   const names = {mms:'63K MMS', 63:'63K', 62:'62K', rom:'RomWBW · SD0:'};
   let profile = 'mms';
@@ -27,7 +27,7 @@
       });
     }
     const compressed = !!window.DecompressionStream;
-    const name = 'live/banked-1.3.1-' + profile;
+    const name = 'live/banked-1.5-' + profile;
     const path = name + (compressed ? '.bin' : '.raw');
     const embedded = byId(path);
     const reply = await fetch(embedded ? embedded.textContent : path);
@@ -41,10 +41,10 @@
       disk.set(new Uint8Array(await reply.arrayBuffer()));
     }
     const expected = {
-      mms:'d9e5256b31713e58ba68a336bfe89b856e3b5594fb9cec919f7c374aa719ab90',
-      rom:'d805770e7cc6529e2d5fd27d1029f1383e205cb4cbcba5e1ca3a769249a56a41',
-      63:'4000c7845fa2ee9c4357d6120963da97cd092c5180fd6f7911a0daa12d0eee32',
-      62:'44e31eb8bb74648a6d436b397399cb6a63776e5d7aef38ba07a59c5dfb2413f0'
+      mms:'ce51f25bd4c7f8f8f8f58718402910f3b79eb94adc0bc63675c2fe06687a4bcc',
+      rom:'6abbe88aaac0f87463fe94bba0f1f11ece5e7d54e5aef8d614181d001a4be174',
+      63:'d729af8752f59649ea00f5194bfef5b3f22e7e14125dc5e561a5da6861278df3',
+      62:'3321bd524259cba5839de39d7d043894b87f98a5623ece51638803787b1a3991'
     };
     const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', disk));
     const hex = Array.from(digest, b => b.toString(16).padStart(2,'0')).join('');
@@ -231,7 +231,7 @@
     loading = true;
     failed = false;
     vm = null;
-    screen.textContent = 'BetterCP/M Banked 1.3.1\nLoading '+names[profile]+'…';
+    screen.textContent = 'BetterCP/M Banked 1.5\nLoading '+names[profile]+'…';
     status('Loading…');
     try {
       factory ??= await loadFactory(profile);
