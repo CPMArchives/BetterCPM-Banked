@@ -1,4 +1,4 @@
-// BetterCP/M Banked 1.3 · minimal in-memory HBIOS environment for the storage examples.
+// BetterCP/M Banked · minimal in-memory HBIOS environment for the storage examples.
 // SPDX-License-Identifier: GPL-2.0-or-later
 function RomMachine(images,emit) {
   const memory=new Uint8Array(64*16384), pages=[60,61,62,63], queue=[];
