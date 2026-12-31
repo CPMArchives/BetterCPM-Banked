@@ -5,7 +5,9 @@
   "full_overlay_snapshots": 230,
   "retained_jump_snapshots": 92,
   "retained_regression_invocations": 38,
-  "unresolved_product_failures": 0,
   "assessment": "Developer checks only; independent assessment not performed",
-  "publication": "Not merged or released"
+  "publication": "Not merged or released",
+  "original_campaign_unresolved_failure_count": 0,
+  "current_disposition": "Superseded: retained SHLL PENDING caller targets input buffer at fa9411c0",
+  "later_confirmed_release_blockers": 1
 }

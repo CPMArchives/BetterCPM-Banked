@@ -2,8 +2,9 @@
 
 This maintenance correction starts at released `banked-v1.5` (`6398a999`). It
 contains no 1.6 redesign or command-reader retirement. Merge, publication and
-release approval remain withheld. Developer emulator qualification is complete; this
-report does not claim independent assurance.
+release approval remain withheld. The initial developer campaign below was superseded by a later independent
+review finding. This report does not establish release readiness or claim
+independent assurance.
 
 ## Verified defect and status
 
@@ -85,7 +86,11 @@ all eight native direct/association pairs, expected counts, exact saved drive/us
 bytes, the permitted S-fixture queue transition and byte-identical retained jumps.
 Separate BDOS queries confirm the restored drive and user in the cross-drive,
 neighbor-boundary and queue cases. Active ANSI-console input passed on both TCAP
-profiles. There are no unresolved product failures in these campaigns.
+profiles. Those assertions did not cover a retained SHLL continuation caller. Independent
+review later found that the shell overlay still bound PENDING to 248Dh, inside
+the new input buffer. That is a release blocker for fa9411c0 despite the passing
+initial campaigns. The matched staging path now retargets that caller to 255Dh;
+renewed ordinary shell-after-input and package qualification are required.
 
 The retained regression campaign used the corrected layout before the version
 label update. Every one of its 20 images has identical boot tracks and directory

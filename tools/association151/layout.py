@@ -23,6 +23,7 @@ for mode in ('base','plain','tc'):
    staged=(p/'tree/src/banked/console.mac').read_text()
    assert 'LINEBUF EQU 0245CH' in staged
    assert 'JP 02560H' in (p/'tree/src/banked/session.inc').read_text()
+   assert 'PENDING=0x255d' in (p/'tree/tools/banked_shells.py').read_text()
    original_key='factory-62' if k==62 and machine=='cpmsim' else '62-basic' if k==62 else '63-tcap' if mode=='tc' else 'factory-63' if mode=='plain' else 'factory-mms'
    original=(released/original_key/machine/'drivers.img').read_bytes()
    with tempfile.TemporaryDirectory() as td:
@@ -45,6 +46,8 @@ for mode in ('base','plain','tc'):
      for ext in ('SYS','BAK'):
       subprocess.run(['cpmcp','-T','raw','-f','bettercpm-romwbw','disk','0:'+stem+'.'+ext,'b2'],cwd=w,check=True)
       assert (w/'b2').read_bytes()==b2
+     shell=meta['components']['shell-overlay'];off=32768+shell['offset'];overlay=raw[off:off+shell['size']]
+     assert bytes.fromhex('e1c35d25') in overlay and bytes.fromhex('e1c38d24') not in overlay
      unchanged={}
      for component in ('common','mms-fixed'):
       if component not in meta['components']:continue

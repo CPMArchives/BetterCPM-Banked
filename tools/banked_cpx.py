@@ -19,6 +19,8 @@ def stage(tree):
     # The split CCP reserves an independent 257-byte Bank 0 buffer.
     change(bank/'console.mac', 'LINEBUF EQU 05000H-257', 'LINEBUF EQU 0245CH')
     change(bank/'session.inc', '        JP 02490H', '        JP 02560H')
+    # SHLL returns queued lines through the same relocated continuation.
+    change(tree/'tools/banked_shells.py', "PENDING=c['MP07']", 'PENDING=0x255d')
     gate = 0x40eb if (tree/'src/banked/linear-directory.mac').exists() else 0x4200
     change(bank/'prompt-cpx.inc', 'DW 0,P_COMMAND,0,0', f'DW {gate},P_COMMAND,0,0')
     change(tree/'src/ccp/ccp.mac', '        CALL    CCP_MINVOKE', '        CALL    016F5H')

@@ -4,7 +4,7 @@ Subject: Banked 1.5.1 association and buffered input
 Category: Memory ownership and maintenance
 History: Proposed
 Implementation: Implemented
-Assessment: Unassessed
+Assessment: Under review
 Record: 2026-12-31, Banked 1.5.1, owner-authorized maintenance implementation; merge and publication withheld
 
 ## Context
@@ -30,3 +30,35 @@ All relocated jumps and callers, the shell initialization path, reader selector 
 ## Evidence
 
 [Incident investigation](https://github.com/CPMArchives/BetterCPM-Banked/pull/148), [immutable investigation](https://github.com/CPMArchives/BetterCPM-Banked/blob/bff40297f89ee28d9659e0cd3173d3768cea5efd/docs/engineering/2026-12-31-banked15-association-line.md). Fresh checks reproduced the 13-image capacity calculation and validated the 32 recorded rows against disk hashes. Fresh uninstrumented cpmsim and RomWBW MMS pairs reproduced associated failure and direct success. Separate reassembly checks cover all 20 composed images, their matching B2 copies, unchanged common/MMS bytes, TPA and admission limits. Developer qualification passed 81 input/queue cases (230 full-overlay and 92 retained-jump snapshots) and 38 retained release-fixture runs. All 20 composed images reassembled and the required decision checks passed; no merge, release, publication or independent assessment is claimed.
+
+## Subsequent assurance and package work
+
+The owner authorized fresh independent-agent assurance and complete package
+qualification for PR #150 while preserving the merger/publication hold. The
+first review identified a missed retained SHLL PENDING binding: it still named
+the old 248Dh continuation, now inside the new buffer. Initial passing tests did
+not establish that path's correctness. The staging rule now binds SHLL PENDING
+to 255Dh, and the layout audit checks the actual installed overlay. Ordinary
+SHLL command execution after buffered input is added to qualification.
+
+The first review session ended before a final assessment. A separate fresh
+reviewer is assessing the corrected code and package integrity within a bounded
+static, reproducibility and ordinary-functional scope. No human or organizational
+assurance sign-off is implied.
+
+The package implementer chose checksum-verified published 1.5 kits as six
+preservation templates, replacing system/provider images from the corrected
+20-image catalog and rebuilding both native slice formats and installer pairs.
+The historical 1.5 recipe is unchanged. The new recipe requires a clean pinned
+source revision and exposes its output only after complete assembly. Non-system
+standalone slices, runtime sources, firmware and existing SDK interfaces remain
+preserved. Full installer, upgrade, selector, launcher and archive checks are
+required before calling the packages qualified. The new decision still requires
+central register intake before the strict release check can pass.
+
+## Assessment evidence
+
+Fresh independent-agent review is in progress on the corrected continuation
+binding and package recipe. Its final revision-bound report is pending. The
+first review's retained-caller finding is recorded above; its incomplete session
+is not a completed assessment. No human assurance or release approval is claimed.

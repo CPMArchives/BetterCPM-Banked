@@ -1,4 +1,11 @@
-# Banked 1.5.1 developer qualification evidence
+# Superseded initial Banked 1.5.1 developer evidence
+
+**Superseded:** independent review subsequently found a retained SHLL continuation
+caller still targeting the new input buffer in revision fa9411c0. These passing
+observations missed that path and are not release qualification. The corrected
+binding and renewed package/readiness evidence are tracked in PR #150. Original
+observations are retained to preserve the investigation history.
+
 
 This is developer emulator evidence, not independent assessment or release
 approval. The correction is based on the 1.5 release tag; no 1.6 guest code is
