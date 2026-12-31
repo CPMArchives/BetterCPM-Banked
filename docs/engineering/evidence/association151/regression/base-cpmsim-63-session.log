@@ -1,0 +1,23 @@
+source 737f2afe8222a40c56d8679a62fdae4b6466dfa6580c5146c1227ed3c0719e2c
+cpx list 'RCP.CPX\r\nTPA available: 63K'
+ndr work a1: 'Named directories updated (not saved).'
+path a1: a0: 'PATH: A1:[WORK] | A0:[ROOT]'
+alias echo=blocked 'VAR invalid.'
+var keep=Retained ''
+alias hello=echo AliasWorks ''
+prompt A0 [TEST]> 'A0 [TEST]> \rA0 [TEST]>  \rA0 [TEST]>'
+echo priorONE 'priorONE\r\nA0 [TEST]> \rA0 [TEST]>  \rA0 [TEST]>'
+ccp mini 'CCP active\r\nA0 [TEST]> \rA0 [TEST]>  \rA0 [TEST]>'
+history crossed switch
+show %KEEP% 'Retained\r\nA0 [TEST]> \rA0 [TEST]>  \rA0 [TEST]>'
+alias var=blocked 'VAR invalid.\r\nA0 [TEST]> \rA0 [TEST]>  \rA0 [TEST]>'
+hello 'AliasWorks\r\nA0 [TEST]> \rA0 [TEST]>  \rA0 [TEST]>'
+path 'PATH: A1:[WORK] | A0:[ROOT]\r\nA0 [TEST]> \rA0 [TEST]>  \rA0 [TEST]>'
+ndr 'ROOT     A0:\r\nWORK     A1:\r\nNDR: 2 of 32 names in use.\r\nA0 [TEST]> \rA0 [TEST]>  \rA0 [TES'
+ccp missing 'CCP refused\r\nA0 [TEST]> \rA0 [TEST]>  \rA0 [TEST]>'
+show after 'after\r\nA0 [TEST]> \rA0 [TEST]>  \rA0 [TEST]>'
+ccp default 'Default CCP\r\nA0 [TEST]> \rA0 [TEST]>  \rA0 [TEST]>'
+path 'PATH: A1:[WORK] | A0:[ROOT]\r\nA0 [TEST]> \rA0 [TEST]>  \rA0 [TEST]>'
+hello 'AliasWorks\r\nA0 [TEST]> \rA0 [TEST]>  \rA0 [TEST]>'
+prompt ''
+SESSION PASS base cpmsim 63

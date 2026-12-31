@@ -1,0 +1,11 @@
+source 737f2afe8222a40c56d8679a62fdae4b6466dfa6580c5146c1227ed3c0719e2c
+cpx list 'RCP.CPX\r\nTPA available: 63K'
+cpx load qtest ''
+qtest 'Q=1'
+cpx load abort ''
+qtest '!'
+echo ok 'ok'
+cpx list 'CPX load rolled back\r\nRCP.CPX\r\nQTEST.CPX\r\nTPA available: 63K'
+qtest 'Q=2'
+dir /ver 'DIR 1.0 (021-dev, Resident RCP)\r\n  - - -\r\n | BetterCP/M Utilities\r\n | Directory Listing'
+INTERRUPTED PASS base cpmsim 63

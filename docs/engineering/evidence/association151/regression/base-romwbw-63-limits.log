@@ -1,0 +1,11 @@
+source 5f78ff5462c63facd2bd17cc0f12ed18056eba7d51dd4b346a1a98a69c8ddeaf
+fallback missing
+assign m:=md0: 'M:=MD0:0'
+assign m:= 'M:='
+mmsinit 'MMS active'
+cpx list 'RCP.CPX\r\r\nTPA available: 63K'
+over 'FILE WILL NOT FIT'
+ccp mini 'CCP active'
+over 'FILE WILL NOT FIT'
+show recovered 'recovered'
+LIMIT PASS base romwbw 63

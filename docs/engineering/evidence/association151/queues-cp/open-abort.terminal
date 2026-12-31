@@ -1,0 +1,42 @@
+
+#######  #####    ###            #####    ###   #     #
+     #  #     #  #   #          #     #    #    ##   ##
+    #   #     # #     #         #          #    # # # #
+   #     #####  #     #  #####   #####     #    #  #  #
+  #     #     # #     #               #    #    #     #
+ #      #     #  #   #          #     #    #    #     #
+#######  #####    ###            #####    ###   #     #
+
+Release 1.39, Copyright (C) 1987-2025 by Udo Munk and others
+
+CPU speed is unlimited, CPU executes undocumented instructions
+
+Booting...
+
+
+R: recovery  Enter: boot
+BetterCP/M Banked 1.4 cpmsim linear
+Boot drive: A:
+MMS active
+A0> A0:NDR /LOAD A0:SYSTEM.NDR
+Named-directory set loaded.
+A0 [ROOT]> A0:PATH A0:
+PATH: A0:[ROOT]
+A0 [ROOT]> A0:INFO
+Banked 1.4   A0: system   TYPE A0:BANKED.TXT for disk layout
+Try BIG, STAT MEM /PAUSE or RSX LIST.
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> c A0 [ROOT]> cA0 [ROOT]> co A0 [ROOT]> coA0 [ROOT]> con A0 [ROOT]> conA0 [ROOT]> conf A0 [ROOT]> confA0 [ROOT]> confi A0 [ROOT]> confiA0 [ROOT]> config A0 [ROOT]> configA0 [ROOT]> config  A0 [ROOT]> config A0 [ROOT]> config / A0 [ROOT]> config /A0 [ROOT]> config /a A0 [ROOT]> config /aA0 [ROOT]> config /as A0 [ROOT]> config /asA0 [ROOT]> config /ass A0 [ROOT]> config /assA0 [ROOT]> config /asso A0 [ROOT]> config /assoA0 [ROOT]> config /assoc A0 [ROOT]> config /assocA0 [ROOT]> config /assoc  A0 [ROOT]> config /assoc A0 [ROOT]> config /assoc s A0 [ROOT]> config /assoc sA0 [ROOT]> config /assoc su A0 [ROOT]> config /assoc suA0 [ROOT]> config /assoc sub A0 [ROOT]> config /assoc subA0 [ROOT]> config /assoc sub  A0 [ROOT]> config /assoc sub A0 [ROOT]> config /assoc sub s A0 [ROOT]> config /assoc sub sA0 [ROOT]> config /assoc sub s  A0 [ROOT]> config /assoc sub s A0 [ROOT]> config /assoc sub s w A0 [ROOT]> config /assoc sub s wA0 [ROOT]> config /assoc sub s wr A0 [ROOT]> config /assoc sub s wrA0 [ROOT]> config /assoc sub s wri A0 [ROOT]> config /assoc sub s wriA0 [ROOT]> config /assoc sub s writ A0 [ROOT]> config /assoc sub s writA0 [ROOT]> config /assoc sub s write A0 [ROOT]> config /assoc sub s writeA0 [ROOT]> config /assoc sub s writer A0 [ROOT]> config /assoc sub s writerA0 [ROOT]> config /assoc sub s writer 
+Association saved
+A0 [ROOT]> A0 [ROOT]>  A0 [ROOT]> A0 [ROOT]> a A0 [ROOT]> aA0 [ROOT]> a4 A0 [ROOT]> a4A0 [ROOT]> a4: A0 [ROOT]> a4:A0 [ROOT]> a4: 
+A4> A4>  A4> A4> a A4> aA4> a7 A4> a7A4> a7: A4> a7:A4> a7:j A4> a7:jA4> a7:jo A4> a7:joA4> a7:job A4> a7:jobA4> a7:job. A4> a7:job.A4> a7:job.s A4> a7:job.sA4> a7:job.su A4> a7:job.suA4> a7:job.sub A4> a7:job.subA4> a7:job.sub  A4> a7:job.sub A4> a7:job.sub O A4> a7:job.sub OA4> a7:job.sub O 
+INPUT>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxREAD OK
+ABORT NOW
+A4> A4>  A4> A4> a A4> aA4> a0 A4> a0A4> a0: A4> a0:A4> a0:w A4> a0:wA4> a0:wh A4> a0:whA4> a0:who A4> a0:whoA4> a0:whoa A4> a0:whoaA4> a0:whoam A4> a0:whoamA4> a0:whoami A4> a0:whoamiA4> a0:whoami 
+HERE=A4
+A4> A4>  A4> A4> v A4> vA4> ve A4> veA4> ver A4> verA4> ver 
+BetterCP/M Banked 1.5.1
+A4> A4>  A4> A4> v A4> vA4> ve A4> veA4> ver A4> verA4> ver  A4> ver A4> ver / A4> ver /A4> ver /v A4> ver /vA4> ver /v 
+BetterCP/M Banked 1.5.1   cpmsim
+
+TPA available: 63K
+A4> A4>  A4> 

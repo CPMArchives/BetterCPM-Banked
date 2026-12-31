@@ -1,0 +1,6 @@
+{
+  "matched_staging": "accepted; input and shell initialization rebound",
+  "unmatched_staging": "rejected before file access",
+  "disabled_assertions": "qualification checker rejected Python -O",
+  "status": "passed"
+}

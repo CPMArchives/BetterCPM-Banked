@@ -1,0 +1,4 @@
+{"case": "native", "platform": "romwbw", "image": "304485774a08e7491cbe343fc61f38dde5e6e76ef51d96c573b4d663b8f317b0", "queue_absent": true, "return_location": "A4", "bytes": 0}
+{"case": "commit", "platform": "romwbw", "image": "304485774a08e7491cbe343fc61f38dde5e6e76ef51d96c573b4d663b8f317b0", "queue_absent": true, "return_location": "A4", "bytes": 255}
+{"case": "open-abort", "platform": "romwbw", "image": "304485774a08e7491cbe343fc61f38dde5e6e76ef51d96c573b4d663b8f317b0", "queue_absent": true, "return_location": "A4", "bytes": 255}
+{"case": "closed-abort", "platform": "romwbw", "image": "304485774a08e7491cbe343fc61f38dde5e6e76ef51d96c573b4d663b8f317b0", "queue_absent": true, "return_location": "A4", "bytes": 255}

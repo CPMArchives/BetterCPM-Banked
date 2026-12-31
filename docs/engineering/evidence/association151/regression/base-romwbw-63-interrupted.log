@@ -1,0 +1,14 @@
+source 5f78ff5462c63facd2bd17cc0f12ed18056eba7d51dd4b346a1a98a69c8ddeaf
+assign m:=md0: 'M:=MD0:0'
+assign m:= 'M:='
+mmsinit 'MMS active'
+cpx list 'RCP.CPX\r\r\nTPA available: 63K'
+cpx load qtest ''
+qtest 'Q=1'
+cpx load abort ''
+qtest '!'
+echo ok 'ok'
+cpx list 'CPX load rolled back\r\r\nRCP.CPX\r\r\nQTEST.CPX\r\r\nTPA available: 63K'
+qtest 'Q=2'
+dir /ver 'DIR 1.0 (021-dev, Resident RCP)\r\r\n  - - -\r\r\n | BetterCP/M Utilities\r\r\n | Directory Listi'
+INTERRUPTED PASS base romwbw 63

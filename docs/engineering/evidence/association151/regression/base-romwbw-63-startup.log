@@ -1,0 +1,4 @@
+source 5f78ff5462c63facd2bd17cc0f12ed18056eba7d51dd4b346a1a98a69c8ddeaf
+startup b'ry  Enter: boot\r\r\nBetterCP/M Banked 1.4 HBIOS study\r\r\nBoot drive: A:\r\r\n7g7g\r\r\nA0> A0:NDR /LOAD A0:SYSTEM.NDR\r\r\n7gNamed-directory set loaded.\r\r\nA0 [ROOT]> A0:PATH A0:\r\r\n7gPATH: A0:[ROOT]\r\r\nA0 [ROOT]> A0:INFO\r\r\n7gBanked 1.4   A0: system   TYPE A0:BANKED.TXT for disk layout\r\r\nTry BIG, STAT MEM /PAUSE or RSX LIST.\r\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+rcp '7@'
+STARTUP PASS base romwbw 63
