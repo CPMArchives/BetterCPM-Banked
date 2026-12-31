@@ -1,0 +1,12 @@
+checkirq/control.load 56 56 64023 bytes
+checkirq/control.long 646 646 99863 bytes
+checkirq/control.continual 2044 2044 138293 bytes
+checkirq/control.full 56 56 116193 bytes
+TOTAL 73720 1997 51 279691
+TOTAL 14744 8291 1949 282737
+checkirq/c3.load 63 63 64464 bytes
+checkirq/c3.long 652 652 100241 bytes
+checkirq/c3.continual 2045 2045 138356 bytes
+checkirq/c3.full 63 63 117962 bytes
+TOTAL 73720 2001 47 283659
+TOTAL 14744 8346 1894 283659
