@@ -1,0 +1,10 @@
+fast cpmsim
+65536 record seeds and 256 overlay first bytes passed
+fast romwbw
+65536 record seeds and 256 overlay first bytes passed
+unified cpmsim
+65536 byte-fold seeds and all lengths 1..2048 passed
+65536 record seeds and 256 overlay first bytes passed
+unified romwbw
+65536 byte-fold seeds and all lengths 1..2048 passed
+65536 record seeds and 256 overlay first bytes passed

@@ -1,0 +1,582 @@
+{
+ "fast/base/cpmsim-62/complete.img": {
+  "sha256": "620fcc480954b2e2820be2bce00ae649bfdef9964abe851100362bca1254cfd3",
+  "changed": [
+   "cpx-gate",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1647
+ },
+ "fast/base/cpmsim-62/drivers.img": {
+  "sha256": "fe571d085402dcb505ccc7b3e4cdb188b845f69fb50a355e65aa3e6094db0c3c",
+  "changed": [
+   "cpx-gate",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1647
+ },
+ "fast/base/cpmsim-63/complete.img": {
+  "sha256": "be7158273fb45d1e47361a23ca89583cc33504a2c25d4e85bfdec7836ccda89b",
+  "changed": [
+   "cpx-gate",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1647
+ },
+ "fast/base/cpmsim-63/drivers.img": {
+  "sha256": "d5657fd8e423057f7303cc2c547330ead2cacfd464fb280f98960fe916293d1e",
+  "changed": [
+   "cpx-gate",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1647
+ },
+ "fast/base/romwbw-62/complete.img": {
+  "sha256": "fd4df5bbc7f61e150ae68d4318967c16069f3533ed8907c55cf2b0881b3c3946",
+  "changed": [
+   "cpx-gate",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1647
+ },
+ "fast/base/romwbw-62/drivers.img": {
+  "sha256": "657fa7fb7a19d3cf4ac365295316e1ad0d8fa24eff8e12f26c5dde8ecd9c4aeb",
+  "changed": [
+   "cpx-gate",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1647
+ },
+ "fast/base/romwbw-62/sio.img": {
+  "sha256": "933338c9a8ced085a5f4722abdfaa0a553dd53b645087347f2e38132dae2ceca",
+  "changed": [
+   "cpx-gate",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1647
+ },
+ "fast/base/romwbw-63/complete.img": {
+  "sha256": "073d33a6333256f0c1542c5573cb2ac0d5fd831ad0256c1cdf1631596184c8f3",
+  "changed": [
+   "cpx-gate",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1647
+ },
+ "fast/base/romwbw-63/drivers.img": {
+  "sha256": "b71eadb99d44c5ed2689d458de9a95897f6f5b3cae2a924df44ffaa488769b3d",
+  "changed": [
+   "cpx-gate",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1647
+ },
+ "fast/base/romwbw-63/sio.img": {
+  "sha256": "4df7b8e536b1147967ee61dda5eacba76c6af646baf98451242437a89c405122",
+  "changed": [
+   "cpx-gate",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1647
+ },
+ "fast/plain/cpmsim-63/complete.img": {
+  "sha256": "d3e2df2ab809e91780f79fe931c548155f0635a66ee10c43ea2256e87db5b649",
+  "changed": [
+   "cpx-gate",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1647
+ },
+ "fast/plain/cpmsim-63/drivers.img": {
+  "sha256": "f784731c450bca5cf8c16d17cf4670afa4a0e4fa0dea54dc6426d779adba1c33",
+  "changed": [
+   "cpx-gate",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1647
+ },
+ "fast/plain/romwbw-63/complete.img": {
+  "sha256": "8c4dcb6d3b97aef1f30eea1dcd748bdac6abce5de58727e43e4a03fd4d2a9639",
+  "changed": [
+   "cpx-gate",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1647
+ },
+ "fast/plain/romwbw-63/drivers.img": {
+  "sha256": "163e7ec9809ed3db91e9a0bda81bdec7ec6890705940be1bebdb58ee4336c889",
+  "changed": [
+   "cpx-gate",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1647
+ },
+ "fast/plain/romwbw-63/sio.img": {
+  "sha256": "9fa3963dbe9e192b152776da4a86f01608300b93adfcfe9353fdd2708c07e4dc",
+  "changed": [
+   "cpx-gate",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1647
+ },
+ "fast/tc/cpmsim-63/complete.img": {
+  "sha256": "ee131e6140d6a9548a2a48e0ba6f0e33157204c9352b22c5e9fb7fbb2112aa39",
+  "changed": [
+   "cpx-gate",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1647
+ },
+ "fast/tc/cpmsim-63/drivers.img": {
+  "sha256": "bb4f3107e93b84b7a3950645d5ffa123b874dac419e46e794479ba481a817515",
+  "changed": [
+   "cpx-gate",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1647
+ },
+ "fast/tc/romwbw-63/complete.img": {
+  "sha256": "a37ca76f9e9221e71aa3769f6ac6e51c3fcd9db028a7520a89d51d61b491d7e0",
+  "changed": [
+   "cpx-gate",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1647
+ },
+ "fast/tc/romwbw-63/drivers.img": {
+  "sha256": "b86121010f7cb52c231cd878c0f30bfc4843dbbc16664e57f7875a0e9654f1ce",
+  "changed": [
+   "cpx-gate",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1647
+ },
+ "fast/tc/romwbw-63/sio.img": {
+  "sha256": "663d183186d8866114366e1ad83538ccd29f106526d28536319ac5327b6c8b46",
+  "changed": [
+   "cpx-gate",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1647
+ },
+ "unified/base/cpmsim-62/complete.img": {
+  "sha256": "1ebf46a395bc2b01f414de9e0efd6824225978ff1a76d7cdd410400f8c42a691",
+  "changed": [
+   "cpx-gate",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "unified/base/cpmsim-62/drivers.img": {
+  "sha256": "e1b12fb85f2a8d1dc77790e00ac2fe2a7f38f9b5e8730e60450c049206ff1752",
+  "changed": [
+   "cpx-gate",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "unified/base/cpmsim-63/complete.img": {
+  "sha256": "53ea93a98150b6b98920d1c1ad5a95f6463a5e626e873f0304bcd05fa2c0594e",
+  "changed": [
+   "cpx-gate",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "unified/base/cpmsim-63/drivers.img": {
+  "sha256": "bd34aecaa3d70347b6d434e28c8cb6297d0f8de1afa7d67bb21bfd2ddb638d5c",
+  "changed": [
+   "cpx-gate",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "unified/base/romwbw-62/complete.img": {
+  "sha256": "a2f900752e763b3ce8489c8e50a4b2941d9482bf9bcc95163b12e79cb0fc220d",
+  "changed": [
+   "cpx-gate",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "unified/base/romwbw-62/drivers.img": {
+  "sha256": "d325a1afa509c099b47677500168e88d3e0483835d597ed3f0e4c07fcf4e0d50",
+  "changed": [
+   "cpx-gate",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "unified/base/romwbw-62/sio.img": {
+  "sha256": "c7dbca9248207f5d89e551375993184944064f0d89c13488961bf93cd279adaa",
+  "changed": [
+   "cpx-gate",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "unified/base/romwbw-63/complete.img": {
+  "sha256": "337f1cd446264720da38627508ea693da82cf6cc94e1402da41531e913e5fcf9",
+  "changed": [
+   "cpx-gate",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "unified/base/romwbw-63/drivers.img": {
+  "sha256": "d7b79249e89676ce4fb9d17b98089450f0a7562bd514707f26516a35757ef630",
+  "changed": [
+   "cpx-gate",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "unified/base/romwbw-63/sio.img": {
+  "sha256": "10d2dc1c08c598b038d1f173f1396431cadbfceba60b7e385c1dc1eb02208504",
+  "changed": [
+   "cpx-gate",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "unified/plain/cpmsim-63/complete.img": {
+  "sha256": "0ec10c5ae31910a5ee0ec323829b2bbeb5f957112983fe27d45f57953c456ba2",
+  "changed": [
+   "cpx-gate",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "unified/plain/cpmsim-63/drivers.img": {
+  "sha256": "75d9dc12f34963c000ae1df67cf9ad3c8af00b74a82614fdd2e4a62c99663170",
+  "changed": [
+   "cpx-gate",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "unified/plain/romwbw-63/complete.img": {
+  "sha256": "6ece52e4f68c269fc5a1ee5fd791d5463e02edb988abb4b14d94effc77ddd0a0",
+  "changed": [
+   "cpx-gate",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "unified/plain/romwbw-63/drivers.img": {
+  "sha256": "6fbcccd74ac5471023a0b6e80f47b47fd1506f36bb63049e1ad81e552d039460",
+  "changed": [
+   "cpx-gate",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "unified/plain/romwbw-63/sio.img": {
+  "sha256": "54e3b1ceb6211ba6d84d1a6ddc4a465214704b4b0a3df285d7ac46e365e35db9",
+  "changed": [
+   "cpx-gate",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "unified/tc/cpmsim-63/complete.img": {
+  "sha256": "35c3ddac01c0c8662a17655e275e6079299a736f50e06d8a647025a348fb8df6",
+  "changed": [
+   "cpx-gate",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "unified/tc/cpmsim-63/drivers.img": {
+  "sha256": "1048ca6f64d3af898b6e5cdecedf108831a1551d202f693e8551942868aac211",
+  "changed": [
+   "cpx-gate",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "unified/tc/romwbw-63/complete.img": {
+  "sha256": "d509238bdc77e79ed0c6f4afa4adb7b2d7d7bf7ead85e6e34b4785669892af52",
+  "changed": [
+   "cpx-gate",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "unified/tc/romwbw-63/drivers.img": {
+  "sha256": "3195f147284fc94e59854957e3fbef66df262046853d8a15732b7ee81d723444",
+  "changed": [
+   "cpx-gate",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "unified/tc/romwbw-63/sio.img": {
+  "sha256": "1bd3b7c87f4bf077aa682b49934d04c18857d81254c265ba4975bf3df7803b20",
+  "changed": [
+   "cpx-gate",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ }
+}
