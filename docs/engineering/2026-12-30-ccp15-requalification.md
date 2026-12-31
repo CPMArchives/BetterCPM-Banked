@@ -1,5 +1,7 @@
 # Dynamic CCP → Engineering Assurance — correction requalification
 
+**31 December amendment.** Synthetic IM1 results show CPU entry only. RomWBW printed `BAD INT` and the output disturbed later timing. For timer service use the [paired CTC handoff](2026-12-31-ccp15-ctc.md).
+
 Review [the corrected implementation at d7da69383c704cf98d67a91b7d84f14bb6b00f57](https://github.com/CPMArchives/BetterCPM-Banked/tree/d7da69383c704cf98d67a91b7d84f14bb6b00f57). The follow-up evidence commit changes documentation and evidence only. The baseline remains Banked 1.4.1 at b9311a6366d6393922a3a9df5575f0f3ae0881c0. The previous split before correction is 31c823449cb54732817dd80496a963fbf71267cd.
 
 Use the [correction report and reproduction procedure](2026-12-30-ccp15-latency.md), [raw data](evidence/2026-12-30-ccp15-correction), [corrected matrix](evidence/2026-12-30-ccp15-correction/matrix.json) and the [original acceptance scope](2026-12-30-ccp-assurance.md). The original matrix and performance observations describe the earlier split. Assess the correction independently against the [authorized handoff](https://github.com/CPMArchives/BetterCPM-Banked/blob/4b69349fc6a1219cfe2e71ee43705fb28eec9093/docs/engineering/2026-12-30-ccp15-correction.md).
@@ -30,12 +32,12 @@ Use the paired command order and fresh copies. Distinguish total command executi
 
 The timing checker confirmed smaller gaps for all 17 paired RomWBW cases. Dispatch still took longer than 1.4.1. The cpmsim evidence measures dispatch only and establishes no finite full interrupt gap. At 4 MHz the additional CPU time for these two RomWBW VAR examples would be about 56 and 64 ms. These conversions exclude input and prompt redraw.
 
-| Stimulus across three arrival phases | Control delivered | Corrected delivered |
+| Stimulus across three arrival phases | Control observed | Corrected observed |
 | --- | ---: | ---: |
 | 1,200 baud | 45/48 | 48/48 |
 | 9,600 baud | 13/48 | 39/48 |
-| 100 Hz synthetic IM1 | 45/48 | 48/48 |
-| 500 Hz synthetic IM1 | 11/48 | 15/48 |
+| 100 Hz synthetic IM1 (CPU entry only) | 45/48 | 48/48 |
+| 500 Hz synthetic IM1 (CPU entry only) | 11/48 | 15/48 |
 
 Review sequence gaps, overwrites, coalescing and maximum delays on both builds. Report blockers and residual risks to the Coordinator and return corrective findings to Dynamic CCP. The owner supports the CPU performance trade-off subject to independent qualification. This does not authorize release or waive assessment of lost events.
 
