@@ -21,6 +21,7 @@ images=json.loads(layout.read_text());assert len(images)==20
 versions=json.loads(binding.read_text());assert len(versions)==20
 out.mkdir(parents=True,exist_ok=True)
 (out/'regression').mkdir(exist_ok=True)
+(out/'.gitattributes').write_text('* -text\nqueues-*/*.terminal binary\n')
 def clean(text):
  text=re.sub(r'/Users/[^\r\n\'\"]*?BetterCPM \(Banked\)', 'WORKSPACE',text)
  text=re.sub(r'/(?:private/)?tmp/[^\s\'\"<>]+','TEMP',text)

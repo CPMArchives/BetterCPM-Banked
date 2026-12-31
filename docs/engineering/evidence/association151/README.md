@@ -49,7 +49,8 @@ Check the collected input rows with assertions enabled:
 python3 -B tools/association151/check.py docs/engineering/evidence/association151
 ```
 
-SHA256SUMS covers the evidence files. Host paths have been removed. Full release
+SHA256SUMS covers the evidence files. Scoped Git attributes preserve their exact
+bytes and treat raw terminal captures as binary. Host paths have been removed. Full release
 ZIP/installer/upgrade and combined-selector media qualification, physical
 hardware, sustained-stream and latency claims are outside these results. Merge
 and publication remain on hold.
