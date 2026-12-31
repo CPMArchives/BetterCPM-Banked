@@ -142,7 +142,7 @@ body:has(#whats-new[open]){overflow:hidden}
 <header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="#main" aria-label="BetterCP/M Banked"><svg class="wordmark" aria-hidden="true" focusable="false" viewBox="0 0 868 172"><use href="#bettercpm"/></svg><span>Banked</span></a>
 <div class="navlinks"><button type="button" aria-haspopup="dialog" aria-controls="whats-new">What’s New?</button><a href="#download">Download</a><a href="#start">Install</a><a href="#utilities">Storage</a><a href="#docs">Docs</a><a href="https://github.com/CPMArchives/BetterCPM-Banked">GitHub ↗</a><button class="theme-toggle" type="button" aria-label="Switch to dark theme">Dark theme</button></div></nav></header>
 <main id="main">
-<aside class="wrap" aria-label="Release notes"><p><button type="button" aria-haspopup="dialog" aria-controls="whats-new">New in Banked 1.5</button> · Switch command readers, load extensions and restore your working environment. <a href="#commands15">Try the new commands ↓</a></p></aside>
+<aside class="wrap" aria-label="Release notes"><p><button type="button" aria-haspopup="dialog" aria-controls="whats-new">New in Banked 1.5</button> · Load command extensions, save your working environment and return to earlier directories. <a href="#commands15">Try the new commands ↓</a></p></aside>
 <div class="wrap hero"><div><div class="eyebrow"><span class="dot"></span>Banked 1.5 · macOS &amp; RomWBW</div>
 <h1 aria-label="BetterCP/M Banked"><svg class="wordmark" aria-hidden="true" focusable="false" viewBox="0 0 868 172"><use href="#bettercpm"/></svg><span>Banked</span></h1>
 <p class="lede">Give your program 63 KiB of a Z80’s 64 KiB address space. BetterCP/M keeps the operating system in separate memory banks so familiar CP/M 2.2 programs have room to run.</p>
@@ -539,19 +539,23 @@ TDEMO</pre>
 </div>
 </article>
 <article class="card feature" data-live="mms">
-<span id="commands15" class="tag" style="scroll-margin-top:100px">[14] COMMAND READERS</span>
+<span id="commands15" class="tag" style="scroll-margin-top:100px">[14] ENVIRONMENT &amp; DIRECTORY STACKS</span>
 <div class="pages">
 <div>
-<h3>Switch readers mid-session</h3>
-<p>Try a different way to enter commands without losing your variables, aliases or command history. Banked 1.5 includes the standard reader and a second reader called MINI.</p>
+<h3>Save and restore your working environment</h3>
+<p>Try new settings in another directory without losing your place. Banked remembers up to two sets of variables and aliases and eight directory locations. Restore your settings and your location independently.</p>
 </div>
 <div class="example">
-<h3>Take a variable into MINI</h3>
-<pre>VAR PROJECT=Banked
-CCP MINI
-SHOW %PROJECT%
-CCP DEFAULT</pre>
-<p>MINI adds <code>SHOW</code> as another name for <code>ECHO</code>. Look for <code>Banked</code>, then <code>Default CCP</code> when the standard reader returns.</p>
+<h3>Pick up where you left off</h3>
+<pre>VAR JOB=EDIT
+EPUSH
+PUSH
+A7:
+VAR JOB=TEST
+EPOP
+ECHO %JOB%
+POP</pre>
+<p>Look for <code>EDIT</code> while you’re still in A7. <code>EPOP</code> restores your variables and aliases. <code>POP</code> takes you back to your starting directory.</p>
 </div>
 </div>
 </article>
@@ -660,7 +664,7 @@ A0:DIR K:
 MOUNT K: /U</pre><div class="termnote">Use HELP MOUNT or HELP DUP for more commands. Press Q to return.</div></div></div></section>
 <section id="tools"><div class="wrap"><div class="eyebrow">Command reference</div><h2>Explore A0.</h2>
 <p class="intro">Run <code>DIR A:*.COM</code> to see the utilities on your system. Try <code>HELP</code> followed by a command name, such as <code>HELP CONFIG</code>.</p>
-<details><summary>Banked 1.5 commands and drivers</summary><p>See <code>CCP.md</code> in your kit for command readers, CPX packages and the two stacks. <code>DRIVERS.md</code> explains how to install optional character drivers and route devices. Choose the matching provider disk for your system.</p></details>
+<details><summary>Banked 1.5 commands and drivers</summary><p>See <code>CCP.md</code> in your kit for details on CPX packages, saved environments and directory navigation. <code>DRIVERS.md</code> explains how to install optional character drivers and route devices. Choose the matching provider disk for your system.</p></details>
 <details><summary>System and command environment</summary><p><code>CONFIG CPX DEV ENV INFO MOUNT NDR PATH RSX STAT SUBMIT TIME VER XSUB</code></p></details>
 <details><summary>Files, disks and editors</summary><p><code>COMPARE COPY DIR DUP ED ERA FDB HELP PATCH PIP REN SEARCH TED TYPE</code></p></details>
 <details><summary>Archives and checksums</summary><p><code>CR CRCKSUM LZH MD5SUM NOAH SQ UNCR UNLZH USQ</code></p></details>
@@ -878,11 +882,11 @@ MOUNT K: /U</pre><div class="termnote">Use HELP MOUNT or HELP DUP for more comma
     </article>
     <article aria-hidden="true">
       <h2>Version 1.5</h2>
-      <h3>Switch command readers on the fly</h3>
+      <h3>Add commands without rebooting</h3>
       <ul>
-        <li>Try <code>CCP MINI</code> and return with <code>CCP DEFAULT</code>. Your definitions and working directory stay with you.</li>
-        <li>Load, unload or swap command extensions with <code>CPX</code>.</li>
-        <li>Save and restore two environments with <code>EPUSH</code> and <code>EPOP</code>, or keep up to eight directory locations with <code>PUSH</code> and <code>POP</code>.</li>
+        <li>With Dynamic CPX 2.0, load, unload or swap command extensions while you work.</li>
+        <li>Save up to two sets of variables and aliases with <code>EPUSH</code> and restore them with <code>EPOP</code>.</li>
+        <li>Use <code>PUSH</code> to remember up to eight directory locations and <code>POP</code> to retrace your steps.</li>
       </ul>
     </article>
   </div>
