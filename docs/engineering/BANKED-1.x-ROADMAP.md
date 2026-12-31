@@ -525,7 +525,31 @@ comparisons and reversible patches.
 **Demonstration.** Stop a full-TPA program twice and identify the bytes that
 changed between stops while preserving the application's workspace.
 
-## 1.6 — TED, HELP and terminal services
+## 1.6 — Architectural maturity
+
+The owner approved a system-wide architectural review beginning with the CCP.
+Banked 1.6 has no major new user-facing features planned.
+
+Start by identifying which subsystem owns each piece of state, who can
+change it and how callers recover when an operation fails. Follow those
+dependencies through BDOS, BIOS, bank switching, RSX and CPX loading, MMS,
+device drivers, storage and the build system. Include recently completed
+subsystems. Retain a sound design when a change offers no clear benefit.
+
+Judge proposals on simplicity, elegance, modularity, efficiency, portability
+and reliability. For example, changing the location of a variable buffer
+should leave command dispatch unchanged. Check the design against actual
+linked memory use, interrupt responsiveness and recovery on cpmsim and
+RomWBW. Preserve the 63 KiB default TPA, 62 KiB fallback, 512-byte resident
+MMS ceiling, seven cumulative RSX admissions, existing bank requirements,
+firmware compatibility, storage ownership and application behavior.
+
+<a id="16--ted-help-and-terminal-services"></a>
+
+## Deferred — TED, HELP and terminal services
+
+The following expansion plans previously occupied the 1.6 slot.
+Their next release is unassigned. Existing capabilities remain supported.
 
 Expand TED with larger documents, multiple buffers, undo and redo, split views
 and a persistent clipboard.
