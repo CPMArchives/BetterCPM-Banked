@@ -1,6 +1,6 @@
-# Try It Live! · BetterCP/M Banked 1.5
+# Try It Live! · BetterCP/M Banked 1.5.1
 
-The console boots the cpmsim 1.5 63K MMS disk. Click inside the frame or
+The console boots the cpmsim 1.5.1 63K MMS disk. Click inside the frame or
 select **Try It Live!** and type a command. The first boot runs A0:VER and
 RSX LIST. Use **Expand** for the 80 × 24 console and the session selector.
 
@@ -12,7 +12,7 @@ an editor or menu, leave it before starting another example.
 - [02] and [05] use the RomWBW storage demo. `ASSIGN /L` lists the IDE
   slice. `MOUNT /HOSTS` finds the FAT12 card, and `MOUNT /DIR SD0:/`
   lists WORK.DSK. This disk image is separate from the cpmsim floppy.
-- Other cards use cpmsim 1.5 with MMS. **BIG** tests all 64,512 bytes.
+- Other cards use cpmsim 1.5.1 with MMS. **BIG** tests all 64,512 bytes.
   Use the selector to try the ordinary 63K and 62K layouts as well.
 - Changing sessions pauses the previous machine and retains its temporary
   disks. Reset affects only the active machine. Reloading the page clears all.
@@ -21,14 +21,14 @@ an editor or menu, leave it before starting another example.
 - On [13], the ANSI terminal sends Escape to Banked. Use **Return** to
   close the expanded view. Three Esc presses dismiss both windows and the menu.
 
-## Try the 1.5 command environment
+## Try the 1.5.1 command environment
 
-Run `VER /V` to check the release and TPA. The startup sequence explicitly
-runs `A0:VER` because the short resident `VER` still displays 1.4.1. Some
-independent utilities retain earlier banners too.
+Wait for the final prompt after switching sessions, then run `VER /V`
+to check the release and TPA. Some boot and utility banners still show
+earlier versions.
 
 - [03] and [07] show how to save and restore locations and definitions separately.
-- [14] switches to MINI, uses SHOW and returns with CCP DEFAULT.
+- [14] restores the saved environment with EPOP at A7, then returns to A0 with POP.
 - [15] lists CPX extensions and compares the resident DIR with A0:DIR.
 
 ## Try a virtual floppy in cpmsim
@@ -66,19 +66,19 @@ SHA-256 before boot. Browsers without gzip streams restore the omitted
 E5 padding. Both paths reconstruct identical disk bytes.
 
 [romwbw.js](romwbw.js) supplies a subset of HBIOS services for the Z80
-storage demo. The guest runs Banked 1.5 ASSIGN, MOUNT and PIP against an HD512
+storage demo. The guest runs Banked 1.5.1 ASSIGN, MOUNT and PIP against an HD512
 slice and a separate 4 MiB virtual SD card. The adapter implements console
 I/O, banking, device queries and sector transfers. It does not include
 RomWBW firmware or emulate every RC2014 peripheral.
 
-All four profiles use matched 1.5 media. The three cpmsim profiles use
+All four profiles use matched 1.5.1 media. The three cpmsim profiles use
 the factory disk selection from the release packer. The RomWBW demo uses
 the complete ordinary 63K HD512 profile with the browser HBIOS adapter.
 
-Start with the [1.5 build instructions](../../docs/engineering/2026-12-30-ccp15-requalification.md)
-and run `tools/ccp15/build.sh` with the verified input kit and a new output
-directory. From the repository root, use the same build environment and
-Node 22 or later. Set OUT to the output directory.
+Use the [1.5.1 release](../../docs/releases/BANKED-1.5.1.md) source and
+run `tools/ccp15/build.sh` with the verified input kit and a fresh output
+directory. Set OUT to that directory. Run these commands from the repository
+root with Python 3 and Node 22 or later.
 
 ```sh
 python3 tools/pack_explore_media.py "$OUT/composed"
@@ -86,9 +86,11 @@ node tools/check_banked_13_live.mjs
 python3 tools/preview_banked_live.py
 ```
 
-The packer verifies the qualified hashes, applies the release version stamp
-and writes both encodings. The console checks each reconstructed disk against
-its SHA-256 before starting. The tests exercise all 42 examples across 15
+The packer verifies the [qualified hashes](../../packaging/banked-1.5.1/qualified-images.json)
+and writes both encodings without modifying the disks. The cpmsim images
+match `factory/{62,63,mms}/drivea.dsk` in the cpmsim ZIP. The RomWBW image
+matches `drivers/63-plain/complete.img` in the Slices ZIP.
+The console checks each reconstructed disk against its SHA-256 before starting. The tests exercise all 42 examples across 15
 cards in sequence with gzip media and from fresh sessions with raw media.
 They use the browser guest code with simulated controls.
 
