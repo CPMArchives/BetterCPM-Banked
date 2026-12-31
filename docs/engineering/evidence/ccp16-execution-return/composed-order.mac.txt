@@ -1,0 +1,126 @@
+; Static staged console return excerpt; unresolved symbols remain.
+CANCEL: LD SP,07400H
+        ; An aborted command cannot supply a dependable user IOBYTE.
+        LD A,(3)
+        AND 0FCH
+        OR 1
+        LD (3),A
+        LD HL,SYS+095H
+        SET 2,(HL)
+        LD A,1
+        LD (STATE),A
+AGAIN:  LD SP,07400H
+        LD A,(UB_STACK)
+        CP 05AH
+        JP NZ,FAIL
+        CALL CHECKVIEW
+        JR NZ,VIEWBAD
+        LD A,(ENTRYGUARD)
+        CP 05AH
+        JR NZ,STACKBAD
+        LD A,(SYS+095H)
+        BIT 2,A
+        JR Z,KEEPECP
+        XOR A
+        LD (ECP_STATE),A
+        CALL CS_CANCEL
+KEEPECP:
+        CALL 04903H
+        CALL PDSWARM
+        JP NZ,FAIL
+; @native@
+        LD DE,DRIVEMASK
+; @reference@
+        ; Standard resets disk state on warm entry. Reset just B here
+        ; since Function 13 would select the raw bootstrap on A.
+        LD DE,2
+; @end-drives@
+        LD C,37
+        CALL UB_ENTRY
+        CALL CLEAN
+        ; PW_BIND patched the retained CCP on cold entry. Do not apply
+        ; the fixups twice. The empty CPX profile has no callbacks.
+        LD SP,CCP_STKTOP
+        JP CCP_BOOTCMD
+
+; Static staged load finish excerpt.
+LOADED: LD A,(LY_LERR)
+        OR A
+        JP NZ,BADFILE
+        LD DE,(RECORDS)
+        ; Compare the first free byte against 0100h + records * 128.
+        EX DE,HL
+        ADD HL,HL
+        ADD HL,HL
+        ADD HL,HL
+        ADD HL,HL
+        ADD HL,HL
+        ADD HL,HL
+        ADD HL,HL
+        INC H
+        OR A
+        SBC HL,DE
+        JP NZ,BADFILE
+        LD DE,LY_FCB
+        LD C,16
+        CALL 5
+        CP 4
+        JP NC,BADFILE
+        CALL RESTUSER
+        CALL 04900H
+        CALL RESETDMA
+        LD HL,0FFFFH
+        LD (RUNCRC),HL
+        JP SWEEPCOM
+
+; Module-builder warm source before later includes/platform linking.
+RESTART:
+        ; Recovery runs before the application page can be trusted.
+        ; Keep non-console routes and make diagnostics visible on CRT.
+        LD A,(3)
+        AND 0FCH
+        OR 1
+        LD (3),A
+        XOR A
+        LD (OPENED),A
+        LD (GRANT),A
+        LD HL,0
+        LD (HEAD),HL
+        LD HL,PROJECTION
+        LD B,152
+CLEAR:  LD (HL),0
+        INC HL
+        DJNZ CLEAR
+        LD A,1
+        LD (STATE),A
+        LD A,16
+        CALL ROUTEX
+        CALL MONSWITCH+3
+        JP NZ,RECOVER
+RECHECK:
+        INCLUDE warm-validate.inc
+        JP NZ,RECOVER
+        ; Reuse the discarded candidate directory for generation 2.
+        LD HL,PRIMARY
+        LD DE,SECOND
+        LD BC,DIRLEN
+        LDIR
+        LD A,2
+        LD (SECOND+4),A
+        LD HL,0
+        LD (SECOND+14),HL
+        DEC HL
+        LD DE,SECOND
+        LD BC,DIRLEN
+        CALL CRC16
+        LD (SECOND+14),HL
+        LD IY,SECOND+16
+        XOR A
+        LD (KIND),A
+        CALL MANAGE
+        OR A
+        JP NZ,RECOVER
+        LD IX,SECOND
+        CALL PUBLISH
+        CALL RELINK
+        JP RESUMECCP
