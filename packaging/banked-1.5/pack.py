@@ -64,6 +64,69 @@ def stamp(image, output):
     return {'qualified_sha256': sha(original), 'release_sha256': sha(data)}
 
 
+# EA-136-01/02: repair inherited operator and SDK documentation. The product,
+# media, installer scripts and executable SDK sources are not changed.
+MMS_REVIEW_REV = 'c72d386f37df92fa965515a2c09e0655c0dbd242'
+FAMILY_REV = 'b3b38866fa1f3dc26eff01507736b6cc2670b152'
+MMS_DECISIONS = {
+    '2026-12-25-mms-q7-lifetime-approval': 'EDR-0908',
+    '2026-12-25-mms-q76-approval': 'EDR-0911',
+    '2026-12-26-mms-q10-binding': 'EDR-1034',
+    '2026-12-26-mms-q10-placement': 'EDR-1039',
+    '2026-12-26-mms-q10-irq-contract': 'EDR-1038',
+    '2026-12-26-mms-q10-failure': 'EDR-1036',
+    '2026-12-26-mms-q10-authority': 'EDR-1033',
+    '2026-12-26-mms-q10-detail': 'EDR-1035',
+    '2026-12-26-mms-q10-sdk': 'EDR-1040',
+}
+
+
+def correct_docs(files, name, revision):
+    banked = 'https://github.com/CPMArchives/BetterCPM-Banked/'
+    family = 'https://github.com/CPMArchives/BetterCPM/'
+    for key in ('SHELLS.md', 'shell/SHELLS.md', 'ASSOCIATIONS.md'):
+        if key in files:
+            files[key] = files[key].replace(b'Banked 1.4', b'Banked 1.5')
+    if name.startswith('Standalone'):
+        files['INSTALL.txt'] = files['INSTALL.txt'].replace(b'version 1.4', b'version 1.5')
+    elif name.startswith('Slices'):
+        files['README.txt'] = (files['README.txt'].replace(b'Version 1.4', b'Version 1.5')
+                               .replace(b'## 1.4 limits', b'## 1.5 limits'))
+    if name != 'SDK':
+        return
+    files['ccp/README.md'] = files['ccp/README.md'].replace(b'](CCP.md)', b'](../CCP.md)')
+    files['drivers/README.md'] = ("""# Banked 1.5 driver sources
+
+This SDK contains the driver assembly sources, the leaf package helper and a sample service client. The service and registration offsets belong to the selected system map. Use the ready-made system and provider pair in the matching platform kit for normal use. See [DRIVERS.md](../DRIVERS.md).
+
+## Assemble matching driver-aware profiles from source
+
+Check out the commit in SOURCE.txt. From the repository root, use Bash, Python 3, the qualified Z80 assembler (`z80asm`) and cpmtools (`cpmcp`, `cpmls`, `cpmrm`, `cpmchattr`) on PATH, and the extracted, digest-checked Banked 1.0.3 build input kit (with `disks/800` and `source/demo/abi2/8000`). The SDK alone is not a complete build environment.
+
+```sh
+bash tools/ccp15/build.sh "$KIT" "$OUT"
+```
+
+Use an absolute path to the input kit and a new absolute output directory outside the checkout. This stages the matching profiles, builds the driver code through `tools/build_banked_drivers.py` and `tools/banked_driver_media.py`, then composes matching 1.5 system/provider images under `$OUT/composed`. Driver fragments require the generated addresses of their own profile. Do not boot or mix intermediate staged images. See the [1.5 build and requalification instructions]({banked}blob/{revision}/docs/engineering/2026-12-30-ccp15-requalification.md).
+
+`packaging/banked-1.5/pack.py` is a separate release assembly step, not a driver assembler. It requires the six digest-verified 1.4.1 distribution templates, the independently reproduced 1.5 composition and the stock RomWBW ROM. It packages the matched media and documentation; firmware is not included in this SDK.
+""").format(banked=banked,revision=revision).encode()
+    key = 'MMS-Q10-INTERFACE.md'
+    doc = files[key].decode()
+    doc = doc.replace('](../src/banked/mms/README.md)', f']({banked}blob/{revision}/src/banked/mms/README.md)')
+    doc = doc.replace('](../docs/programmers/MMS.md)', '](MMS.md)')
+    doc = doc.replace('](MMS-Q6-ACCESS.md)', f']({banked}blob/{MMS_REVIEW_REV}/specifications/MMS-Q6-ACCESS.md)')
+    doc = doc.replace('[decision queue](../docs/engineering/decisions/pending/)',
+                      f'[consolidated decision register]({family}tree/{FAMILY_REV}/docs/engineering/decisions/accepted)')
+    doc = re.sub(r'\]\(\.\./tools/studies/(mms[a-z0-9]+)\)',
+                 lambda m: f']({banked}tree/{MMS_REVIEW_REV}/tools/studies/{m.group(1)})', doc)
+    for slug, edr in MMS_DECISIONS.items():
+        old = f'](../docs/engineering/decisions/pending/{slug}.md)'
+        assert doc.count(old) == 1, slug
+        doc = doc.replace(old, f']({family}blob/{FAMILY_REV}/docs/engineering/decisions/accepted/{edr}.md)')
+    files[key] = doc.encode()
+
+
 def package(templates, composed, firmware, dest, revision):
     assert re.fullmatch(r'[0-9a-f]{40}',revision)
     assert sha((templates/'SHA256SUMS').read_bytes()) == PREVIOUS_MANIFEST
@@ -149,6 +212,7 @@ def package(templates, composed, firmware, dest, revision):
                     else:
                         for n,data in slices.items():
                             if n not in ('README.txt','SHA256SUMS'): files[n]=data
+            correct_docs(files,name,revision)
             archive(dest,name,files,'1.5')
         (dest/'SHA256SUMS').write_bytes(manifest({p.name:p.read_bytes() for p in dest.glob('*.zip')}))
 
