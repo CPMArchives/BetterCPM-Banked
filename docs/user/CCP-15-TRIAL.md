@@ -1,24 +1,14 @@
-# Trying the Banked 1.5 command processor
+# Using the Banked 1.5.1 command processor
 
-Use a disposable, matched engineering image. This is a developer trial. Keep the released disk intact. The new BIOS and overlay refer to routines inside the experimental host. Do not combine them with a released command processor or install the trial on an existing system.
+Use a complete matching disk. Keep the previous installation and backups intact. The resident host, BIOS, overlay and Bank 2 segments must match.
 
-## Switch readers
+## Moving from 1.5
 
-The command processor starts with the default reader. To exercise the supplied alternative, enter these commands.
+The built-in editor is always available. Remove `CCP MINI`, `CCP DEFAULT` and other reader selections from startup files and scripts. Replace MINI's `SHOW` with `ECHO`. For example, use `ECHO %project%` to display the value of the project variable. A leftover .CCP file on A0 no longer installs a live reader. An independently installed command called CCP can now receive those lines through normal command resolution.
 
-```text
-VAR project=Banked
-ALIAS greet=echo Welcome
-CCP MINI
-SHOW %project%
-greet
-CCP DEFAULT
-ECHO %project%
-```
+Press Ctrl-K to step back in history and Ctrl-J to step forward. An older RC2014 emulator may translate Ctrl-J to Enter. Use the matching host build. No ROM change is needed.
 
-MINI accepts SHOW as an additional spelling of ECHO. Both readers use the same editor, history, expansion, directory services, extensions and transient loader. Press Ctrl-K to step back in history and Ctrl-J to step forward. A previously installed RC2014 emulator may translate Ctrl-J to Enter. Use the matching host build. The ROM is unchanged.
-
-CCP reads a one-record file from A0. If the name, header, size or checksum fails validation, the command reports **CCP refused** and the previous reader stays available. CCP DEFAULT requires no file. Reboot the matched image to restore the built-in reader if trusted replacement code malfunctions. A reboot discards unsaved session data. See the [programmer guide](../programmers/Banked-15-CCP.md) for the replacement file layout and extension interfaces. The older offline BCP1 installation process does not preserve a live session.
+See the [programmer guide](../programmers/Banked-15-CCP.md) for command extensions.
 
 ## Restore definitions or locations
 

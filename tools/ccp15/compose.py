@@ -1,7 +1,6 @@
 """Compose single-profile driver media on disposable copies."""
 from pathlib import Path
-import subprocess,os,struct
-from binascii import crc_hqx
+import subprocess,os
 import sys
 from tempfile import TemporaryDirectory
 from banked_ccp_media import START, SLOT
@@ -42,11 +41,6 @@ def compose(profile, output, rc, low):
             (w/'disk').write_bytes(data)
             subprocess.run(['cpmcp','-T','raw','-f','bettercpm-romwbw','disk',name,'0:'+name],cwd=w,check=True)
             subprocess.run(['cpmcp','-T','raw','-f','bettercpm-romwbw','disk',name,'0:'+name[:4]+'.BAK'],cwd=w,check=True)
-            if os.environ.get('BCPM_DIRECT')=='1':
-                code,_=assemble(w,'z80asm','mini',Path(__file__).with_name('mini.mac').read_text(),0x298a)
-                assert len(code)==126
-                (w/'MINI.CCP').write_bytes(code+struct.pack('>H',crc_hqx(code,65535)))
-                subprocess.run(['cpmcp','-T','raw','-f','bettercpm-romwbw','disk','MINI.CCP','0:MINI.CCP'],cwd=w,check=True)
             (output/image.name).write_bytes((w/'disk').read_bytes())
 
 if __name__=='__main__':

@@ -1,0 +1,22 @@
+{
+  "base/cpmsim-62/complete.img": "3308c388ee9da41168d999aef1709539e2c2d050f004035b3b8269184053a70a",
+  "base/cpmsim-62/drivers.img": "1d00e7d1894101391f70992544dcb2e6dc2ac2cf8fb645811eef383c0093c812",
+  "base/cpmsim-63/complete.img": "b68295c46973733fb7bef3d3a680c310957c4b50ad9c90dc8a1829ebf9b788da",
+  "base/cpmsim-63/drivers.img": "07467366ddb89fb80dbf2f42aede73144e215141c1d0770d45e89160da49ff00",
+  "base/romwbw-62/complete.img": "05e7de65a36f3de781a23d6f5ce4039dc6ac69b3c0689863eb922372e79729f6",
+  "base/romwbw-62/drivers.img": "a5d27fe559641a8c6167bfce8af12a984f84e5d2473df277395a03ec5207b6da",
+  "base/romwbw-62/sio.img": "b0ea69c5ea2e0bf91459fab68dd83310ab8b2f25723dcdc71983cda4d79ca294",
+  "base/romwbw-63/complete.img": "ef6ae8531dd0455a1b9932a5115f609f5cec96c6ecdedd105c255db56bd8f2b5",
+  "base/romwbw-63/drivers.img": "2fc6de2e45b01ae9606f93d07fb56fc04a103e1eca823ea93e72cf11ddfecec1",
+  "base/romwbw-63/sio.img": "9677836fa7bdc9dd5a54f274d3df1d0fd5e973313104aac634a481421629537b",
+  "plain/cpmsim-63/complete.img": "a9448bd228bbc813981db86afd62ae10f7cae810f5ef7997b060fecff55abef3",
+  "plain/cpmsim-63/drivers.img": "6e9dda029e654caf1981028f54b19406b96fb1e8195811b6214846d7448a0b54",
+  "plain/romwbw-63/complete.img": "d36111de2994e94652d27459165747aec77d1033938a71744f209d6ffd34ecea",
+  "plain/romwbw-63/drivers.img": "da2c52ef5b4a7ef130f4aabe3f4c2d46e371f406982fead358794f6b5c032e34",
+  "plain/romwbw-63/sio.img": "e203104c3dd9420bbf75f7e7986dbfeb3c9ef717d23468d4139219b6b24ac7ce",
+  "tc/cpmsim-63/complete.img": "e01cb75c03e7c8443f49804fb04a060ece0e2615653cfcf4d2c5d5cdd857e17d",
+  "tc/cpmsim-63/drivers.img": "3982d08ace01b1a371586a2f2edb6d88000319e29fba6b888bc1ec617a5e67d6",
+  "tc/romwbw-63/complete.img": "c4e27f7079a4bf951b9add7a47f1866c487245b91b8bc07ac053361422bd02d0",
+  "tc/romwbw-63/drivers.img": "fd78484dae82845af10c049695aff8b040eb6db96222411ac4a390e61687c511",
+  "tc/romwbw-63/sio.img": "d658655f3a8ad8cfd02d5255fb4de56dd282cc6f4b07451021c5ac12eceff366"
+}

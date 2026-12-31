@@ -16,6 +16,8 @@ def collect(root):
         assert full[1]=='fallback crc' and limits[1]=='fallback missing'
         assert full[-1]=='PASS '+profile.replace('-',' ')
         assert limits[-1]=='LIMIT '+full[-1]
+        for name in ('ccp mini','ccp default','ccp missing','ccp bad','ccp other','show test'):
+            assert name+" '?'" in full, (profile,name)
         assert drivers[-1]=='DRIVERS VERIFIED'
         assert drivers.count("RUN 'b2stat'")==2
         assert "history 'priorTWO'" in full
@@ -68,7 +70,7 @@ def collect(root):
     for lines,k in zip(dual,(62,63)):
         assert lines[-1]==f'DUAL PASS base romwbw {k}'
         assert lines[0]=='source '+sha256((root/'dual/base'/f'romwbw-{k}'/'drivers.img').read_bytes()).hexdigest()
-    return dict(dual=dual,baseline='banked-v1.4.1',profiles=result,descriptor_probes=faults,
+    return dict(dual=dual,baseline='banked-v1.5',profiles=result,descriptor_probes=faults,
         both_missing=read('retry.log')[-1])
 
 if __name__=='__main__':
