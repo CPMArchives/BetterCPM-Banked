@@ -1,0 +1,191 @@
+run,profile,step,command,first_reply,read_bytes,write_bytes,read_calls,write_calls,loop_peak,editor_peak,host_sample_peak,host_ready_cumulative,private_ready_cumulative,helper_T,dispatch_T,map_changes,overlapping_gap_T
+cpmsim,base/cpmsim-63,1,rem test,A0 [ROOT]> ,0,0,0,0,14,14,14,4,5,0,500,2,
+cpmsim,base/cpmsim-63,2,echo latency,latency,297,13,4,1,14,14,14,5,6,27400,69601,164,
+cpmsim,base/cpmsim-63,3,var a=One,A0 [ROOT]> ,885,522,10,4,16,14,14,6,8,130583,196691,736,
+cpmsim,base/cpmsim-63,4,echo %A%,One,293,9,4,1,16,14,14,7,9,26666,62526,160,
+cpmsim,base/cpmsim-63,5,var a=Two,A0 [ROOT]> ,885,522,10,4,16,14,14,8,11,130583,198633,736,
+cpmsim,base/cpmsim-63,6,echo %A%,Two,293,9,4,1,16,14,14,9,12,26666,62526,160,
+cpmsim,base/cpmsim-63,7,var b=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv,A0 [ROOT]> ,1019,589,10,4,16,14,14,10,14,148082,249862,832,
+cpmsim,base/cpmsim-63,8,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,16,14,14,11,15,27699,9493453,222,
+cpmsim,base/cpmsim-63,9,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,16,14,14,12,16,27699,191008,176,
+cpmsim,base/cpmsim-63,10,big,FD00h verified. BDOS and BIOS returned.,292,4,6,1,16,14,14,13,17,27193,91619829,2764,
+cpmsim,base/cpmsim-63,11,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,16,14,14,14,18,27699,9493453,222,
+cpmsim,base/cpmsim-63,12,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,16,14,14,15,19,27699,191008,176,
+cpmsim,base/cpmsim-63,13,push,A0 [ROOT]> ,294,5,6,1,16,14,14,16,20,26622,60591,170,
+cpmsim,base/cpmsim-63,14,pop,A0 [ROOT]> ,292,4,6,1,16,14,14,17,21,27193,60347,176,
+cpmsim,base/cpmsim-63,15,epush,A0 [ROOT]> ,877,6,10,1,16,14,14,18,23,78403,137738,470,
+cpmsim,base/cpmsim-63,16,epop,A0 [ROOT]> ,875,261,10,2,16,14,14,19,25,102699,161707,592,
+cpmsim,base/cpmsim-63,17,echo done,done,294,10,4,1,16,14,14,20,26,27236,64250,164,
+cpmsim,base/cpmsim-63,18,b2stat,+,298,7,6,1,16,14,14,21,27,28284,78883,182,
+cpmsim,base/cpmsim-63,19,b2stat,-,298,7,6,1,16,14,14,22,28,28284,78869,182,
+cpmsim,plain/cpmsim-63,1,rem test,A0 [ROOT]> ,0,0,0,0,14,14,14,4,4,0,500,2,
+cpmsim,plain/cpmsim-63,2,echo latency,latency,297,13,4,1,14,14,14,5,5,27400,69601,164,
+cpmsim,plain/cpmsim-63,3,var a=One,A0 [ROOT]> ,885,522,10,4,16,14,14,6,7,130583,196691,736,
+cpmsim,plain/cpmsim-63,4,echo %A%,One,293,9,4,1,16,14,14,7,8,26666,62526,160,
+cpmsim,plain/cpmsim-63,5,var a=Two,A0 [ROOT]> ,885,522,10,4,16,14,14,8,10,130583,198633,736,
+cpmsim,plain/cpmsim-63,6,echo %A%,Two,293,9,4,1,16,14,14,9,11,26666,62526,160,
+cpmsim,plain/cpmsim-63,7,var b=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv,A0 [ROOT]> ,1019,589,10,4,16,14,14,10,13,148082,249862,832,
+cpmsim,plain/cpmsim-63,8,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,16,14,14,11,14,27699,9492742,222,
+cpmsim,plain/cpmsim-63,9,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,16,14,14,12,15,27699,191008,176,
+cpmsim,plain/cpmsim-63,10,big,FD00h verified. BDOS and BIOS returned.,292,4,6,1,16,14,14,13,16,27193,91617225,2762,
+cpmsim,plain/cpmsim-63,11,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,16,14,14,14,17,27699,9492742,222,
+cpmsim,plain/cpmsim-63,12,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,16,14,14,15,18,27699,191008,176,
+cpmsim,plain/cpmsim-63,13,push,A0 [ROOT]> ,294,5,6,1,16,14,14,16,19,26622,60591,170,
+cpmsim,plain/cpmsim-63,14,pop,A0 [ROOT]> ,292,4,6,1,16,14,14,17,20,27193,60347,176,
+cpmsim,plain/cpmsim-63,15,epush,A0 [ROOT]> ,877,6,10,1,16,14,14,18,22,78403,137738,470,
+cpmsim,plain/cpmsim-63,16,epop,A0 [ROOT]> ,875,261,10,2,16,14,14,19,24,102699,161707,592,
+cpmsim,plain/cpmsim-63,17,echo done,done,294,10,4,1,16,14,14,20,25,27236,64250,164,
+cpmsim,plain/cpmsim-63,18,b2stat,+,298,7,6,1,16,14,14,21,26,28284,78883,182,
+cpmsim,plain/cpmsim-63,19,b2stat,-,298,7,6,1,16,14,14,22,27,28284,78869,182,
+cpmsim,tc/cpmsim-63,1,rem test,A0 [ROOT]> ,0,0,0,0,14,14,14,4,5,0,500,2,
+cpmsim,tc/cpmsim-63,2,echo latency,latency,297,13,4,1,14,14,14,5,6,27400,69601,164,
+cpmsim,tc/cpmsim-63,3,var a=One,A0 [ROOT]> ,885,522,10,4,16,14,14,6,8,130583,196691,736,
+cpmsim,tc/cpmsim-63,4,echo %A%,One,293,9,4,1,16,14,14,7,9,26666,62526,160,
+cpmsim,tc/cpmsim-63,5,var a=Two,A0 [ROOT]> ,885,522,10,4,16,14,14,8,11,130583,198633,736,
+cpmsim,tc/cpmsim-63,6,echo %A%,Two,293,9,4,1,16,14,14,9,12,26666,62526,160,
+cpmsim,tc/cpmsim-63,7,var b=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv,A0 [ROOT]> ,1019,589,10,4,16,14,14,10,14,148082,249862,832,
+cpmsim,tc/cpmsim-63,8,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,16,14,14,11,15,27699,9493453,222,
+cpmsim,tc/cpmsim-63,9,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,16,14,14,12,16,27699,191008,176,
+cpmsim,tc/cpmsim-63,10,big,FD00h verified. BDOS and BIOS returned.,292,4,6,1,16,14,14,13,17,27193,91620906,2764,
+cpmsim,tc/cpmsim-63,11,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,16,14,14,14,18,27699,9493453,222,
+cpmsim,tc/cpmsim-63,12,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,16,14,14,15,19,27699,191008,176,
+cpmsim,tc/cpmsim-63,13,push,A0 [ROOT]> ,294,5,6,1,16,14,14,16,20,26622,60591,170,
+cpmsim,tc/cpmsim-63,14,pop,A0 [ROOT]> ,292,4,6,1,16,14,14,17,21,27193,60347,176,
+cpmsim,tc/cpmsim-63,15,epush,A0 [ROOT]> ,877,6,10,1,16,14,14,18,23,78403,137738,470,
+cpmsim,tc/cpmsim-63,16,epop,A0 [ROOT]> ,875,261,10,2,16,14,14,19,25,102699,161707,592,
+cpmsim,tc/cpmsim-63,17,echo done,done,294,10,4,1,16,14,14,20,26,27236,64250,164,
+cpmsim,tc/cpmsim-63,18,b2stat,+,298,7,6,1,16,14,14,21,27,28284,78883,182,
+cpmsim,tc/cpmsim-63,19,b2stat,-,298,7,6,1,16,14,14,22,28,28284,78869,182,
+cpmsim,base/cpmsim-62,1,rem test,A0 [ROOT]> ,0,0,0,0,14,14,14,4,4,0,500,2,
+cpmsim,base/cpmsim-62,2,echo latency,latency,297,13,4,1,14,14,14,5,5,27400,69601,164,
+cpmsim,base/cpmsim-62,3,var a=One,A0 [ROOT]> ,885,522,10,4,16,14,14,6,7,130583,196691,736,
+cpmsim,base/cpmsim-62,4,echo %A%,One,293,9,4,1,16,14,14,7,8,26666,62526,160,
+cpmsim,base/cpmsim-62,5,var a=Two,A0 [ROOT]> ,885,522,10,4,16,14,14,8,10,130583,198633,736,
+cpmsim,base/cpmsim-62,6,echo %A%,Two,293,9,4,1,16,14,14,9,11,26666,62526,160,
+cpmsim,base/cpmsim-62,7,var b=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv,A0 [ROOT]> ,1019,589,10,4,16,14,14,10,13,148082,249862,832,
+cpmsim,base/cpmsim-62,8,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,16,14,14,11,14,27699,9878892,358,
+cpmsim,base/cpmsim-62,9,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,16,14,14,12,15,27699,191008,176,
+cpmsim,base/cpmsim-62,10,big,62 KiB COM passed,292,4,6,1,16,14,14,13,16,27193,84103112,3754,
+cpmsim,base/cpmsim-62,11,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,16,14,14,14,17,27699,9878892,358,
+cpmsim,base/cpmsim-62,12,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,16,14,14,15,18,27699,191008,176,
+cpmsim,base/cpmsim-62,13,push,A0 [ROOT]> ,294,5,6,1,16,14,14,16,19,26622,60591,170,
+cpmsim,base/cpmsim-62,14,pop,A0 [ROOT]> ,292,4,6,1,16,14,14,17,20,27193,60347,176,
+cpmsim,base/cpmsim-62,15,epush,A0 [ROOT]> ,877,6,10,1,16,14,14,18,22,78403,137738,470,
+cpmsim,base/cpmsim-62,16,epop,A0 [ROOT]> ,875,261,10,2,16,14,14,19,24,102699,161707,592,
+cpmsim,base/cpmsim-62,17,echo done,done,294,10,4,1,16,14,14,20,25,27236,64250,164,
+cpmsim,base/cpmsim-62,18,b2stat,+,298,7,6,1,16,14,14,21,26,28284,78883,182,
+cpmsim,base/cpmsim-62,19,b2stat,-,298,7,6,1,16,14,14,22,27,28284,78869,182,
+romwbw,base/romwbw-63,1,rem test,A0 [ROOT]> ,0,0,0,0,20,24,14,4,5,0,2426,12,33759
+romwbw,base/romwbw-63,2,echo latency,latency,297,13,4,1,20,24,14,5,6,29296,114000,480,33759
+romwbw,base/romwbw-63,3,var a=One,A0 [ROOT]> ,885,522,10,4,24,24,14,6,8,139295,266530,1704,34372
+romwbw,base/romwbw-63,4,echo %A%,One,293,9,4,1,24,24,14,7,9,28514,96974,440,34372
+romwbw,base/romwbw-63,5,var a=Two,A0 [ROOT]> ,885,522,10,4,24,24,14,8,11,139295,268490,1704,34372
+romwbw,base/romwbw-63,6,echo %A%,Two,293,9,4,1,24,24,14,9,12,28514,96974,440,34372
+romwbw,base/romwbw-63,7,var b=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv,A0 [ROOT]> ,1019,589,10,4,24,24,14,10,14,157946,332455,1936,34068
+romwbw,base/romwbw-63,8,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,24,24,14,11,15,29619,14729716,5832,1127156
+romwbw,base/romwbw-63,9,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,24,24,14,12,16,29619,430920,1144,34068
+romwbw,base/romwbw-63,10,big,FD00h verified. BDOS and BIOS returned.,292,4,6,1,24,24,14,13,17,29113,125528626,37325,42510092
+romwbw,base/romwbw-63,11,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,24,24,14,14,18,29619,14729716,5832,1127156
+romwbw,base/romwbw-63,12,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,24,24,14,15,19,29619,430734,1144,34068
+romwbw,base/romwbw-63,13,push,A0 [ROOT]> ,294,5,6,1,24,24,14,16,20,28470,83027,420,34068
+romwbw,base/romwbw-63,14,pop,A0 [ROOT]> ,292,4,6,1,24,24,14,17,21,29113,82888,432,34068
+romwbw,base/romwbw-63,15,epush,A0 [ROOT]> ,877,6,10,1,26,24,14,18,23,83899,185167,1100,34068
+romwbw,base/romwbw-63,16,epop,A0 [ROOT]> ,875,261,10,2,26,24,14,19,25,109659,219105,1376,34068
+romwbw,base/romwbw-63,17,echo done,done,294,10,4,1,26,24,14,20,26,29132,101287,456,34068
+romwbw,base/romwbw-63,18,b2stat,+,298,7,6,1,26,24,14,21,27,30276,104052,452,27902
+romwbw,base/romwbw-63,19,b2stat,-,298,7,6,1,26,24,14,22,28,30276,104038,452,27888
+romwbw,plain/romwbw-63,1,rem test,A0 [ROOT]> ,0,0,0,0,20,24,14,4,4,0,2426,12,33759
+romwbw,plain/romwbw-63,2,echo latency,latency,297,13,4,1,20,24,14,5,5,29296,114000,480,33759
+romwbw,plain/romwbw-63,3,var a=One,A0 [ROOT]> ,885,522,10,4,24,24,14,6,7,139295,266530,1704,34372
+romwbw,plain/romwbw-63,4,echo %A%,One,293,9,4,1,24,24,14,7,8,28514,96974,440,34372
+romwbw,plain/romwbw-63,5,var a=Two,A0 [ROOT]> ,885,522,10,4,24,24,14,8,10,139295,268490,1704,34372
+romwbw,plain/romwbw-63,6,echo %A%,Two,293,9,4,1,24,24,14,9,11,28514,96974,440,34372
+romwbw,plain/romwbw-63,7,var b=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv,A0 [ROOT]> ,1019,589,10,4,24,24,14,10,13,157946,332455,1936,34068
+romwbw,plain/romwbw-63,8,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,24,24,14,11,14,29619,14675633,5788,1127156
+romwbw,plain/romwbw-63,9,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,24,24,14,12,15,29619,430920,1144,34068
+romwbw,plain/romwbw-63,10,big,FD00h verified. BDOS and BIOS returned.,292,4,6,1,24,24,14,13,16,29113,125524009,37325,42509659
+romwbw,plain/romwbw-63,11,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,24,24,14,14,17,29619,14675819,5788,1127156
+romwbw,plain/romwbw-63,12,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,24,24,14,15,18,29619,430920,1144,34068
+romwbw,plain/romwbw-63,13,push,A0 [ROOT]> ,294,5,6,1,24,24,14,16,19,28470,83027,420,34068
+romwbw,plain/romwbw-63,14,pop,A0 [ROOT]> ,292,4,6,1,24,24,14,17,20,29113,82888,432,34068
+romwbw,plain/romwbw-63,15,epush,A0 [ROOT]> ,877,6,10,1,26,24,14,18,22,83899,185353,1100,34068
+romwbw,plain/romwbw-63,16,epop,A0 [ROOT]> ,875,261,10,2,26,24,14,19,24,109659,219105,1376,34068
+romwbw,plain/romwbw-63,17,echo done,done,294,10,4,1,26,24,14,20,25,29132,101287,456,34068
+romwbw,plain/romwbw-63,18,b2stat,+,298,7,6,1,26,24,14,21,26,30276,104052,452,27902
+romwbw,plain/romwbw-63,19,b2stat,-,298,7,6,1,26,24,14,22,27,30276,104224,452,27888
+romwbw,tc/romwbw-63,1,rem test,A0 [ROOT]> ,0,0,0,0,20,24,14,4,5,0,2426,12,33759
+romwbw,tc/romwbw-63,2,echo latency,latency,297,13,4,1,20,24,14,5,6,29296,114000,480,33759
+romwbw,tc/romwbw-63,3,var a=One,A0 [ROOT]> ,885,522,10,4,24,24,14,6,8,139295,266530,1704,34372
+romwbw,tc/romwbw-63,4,echo %A%,One,293,9,4,1,24,24,14,7,9,28514,96974,440,34372
+romwbw,tc/romwbw-63,5,var a=Two,A0 [ROOT]> ,885,522,10,4,24,24,14,8,11,139295,268490,1704,34372
+romwbw,tc/romwbw-63,6,echo %A%,Two,293,9,4,1,24,24,14,9,12,28514,96974,440,34372
+romwbw,tc/romwbw-63,7,var b=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv,A0 [ROOT]> ,1019,589,10,4,24,24,14,10,14,157946,332455,1936,34068
+romwbw,tc/romwbw-63,8,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,24,24,14,11,15,29619,14732038,5832,1127156
+romwbw,tc/romwbw-63,9,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,24,24,14,12,16,29619,430734,1144,34068
+romwbw,tc/romwbw-63,10,big,FD00h verified. BDOS and BIOS returned.,292,4,6,1,24,24,14,13,17,29113,125530118,37325,42510082
+romwbw,tc/romwbw-63,11,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,24,24,14,14,18,29619,14732038,5832,1127156
+romwbw,tc/romwbw-63,12,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,24,24,14,15,19,29619,430734,1144,34068
+romwbw,tc/romwbw-63,13,push,A0 [ROOT]> ,294,5,6,1,24,24,14,16,20,28470,83027,420,34068
+romwbw,tc/romwbw-63,14,pop,A0 [ROOT]> ,292,4,6,1,24,24,14,17,21,29113,82888,432,34068
+romwbw,tc/romwbw-63,15,epush,A0 [ROOT]> ,877,6,10,1,26,24,14,18,23,83899,185167,1100,34068
+romwbw,tc/romwbw-63,16,epop,A0 [ROOT]> ,875,261,10,2,26,24,14,19,25,109659,219105,1376,34068
+romwbw,tc/romwbw-63,17,echo done,done,294,10,4,1,26,24,14,20,26,29132,101287,456,34068
+romwbw,tc/romwbw-63,18,b2stat,+,298,7,6,1,26,24,14,21,27,30276,104052,452,27902
+romwbw,tc/romwbw-63,19,b2stat,-,298,7,6,1,26,24,14,22,28,30276,104038,452,27888
+romwbw,base/romwbw-62,1,rem test,A0 [ROOT]> ,0,0,0,0,20,24,14,4,4,0,2426,12,33639
+romwbw,base/romwbw-62,2,echo latency,latency,297,13,4,1,20,24,14,5,5,29296,114000,480,33639
+romwbw,base/romwbw-62,3,var a=One,A0 [ROOT]> ,885,522,10,4,24,24,14,6,7,139295,266530,1704,34252
+romwbw,base/romwbw-62,4,echo %A%,One,293,9,4,1,24,24,14,7,8,28514,96974,440,34252
+romwbw,base/romwbw-62,5,var a=Two,A0 [ROOT]> ,885,522,10,4,24,24,14,8,10,139295,268490,1704,34252
+romwbw,base/romwbw-62,6,echo %A%,Two,293,9,4,1,24,24,14,9,11,28514,96974,440,34252
+romwbw,base/romwbw-62,7,var b=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv,A0 [ROOT]> ,1019,589,10,4,24,24,14,10,13,157946,332455,1936,33948
+romwbw,base/romwbw-62,8,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,24,24,14,11,14,29619,14707018,5788,1127129
+romwbw,base/romwbw-62,9,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,24,24,14,12,15,29619,430734,1144,33948
+romwbw,base/romwbw-62,10,big,62 KiB COM passed,292,4,6,1,24,24,14,13,16,29113,116910787,38300,38312052
+romwbw,base/romwbw-62,11,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,24,24,14,14,17,29619,14707204,5788,1127129
+romwbw,base/romwbw-62,12,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,24,24,14,15,18,29619,430734,1144,33948
+romwbw,base/romwbw-62,13,push,A0 [ROOT]> ,294,5,6,1,24,24,14,16,19,28470,83027,420,33948
+romwbw,base/romwbw-62,14,pop,A0 [ROOT]> ,292,4,6,1,24,24,14,17,20,29113,82888,432,33948
+romwbw,base/romwbw-62,15,epush,A0 [ROOT]> ,877,6,10,1,26,24,14,18,22,83899,185167,1100,33948
+romwbw,base/romwbw-62,16,epop,A0 [ROOT]> ,875,261,10,2,26,24,14,19,24,109659,219105,1376,33948
+romwbw,base/romwbw-62,17,echo done,done,294,10,4,1,26,24,14,20,25,29132,101287,456,33948
+romwbw,base/romwbw-62,18,b2stat,+,298,7,6,1,26,24,14,21,26,30276,104052,452,27902
+romwbw,base/romwbw-62,19,b2stat,-,298,7,6,1,26,24,14,22,27,30276,104038,452,27888
+focus,base/romwbw-63,1,rem test,A0 [ROOT]> ,0,0,0,0,20,24,14,4,5,0,2426,12,33759
+focus,base/romwbw-63,2,echo latency,latency,297,13,4,1,20,24,14,5,6,29296,114000,480,33759
+focus,base/romwbw-63,3,var a=One,A0 [ROOT]> ,885,522,10,4,24,24,14,6,8,139295,266530,1704,34372
+focus,base/romwbw-63,4,echo %A%,One,293,9,4,1,24,24,14,7,9,28514,96974,440,34372
+focus,base/romwbw-63,5,var a=Two,A0 [ROOT]> ,885,522,10,4,24,24,14,8,11,139295,268490,1704,34372
+focus,base/romwbw-63,6,echo %A%,Two,293,9,4,1,24,24,14,9,12,28514,97160,440,34372
+focus,base/romwbw-63,7,var b=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv,A0 [ROOT]> ,1019,589,10,4,24,24,14,10,14,157946,332455,1936,34068
+focus,base/romwbw-63,8,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,24,24,14,11,15,29619,14729530,5832,1127156
+focus,base/romwbw-63,9,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,24,24,14,12,16,29619,430920,1144,34068
+focus,base/romwbw-63,10,big,FD00h verified. BDOS and BIOS returned.,292,4,6,1,24,24,14,13,17,29113,125528440,37325,42510092
+focus,base/romwbw-63,11,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,24,24,14,14,18,29619,14729716,5832,1127156
+focus,base/romwbw-63,12,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,24,24,14,15,19,29619,430920,1144,34068
+focus,base/romwbw-63,13,push,A0 [ROOT]> ,294,5,6,1,24,24,14,16,20,28470,83027,420,34068
+focus,base/romwbw-63,14,pop,A0 [ROOT]> ,292,4,6,1,24,24,14,17,21,29113,82888,432,34068
+focus,base/romwbw-63,15,epush,A0 [ROOT]> ,877,6,10,1,26,24,14,18,23,83899,185167,1100,34068
+focus,base/romwbw-63,16,epop,A0 [ROOT]> ,875,261,10,2,26,24,14,19,25,109659,219105,1376,34068
+focus,base/romwbw-63,17,echo done,done,294,10,4,1,26,24,14,20,26,29132,101287,456,34068
+focus,base/romwbw-63,18,b2stat,+,298,7,6,1,26,24,14,21,27,30276,104052,452,27902
+focus,base/romwbw-63,19,b2stat,-,298,7,6,1,26,24,14,22,28,30276,104038,452,27888
+focus,base/romwbw-62,1,rem test,A0 [ROOT]> ,0,0,0,0,20,24,14,4,4,0,2426,12,33639
+focus,base/romwbw-62,2,echo latency,latency,297,13,4,1,20,24,14,5,5,29296,114000,480,33639
+focus,base/romwbw-62,3,var a=One,A0 [ROOT]> ,885,522,10,4,24,24,14,6,7,139295,266530,1704,34252
+focus,base/romwbw-62,4,echo %A%,One,293,9,4,1,24,24,14,7,8,28514,96974,440,34252
+focus,base/romwbw-62,5,var a=Two,A0 [ROOT]> ,885,522,10,4,24,24,14,8,10,139295,268490,1704,34252
+focus,base/romwbw-62,6,echo %A%,Two,293,9,4,1,24,24,14,9,11,28514,97160,440,34252
+focus,base/romwbw-62,7,var b=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv,A0 [ROOT]> ,1019,589,10,4,24,24,14,10,13,157946,332455,1936,33948
+focus,base/romwbw-62,8,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,24,24,14,11,14,29619,14707018,5788,1127129
+focus,base/romwbw-62,9,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,24,24,14,12,15,29619,430920,1144,33948
+focus,base/romwbw-62,10,big,62 KiB COM passed,292,4,6,1,24,24,14,13,16,29113,116910787,38300,38312052
+focus,base/romwbw-62,11,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,24,24,14,14,17,29619,14707018,5788,1127129
+focus,base/romwbw-62,12,dir /ver,"DIR 1.0 (021-dev, Resident RCP)",302,9,6,1,24,24,14,15,18,29619,430920,1144,33948
+focus,base/romwbw-62,13,push,A0 [ROOT]> ,294,5,6,1,24,24,14,16,19,28470,83027,420,33948
+focus,base/romwbw-62,14,pop,A0 [ROOT]> ,292,4,6,1,24,24,14,17,20,29113,82888,432,33948
+focus,base/romwbw-62,15,epush,A0 [ROOT]> ,877,6,10,1,26,24,14,18,22,83899,185167,1100,33948
+focus,base/romwbw-62,16,epop,A0 [ROOT]> ,875,261,10,2,26,24,14,19,24,109659,219105,1376,33948
+focus,base/romwbw-62,17,echo done,done,294,10,4,1,26,24,14,20,25,29132,101287,456,33948
+focus,base/romwbw-62,18,b2stat,+,298,7,6,1,26,24,14,21,26,30276,104052,452,27902
+focus,base/romwbw-62,19,b2stat,-,298,7,6,1,26,24,14,22,27,30276,104038,452,27888
