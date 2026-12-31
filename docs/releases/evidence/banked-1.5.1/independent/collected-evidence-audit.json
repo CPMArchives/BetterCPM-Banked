@@ -1,0 +1,8 @@
+{
+  "retained_logs": 134,
+  "original_and_retained_hashes": "PASS",
+  "redaction_reconstruction": "PASS",
+  "copied_json_equality": "PASS",
+  "native_results_equality": "PASS",
+  "archive_sha256": "09e791c851f53fc921f493e5ea590b7608bc60802d052c42ff150364964848fe"
+}

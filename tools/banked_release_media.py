@@ -55,13 +55,13 @@ def prepare(work, files, linear):
         if cmd == 'VER':
             program = program.replace('cpmsim',platform)
         program = program.replace('        INCLUDE tpa.inc',(src/'tpa.inc').read_text())
-        code = frontend(tree,cmd,program).replace('1.0.3','1.4.1' if cmd == 'VER' else '1.4')
+        code = frontend(tree,cmd,program).replace('1.0.3','1.5.1' if cmd == 'VER' else '1.4')
         binary = assemble(work,shutil.which('z80asm'),cmd.lower()+'11',code,256)[0]
         (files/(cmd.lower()+'.com')).write_bytes(binary)
     from banked_cpx import media
     media(tree, files, linear)
     check(b'1.0.3' not in (files/'config.com').read_bytes(),'stale CONFIG version')
-    note = ['BetterCP/M Banked 1.4.1 - '+platform,'VER /V reports the active TPA. STAT MEM shows memory use.',
+    note = ['BetterCP/M Banked 1.5.1 - '+platform,'VER /V reports the active TPA. STAT MEM shows memory use.',
             'CONFIG /SHOW lists drives. CONFIG /SAVE saves assignments.',
             'Mount image files again after boot. See HELP MOUNT and HELP DUP.']
     if not linear:

@@ -1,0 +1,2 @@
+Permanent records checked: 1172. Local candidates pending: 1.
+- [2026-12-31-banked151-input-ownership](docs/engineering/decisions/pending/2026-12-31-banked151-input-ownership.md)

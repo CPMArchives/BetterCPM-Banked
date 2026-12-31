@@ -1,0 +1,4 @@
+{"format": "hd512", "edition": "ordinary", "high_low_config_pip_surroundings": "PASS"}
+{"format": "hd1k", "edition": "ordinary", "high_low_config_pip_surroundings": "PASS"}
+{"format": "hd512", "edition": "-MMS", "high_low_config_pip_surroundings": "PASS"}
+{"format": "hd1k", "edition": "-MMS", "high_low_config_pip_surroundings": "PASS"}

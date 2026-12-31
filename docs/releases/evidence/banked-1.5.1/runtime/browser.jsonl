@@ -1,0 +1,4 @@
+{"edition": "ordinary", "format": "hd512", "status": "PASS", "placements": [6, 7], "network": "blocked"}
+{"edition": "ordinary", "format": "hd1k", "status": "PASS", "placements": [6, 7], "network": "blocked"}
+{"edition": "-MMS", "format": "hd512", "status": "PASS", "placements": [6, 7], "network": "blocked"}
+{"edition": "-MMS", "format": "hd1k", "status": "PASS", "placements": [6, 7], "network": "blocked"}

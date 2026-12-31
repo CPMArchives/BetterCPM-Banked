@@ -1,0 +1,8 @@
+source 737f2afe8222a40c56d8679a62fdae4b6466dfa6580c5146c1227ed3c0719e2c
+fallback missing
+cpx list 'RCP.CPX\r\nTPA available: 63K'
+over 'FILE WILL NOT FIT'
+ccp mini 'CCP active'
+over 'FILE WILL NOT FIT'
+show recovered 'recovered'
+LIMIT PASS base cpmsim 63
