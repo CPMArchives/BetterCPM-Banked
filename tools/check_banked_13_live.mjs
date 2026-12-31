@@ -169,7 +169,7 @@ for(const [compressed,fresh] of [[true,false],[false,true]]) {
           press('Escape');press('Escape');assert.match(text(),/A0 \[ROOT\]> *$/);break;
         case '3.3':expect(/A7[^\n]*> POP *\nA0 \[ROOT\]>/);break;
         case '7.7':expect(/\nSOURCE\n/);break;
-        case '14.1':expect(/CCP active[\s\S]*\nBanked\n[\s\S]*Default CCP/);break;
+        case '14.1':expect(/A7[^\n]*> ECHO %JOB% *\nEDIT\n[\s\S]*A7[^\n]*> POP *\nA0 \[ROOT\]>/);break;
         case '15.1':expect(/RCP\.CPX[\s\S]*TPA available: 63K/);break;
         case '15.2':expect(/BANKED +TXT[\s\S]*A0:DIR[\s\S]*BANKED +TXT +4K[\s\S]*K FREE/);break;
         default:assert.fail('Untested example '+id);

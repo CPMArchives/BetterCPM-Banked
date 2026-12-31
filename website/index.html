@@ -71,6 +71,25 @@ h1 span{font-size:.78em;margin-top:.04em}.hero>div,.two>div{min-width:0}.checksu
 .hero .termbar .lights{margin-right:auto}
 @media(max-width:560px){.hero .actions{gap:8px}.hero .button{padding:11px 12px}}
 
+[aria-controls="whats-new"]{font:inherit;color:var(--green);padding:0;background:none;border:0;cursor:pointer}
+[aria-controls="whats-new"]:hover{text-decoration:underline}
+aside [aria-controls="whats-new"]{font-weight:700}
+body:has(#whats-new[open]){overflow:hidden}
+#whats-new{width:min(510px,94vw);max-width:none;max-height:90vh;max-height:90dvh;color:var(--text);padding:0;box-shadow:0 24px 80px #0008}
+#whats-new[open]{display:flex;flex-direction:column}
+#whats-new::backdrop{background:#050b08bd}
+#whats-new .dismiss{position:absolute;right:5px;top:5px;width:44px;height:44px;background:none;border:none;color:var(--muted);font:24px/1 sans-serif;cursor:pointer}
+#whats-new .dismiss:hover{color:var(--green)}
+#whats-new .releases{display:grid;overflow:auto;padding:0 clamp(18px,5vw,30px)}
+#whats-new article{grid-area:1/1;min-width:0}
+#whats-new article[aria-hidden="true"]{visibility:hidden}
+#whats-new h2{font:600 15px/22px ui-monospace,monospace;text-align:center;letter-spacing:0;color:var(--amber);margin:16px 30px 22px}
+#whats-new h3{font-size:22px;line-height:1.25;margin:0}
+#whats-new ul{padding-left:18px;margin:14px 0 20px;color:var(--muted);font-size:15px;line-height:1.5}
+#whats-new li{margin-top:10px;padding-left:4px}
+#whats-new li::marker{color:var(--green)}
+#whats-new .pager{border-top:1px solid var(--line);margin:0;padding:6px 6px 6px clamp(18px,5vw,30px)}
+#whats-new .pager a{font-size:13px;margin-right:auto}
 #explore .feature{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere;padding-bottom:10px}
 #explore .feature h3{line-height:1.3}
 #explore .example pre{padding:8px 12px;margin:0 0 9px;background:var(--bg);border-left:2px solid var(--green);font-size:13px;line-height:1.45}
@@ -78,15 +97,15 @@ h1 span{font-size:.78em;margin-top:.04em}.hero>div,.two>div{min-width:0}.checksu
 #explore .pages>div{min-width:0}
 #explore .pages>div[aria-hidden]{grid-area:1/1}
 #explore .pages [aria-hidden="true"]{visibility:hidden}
-#explore .pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;margin:auto -12px 0 0;padding-top:4px;font:12px ui-monospace,monospace;color:var(--muted)}
-#explore .pager button{appearance:none;background:none;border:0;color:var(--green);cursor:pointer;font:inherit}
-#explore .pager button:focus-visible{outline:2px solid var(--amber);outline-offset:-3px}
-#explore .pager .arrow{display:grid;align-items:center;justify-items:start;padding:0 4.5px;width:44px;height:44px;box-sizing:border-box;flex:none;border-radius:4px}
-#explore .arrow::before{content:"";border-block:6px solid transparent;border-left:9px solid currentColor}
-#explore .arrow.previous::before{justify-self:end;transform:rotate(180deg)}
-#explore .pager .arrow:disabled{color:#747874;cursor:default}
-#explore .pager .arrow:enabled:hover{color:var(--amber)}
-#explore .pager .try-example{margin-right:auto;padding:10px 0;text-align:left}
+:is(#explore,#whats-new) .pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;margin:auto -12px 0 0;padding-top:4px;font:12px ui-monospace,monospace;color:var(--muted)}
+:is(#explore,#whats-new) .pager button{appearance:none;background:none;border:0;color:var(--green);cursor:pointer;font:inherit}
+:is(#explore,#whats-new) .pager button:focus-visible{outline:2px solid var(--amber);outline-offset:-3px}
+:is(#explore,#whats-new) .pager .arrow{display:grid;align-items:center;justify-items:start;padding:0 4.5px;width:44px;height:44px;box-sizing:border-box;flex:none;border-radius:4px}
+:is(#explore,#whats-new) .arrow::before{content:"";border-block:6px solid transparent;border-left:9px solid currentColor}
+:is(#explore,#whats-new) .arrow.previous::before{justify-self:end;transform:rotate(180deg)}
+:is(#explore,#whats-new) .pager .arrow:disabled{color:#747874;cursor:default}
+:is(#explore,#whats-new) .pager .arrow:enabled:hover{color:var(--amber)}
+:is(#explore,#whats-new) .pager .try-example{margin-right:auto;padding:10px 0;text-align:left}
 #explore .try-example:hover{text-decoration:underline}
 #explore .page-dots{display:flex;flex:none;align-items:center;gap:4px;margin-inline:2px}
 #explore .page-dots span{width:5px;height:5px;border-radius:50%;background:var(--muted);opacity:.45}
@@ -121,9 +140,9 @@ h1 span{font-size:.78em;margin-top:.04em}.hero>div,.two>div{min-width:0}.checksu
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs><g id="bettercpm"><g transform="translate(7 -4)"><g fill="currentColor" fill-rule="evenodd" transform="matrix(1 0 -.21 1 34 0)"><path d="M3 23H64Q89 23 89 46V61Q89 78 73 85Q89 89 89 106V138Q89 162 65 162H3Q0 162 0 159V26Q0 23 3 23Z M35 54V72H46Q52 72 52 66V59Q52 54 46 54Z M35 101V125H47Q53 125 53 119V107Q53 101 47 101Z"/><path transform="translate(95)" d="M0 87Q0 61 25 61H61Q84 61 84 83V117Q84 120 81 120H34V125Q34 130 40 130H80Q84 130 84 134V158Q84 162 81 162H24Q0 162 0 139Z M34 102H52V95Q52 90 46 90H40Q34 90 34 95Z"/><path transform="translate(185)" d="M0 42Q0 39 3 39H31Q34 39 34 42V61H56Q59 61 59 64V90Q59 93 56 93H34V123Q34 128 40 128H56Q59 128 59 131V159Q59 162 56 162H25Q0 162 0 139Z"/><path transform="translate(250)" d="M0 42Q0 39 3 39H31Q34 39 34 42V61H56Q59 61 59 64V90Q59 93 56 93H34V123Q34 128 40 128H56Q59 128 59 131V159Q59 162 56 162H25Q0 162 0 139Z"/><path transform="translate(315)" d="M0 87Q0 61 25 61H61Q84 61 84 83V117Q84 120 81 120H34V125Q34 130 40 130H80Q84 130 84 134V158Q84 162 81 162H24Q0 162 0 139Z M34 102H52V95Q52 90 46 90H40Q34 90 34 95Z"/><path transform="translate(405)" d="M0 85Q0 61 25 61H56Q59 61 59 64V91Q59 94 56 94H41Q34 94 34 101V159Q34 162 31 162H3Q0 162 0 159Z"/><g transform="translate(471 0)"><path d="M0 61Q0 35 24 35H79Q82 35 82 38V68Q82 71 79 71H41Q34 71 34 78V119Q34 126 41 126H79Q82 126 82 129V159Q82 162 79 162H24Q0 162 0 137Z"/><g transform="translate(89 0)"><path d="M0 38Q0 35 3 35H63Q87 35 87 59V94Q87 119 63 119H35V159Q35 162 32 162H3Q0 162 0 159Z M35 68V90H45Q52 90 52 83V74Q52 68 46 68Z"/></g><g transform="translate(-647 0)"><path fill="#e29a08" d="M846 14Q847 12 849 12H876Q879 12 878 15L851 166Q850 169 847 169H818Q816 169 817 166Z"/></g><g transform="translate(231 0)"><path d="M0 38Q0 35 3 35H40Q43 35 44 38L62 88L80 38Q81 35 84 35H121Q124 35 124 38V159Q124 162 121 162H93Q90 162 90 159V100L73 144Q72 147 69 147H55Q52 147 51 144L34 100V159Q34 162 31 162H3Q0 162 0 159Z"/></g></g></g></g></g></defs></svg>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main navigation"><a class="brand" href="#main" aria-label="BetterCP/M Banked"><svg class="wordmark" aria-hidden="true" focusable="false" viewBox="0 0 868 172"><use href="#bettercpm"/></svg><span>Banked</span></a>
-<div class="navlinks"><a href="#download">Download</a><a href="#start">Install</a><a href="#utilities">Storage</a><a href="#docs">Docs</a><a href="https://github.com/CPMArchives/BetterCPM-Banked">GitHub ↗</a><button class="theme-toggle" type="button" aria-label="Switch to dark theme">Dark theme</button></div></nav></header>
+<div class="navlinks"><button type="button" aria-haspopup="dialog" aria-controls="whats-new">What’s New?</button><a href="#download">Download</a><a href="#start">Install</a><a href="#utilities">Storage</a><a href="#docs">Docs</a><a href="https://github.com/CPMArchives/BetterCPM-Banked">GitHub ↗</a><button class="theme-toggle" type="button" aria-label="Switch to dark theme">Dark theme</button></div></nav></header>
 <main id="main">
-<aside class="wrap" aria-label="Release notes"><p><strong>New in Banked 1.5</strong> · Switch command readers, load extensions and restore your working environment. <a href="#commands15">Try the new commands ↓</a></p></aside>
+<aside class="wrap" aria-label="Release notes"><p><button type="button" aria-haspopup="dialog" aria-controls="whats-new">New in Banked 1.5</button> · Load command extensions, save your working environment and return to earlier directories. <a href="#commands15">Try the new commands ↓</a></p></aside>
 <div class="wrap hero"><div><div class="eyebrow"><span class="dot"></span>Banked 1.5 · macOS &amp; RomWBW</div>
 <h1 aria-label="BetterCP/M Banked"><svg class="wordmark" aria-hidden="true" focusable="false" viewBox="0 0 868 172"><use href="#bettercpm"/></svg><span>Banked</span></h1>
 <p class="lede">Give your program 63 KiB of a Z80’s 64 KiB address space. BetterCP/M keeps the operating system in separate memory banks so familiar CP/M 2.2 programs have room to run.</p>
@@ -520,19 +539,23 @@ TDEMO</pre>
 </div>
 </article>
 <article class="card feature" data-live="mms">
-<span id="commands15" class="tag" style="scroll-margin-top:100px">[14] COMMAND READERS</span>
+<span id="commands15" class="tag" style="scroll-margin-top:100px">[14] ENVIRONMENT &amp; DIRECTORY STACKS</span>
 <div class="pages">
 <div>
-<h3>Switch readers mid-session</h3>
-<p>Try a different way to enter commands without losing your variables, aliases or command history. Banked 1.5 includes the standard reader and a second reader called MINI.</p>
+<h3>Save and restore your working environment</h3>
+<p>Try new settings in another directory without losing your place. Banked remembers up to two sets of variables and aliases and eight directory locations. Restore your settings and your location independently.</p>
 </div>
 <div class="example">
-<h3>Take a variable into MINI</h3>
-<pre>VAR PROJECT=Banked
-CCP MINI
-SHOW %PROJECT%
-CCP DEFAULT</pre>
-<p>MINI adds <code>SHOW</code> as another name for <code>ECHO</code>. Look for <code>Banked</code>, then <code>Default CCP</code> when the standard reader returns.</p>
+<h3>Restore settings before returning</h3>
+<pre>VAR JOB=EDIT
+EPUSH
+PUSH
+A7:
+VAR JOB=TEST
+EPOP
+ECHO %JOB%
+POP</pre>
+<p>Look for <code>EDIT</code> while you’re still in A7. <code>EPOP</code> restores your variables and aliases. <code>POP</code> takes you back to your starting directory.</p>
 </div>
 </div>
 </article>
@@ -641,7 +664,7 @@ A0:DIR K:
 MOUNT K: /U</pre><div class="termnote">Use HELP MOUNT or HELP DUP for more commands. Press Q to return.</div></div></div></section>
 <section id="tools"><div class="wrap"><div class="eyebrow">Command reference</div><h2>Explore A0.</h2>
 <p class="intro">Run <code>DIR A:*.COM</code> to see the utilities on your system. Try <code>HELP</code> followed by a command name, such as <code>HELP CONFIG</code>.</p>
-<details><summary>Banked 1.5 commands and drivers</summary><p>See <code>CCP.md</code> in your kit for command readers, CPX packages and the two stacks. <code>DRIVERS.md</code> explains how to install optional character drivers and route devices. Choose the matching provider disk for your system.</p></details>
+<details><summary>Banked 1.5 commands and drivers</summary><p>See <code>CCP.md</code> in your kit for details on CPX packages, saved environments and directory navigation. <code>DRIVERS.md</code> explains how to install optional character drivers and route devices. Choose the matching provider disk for your system.</p></details>
 <details><summary>System and command environment</summary><p><code>CONFIG CPX DEV ENV INFO MOUNT NDR PATH RSX STAT SUBMIT TIME VER XSUB</code></p></details>
 <details><summary>Files, disks and editors</summary><p><code>COMPARE COPY DIR DUP ED ERA FDB HELP PATCH PIP REN SEARCH TED TYPE</code></p></details>
 <details><summary>Archives and checksums</summary><p><code>CR CRCKSUM LZH MD5SUM NOAH SQ UNCR UNLZH USQ</code></p></details>
@@ -766,5 +789,157 @@ MOUNT K: /U</pre><div class="termnote">Use HELP MOUNT or HELP DUP for more comma
   </div>
   <p><span id="storage-note" hidden>The RomWBW storage demo includes one IDE slice and a FAT12 card at SD0:. </span><span id="cpmsim-note">BIG tests the full program area. Mount B: opens WORK.DSK. A second temporary floppy, DEMO.DSK, is available for swapping. Press Q to leave HELP or stop paging. </span>Switching sessions pauses your work. Reset clears the current session. Reloading clears all sessions. <a target="_blank" rel="noopener" href="https://github.com/CPMArchives/BetterCPM-Banked/blob/main/website/live/README.md">Session notes &amp; source ↗</a></p>
 </dialog>
+<dialog id="whats-new" class="card" aria-label="What’s New?">
+  <button type="button" class="dismiss" aria-label="Close release history" autofocus>×</button>
+  <div class="releases" aria-live="polite" aria-atomic="true">
+    <article aria-hidden="true">
+      <h2>Version 1.0</h2>
+      <h3>A bigger workspace for CP/M</h3>
+      <ul>
+        <li>Run a single program in 62 KiB of memory on the three-bank cpmsim system.</li>
+        <li>Choose a basic or ANSI console and keep separate working disks for each profile.</li>
+        <li>Check available memory with <code>STAT MEM</code> and test the full program area with <code>BIG</code>.</li>
+      </ul>
+    </article>
+    <article aria-hidden="true">
+      <h2>Version 1.0.1</h2>
+      <h3>Get past a stalled startup</h3>
+      <ul>
+        <li>Open the recovery menu before your startup commands run.</li>
+        <li>Check the startup log to find the command that failed, then skip the script to reach the prompt.</li>
+        <li>Switch off ANSI output from the recovery menu if the display is garbled.</li>
+      </ul>
+    </article>
+    <article aria-hidden="true">
+      <h2>Version 1.0.2</h2>
+      <h3>Manage extensions from the prompt</h3>
+      <ul>
+        <li>List resident extensions with <code>RSX LIST</code> and unload one by its provider ID.</li>
+        <li>Use the <code>CONFIG</code> menu to change your startup command or select a printer.</li>
+        <li>Check selected drives together with <code>MOUNT /LIST [A,P]:</code>.</li>
+      </ul>
+    </article>
+    <article aria-hidden="true">
+      <h2>Version 1.0.3</h2>
+      <h3>Boot straight into A0 [ROOT]</h3>
+      <ul>
+        <li>Start from drive A with utilities, help and examples on the default 800 KiB disk.</li>
+        <li>Choose from nine disk sizes, each with its own writable working set.</li>
+        <li>Try the same default system disk in your browser.</li>
+      </ul>
+    </article>
+    <article aria-hidden="true">
+      <h2>Version 1.1</h2>
+      <h3>Bring Banked to RomWBW</h3>
+      <ul>
+        <li>Add Banked to an existing Combo disk or boot from a dedicated device.</li>
+        <li>Run programs in up to 63 KiB on cpmsim, with a separate 62 KiB setup available.</li>
+        <li>Mount a disk image by filename and copy files with <code>PIP</code>.</li>
+      </ul>
+    </article>
+    <article aria-hidden="true">
+      <h2>Version 1.2</h2>
+      <h3>Reach beyond 63 KiB</h3>
+      <ul>
+        <li>The optional Memory Management System (MMS) gives programs access to banked RAM while leaving the full 63 KiB program area available.</li>
+        <li>Reserve memory and map data into view with the new SDK routines.</li>
+        <li>See how much memory MMS manages with <code>STAT MEM DETAIL</code>.</li>
+      </ul>
+    </article>
+    <article aria-hidden="true">
+      <h2>Version 1.3</h2>
+      <h3>Open files by name</h3>
+      <ul>
+        <li>Associate file types with programs. Type a filename and the extended command processor calls its handler.</li>
+        <li>Open a nested shell and return to the menu you left.</li>
+        <li>Choose a terminal with <code>MONITOR</code> and try TCAP windows with <code>TDEMO</code>.</li>
+      </ul>
+    </article>
+    <article aria-hidden="true">
+      <h2>Version 1.3.1</h2>
+      <h3>Protect system memory</h3>
+      <ul>
+        <li>Fixed a fault that could let the <code>GET</code> command overwrite part of the running system and cause later commands to crash.</li>
+        <li>The correction covers both 63 KiB and 62 KiB configurations on cpmsim and RomWBW.</li>
+      </ul>
+    </article>
+    <article aria-hidden="true">
+      <h2>Version 1.4</h2>
+      <h3>Load device drivers as you need them</h3>
+      <ul>
+        <li>Install, select and remove RSX 2.0 character drivers on cpmsim and RomWBW.</li>
+        <li>Route output to a printer or serial port through the familiar CP/M device interfaces.</li>
+        <li>Use a real-time clock or counter/timer on supported systems.</li>
+      </ul>
+    </article>
+    <article aria-hidden="true">
+      <h2>Version 1.4.1</h2>
+      <h3>Handle oversized memory requests safely</h3>
+      <ul>
+        <li>MMS now rejects requests that exceed the available memory on both cpmsim and RomWBW.</li>
+        <li>Programs can still allocate the full available block, release it and reuse the space.</li>
+      </ul>
+    </article>
+    <article aria-hidden="true">
+      <h2>Version 1.5</h2>
+      <h3>Add commands without rebooting</h3>
+      <ul>
+        <li>With Dynamic CPX 2.0, load, unload or swap command extensions while you work.</li>
+        <li>Save up to two sets of variables and aliases with <code>EPUSH</code> and restore them with <code>EPOP</code>.</li>
+        <li>Use <code>PUSH</code> to remember up to eight directory locations and <code>POP</code> to retrace your steps.</li>
+      </ul>
+    </article>
+  </div>
+  <div class="pager">
+    <a target="_blank" rel="noopener">Full release notes ↗</a>
+    <button type="button" class="arrow previous" aria-label="Older release"></button>
+    <button type="button" class="arrow next" aria-label="Newer release"></button>
+  </div>
+</dialog>
+<script>
+(() => {
+  const dialog = document.getElementById('whats-new');
+  const pages = [...dialog.querySelectorAll('article')];
+  const older = dialog.querySelector('.previous');
+  const newer = dialog.querySelector('.next');
+  const repo = 'https://github.com/CPMArchives/BetterCPM-Banked';
+  let current;
+  function show(index) {
+    if (!pages[index]) return;
+    current = index;
+    const focused = document.activeElement;
+    pages.forEach((page, i) => page.setAttribute('aria-hidden', i !== current));
+    dialog.querySelector('.releases').scrollTop = 0;
+    const version = pages[current].querySelector('h2').textContent.split(' ')[1];
+    dialog.querySelector('a').href = version === '1.3.1'
+      ? repo + '/releases/tag/banked-v1.3.1'
+      : repo + '/blob/main/docs/releases/BANKED-' + version + '.md';
+    older.disabled = current === 0;
+    newer.disabled = current === pages.length - 1;
+    if (focused === older && older.disabled) newer.focus();
+    if (focused === newer && newer.disabled) older.focus();
+  }
+  document.querySelectorAll('[aria-controls="whats-new"]').forEach(trigger => {
+    trigger.onclick = () => {
+      show(pages.length - 1);
+      dialog.showModal();
+    };
+  });
+  older.onclick = () => show(current - 1);
+  newer.onclick = () => show(current + 1);
+  dialog.querySelector('.dismiss').onclick = () => dialog.close();
+  dialog.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key === 'ArrowLeft') show(current - 1);
+    if (event.key === 'ArrowRight') show(current + 1);
+  });
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+  });
+})();
+</script>
 <script src="live/console.js?v=15" defer></script>
 </body></html>
