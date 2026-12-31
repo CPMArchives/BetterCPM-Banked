@@ -1,21 +1,10 @@
-# Banked 1.5 command interfaces
+# Banked 1.5.1 command interfaces
 
-This interface applies to the matched 1.5 composition. The absolute entries below belong to this build only. Do not install the manager or reader on an older host. See the [operator guide](../user/CCP-15-TRIAL.md) for commands and recovery.
+The absolute entries below apply to the matching 1.5.1 composition. See the [operator guide](../user/CCP-15-TRIAL.md) for commands and recovery.
 
 ## Command acquisition
 
-The session host owns command expansion, aliases, variables, directory lookup, PATH, PROMPT, history, both stacks, CPX dispatch and transient return. A replacement runs in Bank 0 at an acquisition boundary. Use the shared reader to acquire the line, transform it if needed and return to the host with RET. Do not bind a second environment or keep a private copy of the history cursor.
-
-The file is a single 128-byte record on A0, with an alphanumeric stem of one through eight characters and extension CCP. DEFAULT selects the built-in reader.
-
-| File offset | Contents |
-| --- | --- |
-| 0–2 | ASCII BCP |
-| 3 | Version 1 |
-| 4–125 | Entry at 298Eh, including any data and padding |
-| 126–127 | High then low byte of CRC-CCITT, initial FFFFh, over bytes 0–125 |
-
-The working record starts at 298Ah and the staging record at 2A0Ah. CALL 1EB0h uses the current reader services. On return, 3CF7h holds the count and 3CF8h starts the line, up to 127 bytes. Preserve the call stack and the host bank mapping. [MINI](../../tools/ccp15/mini.mac) rewrites SHOW followed by a space. The [media builder](../../tools/ccp15/compose.py) assembles it and appends the check bytes. The loader selects validated code only. There is no isolation from a faulty trusted reader. This interface does not hot-swap the entire offline BCP1 host.
+The built-in input routine passes the line to the existing expansion, environment, directory and dispatch services. The 1.5 live reader interface has been withdrawn. Do not call its former entry points or write to its former Bank 0 workspace. Custom readers that depended on rewriting input before dispatch require individual review. Use CPX 2.0 for ordinary command extensions. It does not intercept every input line. The separate offline BCP1 tools do not switch a running session.
 
 ## Reconstructible packages
 

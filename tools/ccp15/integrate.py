@@ -195,7 +195,6 @@ PAINTSP: DW 0""",g)
             (0x3c3f,0x3c8d-len(hdr))]
     direct_state=os.getenv('BCPM_DIRECT')=='1'
     if direct_state:
-        used[0].append((0x298a,0x2a8a))
         assert runs.pop(0)==(0x218d,0x23a9)
         runs.remove((0x3990,0x3ad0))
         runs.remove((0x23ad,0x243f))
@@ -204,12 +203,6 @@ PAINTSP: DW 0""",g)
         put(slot,0x218d,bytes(512),0x23a9)
         service,_=asm('state',0x3990,Path(__file__).with_name('state.inc').read_text())
         put(slot,0x3990,service,0x3ad0)
-        runs.remove((0x288a,0x2ab3))
-        runs.remove((0x2493,0x2566))
-        front,fl=asm('front',0x288a,Path(__file__).with_name('frontend.inc').read_text(),symbols)
-        put(slot,0x288a,front,0x298a)
-        install,_=asm('installer',0x2493,Path(__file__).with_name('install.inc').read_text(),{**symbols,**fl})
-        put(slot,0x2493,install,0x2566)
     table = ''
     for start,end in runs:
         put(slot,start,bytes(i & 255 for i in range(end-start)),end)
@@ -728,8 +721,7 @@ LOADCOM:
     if direct_state:
         stacks,_=asm('stacks',0x4d00,Path(__file__).with_name('stacks.inc').read_text(),{**refs,**vl})
         put(segment,0x4d00,stacks,0x4eb0)
-        loop=loop.replace(call(0x1eb0),call(0x288d))
-        loop=loop.replace('EXT:\n', 'EXT:\n        CALL 04D00H\n        JP C,TOP\n        '+call(0x288a)+'\n        JP C,TOP\n')
+        loop=loop.replace('EXT:\n', 'EXT:\n        CALL 04D00H\n        JP C,TOP\n')
     if fast:
         loop=loop.replace('CALL IMPORT\n        CALL V_EXPAND','CALL EXPIN\n        CALL V_EXPAND')
         loop=loop.replace('REJECT: CALL EXPORT','REJECT: CALL WRITEPD')

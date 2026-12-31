@@ -1,0 +1,65 @@
+{
+  "Standalone-62": [
+    "ver 'BetterCP/M Banked 1.5.1'",
+    "ver /v 'BetterCP/M Banked 1.5.1   RomWBW HBIOS\\r\\r\\n\\r\\r\\nTPA available: 62K'",
+    "cpx list 'RCP.CPX\\r\\r\\nTPA available: 62K'",
+    "ccp mini '?'",
+    "ccp default '?'",
+    "echo ready 'ready'",
+    "PASS BetterCPM-Banked-1.5.1-Standalone.zip 62"
+  ],
+  "Standalone-63": [
+    "ver 'BetterCP/M Banked 1.5.1'",
+    "ver /v 'BetterCP/M Banked 1.5.1   RomWBW HBIOS\\r\\r\\n\\r\\r\\nTPA available: 63K'",
+    "cpx list 'RCP.CPX\\r\\r\\nTPA available: 63K'",
+    "ccp mini '?'",
+    "ccp default '?'",
+    "echo ready 'ready'",
+    "PASS BetterCPM-Banked-1.5.1-Standalone.zip 63"
+  ],
+  "Standalone-MMS-62": [
+    "ver 'BetterCP/M Banked 1.5.1'",
+    "ver /v 'BetterCP/M Banked 1.5.1   RomWBW HBIOS\\r\\r\\n\\r\\r\\nTPA available: 62K'",
+    "cpx list 'RCP.CPX\\r\\r\\nTPA available: 62K'",
+    "ccp mini '?'",
+    "ccp default '?'",
+    "echo ready 'ready'",
+    "PASS BetterCPM-Banked-1.5.1-Standalone-MMS.zip 62"
+  ],
+  "Standalone-MMS-63": [
+    "ver 'BetterCP/M Banked 1.5.1'",
+    "ver /v 'BetterCP/M Banked 1.5.1   RomWBW HBIOS\\r\\r\\n\\r\\r\\nTPA available: 63K'",
+    "cpx list 'RCP.CPX\\r\\r\\nTPA available: 63K'",
+    "ccp mini '?'",
+    "ccp default '?'",
+    "echo ready 'ready'",
+    "PASS BetterCPM-Banked-1.5.1-Standalone-MMS.zip 63"
+  ],
+  "cpmsim-62": [
+    "ver 'BetterCP/M Banked 1.5.1'",
+    "ver /v 'BetterCP/M Banked 1.5.1   cpmsim\\r\\n\\r\\nTPA available: 62K'",
+    "cpx list 'RCP.CPX\\r\\nTPA available: 62K'",
+    "ccp mini '?'",
+    "ccp default '?'",
+    "echo ready 'ready'",
+    "PASS BetterCPM-Banked-1.5.1-cpmsim.zip 62"
+  ],
+  "cpmsim-63": [
+    "ver 'BetterCP/M Banked 1.5.1'",
+    "ver /v 'BetterCP/M Banked 1.5.1   cpmsim\\r\\n\\r\\nTPA available: 63K'",
+    "cpx list 'RCP.CPX\\r\\nTPA available: 63K'",
+    "ccp mini '?'",
+    "ccp default '?'",
+    "echo ready 'ready'",
+    "PASS BetterCPM-Banked-1.5.1-cpmsim.zip 63"
+  ],
+  "cpmsim-mms": [
+    "ver 'BetterCP/M Banked 1.5.1'",
+    "ver /v 'BetterCP/M Banked 1.5.1   cpmsim\\r\\n\\r\\nTPA available: 63K'",
+    "cpx list 'RCP.CPX\\r\\nTPA available: 63K'",
+    "ccp mini '?'",
+    "ccp default '?'",
+    "echo ready 'ready'",
+    "PASS BetterCPM-Banked-1.5.1-cpmsim.zip mms"
+  ]
+}

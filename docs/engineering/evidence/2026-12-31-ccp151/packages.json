@@ -1,0 +1,59 @@
+{
+  "revision": "36d9f77215143f0037873e43180f3ce4aa87c036",
+  "archives": {
+    "BetterCPM-Banked-1.5.1-SDK.zip": {
+      "entries": 86,
+      "sha256": "386e1d6e22e8dfed759c7f259c2794ca945d78926f5be6d4960f58fd114416b7"
+    },
+    "BetterCPM-Banked-1.5.1-Slices-MMS.zip": {
+      "entries": 63,
+      "sha256": "bce4eb455670989920e9da0b9774fcaa32b731dffaecd290afb825ee08f67bbe"
+    },
+    "BetterCPM-Banked-1.5.1-Slices.zip": {
+      "entries": 63,
+      "sha256": "570393eb004abb4f6e772cf2d86643595e371d41f9d0d18d7c97345b88181f6f"
+    },
+    "BetterCPM-Banked-1.5.1-Standalone-MMS.zip": {
+      "entries": 57,
+      "sha256": "b619a2fe490bb189c60a7a43d268973688db7ec38d2fa529755c5e34c5500279"
+    },
+    "BetterCPM-Banked-1.5.1-Standalone.zip": {
+      "entries": 57,
+      "sha256": "79f5300fa1bac235fa2f5e3f28172b18a4b6190c3c1b4b575515e41f1f0388e9"
+    },
+    "BetterCPM-Banked-1.5.1-cpmsim.zip": {
+      "entries": 100,
+      "sha256": "e0b62c0d3603182255b52f0733f5cbe68e0294f28ea7458ddd3ba44e948f9d3d"
+    }
+  },
+  "stamped": {
+    "base/romwbw-62/complete.img": "cca3e68502b9ff8a6b5e71f5180913c2535b3c743b559f2d8a452ffe55866ce6",
+    "base/romwbw-62/drivers.img": "03c8dd105432dc9cefefcf0bfccd9e5105ef2dcbe8db7bb0def0faaca69419fa",
+    "base/romwbw-62/sio.img": "9f2fa977e288a0bf28513b0cfe9751f7d57b62ff4010cd2f6acfe8865fe61af8",
+    "base/romwbw-63/complete.img": "42f07e08c07e1a61127bb5ae0c97171268d9559ce5312ab1b77d435258bcc829",
+    "base/romwbw-63/drivers.img": "a38df528dd89caad0a7a8aff1ceaeb65399e0a1a46c07c6322033454e7a29f64",
+    "base/romwbw-63/sio.img": "f31d6c81ad2cec1f240aad02665209192d45ffd963fa5d6f4e2021525a78f70e",
+    "plain/romwbw-63/complete.img": "63e84703d803be978710e5706472d869fed042162d5f08f8091489886ebe911a",
+    "plain/romwbw-63/drivers.img": "9d29e2678d64891b700e7d721192659c4f140090d76218a53fd8bbea3fb82113",
+    "plain/romwbw-63/sio.img": "7572bbfd02b88ffd15e41e492454d3b3165d278b03c014dbf08878341c242c25",
+    "tc/romwbw-63/complete.img": "6918e29f491d8df2c3af5c9ba805e3f9f68e1298209a516e6ae40f6dd5820a0c",
+    "tc/romwbw-63/drivers.img": "3af234a85b9975888195d6b1cee6a35ff6f776f595b9d41bb5ba982ee2a6d5f3",
+    "tc/romwbw-63/sio.img": "0e04426a7555654d3960fad29dfc3548431ee1b461ab6a3ee4ed4195bb8f289f",
+    "base/cpmsim-62/complete.img": "f10c0446f7b96285fcc0a97479c2e8059b973d8ae1e04038ff510eb763800790",
+    "base/cpmsim-62/drivers.img": "321c35e172bb60827f7794f271dcfcb7547addea09b0eb7befe168f23c0aadfb",
+    "base/cpmsim-63/complete.img": "791ab31d2ccd24b6d553d37d6c15094515b3c1728fc0da2141de62916daa33c6",
+    "base/cpmsim-63/drivers.img": "18a63df4be4e528ee48b753fea4b89b3537f2755b153208aaf3ce69972251a2d",
+    "plain/cpmsim-63/complete.img": "cefbbb1898666d359dce8016e3a7e1736a7d839a9d33c04800adfda0454082a4",
+    "plain/cpmsim-63/drivers.img": "aea09f8ab7ee516b960306bfd0109d18e4983e899b971abee4f63d9399627253",
+    "tc/cpmsim-63/complete.img": "ca6d75f4b0226cefbedf4d5b7435053b5304ac4a48d5db29418af9b6f556bb99",
+    "tc/cpmsim-63/drivers.img": "bea00b3debe8201299db90a880f19341567c68eac3dbca9ebff7a8a9efc61096"
+  },
+  "paired": {
+    "BetterCPM-Banked-1.5.1-Slices-MMS.zip/hd512_banked.img": "1769e0b7e5a2688e808d1f377f1d1a037b2af48ed3830ec4f60410fa9f592957",
+    "BetterCPM-Banked-1.5.1-Slices-MMS.zip/hd1k_banked.img": "d6b085401ff631d9c026952116b595b712873e98471d70cd63be71ac13e084f8",
+    "BetterCPM-Banked-1.5.1-Slices.zip/hd512_banked.img": "6c9989b82a53cd1d389bca239e3871a03ace21ffb738bfe07afbd1eb558eb4f3",
+    "BetterCPM-Banked-1.5.1-Slices.zip/hd1k_banked.img": "45626fb78edcafa7087ccc0617896fac696e7bf0d655db4a002d1add14159022",
+    "BetterCPM-Banked-1.5.1-Standalone-MMS.zip/Banked-Boot.img": "5584f8bfc9199441e18ada9264e8ee5456f631c4d5da01b6a644bda5b293376e",
+    "BetterCPM-Banked-1.5.1-Standalone.zip/Banked-Boot.img": "dcedbd4c06fe5e310d37a8bf33cebe7c676aea18dbe4a31e3a09f2e51ff3be47"
+  }
+}
