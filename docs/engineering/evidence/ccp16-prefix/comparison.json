@@ -1,0 +1,15 @@
+{
+  "maintenance_images": 20,
+  "maintenance_source": "15025239a52890595104f8063cd0a9e5e1f5dda0",
+  "release_images": 20,
+  "staged_prefix_hex": {
+    "base/cpmsim-62": "310074cd840ffe5ac21e04cd4713202f3aaafdfe5a202d",
+    "base/cpmsim-63": "310074cd840ffe5ac21d04cd4713202f3acffffe5a202d",
+    "base/romwbw-62": "310074cd840ffe5ac21e04cd4713202f3aaafdfe5a202d",
+    "base/romwbw-63": "310074cd840ffe5ac21e04cd4713202f3aa2fcfe5a202d",
+    "plain/cpmsim-63": "310074cd840ffe5ac21d04cd4713202f3acffffe5a202d",
+    "plain/romwbw-63": "310074cd840ffe5ac21e04cd4713202f3aa2fcfe5a202d",
+    "tc/cpmsim-63": "310074cd840ffe5ac25604cd4713202f3acffffe5a202d",
+    "tc/romwbw-63": "310074cd840ffe5ac25704cd4713202f3aa2fcfe5a202d"
+  }
+}

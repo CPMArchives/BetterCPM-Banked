@@ -8,10 +8,12 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 FRAGMENTS = (
-    'session-startup.inc', 'warm-return.inc', 'application-services.inc',
-    'execution-checksum.inc', 'session-load-error.inc', 'application-input.inc',
+    'session-startup.inc', 'warm-cancel.inc', 'warm-prefix.inc', 'session-return.inc',
+    'warm-return.inc', 'application-services.inc', 'execution-checksum.inc',
+    'session-load-error.inc', 'application-input.inc',
 )
-OWNERS = ('session', 'recovery', 'application', 'execution', 'session', 'application')
+OWNERS = ('session', 'recovery', 'recovery', 'session', 'recovery',
+          'application', 'execution', 'session', 'application')
 VECTORS = ('STARTCCP', 'AGAIN', 'PRIVATE', 'LOGIN', 'USERPRINT', 'CANCEL',
            'CHECKSUM', 'REFUSED', 'USERLINE')
 ENTRY_NAMES = ('CVSTART', 'CVWARM', 'CVPRIV', 'CVLOGIN', 'CVPRINT',
@@ -60,14 +62,39 @@ def symbols(source, children, name):
     return definitions, references - REGISTERS
 
 
+def statements(source):
+    return [' '.join(line.split()) for raw in source.splitlines()
+            if (line := raw.partition(';')[0].strip())]
+
+
+def check_prefix(source, imports, exports, bank):
+    # This short straight-line sequence is closed. Checking only identifier
+    # names would allow indirect jumps, numeric operands or local EQU aliases.
+    expected = {'UB_STACK', 'CHECKVIEW', 'ENTRYGUARD', 'FAIL', 'VIEWBAD', 'STACKBAD'}
+    require(imports == expected and exports == {'AGAIN'}, 'warm prefix: interface changed')
+    replay = bank / 'replay.mac'
+    staged = replay.is_file()
+    code = statements(source)
+    if staged:
+        require(code[:1] == ['REPLAY_INPUT EQU 00F84H'], 'warm prefix: replay binding changed')
+        code = code[1:]
+        require(statements(replay.read_text())[:6] == [
+            'ASEG', 'ORG 0F84H', 'XOR A', 'LD (018ECH),A', 'LD A,(STACK)', 'RET'],
+            'warm prefix: driver replay contract changed')
+    require(code == [
+        'AGAIN: LD SP,07400H', 'CALL REPLAY_INPUT' if staged else 'LD A,(UB_STACK)',
+        'CP 05AH', 'JP NZ,FAIL', 'CALL CHECKVIEW', 'JR NZ,VIEWBAD',
+        'LD A,(ENTRYGUARD)', 'CP 05AH', 'JR NZ,STACKBAD'],
+        'warm prefix: unexpected instruction or dependency')
+
+
 def validate(bank, includes=None):
     bank = Path(bank)
     includes = dict(includes or {})
     wrapper = (bank / 'console.mac').read_text()
-    require(tuple(re.findall(r'^ +INCLUDE (\S+)', wrapper, re.M)) == FRAGMENTS,
-            'console: physical owner-fragment order changed')
-    require(tuple(re.findall(r'^ +JP (\w+)', wrapper, re.M)) == VECTORS,
-            'console: fixed veneer order changed')
+    require(statements(wrapper) == ['ASEG', 'ORG 04C00H'] +
+            ['JP ' + v for v in VECTORS] + ['INCLUDE ' + f for f in FRAGMENTS] + ['END'],
+            'console: fixed veneers or physical fragment order changed')
     entries = re.findall(r'^(\w+) EQU 0([0-9A-F]+)H$',
                          (bank / 'console-entries.inc').read_text(), re.M)
     require(entries == [(name, f'{0x4c00 + 3 * i:04X}') for i, name in enumerate(ENTRY_NAMES)],
@@ -83,6 +110,19 @@ def validate(bank, includes=None):
         require(headers['Owner'] == owner, f'{name}: owner changed')
         exports = set(headers['Exports'].split())
         imports = set(headers['Imports'].split())
+        if name == 'warm-prefix.inc':
+            check_prefix(source, imports, exports, bank)
+        elif name == 'warm-cancel.inc':
+            require(imports == {'STATE', 'SYS'}, 'cancel: recovery imports changed')
+        elif name == 'warm-return.inc':
+            require(imports == {'CANCEL', 'FAIL', 'LY_LERR', 'RESETDMA'},
+                    'guard exits and reset: recovery imports changed')
+        elif name == 'session-return.inc':
+            code = statements(source)
+            require(code[:4] == ['WHANDSP EQU CCP_STKTOP', 'WENTRY EQU CCP_BOOTCMD',
+                                 'WSETTLE:', 'LD A,(SYS+095H)'] and
+                    code[-4:] == ['CALL CLEAN', 'WHANDOFF:', 'LD SP,WHANDSP', 'JP WENTRY'],
+                    'session: settlement or handoff boundary changed')
         if owner in ('application', 'execution'):
             private = {s for s in imports if s.startswith(('CCP_', 'CPX_', 'V_'))
                        or s in {'PD2', 'PDSWARM', 'COMPOSE'}}
