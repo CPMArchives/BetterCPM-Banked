@@ -1,0 +1,36 @@
+        ASEG
+        ORG 0100H
+        LD DE,REQ
+        LD C,176
+        CALL 5
+        LD HL,RESULT
+        LD (HL),A
+        LD B,13
+LOOP:   PUSH BC
+        PUSH HL
+        LD A,(HL)
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL HEX
+        POP HL
+        PUSH HL
+        LD A,(HL)
+        CALL HEX
+        POP HL
+        POP BC
+        INC HL
+        DJNZ LOOP
+        JP 0
+HEX:    AND 15
+        ADD A,90H
+        DAA
+        ADC A,40H
+        DAA
+        LD E,A
+        LD C,2
+        JP 5
+RESULT: DB 0
+REQ:    DB 1,0,0,0,'????????'
+        END

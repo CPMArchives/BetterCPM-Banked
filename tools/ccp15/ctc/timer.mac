@@ -1,0 +1,80 @@
+; Disposable CPX. Exclusive CTC2/3 use during a built-in-only command loop.
+        ASEG
+        ORG {origin}
+        DS 8,0
+        LD A,B
+        CP 6
+        JR NZ,MISS
+        LD HL,KEY
+        LD B,5
+MATCH:  LD A,(DE)
+        CP (HL)
+        JR NZ,MISS
+        INC HL
+        INC DE
+        DJNZ MATCH
+        LD A,(DE)
+        CP '0'
+        JR Z,STOP
+        CP '1'
+        LD B,144
+        JR Z,START
+        CP '5'
+        LD B,29
+        JR Z,START
+MISS:   OR A
+        RET
+START:  DI
+        LD A,I
+        LD (OLD),A
+        LD HL,SPACE+255
+        LD L,0
+        LD A,H
+        LD I,A
+        LD L,6
+        LD DE,ISR
+        LD (HL),E
+        INC HL
+        LD (HL),D
+        LD L,078H
+        LD (HL),038H
+        INC L
+        LD (HL),0
+        LD L,1
+        LD (HL),0
+        IM 2
+        XOR A
+        OUT (088H),A
+        LD A,0C7H
+        OUT (08BH),A
+        LD A,2
+        OUT (08BH),A
+        LD A,027H
+        OUT (08AH),A
+        LD A,B
+        OUT (08AH),A
+        SCF
+        RET
+STOP:   DI
+        LD A,3
+        OUT (08BH),A
+        OUT (08AH),A
+        IM 1
+        LD A,(OLD)
+        LD I,A
+        SCF
+        RET
+ISR:    PUSH AF
+        PUSH HL
+        LD A,I
+        LD H,A
+        LD L,1
+        INC (HL)
+        POP HL
+        POP AF
+        EI
+        RETI
+KEY:    DB 'TIMER'
+OLD:    DB 0
+SPACE:  DS 384,0
+        END

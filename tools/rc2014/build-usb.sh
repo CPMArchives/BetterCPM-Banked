@@ -46,6 +46,21 @@ s = s.replace('memcpy(c->sd_out,sd_csd, 17);', '''{
 f.write_text(s)
 f = root/'rc2014.c'
 s = f.read_text()
+# Preserve Ctrl-J as a distinct key for CCP history. A physical Enter
+# already arrives as CR in raw mode. Keep all other input unchanged.
+conversion = "\tif (c == 0x0A)\n\t\tc = '\\r';\n"
+if s.count(conversion)!=1:
+    raise SystemExit('Review next_char input mapping')
+s = s.replace(conversion, '')
+raw = 'term.c_lflag &= ~(ICANON | ECHO);'
+if s.count(raw)!=1:
+    raise SystemExit('Review host terminal setup')
+s = s.replace(raw, raw+'\n\t\tterm.c_iflag &= ~(ICRNL | INLCR | IGNCR);')
+tty = root/'ttycon.c'
+text = tty.read_text()
+if text.count(conversion)!=1:
+    raise SystemExit('Review serial tty input mapping')
+tty.write_text(text.replace(conversion,''))
 start = s.index('void io_write(int unused,')
 s = s[:start] + '#include "ch375.h"\n' + s[start:]
 for name,body in [

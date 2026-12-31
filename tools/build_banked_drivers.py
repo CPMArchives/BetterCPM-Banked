@@ -1,11 +1,15 @@
 from pathlib import Path
-import sys,json
+import sys,json,os
 if not __debug__:raise SystemExit("Driver image builds require assertions")
 ROOT=Path(__file__).resolve().parents[1]
 P=ROOT/'src/banked/drivers'
 if len(sys.argv)!=4 or sys.argv[1] not in ('cpmsim-62','cpmsim-63','romwbw-62','romwbw-63'):
     raise SystemExit('usage: build_banked_drivers.py {cpmsim,romwbw}-{62,63} KIT OUTPUT')
 profile=sys.argv[1]
+experiment=os.environ.get('BCPM_CCP15')=='1'
+plain=experiment and os.environ.get('BCPM_CCP15_PLAIN')=='1'
+if plain and not profile.endswith('-63'):
+    raise ValueError('Plain trial requires 63K')
 kit,out=map(lambda x:Path(x).resolve(),sys.argv[2:])
 if ROOT in out.parents or out==ROOT:raise SystemExit("Use a fresh output directory outside the checkout")
 if not (ROOT/'src/banked/monitor-get.inc').is_file():
@@ -14,7 +18,7 @@ out.mkdir(parents=True)
 tools=ROOT/'tools'
 if profile.endswith('-63'):
     import build_banked_tpa
-    tools=build_banked_tpa.stage(out,'linear' if profile.startswith('cpmsim') else 'rc2014',mms=True)
+    tools=build_banked_tpa.stage(out,'linear' if profile.startswith('cpmsim') else 'rc2014',mms=not plain)
     # The target imports the staged modules. Drop the original builder imports.
     for name,mod in list(sys.modules.items()):
         if getattr(mod,'__file__',None) and ROOT/'tools' in Path(mod.__file__).resolve().parents:
@@ -158,6 +162,12 @@ if linear:
     if profile.endswith('-63'):
         # Only the private 63K linear adapter retains clean sector data.
         replace(tools.parent/'src/banked/cpmsim/linear-private.mac','        CP 0EH','        CP 07CH')
+if experiment:
+    from ccp15.repack import repack
+    original_prepare=prepare
+    def prepare(tree):
+        original_prepare(tree)
+        repack(tree)
 target.stage=prepare
 report=target.link(out,kit,usb=True,linear=linear)
 (out/'new.json').write_text(json.dumps(report))
@@ -181,4 +191,4 @@ if not linear and not all(x in reader for x in
                           ('LD (CVALID),A','LD A,(UNIT)','CP C','JR Z,CSEEK','XOR 07CH')):
     raise ValueError('HBIOS clean sector cache changed')
 from banked_driver_media import publish
-publish(out,profile,report)
+publish(out,profile,report,plain=plain)
