@@ -2,6 +2,7 @@
 from binascii import crc_hqx
 from pathlib import Path
 import struct
+import os
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT/'src'
@@ -10,6 +11,8 @@ OFFSET = 0x9e00
 
 
 def stage(tree):
+    if os.getenv('BCPM_CCP15') != '1' or os.getenv('BCPM_DIRECT') != '1':
+        raise ValueError('1.5.1 input buffer requires the matched released CCP composition')
     from build_banked_floppies import change
     bank = tree/'src/banked'
     # Public input survives association file calls and return cleanup.

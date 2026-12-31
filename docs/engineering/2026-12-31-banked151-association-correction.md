@@ -2,7 +2,7 @@
 
 This maintenance correction starts at released `banked-v1.5` (`6398a999`). It
 contains no 1.6 redesign or command-reader retirement. Merge, publication and
-release approval remain withheld. Developer qualification is in progress; this
+release approval remain withheld. Developer emulator qualification is complete; this
 report does not claim independent assurance.
 
 ## Verified defect and status
@@ -54,13 +54,14 @@ path are retargeted. The binder's private-worker operand fixup follows the moved
 continuation, rather than modifying the input buffer. The selector enters the
 new installer entry. Assertions check original caller sites and exact piece
 sizes; the existing per-bank placement checks reserve both reader records and
-all 257 buffer bytes. B2STAT touches only the three remaining free tails (35
+all 257 buffer bytes. Build staging rejects an unmatched composition before
+changing sources; matched staging and the rejection path were checked. B2STAT touches only the three remaining free tails (35
 bytes), never input or retained code. Neighboring retained history starts above
 the moved jumps and the descriptor follows the installer tail; neither is lent
 to input. Public BDOS input retains its existing non-reentrant implementation.
 
 No bank, TPA reservation, resident MMS expansion, RSX admission reduction or
-firmware change is introduced. Independent reassembly verifies all 20 composed
+firmware change is introduced. Separate reassembly verifies all 20 composed
 images and their matching CCP/B2 checksums. Common resident and MMS component
 bytes match released media exactly. The existing seven-slot directory and TPA
 limits remain asserted. New VER, default RCP and BANKED.TXT identify 1.5.1;
@@ -77,11 +78,37 @@ cover direct/associated execution, empty/short/full lines, paced editing,
 repeated input, RET, JP 0, Ctrl-C, cross-drive input and transactional SUB queues.
 The retained release fixtures exercise reader installation and refusal, CPX
 state/rollback, nested shells/ECP, MMS transfers, TCAP, seven optional services,
-maximum COM and oversize refusal. Final collected results will identify completed
-cases and any unresolved failures explicitly.
+maximum COM and oversize refusal. All 81 input/queue cases passed (73 input cases plus eight queue cases),
+including 230 complete overlay snapshots and 92 snapshots of the adjacent jumps.
+All 38 retained release-fixture invocations passed. The input checker verifies
+all eight native direct/association pairs, expected counts, exact saved drive/user
+bytes, the permitted S-fixture queue transition and byte-identical retained jumps.
+Separate BDOS queries confirm the restored drive and user in the cross-drive,
+neighbor-boundary and queue cases. Active ANSI-console input passed on both TCAP
+profiles. There are no unresolved product failures in these campaigns.
+
+The retained regression campaign used the corrected layout before the version
+label update. Every one of its 20 images has identical boot tracks and directory
+entries to the versioned build; precisely ten bytes per image differ, confined to
+RCP.CPX, VER.COM and BANKED.TXT. The versioned images received the fresh 81-case
+input/queue campaign, including both resident VER and transient VER /V. The
+[version binding](evidence/association151/version-binding.json) records both sets
+of image hashes. The separately reassembled final images and resident component
+comparisons are in [layout.json](evidence/association151/layout.json).
+
+Two test expectations were corrected during qualification. Function 10 stores
+Ctrl-C when a line is nonempty; the cancellation fixture now types eight
+characters, clears them with Ctrl-U and then aborts the empty line. TCAP ANSI
+scrolling does not emit a literal newline, so the version check matches the
+complete expected version text through the terminal decoder. A simulator logging
+environment requirement and the legacy AUX fixture's host executable requirement
+were also resolved before the retained campaign. These fixture corrections did
+not change guest OS code. The final evidence checker passed all collected cases.
 
 These are developer emulator checks, not independent assessment or hardware
 qualification. They establish no interrupt-latency or sustained-stream guarantees.
-No distributable release has been uploaded. The unnumbered
+Full distribution ZIP/installer/upgrade and combined-selector media qualification
+remain release work; this change qualifies the eight emulator profiles and 20
+composed images. No distributable release has been uploaded. The unnumbered
 [decision candidate](decisions/pending/2026-12-31-banked151-input-ownership.md)
 records the layout and compatibility disposition for engineering review.

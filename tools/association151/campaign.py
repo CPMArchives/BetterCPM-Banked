@@ -5,6 +5,7 @@ with PYTHONPATH=tools. OUTPUT must be fresh. Never modifies source media.
 """
 import os,sys,subprocess
 from pathlib import Path
+if not __debug__:raise SystemExit('Enable Python assertions')
 composed,cp,rc,rom,cpobs,rcobs,out=map(lambda p:Path(p).resolve(),sys.argv[1:])
 out.mkdir(parents=True,exist_ok=False)
 matrix=out/'matrix'
@@ -14,11 +15,14 @@ for key,mode,k in [('factory-mms','base',63),('factory-63','plain',63),('factory
   (dest/'drivers.img').symlink_to(composed/mode/f'{machine}-{k}'/'drivers.img')
 for machine,sim,obs in [('cpmsim',cp,cpobs),('romwbw',rc,rcobs)]:
  profiles=['factory-mms','factory-63','factory-62' if machine=='cpmsim' else '62-basic','63-tcap']
- env=dict(os.environ,PYTHONPATH='tools')
+ env={k:v for k,v in os.environ.items() if k not in ('WARM','REPEAT','EDIT','CROSS','CANCEL','ANSI')}
+ env['PYTHONPATH']='tools'
  if machine=='romwbw':env['ROM']=str(rom)
  else:env.pop('ROM',None)
  jobs=[('native-cpmsim' if machine=='cpmsim' else 'matrix-romwbw',sim,{},[f'{p}:{m}:8' for p in profiles for m in ('c','direct')]),
        ('overlay-'+machine,obs,{},['factory-mms:c:0','factory-mms:c:2']+(['factory-mms:c:8'] if machine=='cpmsim' else [])+(['factory-mms:c:255'] if machine=='cpmsim' else [f'{p}:c:255' for p in profiles])+['factory-mms:b:8','factory-mms:s:8','factory-mms:direct:255']),
+       ('ansi-'+machine,obs,{'ANSI':'1'},['63-tcap:c:255']),
+       ('neighbors-'+machine,obs,{},[f'{p}:c:255' for p in profiles]),
        ('warm-'+machine,obs,{'WARM':'1'},(['factory-mms:c:0'] if machine=='cpmsim' else [])+[f'{p}:c:255' for p in profiles]),
        ('repeated-'+machine,sim,{'REPEAT':'3','EDIT':'1'},[f'{p}:c:8' for p in profiles]),
        ('cancel-'+machine,obs,{'CANCEL':'1'},[f'{p}:c:8' for p in profiles]),

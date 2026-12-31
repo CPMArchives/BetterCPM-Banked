@@ -3,6 +3,7 @@ from pathlib import Path
 from check_banked_cpx import Terminal,ide_header,DISKDEFS
 from check_banked_calls import assemble
 
+if not __debug__:raise SystemExit('Enable Python assertions')
 here=Path(__file__).resolve().parent
 src,root,out=map(lambda x:Path(x).resolve(),sys.argv[1:4])
 rom=str(Path(os.environ['ROM']).resolve()) if os.getenv('ROM') else None
@@ -21,7 +22,8 @@ def run(sim,w,key,mode,size):
   source=source.replace('        RET\nFAIL:', '        LD HL,LEFT\n        DEC (HL)\n        JP NZ,READNEXT\n        RET\nLEFT: DB '+str(repetitions)+'\nFAIL:')
  if os.getenv('WARM'):source=source.replace('        RET\nFAIL:', '        JP 0\nFAIL:')
  assemble(w,'z80asm','line',source,256)
- for f,n in [('line.bin','0:ln.com'),('note','7:note.sub'),('note','7:note.txt'),('note','4:note.txt')]:
+ assemble(w,'z80asm','where',(here.parent/'assoc13/guest.mac').read_text(),256)
+ for f,n in [('where.bin','0:where.com'),('line.bin','0:ln.com'),('note','7:note.sub'),('note','7:note.txt'),('note','4:note.txt')]:
   subprocess.run(['cpmcp','-T','raw','-f','bettercpm-romwbw','disk',f,n],cwd=w,check=True)
  data=(w/'disk').read_bytes()
  cross=bool(os.getenv('CROSS'))
@@ -53,13 +55,16 @@ def run(sim,w,key,mode,size):
    (w/'disks/images/DOC.DSK').write_bytes(other)
    os.environ['CPMSIM_WRITABLE']='DOC.DSK'
  t=Terminal(sim,w,command=cmd)
- prompt=r'\rA\d+[^\r\n]*>  \rA\d+[^\r\n]*> '
- result=dict(cross=cross,cancel=bool(os.getenv('CANCEL')),repetitions=repetitions,editing=bool(os.getenv('EDIT')),exit='JP 0' if os.getenv('WARM') else 'RET',profile=key,mode=mode,size=size,sha256=hashlib.sha256(disk).hexdigest())
+ ansi=bool(os.getenv('ANSI'))
+ prompt=r'A\d+[^>\r\n]*> ' if ansi else r'\rA\d+[^\r\n]*>  \rA\d+[^\r\n]*> '
+ result=dict(ansi=ansi,cross=cross,cancel=bool(os.getenv('CANCEL')),repetitions=repetitions,editing=bool(os.getenv('EDIT')),exit='JP 0' if os.getenv('WARM') else 'RET',profile=key,mode=mode,size=size,sha256=hashlib.sha256(disk).hexdigest())
  try:
   if rom:
    t.expect(r'Boot \[H=Help\]:',180)
    time.sleep(.5);os.write(t.master,b'2');time.sleep(.3);os.write(t.master,b'\r')
-  t.expect(prompt,120)
+  t.expect(r'\rA\d+[^\r\n]*>  \rA\d+[^\r\n]*> ',120)
+  if ansi:
+   t.type_command('monitor ansi');t.expect(r'ANSI console, TCAP 2\.0',60);t.expect(prompt,60)
   if cross and not rom:
    t.type_command('config /set b host mmi008');t.expect('Drive changed',40);t.expect(prompt,40)
    t.type_command('mount b: doc.dsk');t.expect('read/write',40);t.expect(prompt,40)
@@ -73,6 +78,7 @@ def run(sim,w,key,mode,size):
    if os.getenv('CANCEL'):
     for i in range(8):
      os.write(t.master,b'x');t.expect('x',5)
+    os.write(t.master,b'\x15');t.expect('#',5);time.sleep(.15)
     os.write(t.master,b'\x03')
     break
    if os.getenv('EDIT'):
@@ -85,8 +91,10 @@ def run(sim,w,key,mode,size):
    result['count']=size
    result['file']=t.expect('FILE (OK|BAD)',6)
   result['return']=t.expect(prompt,9)
-  t.type_command('ver');result['next']=t.expect(prompt,9)
- except Exception as exc:result['error']=type(exc).__name__
+  t.type_command('a0:where');result['location']=t.expect('HERE=A4',15);t.expect(prompt,15)
+  t.type_command('ver');result['version']=t.expect(re.escape('BetterCP/M Banked '+os.getenv('EXPECTED_VERSION','1.5.1')),15);result['next']=t.expect(prompt,15)
+ except Exception as exc:
+  result['error']=type(exc).__name__;result['detail']=str(exc)
  finally:
   t.close()
   result['tail']=bytes(t.data[-200:]).decode('latin1')

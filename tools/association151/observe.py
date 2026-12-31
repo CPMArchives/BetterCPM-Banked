@@ -14,6 +14,8 @@ if(b0 && (pos==0x4c18 || pos==0x4903 || pos==0x1c03 || pos==0x1d05 || pos==0x1c0
   FILE *a=fopen("seen","a");
   fprintf(a,"%04x %02x ",pos,bank[0x4bf3]);
   for(unsigned j=0x1c00;j<0x1e00;j++)fprintf(a,"%02x",bank[j]);
+  fprintf(a," ");
+  for(unsigned j=0x255d;j<0x2563;j++)fprintf(a,"%02x",bank[j]);
   fprintf(a,"\n");fclose(a);
  }
 }
@@ -61,6 +63,7 @@ def build(rc,src,w):
  sp.check_output([sys.executable,'-B',build,src,'--output',w/'lab'])
  return w/'lab/cpmsim/cpmsim'
 
+if not __debug__:raise SystemExit('Enable Python assertions')
 src,out=map(lambda p:Path(p).resolve(),sys.argv[1:3])
 rc=len(sys.argv)>3
 out.mkdir(parents=True,exist_ok=False)

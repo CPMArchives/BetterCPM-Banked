@@ -1,5 +1,6 @@
 from pathlib import Path
 import sys,zipfile,hashlib
+if not __debug__:raise SystemExit('Enable Python assertions')
 root=Path(sys.argv[1])
 for line in (root/'SHA256SUMS').read_text().splitlines():
  digest,name=line.split()

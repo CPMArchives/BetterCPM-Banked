@@ -3,7 +3,7 @@
 Subject: Banked 1.5.1 association and buffered input
 Category: Memory ownership and maintenance
 History: Proposed
-Implementation: In progress
+Implementation: Implemented
 Assessment: Unassessed
 Record: 2026-12-31, Banked 1.5.1, owner-authorized maintenance implementation; merge and publication withheld
 
@@ -29,4 +29,4 @@ All relocated jumps and callers, the shell initialization path, reader selector 
 
 ## Evidence
 
-[Incident investigation](https://github.com/CPMArchives/BetterCPM-Banked/pull/148), [immutable investigation](https://github.com/CPMArchives/BetterCPM-Banked/blob/bff40297f89ee28d9659e0cd3173d3768cea5efd/docs/engineering/2026-12-31-banked15-association-line.md). Fresh checks reproduced the 13-image capacity calculation and validated the 32 recorded rows against disk hashes. Fresh uninstrumented cpmsim and RomWBW MMS pairs reproduced associated failure and direct success. Independent reassembly checks cover all 20 composed images, their matching B2 copies, unchanged common/MMS bytes, TPA and admission limits. Runtime correction qualification remains in progress; no merge, release, publication or independent assessment is claimed.
+[Incident investigation](https://github.com/CPMArchives/BetterCPM-Banked/pull/148), [immutable investigation](https://github.com/CPMArchives/BetterCPM-Banked/blob/bff40297f89ee28d9659e0cd3173d3768cea5efd/docs/engineering/2026-12-31-banked15-association-line.md). Fresh checks reproduced the 13-image capacity calculation and validated the 32 recorded rows against disk hashes. Fresh uninstrumented cpmsim and RomWBW MMS pairs reproduced associated failure and direct success. Separate reassembly checks cover all 20 composed images, their matching B2 copies, unchanged common/MMS bytes, TPA and admission limits. Developer qualification passed 81 input/queue cases (230 full-overlay and 92 retained-jump snapshots) and 38 retained release-fixture runs. All 20 composed images reassembled and the required decision checks passed; no merge, release, publication or independent assessment is claimed.

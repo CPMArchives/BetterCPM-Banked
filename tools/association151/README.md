@@ -30,6 +30,8 @@ Build host-only observers using matching cpmsim and RC2014 sources. Use fresh
 output paths without spaces. For RC2014, existing object files/libraries must
 match the native build; the script reads the literal link recipe from Makefile.
 The observers read all 512 association bytes at input, file and return boundaries.
+They also record the six retained jump bytes immediately above the new input
+buffer. Full-input cases compare those bytes exactly on all eight profiles.
 They never modify guest memory or inject interrupts. Their per-instruction
 execution is unsuitable for timing claims.
 
@@ -41,9 +43,10 @@ python3 -B tools/association151/observe.py RC_SOURCE RC_OBSERVER_BUILD rc
 Run the input campaign with ordinary executables, the stock ROM and observer
 executables. The last argument must be fresh. The checker fails on missing cases,
 unmet prompt/file/count expectations or unexpected overlay instruction changes.
-Saved drive/user bytes must remain intact. Only the queue flag and temporary
-service-user byte may change during authorized S-mode transitions.
-Cancellation and ordinary input are paced to respect the existing finite UART.
+Saved drive/user bytes must remain intact. Only the queue flag may clear during restoration in the synthetic S input
+fixture; its other state bytes remain checked exactly.
+Cancellation types eight characters, clears them with Ctrl-U, then sends Ctrl-C
+on the empty line, following the existing BDOS contract. Ordinary input is paced to respect the existing finite UART.
 
 ```sh
 python3 -Bu tools/association151/campaign.py BUILD/composed CP RC ROM CP_OBSERVER RC_OBSERVER INPUT_RUNS

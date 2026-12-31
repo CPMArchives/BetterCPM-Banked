@@ -5,10 +5,12 @@ runtime supplies private FIFO paths for the existing driver fixture.
 """
 import os, sys, subprocess
 from pathlib import Path
+if not __debug__:raise SystemExit('Enable Python assertions')
 media,profiles,runtime,aux,out=map(lambda p:Path(p).resolve(),sys.argv[1:])
 out.mkdir(parents=True,exist_ok=False)
 (out/'composed').symlink_to(media);(out/'profiles').symlink_to(profiles)
-environment=dict(os.environ,PYTHONPATH='tools',CCP_CYCLES=str(out/'cycles'))
+environment={k:v for k,v in os.environ.items() if not k.startswith('CCP_')}
+environment.update(PYTHONPATH='tools',CCP_CYCLES=str(out/'cycles'))
 for mode,machine,k in [('base',m,k) for m in ('cpmsim','romwbw') for k in (62,63)]+[(p,m,63) for p in ('plain','tc') for m in ('cpmsim','romwbw')]:
  key=f'{mode}-{machine}-{k}'
  cases=[('main',{})]

@@ -5,8 +5,10 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'ccp15'))
 from integrate import link
 from check_banked_calls import assemble
 from banked_ccp_media import START,SLOT
+from banked_mms import module
 from check_banked_cpx import DISKDEFS
 from binascii import crc_hqx
+if not __debug__:raise SystemExit('Enable Python assertions')
 profiles,media,released=map(lambda p:Path(p).resolve(),sys.argv[1:4])
 os.environ['BCPM_DIRECT']='1'
 rows=[]
@@ -48,7 +50,10 @@ for mode in ('base','plain','tc'):
       if component not in meta['components']:continue
       c=meta['components'][component];start=32768+c['offset'];size=c['size']
       assert raw[start:start+size]==original[start:start+size],(mode,key,component)
-      if component=='mms-fixed':assert size<=512
+      if component=='mms-fixed':
+       resident=module(w,'mms' if machine=='romwbw' else 'fixed',0x5600,rc=machine=='romwbw')[0]
+       assert len(resident)<=512 and raw[start:start+512]==resident.ljust(512,b'Z')
       unchanged[component]=dict(size=size,sha256=hashlib.sha256(raw[start:start+size]).hexdigest())
+      if component=='mms-fixed':unchanged[component]['resident_bytes']=len(resident)
      rows.append(dict(profile=mode+'/'+key,image=image.name,sha256=hashlib.sha256(raw).hexdigest(),unchanged=unchanged,rsx_admissions=7,tpa_kib=k))
 print(json.dumps(rows,indent=2))
