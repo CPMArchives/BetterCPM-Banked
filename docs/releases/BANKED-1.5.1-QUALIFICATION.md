@@ -1,9 +1,8 @@
 # Banked 1.5.1 release qualification
 
 Technical qualification is complete and the aggregate evidence gate passed.
-PR #150 remains a draft; merger and publication are withheld. The strict decision
-release gate is awaiting Banked main queue cleanup in #152. This report
-does not authorize a release.
+The strict family decision check passed after Banked #152 merged.
+Merge and release publication each require explicit owner approval.
 
 ## Candidate and assurance
 
@@ -176,10 +175,13 @@ and published a fresh evidence directory only after all checks passed.
 The [original intake handoff](evidence/banked-1.5.1/central-intake.md) predates
 central registration. [EDR-1173](https://github.com/CPMArchives/BetterCPM/blob/6b60eade875f89dffb5ecf6c007b83779a113dd0/docs/engineering/decisions/accepted/EDR-1173.md)
 now records the maintenance decision. This branch removes its pending copy.
-The family release check on Standard main still reports two website records
-on Banked main. [Banked #152](https://github.com/CPMArchives/BetterCPM-Banked/pull/152)
-removes those copies following registration as EDR-1174 and EDR-1175.
-Rerun the family check after that cleanup merges.
+[Banked #152](https://github.com/CPMArchives/BetterCPM-Banked/commit/8774b5b6c9e19684b794fd956dc38541f3e064cb)
+removed both website candidates after registration as EDR-1174 and EDR-1175.
+Running `python3 tools/decisions.py release` on
+[Standard main](https://github.com/CPMArchives/BetterCPM/commit/b0b695a019a37f24c9348884a78179f86a674584)
+validated 1,175 records and found zero pending candidates on Standard main,
+Standard 1.x and Banked main. The maintenance branch release check passed too.
+The package evidence checker reproduced the retained summary byte-for-byte.
 
 No physical-hardware, interrupt-latency, sustained timer, lossless unpaced input
 or filesystem-durability claim is made. Existing 1.5 UART/timer/MMS limits remain.
