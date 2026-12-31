@@ -12,9 +12,10 @@ OFFSET = 0x9e00
 def stage(tree):
     from build_banked_floppies import change
     bank = tree/'src/banked'
-    # The shell and association overlays have returned before public
-    # Function 10. MMS transfers only use the first record of this scratch.
-    change(bank/'console.mac', 'LINEBUF EQU 05000H-257', 'LINEBUF EQU 01E00H-257')
+    # Public input survives association file calls and return cleanup.
+    # The split CCP reserves an independent 257-byte Bank 0 buffer.
+    change(bank/'console.mac', 'LINEBUF EQU 05000H-257', 'LINEBUF EQU 0245CH')
+    change(bank/'session.inc', '        JP 02490H', '        JP 02560H')
     gate = 0x40eb if (tree/'src/banked/linear-directory.mac').exists() else 0x4200
     change(bank/'prompt-cpx.inc', 'DW 0,P_COMMAND,0,0', f'DW {gate},P_COMMAND,0,0')
     change(tree/'src/ccp/ccp.mac', '        CALL    CCP_MINVOKE', '        CALL    016F5H')
@@ -120,7 +121,7 @@ def media(tree, files, linear):
 
 ''' + source[source.index('BC_TRYCOPY:'):]
     source = source[:source.index('BC_VER:')] + source[source.index('BC_VERBAD:'):source.index('BC_VERCHECK:')] + source[source.index('BC_PRINT:'):]
-    source = source.replace('; @release-heading@', "DB 'BetterCP/M Banked 1.4.1',13,10,'$'")
+    source = source.replace('; @release-heading@', "DB 'BetterCP/M Banked 1.5.1',13,10,'$'")
     erase = tree/'src/cpx/era-resident.inc'
     old_erase = erase.read_text()
     confirm = (SRC/'banked/cpx-erase.inc').read_text()

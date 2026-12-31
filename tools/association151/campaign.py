@@ -1,0 +1,34 @@
+"""Run the complete input campaign against a composed maintenance build.
+
+COMPOSED CP RC ROM CP_OBSERVER RC_OBSERVER OUTPUT. Run from repository root
+with PYTHONPATH=tools. OUTPUT must be fresh. Never modifies source media.
+"""
+import os,sys,subprocess
+from pathlib import Path
+composed,cp,rc,rom,cpobs,rcobs,out=map(lambda p:Path(p).resolve(),sys.argv[1:])
+out.mkdir(parents=True,exist_ok=False)
+matrix=out/'matrix'
+for key,mode,k in [('factory-mms','base',63),('factory-63','plain',63),('factory-62','base',62),('62-basic','base',62),('63-tcap','tc',63)]:
+ for machine in ('cpmsim','romwbw'):
+  dest=matrix/key/machine;dest.mkdir(parents=True)
+  (dest/'drivers.img').symlink_to(composed/mode/f'{machine}-{k}'/'drivers.img')
+for machine,sim,obs in [('cpmsim',cp,cpobs),('romwbw',rc,rcobs)]:
+ profiles=['factory-mms','factory-63','factory-62' if machine=='cpmsim' else '62-basic','63-tcap']
+ env=dict(os.environ,PYTHONPATH='tools')
+ if machine=='romwbw':env['ROM']=str(rom)
+ else:env.pop('ROM',None)
+ jobs=[('native-cpmsim' if machine=='cpmsim' else 'matrix-romwbw',sim,{},[f'{p}:{m}:8' for p in profiles for m in ('c','direct')]),
+       ('overlay-'+machine,obs,{},['factory-mms:c:0','factory-mms:c:2']+(['factory-mms:c:8'] if machine=='cpmsim' else [])+(['factory-mms:c:255'] if machine=='cpmsim' else [f'{p}:c:255' for p in profiles])+['factory-mms:b:8','factory-mms:s:8','factory-mms:direct:255']),
+       ('warm-'+machine,obs,{'WARM':'1'},(['factory-mms:c:0'] if machine=='cpmsim' else [])+[f'{p}:c:255' for p in profiles]),
+       ('repeated-'+machine,sim,{'REPEAT':'3','EDIT':'1'},[f'{p}:c:8' for p in profiles]),
+       ('cancel-'+machine,obs,{'CANCEL':'1'},[f'{p}:c:8' for p in profiles]),
+       ('cross-'+machine,sim,{'CROSS':'1'},['factory-mms:c:255','factory-mms:b:255',f'{profiles[2]}:c:255'])]
+ for name,exe,flags,args in jobs:
+  print(name,flush=True)
+  with (out/(name+'.jsonl')).open('wb') as log,(out/(name+'.err')).open('wb') as err:
+   subprocess.run([sys.executable,'-Bu','tools/association151/run.py',exe,matrix,out,*args],env=dict(env,**flags),stdout=log,stderr=err,check=True)
+ name='queues-'+('cp' if machine=='cpmsim' else 'rc')
+ print(name,flush=True)
+ with (out/(name+'.jsonl')).open('wb') as log,(out/(name+'.err')).open('wb') as err:
+  subprocess.run([sys.executable,'-Bu','tools/association151/queue.py',sim,composed/'base'/f'{machine}-63/drivers.img',out/name],env=env,stdout=log,stderr=err,check=True)
+subprocess.run([sys.executable,'-B','tools/association151/check.py',out],check=True)

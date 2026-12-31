@@ -1,4 +1,4 @@
-"""Experimental split default CCP. Use only on disposable driver staging trees."""
+"""Link the released split default CCP. Use only on disposable driver staging trees."""
 import os
 import re
 import struct
@@ -11,6 +11,8 @@ from check_banked_calls import assemble
 
 def link(w, old, symbols, source, rc, low, name, append=False, narrow=False):
     assert __debug__ and len(old) == 8694
+    if os.getenv("BCPM_DIRECT") != "1":
+        raise ValueError("1.5.1 requires the released direct-state CCP layout")
     for key, value in dict(CCP_LOOP=0x1e85, CCP_DISPATCH=0x1e9e, ECP_FINAL=0x1ea8,
                            MP02=0x1ee1, V_EXPAND=0x381d, V_KIND=0x391e, V_VISIBLE=0x3ad0,
                            CCP_COUNT=0x3cf7, CCP_MCL=0x3df6, V_HEAD=0x3fbd).items():
@@ -189,13 +191,27 @@ PAINTSP: DW 0""",g)
     put(slot,0x3c8d-len(hdr),hdr,0x3c8d)
     put(slot,0x38f8,struct.pack('<HH',0,symbols['LY_HIST']),0x38fc)
     put(slot,0x23a9,asm('first',0x23a9,'        XOR A\n        JP KEYIN',kg)[0],0x23ad)
-    put(slot,0x2490,asm("initjump",0x2490,"        JP INITIN",kg)[0],0x2493)
+    # Keep MP07 and history initialization outside the public line buffer.
+    # The active replacement reader retains its published 298Ah origin.
+    assert symbols['MP07'] == 0x248d and symbols['CCP_HINIT'] == 0x2490
+    put(slot,0x255d,old[0x248d-0x1e00:0x2490-0x1e00],0x2560)
+    # The binder's private-worker fixup must follow the moved operand.
+    fixup=symbols['CCP_COUNT']-17*2+7*2
+    assert old[fixup-0x1e00:fixup-0x1e00+2] == struct.pack('<H',0x248e-0x1e00)
+    put(slot,fixup,struct.pack('<H',0x255e-0x1e00),fixup+2)
+    put(slot,0x2560,asm("initjump",0x2560,"        JP INITIN",kg)[0],0x2563)
+    # Both original callers belong to reclaimed editor/history bodies.
+    # Refuse any newly retained caller rather than leaving an old jump live.
+    callers=[0x1e00+i for i in range(len(old)-2)
+             if old[i:i+3] == bytes.fromhex('cd9024')]
+    assert callers == [0x2374,0x24f6], callers
     runs = [(0x218d,0x23a9),(0x23ad,0x243f),(0x245c,0x248d),(0x2493,0x2566),
             (0x2636,0x2688),(0x288a,0x2ab3),(0x3990,0x3ad0),
             (0x3c3f,0x3c8d-len(hdr))]
     direct_state=os.getenv('BCPM_DIRECT')=='1'
     if direct_state:
         used[0].append((0x298a,0x2a8a))
+        put(slot,0x245c,bytes(257),0x255d)
         assert runs.pop(0)==(0x218d,0x23a9)
         runs.remove((0x3990,0x3ad0))
         runs.remove((0x23ad,0x243f))
@@ -206,10 +222,32 @@ PAINTSP: DW 0""",g)
         put(slot,0x3990,service,0x3ad0)
         runs.remove((0x288a,0x2ab3))
         runs.remove((0x2493,0x2566))
+        runs.remove((0x245c,0x248d))
         front,fl=asm('front',0x288a,Path(__file__).with_name('frontend.inc').read_text(),symbols)
         put(slot,0x288a,front,0x298a)
-        install,_=asm('installer',0x2493,Path(__file__).with_name('install.inc').read_text(),{**symbols,**fl})
-        put(slot,0x2493,install,0x2566)
+        # Preserve both addresses documented for trusted replacement readers:
+        # 298Ah active record and 2A0Ah staging record, 128 bytes each.
+        # Split the installer only at existing control-flow boundaries.
+        runs.remove((0x2636,0x2688))
+        runs.remove((0x3c3f,0x3c8d-len(hdr)))
+        installer=Path(__file__).with_name('install.inc').read_text()
+        before,after=installer.split('        LD HL,0FFFFH\n')
+        validate,helpers=after.split('USER:')
+        user,fetch=helpers.split('FETCH:')
+        entry,_=asm('installer-entry',0x3c3f,
+                     before+'        JP VALIDATE\nUSER:'+user,
+                     {**symbols,**fl,'VALIDATE':0x2636,'FETCH':0x2a8a})
+        verify,_=asm('installer-validate',0x2636,
+                     '        LD HL,0FFFFH\n'+validate,{**symbols,**fl})
+        read,_=asm('installer-fetch',0x2a8a,'FETCH:'+fetch,{**symbols,**fl})
+        assert (len(entry),len(verify),len(read))==(53,64,37)
+        put(slot,0x3c3f,entry,0x3c8d-len(hdr))
+        put(slot,0x2636,verify,0x2688)
+        put(slot,0x2a8a,read,0x2ab3)
+        # Retain diagnostics only in the remaining genuinely unowned tails.
+        runs.extend([(0x3c3f+len(entry),0x3c8d-len(hdr)),
+                     (0x2636+len(verify),0x2688),
+                     (0x2a8a+len(read),0x2ab3)])
     table = ''
     for start,end in runs:
         put(slot,start,bytes(i & 255 for i in range(end-start)),end)
@@ -439,7 +477,7 @@ RETURNKEY:
         ADD HL,DE
         JP NZ,KEYOUT
 """ + draw + finish + f"""
-        LD HL,0248DH
+        LD HL,0255DH
         JP KEYOUT
 BLANK:  LD HL,{symbols['CCP_HXBAD']+1}
         JP KEYOUT

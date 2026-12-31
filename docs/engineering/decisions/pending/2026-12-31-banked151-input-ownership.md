@@ -1,0 +1,32 @@
+# Separate application input from live association restoration
+
+Subject: Banked 1.5.1 association and buffered input
+Category: Memory ownership and maintenance
+History: Proposed
+Implementation: In progress
+Assessment: Unassessed
+Record: 2026-12-31, Banked 1.5.1, owner-authorized maintenance implementation; merge and publication withheld
+
+## Context
+
+The released 1.5 staging rule puts the 257-byte public Function 10 buffer at 1CFFh inside the association overlay at 1C00h–1DFFh. Returning from association entry does not end the overlay lifetime: file redirection and operating-environment restoration still execute there. Incident PR #148 contains 32 observations and a capacity experiment, rather than a qualified repair.
+
+## Decision
+
+The owner authorized a focused maintenance correction from the released banked-v1.5 tag, retaining the existing bank count, TPA, MMS size, seven RSX admissions, firmware and command-reader interface. The implementer places the public input buffer at 245Ch–255Ch, the editor continuation at 255Dh and history-initialization jump at 2560h. The installer is reassembled as three pieces at 3C3Fh (53 bytes), 2636h (64 bytes) and 2A8Ah (37 bytes), with one additional unconditional jump. Both documented reader addresses remain unchanged: 298Ah for the active 128-byte record and 2A0Ah for the staging record. No input/installer scratch sharing is needed. The diagnostic relinquishes the occupied spans and retains 35 bytes of genuinely free tails. Placement and caller assertions reject incompatible layouts. Version identification in newly built VER, the default RCP and BANKED.TXT is corrected to 1.5.1. Command-reader retirement and the 1.6 programme remain excluded.
+
+## Alternatives
+
+The old 4EFFh input buffer conflicts with retained CPX state. Reloading the association only on return cannot protect intervening file calls. Additional banks, TPA reservation, larger MMS and fewer RSX admissions conflict with owner constraints. The initial contiguous-installer candidate consumed the documented 2A0Ah staging record. It passed preliminary input tests but was superseded before submission to preserve the stronger compatibility guarantee. Retiring the reader would change an existing interface and belongs to the separate 1.6 work.
+
+## Reason
+
+The association needs exclusive storage through its final cleanup, while public input needs 257 contiguous bytes through the copy back to the application. Repacking existing private CCP machinery satisfies both without changing the documented reader records. The installer remains live while reading and validating its input, so it occupies neither the active reader record nor the staging record. Splitting at existing control-flow boundaries adds only one jump on infrequent reader installation and avoids weakening compatibility.
+
+## Consequences
+
+All relocated jumps and callers, the shell initialization path, reader selector and installer must move together. The composed CCP checksum and B2 checksum must be rebuilt as a matching set. A mixed host or B2 segment is unsupported. The buffer ends immediately before the relocated continuation; tests must cover full input, subsequent editor operation and retained neighbors. This is an implementer proposal under qualification, not independent assurance or acceptance of residual risk.
+
+## Evidence
+
+[Incident investigation](https://github.com/CPMArchives/BetterCPM-Banked/pull/148), [immutable investigation](https://github.com/CPMArchives/BetterCPM-Banked/blob/bff40297f89ee28d9659e0cd3173d3768cea5efd/docs/engineering/2026-12-31-banked15-association-line.md). Fresh checks reproduced the 13-image capacity calculation and validated the 32 recorded rows against disk hashes. Fresh uninstrumented cpmsim and RomWBW MMS pairs reproduced associated failure and direct success. Independent reassembly checks cover all 20 composed images, their matching B2 copies, unchanged common/MMS bytes, TPA and admission limits. Runtime correction qualification remains in progress; no merge, release, publication or independent assessment is claimed.
