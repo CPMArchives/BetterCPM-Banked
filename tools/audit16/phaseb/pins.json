@@ -30,5 +30,27 @@
       "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "6656afc39bf2acb44098eed3c8c80520c6f20ebaadf1485eb70203973190a08c"
     ]
+  },
+  "kernel": {
+    "tools/banked_cpx.py": [
+      "4f7e6a50417ec7ca9fcc1744fafdbd861cfe4ed8f433e66474107f12b94d4998",
+      "e892f81a22e31e89e590b95781d971f1991edc266f10e75688f3f605e58cf765"
+    ],
+    "tools/build_banked_drivers.py": [
+      "eca65ac6eacb1f10a9a9cb7659391de2c684399aa376cb91cd6385c15cc41e40",
+      "380be9d018f6aff9eca3d5f79301bb0cd7a54013cb96f0f683243b21abcbaae1"
+    ],
+    "tools/ccp15/repack.py": [
+      "a532d788902b2be5fecf2cf9644cccc305272ad3afd242814b9fcd42c4999456",
+      "3eea7d7a07791b871da46b0f48a2caab266576073aec48e8a8beb28c6751b1bb"
+    ],
+    "tools/check_banked_hbios_62k.py": [
+      "5bb09d3f4c71c7671da91f6be7dfecdf1516d2177c8c9611225563cdb739ef0f",
+      "aad606f7429a2b8d64991b2dd71a1c3b9ccf069a4208d23f53b9ec710c6c2b06"
+    ],
+    "tools/build_banked_slices.py": [
+      "3cb38de7de6a8c836053a7d9a47900b4fd933890460118dd27b7a61adbfdcbd0",
+      "56243a9a98ca2b70fad54c0025598a3e27adf1b98da815ff22d62aabdba1f382"
+    ]
   }
 }
