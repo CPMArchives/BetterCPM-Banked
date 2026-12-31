@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from check_banked_cpx import Terminal,ide_header
 import os,sys,time,json
-def measure(sim,rom,image):
+def measure(sim,rom,image,commands=None):
     with TemporaryDirectory() as td:
         w=Path(td)
         data=image.read_bytes()
@@ -18,7 +18,7 @@ def measure(sim,rom,image):
             time.sleep(.3)
             os.write(t.master,b'\r')
             t.expect(prompt,700)
-            for c in ('rem test','echo latency','var a=One','echo %A%','var b='+'v'*40,'echo %B%','var c='+'x'*70,'echo %C%','var a=Two','echo %A%', 'echo Mixed%a%Case', 'echo %missing%', 'echo %C%%C%', 'var keep=SpElLiNg', 'echo %KEEP%', 'echo recalled','recall'):
+            for c in commands or ('rem test','echo latency','var a=One','echo %A%','var b='+'v'*40,'echo %B%','var c='+'x'*70,'echo %C%','var a=Two','echo %A%', 'echo Mixed%a%Case', 'echo %missing%', 'echo %C%%C%', 'var keep=SpElLiNg', 'echo %KEEP%', 'echo recalled','recall'):
                 n=len(counter.read_text().splitlines())
                 start=t.cursor
                 if c=='recall':
