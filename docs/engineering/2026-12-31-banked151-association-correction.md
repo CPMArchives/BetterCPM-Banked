@@ -115,6 +115,7 @@ These are developer emulator checks, not independent assessment or hardware
 qualification. They establish no interrupt-latency or sustained-stream guarantees.
 Full distribution ZIP/installer/upgrade and combined-selector media qualification
 remain release work; this change qualifies the eight emulator profiles and 20
-composed images. No distributable release has been uploaded. The unnumbered
-[decision candidate](decisions/pending/2026-12-31-banked151-input-ownership.md)
-records the layout and compatibility disposition for engineering review.
+composed images. No distributable release has been uploaded.
+[EDR-1173](https://github.com/CPMArchives/BetterCPM/blob/6b60eade875f89dffb5ecf6c007b83779a113dd0/docs/engineering/decisions/accepted/EDR-1173.md)
+records the layout and compatibility decision. See the later
+[release qualification](../releases/BANKED-1.5.1-QUALIFICATION.md) for package results.

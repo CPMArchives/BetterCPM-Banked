@@ -2,7 +2,7 @@
 
 Technical qualification is complete and the aggregate evidence gate passed.
 PR #150 remains a draft; merger and publication are withheld. The strict decision
-release gate is blocked by the outstanding central-intake candidate. This report
+release gate is awaiting Banked main queue cleanup in #152. This report
 does not authorize a release.
 
 ## Candidate and assurance
@@ -173,12 +173,13 @@ and published a fresh evidence directory only after all checks passed.
 
 ## Remaining release gates and limits
 
-The [central-intake handoff](evidence/banked-1.5.1/central-intake.md) is prepared.
-`tools/decisions.py check` passes against 1172 family records; register tests pass
-with one skip. `tools/decisions.py release` explicitly fails with “Outstanding
-candidate records require release review.” The designated central editor must
-reconcile/admit the candidate before the Banked pending record can be removed
-and the strict release check rerun. No local ID or assessment waiver is used.
+The [original intake handoff](evidence/banked-1.5.1/central-intake.md) predates
+central registration. [EDR-1173](https://github.com/CPMArchives/BetterCPM/blob/6b60eade875f89dffb5ecf6c007b83779a113dd0/docs/engineering/decisions/accepted/EDR-1173.md)
+now records the maintenance decision. This branch removes its pending copy.
+The family release check on Standard main still reports two website records
+on Banked main. [Banked #152](https://github.com/CPMArchives/BetterCPM-Banked/pull/152)
+removes those copies following registration as EDR-1174 and EDR-1175.
+Rerun the family check after that cleanup merges.
 
 No physical-hardware, interrupt-latency, sustained timer, lossless unpaced input
 or filesystem-durability claim is made. Existing 1.5 UART/timer/MMS limits remain.
