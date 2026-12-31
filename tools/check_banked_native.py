@@ -331,7 +331,8 @@ def main():
         'tools/build_banked.py', 'tools/check_banked_native.py', 'tools/fixtures/banked-native.mac',
         'tools/fixtures/banked-media.mac',
         'src/banked/gates.mac', 'src/banked/bios.mac', 'src/banked/files.mac', 'src/banked/system.mac',
-        'src/banked/console.mac', 'src/banked/install.mac', 'src/banked/fdf-check.mac',
+        'src/banked/console.mac',
+        'src/banked/session-startup.inc', 'src/banked/warm-return.inc', 'src/banked/application-services.inc', 'src/banked/execution-checksum.inc', 'src/banked/session-load-error.inc', 'src/banked/application-input.inc', 'src/banked/install.mac', 'src/banked/fdf-check.mac',
         'src/platform/z80pack/disk.mac', 'src/ccp/ccp.mac', 'src/bdos/unified.mac', 'metadata/DISK.FDF',
         'tools/install_banked.py', 'tools/check_banked_mapper.py', 'tools/check_banked_recovery_console.py')}
     print(json.dumps(dict(sources=sources, profiles=profiles), indent=2))

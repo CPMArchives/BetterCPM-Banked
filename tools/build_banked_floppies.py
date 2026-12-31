@@ -74,7 +74,7 @@ NOTCOPY:
     change(b/'var-file.mac','B0:', 'A0:')
     change(b/'batchinput.mac',"DB 2,'$$$     SUB'", "DB 1,'$$$     SUB'")
     change(b/'ccp.mac','LD      A,2                     ; B0 queue on raw A','LD      A,1                     ; A0 queue')
-    change(b/'console.mac','LD HL,0201H','LD HL,0101H')
+    change(b/'session-startup.inc','LD HL,0201H','LD HL,0101H')
     change(tree/'tools/build_banked_commands.py','B0:EXIT','A0:EXIT')
     change(b/'config-show.mac','LD E,31','LD E,0')
     change(b/'config-show.mac',"DB 2,'STARTUP","DB 1,'STARTUP")
