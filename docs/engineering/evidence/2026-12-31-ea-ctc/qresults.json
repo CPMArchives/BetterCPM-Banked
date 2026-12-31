@@ -1,0 +1,312 @@
+{
+  "control": {
+    "hashes": {
+      "ctc.log": "2ac9d8068cfa92e749c427534e8ca537fc161fc5f4835578bdaa49a27a303c69",
+      "console.bin": "b84c01d3658bac8aa30b41f4ed0229a4c4880665b883656f40746eb6d8f7c10a",
+      "TIMER.CPX": "fafc9d470b9b3d1af3080031d4c36722dc72b5318bf2d2bbf46c6442f80ca02d",
+      "REPEAT.COM": "60199e92ab1363b1e59980a52ad4507df0777d070e1ba78108d8c19ccf6b6167"
+    },
+    "image": "f14a4879ea96849228491adaba4ed2cf7dae3137b5d3c4ba2b758807844b2b6b",
+    "bad_int": 0,
+    "prompt": true,
+    "div144": {
+      "full": {
+        "expiries": 7184,
+        "coalesced": 110,
+        "presented": 7074,
+        "cleared_without_entry": 8,
+        "shutdown": 0,
+        "entered": 7066,
+        "acknowledged": 7074,
+        "completed": 7066,
+        "entered_in_dispatch": 48,
+        "timely": 7016,
+        "late": 49,
+        "final_unscored": 1,
+        "max_tstates": {
+          "RP": 0,
+          "PI": 284724,
+          "IC": 91,
+          "RC": 284815
+        }
+      },
+      "first2048": {
+        "expiries": 2048,
+        "coalesced": 29,
+        "presented": 2019,
+        "cleared_without_entry": 2,
+        "shutdown": 0,
+        "entered": 2017,
+        "acknowledged": 2019,
+        "completed": 2017,
+        "entered_in_dispatch": 14,
+        "timely": 2004,
+        "late": 13,
+        "final_unscored": 0,
+        "max_tstates": {
+          "RP": 0,
+          "PI": 281405,
+          "IC": 91,
+          "RC": 281496
+        }
+      },
+      "dispatch_expiries": {
+        "expiries": 60,
+        "coalesced": 5,
+        "presented": 55,
+        "cleared_without_entry": 0,
+        "shutdown": 0,
+        "entered": 55,
+        "acknowledged": 55,
+        "completed": 55,
+        "entered_in_dispatch": 46,
+        "timely": 53,
+        "late": 2,
+        "final_unscored": 0,
+        "max_tstates": {
+          "RP": 0,
+          "PI": 108802,
+          "IC": 91,
+          "RC": 108893
+        }
+      }
+    },
+    "div29": {
+      "full": {
+        "expiries": 35704,
+        "coalesced": 3377,
+        "presented": 32327,
+        "cleared_without_entry": 51,
+        "shutdown": 1,
+        "entered": 32275,
+        "acknowledged": 32326,
+        "completed": 32275,
+        "entered_in_dispatch": 211,
+        "timely": 29647,
+        "late": 2628,
+        "final_unscored": 0,
+        "max_tstates": {
+          "RP": 0,
+          "PI": 284756,
+          "IC": 91,
+          "RC": 284847
+        }
+      },
+      "first2048": {
+        "expiries": 2048,
+        "coalesced": 95,
+        "presented": 1953,
+        "cleared_without_entry": 7,
+        "shutdown": 0,
+        "entered": 1946,
+        "acknowledged": 1953,
+        "completed": 1946,
+        "entered_in_dispatch": 0,
+        "timely": 1872,
+        "late": 74,
+        "final_unscored": 0,
+        "max_tstates": {
+          "RP": 0,
+          "PI": 268849,
+          "IC": 91,
+          "RC": 268940
+        }
+      },
+      "dispatch_expiries": {
+        "expiries": 305,
+        "coalesced": 101,
+        "presented": 204,
+        "cleared_without_entry": 0,
+        "shutdown": 0,
+        "entered": 204,
+        "acknowledged": 204,
+        "completed": 204,
+        "entered_in_dispatch": 198,
+        "timely": 191,
+        "late": 13,
+        "final_unscored": 0,
+        "max_tstates": {
+          "RP": 0,
+          "PI": 75104,
+          "IC": 91,
+          "RC": 75195
+        }
+      }
+    },
+    "ctch": {
+      "expiries": 2100,
+      "coalesced": 0,
+      "presented": 2100,
+      "cleared_without_entry": 0,
+      "shutdown": 0,
+      "entered": 2100,
+      "acknowledged": 2100,
+      "completed": 2100,
+      "entered_in_dispatch": 2100,
+      "timely": 1400,
+      "late": 0,
+      "final_unscored": 700,
+      "max_tstates": {
+        "RP": 0,
+        "PI": 19,
+        "IC": 72,
+        "RC": 91
+      }
+    }
+  },
+  "corrected": {
+    "hashes": {
+      "ctc.log": "f229fc533e96c97a20981ec14012b9c872489c715a0768b71bb7944f0845323e",
+      "console.bin": "d773a9ece9f11fede38df7ab216a43481bce7e32dfe8a9627a2a40505d631703",
+      "TIMER.CPX": "fafc9d470b9b3d1af3080031d4c36722dc72b5318bf2d2bbf46c6442f80ca02d",
+      "REPEAT.COM": "60199e92ab1363b1e59980a52ad4507df0777d070e1ba78108d8c19ccf6b6167"
+    },
+    "image": "0d651f29ed900dc5fd23b636797096239a79d8353c0a208d805efb4c19c55ef0",
+    "bad_int": 0,
+    "prompt": true,
+    "div144": {
+      "full": {
+        "expiries": 7366,
+        "coalesced": 106,
+        "presented": 7260,
+        "cleared_without_entry": 4,
+        "shutdown": 0,
+        "entered": 7256,
+        "acknowledged": 7260,
+        "completed": 7256,
+        "entered_in_dispatch": 135,
+        "timely": 7214,
+        "late": 41,
+        "final_unscored": 1,
+        "max_tstates": {
+          "RP": 0,
+          "PI": 279203,
+          "IC": 91,
+          "RC": 279294
+        }
+      },
+      "first2048": {
+        "expiries": 2048,
+        "coalesced": 26,
+        "presented": 2022,
+        "cleared_without_entry": 3,
+        "shutdown": 0,
+        "entered": 2019,
+        "acknowledged": 2022,
+        "completed": 2019,
+        "entered_in_dispatch": 38,
+        "timely": 2009,
+        "late": 10,
+        "final_unscored": 0,
+        "max_tstates": {
+          "RP": 0,
+          "PI": 279203,
+          "IC": 91,
+          "RC": 279294
+        }
+      },
+      "dispatch_expiries": {
+        "expiries": 135,
+        "coalesced": 0,
+        "presented": 135,
+        "cleared_without_entry": 0,
+        "shutdown": 0,
+        "entered": 135,
+        "acknowledged": 135,
+        "completed": 135,
+        "entered_in_dispatch": 135,
+        "timely": 134,
+        "late": 0,
+        "final_unscored": 1,
+        "max_tstates": {
+          "RP": 0,
+          "PI": 22795,
+          "IC": 91,
+          "RC": 22886
+        }
+      }
+    },
+    "div29": {
+      "full": {
+        "expiries": 36801,
+        "coalesced": 3383,
+        "presented": 33418,
+        "cleared_without_entry": 54,
+        "shutdown": 0,
+        "entered": 33364,
+        "acknowledged": 33418,
+        "completed": 33364,
+        "entered_in_dispatch": 650,
+        "timely": 30615,
+        "late": 2748,
+        "final_unscored": 1,
+        "max_tstates": {
+          "RP": 0,
+          "PI": 285095,
+          "IC": 91,
+          "RC": 285186
+        }
+      },
+      "first2048": {
+        "expiries": 2048,
+        "coalesced": 74,
+        "presented": 1974,
+        "cleared_without_entry": 4,
+        "shutdown": 0,
+        "entered": 1970,
+        "acknowledged": 1974,
+        "completed": 1970,
+        "entered_in_dispatch": 20,
+        "timely": 1910,
+        "late": 60,
+        "final_unscored": 0,
+        "max_tstates": {
+          "RP": 0,
+          "PI": 276165,
+          "IC": 91,
+          "RC": 276256
+        }
+      },
+      "dispatch_expiries": {
+        "expiries": 664,
+        "coalesced": 15,
+        "presented": 649,
+        "cleared_without_entry": 0,
+        "shutdown": 0,
+        "entered": 649,
+        "acknowledged": 649,
+        "completed": 649,
+        "entered_in_dispatch": 648,
+        "timely": 632,
+        "late": 16,
+        "final_unscored": 1,
+        "max_tstates": {
+          "RP": 0,
+          "PI": 32954,
+          "IC": 91,
+          "RC": 33045
+        }
+      }
+    },
+    "ctch": {
+      "expiries": 2100,
+      "coalesced": 0,
+      "presented": 2100,
+      "cleared_without_entry": 0,
+      "shutdown": 0,
+      "entered": 2100,
+      "acknowledged": 2100,
+      "completed": 2100,
+      "entered_in_dispatch": 2100,
+      "timely": 1400,
+      "late": 0,
+      "final_unscored": 700,
+      "max_tstates": {
+        "RP": 0,
+        "PI": 19,
+        "IC": 72,
+        "RC": 91
+      }
+    }
+  }
+}
