@@ -3,7 +3,7 @@
 Subject: Banked 1.5 dispatch latency
 Category: Performance
 History: Experimental
-Implementation: In progress
+Implementation: Implemented
 Assessment: Unassessed
 Record: 30 December 2026, implementer correction under the owner-approved split CCP programme
 
@@ -27,6 +27,10 @@ The established wrapper restores the IM1 vector temporarily and reads status wit
 
 More status calls cost execution time. Short VAR took 266,530 T-states in dispatch while its longest complete overlapping interrupt gap fell to 34,372. This is a bounded workload observation. Peripheral overruns and deadline misses require separate reporting. No release or independent acceptance is implied.
 
+On 31 December 2026 the owner concurred with retaining the higher command execution cost for 1.5 subject to independent qualification. The separate 1.6 investigation continues. The corrected implementation delivered 39 of 48 characters at 9,600 baud and accepted 15 of 48 synthetic 500 Hz requests. Neither result establishes lossless service. Production merger and publication remain on hold.
+
 ## Evidence
 
 [Transfer source](../../../../tools/ccp15/transfer.py), [complete gap observer](../../../../tools/ccp15/timing/gap.inc) and [PR 130](https://github.com/CPMArchives/BetterCPM-Banked/pull/130). The previous design remains recorded in EDR-1165.
+
+[Completed developer matrix and independent requalification request](../../2026-12-30-ccp15-requalification.md).
