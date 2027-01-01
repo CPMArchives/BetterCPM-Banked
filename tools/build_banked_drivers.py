@@ -76,8 +76,8 @@ def prepare(tree):
     for name in ('transport','control','waiter','budget','legacy','menu','preflight','replay','fifo','rawread','rawkey','question','full','queued','queuekey'):
         (src/(name+'.mac')).write_text((P/(name+'.mac')).read_text())
     replace(tree/'tools/build_banked_integration.py','        LD A,(0003H)\n        AND 0C0H\n        CP 080H\n        LD A,0\n        RET Z\n        DEC A\n        RET','        JP 018F3H')
-    replace(src/'warm-return.inc','        LD A,(UB_STACK)','        CALL REPLAY_INPUT')
-    replace(src/'warm-return.inc','; Owner: recovery', 'REPLAY_INPUT EQU 00F84H\n; Owner: recovery')
+    replace(src/'warm-prefix.inc','        LD A,(UB_STACK)','        CALL REPLAY_INPUT')
+    replace(src/'warm-prefix.inc','; Owner: recovery', 'REPLAY_INPUT EQU 00F84H\n; Owner: recovery')
     bios=src.parent/'bios/bios.mac'
     assert bios.read_text().count('        CALL MC_CALL')==2
     bios.write_text(bios.read_text().replace('        CALL MC_CALL','        CALL 0F64H'))

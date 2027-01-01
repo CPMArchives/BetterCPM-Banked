@@ -1,7 +1,7 @@
---- a/src/banked/warm-return.inc
-+++ b/src/banked/warm-return.inc
-@@ -62,7 +62,12 @@
-         JR NZ,STACKBAD
+--- a/src/banked/session-return.inc
++++ b/src/banked/session-return.inc
+@@ -8,7 +8,12 @@
+ WSETTLE:
          LD A,(SYS+095H)
          BIT 2,A
 -        CALL NZ,CS_CANCEL

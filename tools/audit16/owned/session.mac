@@ -1,0 +1,75 @@
+; Shared private file-call service. The entry at 4C1B parks cold re-entry.
+; Guard runs after the machine prefix. RET P tests the sign of ACTIVE,
+; preserved across LD A,(1895h). A positive tag takes normal settlement.
+; Recovery supplies synthetic status 80h and B=0, guaranteeing STOPQ.
+        ASEG
+        ORG 04C1BH
+ACTIVE  EQU 004AH
+FCB     EQU 0496DH
+BDOS    EQU 06000H
+STOPQ:  JR STOPQ
+GUARD:  LD HL,ACTIVE
+        LD A,(HL)
+        OR A
+        LD A,(01895H)
+        RET P
+        LD A,(HL)
+        AND 0E0H
+        CP 080H
+        JR NZ,STOPQ
+        ; Force failed status on recovery, never repeat the file operation.
+        LD BC,0
+        PUSH BC
+        JR RESTORE
+CANCELQ:
+        LD A,(ACTIVE)
+        OR A
+        RET Z
+        CP 19
+        JR Z,CLEARQ
+        CP 16
+        JR NZ,STOPQ
+        LD A,(048FBH)
+        OR A
+        JR Z,CLEARQ
+        CALL PREP
+        LD BC,19
+; B=publication (0 for cancellation), C=file operation, DE=FCB
+OWN:    LD HL,ACTIVE
+        LD A,(06CEFH)
+        OR 080H
+        LD (HL),A
+        PUSH BC
+        PUSH DE
+        LD E,0
+        LD C,32
+BORROW: CALL BDOS
+        POP DE
+        POP BC
+        PUSH BC
+BEFORE: CALL BDOS
+AFTER:  LD HL,ACTIVE
+RESTORE:
+        PUSH AF
+        LD A,(HL)
+        SET 6,(HL)
+        AND 31
+        LD E,A
+        LD C,32
+REUSER: CALL BDOS
+BACK:   POP AF
+        JP FINISH
+CHECK:  CP 4
+        JR NC,STOPQ
+        OR A
+        JR Z,PUBLISH
+        LD A,B
+        OR A
+        JR Z,STOPQ
+PUBLISH: LD A,B
+        LD (ACTIVE),A
+        RET
+CLEARQ: XOR A
+        LD (ACTIVE),A
+        RET
+        END

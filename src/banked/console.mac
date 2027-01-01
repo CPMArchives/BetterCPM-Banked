@@ -13,6 +13,9 @@
 ; Physical order is a compatibility constraint; owners do not acquire a new
 ; runtime allocation. Each include retains its existing named entry labels.
         INCLUDE session-startup.inc
+        INCLUDE warm-cancel.inc
+        INCLUDE warm-prefix.inc
+        INCLUDE session-return.inc
         INCLUDE warm-return.inc
         INCLUDE application-services.inc
         INCLUDE execution-checksum.inc
