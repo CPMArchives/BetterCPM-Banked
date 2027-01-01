@@ -1,0 +1,30 @@
+; Bank 2 to host calls. A tail jump uses the original return address on the service stack switch.
+V_ERROR: LD IX,H_V_ERROR
+        JP SERVICE
+VA_ERROR: LD IX,H_VA_ERROR
+        JP SERVICE
+VA_INVALID: LD IX,H_VA_INVALID
+        JP SERVICE
+V_INVALID: LD IX,H_V_INVALID
+        JP SERVICE
+V_PRINT: LD IX,H_V_PRINT
+        JP SERVICE
+V_SPECIAL: LD IX,H_V_SPECIAL
+        CALL SERVICE
+        SCF
+        RET
+BDOS: LD IX,H_BDOS
+        JP SERVICE
+V_IDENT: LD IX,H_V_IDENT
+        JP SERVICE
+V_FIND: LD IX,H_V_FIND
+        JP SERVICE
+V_ADVANCE: LD IX,H_V_ADVANCE
+        JP SERVICE
+V_ALIASOK: LD IX,H_V_ALIASOK
+        JP SERVICE
+V_VISIBLE: LD IX,H_V_VISIBLE
+        JP SERVICE
+
+LOOKUP: LD IX,H_LOOKUP0
+        JP SERVICE

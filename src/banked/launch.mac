@@ -1,3 +1,4 @@
+        INCLUDE console-entries.inc
 ; Bank 0 only. Entry points shared with the cold kernel and the CCP.
         ASEG
         ORG 01900H
@@ -52,7 +53,7 @@ COMMANDOK:
         CALL 5
         LD A,05AH
         LD (ENTRYGUARD),A
-        JP 04C00H
+        JP CVSTART
 ; The checked warm path has restored the foreground mapping. JP 0
 ; bypasses SYNCIO. Read the application byte through the normal bank
 ; copy, retaining the system route if no byte is transferred. CRT is
@@ -67,7 +68,7 @@ RESUME:
         AND 0FCH
         OR 1
         LD (3),A
-        JP 04C03H
+        JP CVWARM
 ; CL_NEXT owns the open FCB copied by CCP_LEOF. Size writes only the
 ; three random-record bytes. Keep both the preflight and per-copy checks.
 LOAD:   LD SP,07400H
@@ -126,7 +127,7 @@ CL_BIG:                                 ; reject oversized module through common
 
 
 COPYREC:
-        CALL 04C12H
+        CALL CVSUM
         PUSH DE
         LD DE,WINDOW
         LDIR
@@ -169,10 +170,10 @@ LOADED: LD A,(LY_LERR)
         LD (RUNCRC),HL
         JP SWEEPCOM
 NEXTREC: JP CL_NEXT
-IOABORT: JP 04C0FH
+IOABORT: JP CVCANCEL
 BADFILE:
         LD A,'F'
-REJECTEDCOM: JP 04C15H
+REJECTEDCOM: JP CVREJECT
 RESTUSER:
         LD A,(0046H)
         LD E,A

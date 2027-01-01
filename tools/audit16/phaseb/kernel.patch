@@ -1,0 +1,121 @@
+--- a/tools/banked_cpx.py
++++ b/tools/banked_cpx.py
+@@ -55,10 +55,15 @@
+                       **select(reader, 'READ CRC16'), **symbols)
+     builder.component('cpx-monitor', 0x16f5, 0x1700, STOP=gate_symbols['STOP'])
+     carrier = carrier_source()
++    # Only the running overlay sees the host. Leave CPX.COM standalone.
++    start=carrier.index('        XOR H',carrier.index('CR10BYTE:'))
++    end=carrier.index('        LD (CR10CRC),HL',start)
++    carrier=carrier[:start]+'        LD BC,0\n        CALL 07AB6H\n'+carrier[end:]
++
+     commands = (SRC/'ccp/ccp.mac').read_text()
+     lifecycle = section(commands, 'CPX_INITIALIZE:', '  ; Patch 2026-09-07: count nonblank')
+     code, _ = builder.assemble('cpx-overlay', base, includes={
+-        'carrier.inc': carrier, 'lifecycle.inc': lifecycle,
++        'crc.inc': '        JP 01199H', 'carrier.inc': carrier, 'lifecycle.inc': lifecycle,
+         'binding.inc': "LY_CID: DB '"+ID.decode()+"'"},
+         BASE=base, TOP=top, **select(ccp, 'CCP_DATA CCP_COUNT'), **symbols)
+     block = code.ljust(2046, b'\0')
+--- a/tools/build_banked_drivers.py
++++ b/tools/build_banked_drivers.py
+@@ -167,7 +167,7 @@
+     original_prepare=prepare
+     def prepare(tree):
+         original_prepare(tree)
+-        repack(tree)
++        repack(tree,linear)
+ target.stage=prepare
+ report=target.link(out,kit,usb=True,linear=linear)
+ (out/'new.json').write_text(json.dumps(report))
+--- a/tools/ccp15/repack.py
++++ b/tools/ccp15/repack.py
+@@ -4,9 +4,42 @@
+     i=s.index(a)
+     return s[:i]+t+s[s.index(b,i):]
+
+-def repack(tree):
++def repack(tree,linear):
+     bank=tree/'src/banked'
++    import os
++    assert os.getenv('BCPM_DIRECT')=='1'
++    for unit,load in [('console','LD DE,LY_BUF'),('system','LD DE,WINDOW'),('cpx-gate','LD DE,BASE')]:
++        src=bank/(unit+'.mac')
++        old=load+'\n        LD BC,'+('2048\n        LD HL,0FFFFH' if unit=='cpx-gate' else '128')+'\n        CALL CRC16'
++        s=src.read_text()
++        assert s.count(old)==1,unit
++        src.write_text(s.replace(old,old.replace('CALL CRC16','CALL CRC16' if linear or unit=='cpx-gate' else 'CALL 011A4H')))
++    script=tree/'tools/build_banked.py'
++    s=script.read_text()
++    marker="absolute('        INCLUDE reader.inc', 0x1180))"
++    assert s.count(marker)==1
++    wrapper="""CRC16:  LD A,(DE)
++        INC DE
++        CALL 07AB6H
++        DEC BC
++        LD A,B
++        OR C
++        JR NZ,CRC16
++        RET
++"""
++    if not linear:
++        wrapper+="""        CALL HALFREC
++HALFREC: LD C,64
++        CALL CRC16
++        PUSH IX
++        PUSH IY
++        CALL 07806H
++        POP IY
++        POP IX
++        RET"""
++    script.write_text(s.replace(marker,marker[:-1]+", includes={'crc.inc':"+repr(wrapper)+"})").replace("        cold = k['START']","        assert reader['CRC16']==0x1199\n        cold = k['START']"))
+     leaf=bank/'rsx-leaf.mac'
++
+     s=leaf.read_text()
+     s=cut(s,'        ; Each ordinal','PAGEOK:',"""        LD A,(IX+69)
+         OR A
+--- a/tools/check_banked_hbios_62k.py
++++ b/tools/check_banked_hbios_62k.py
+@@ -457,6 +457,10 @@
+         io = reader(work, False)
+     else:
+         io = asm('io', 0x7800)
++    assert len(io)<=694
++    fold,_=assemble(work,shutil.which('z80asm'),'fold','        ASEG\n        ORG 07AB6H\nFOLD:   XOR H\n        LD H,A\n        RRCA\n        RRCA\n        RRCA\n        RRCA\n        AND 0FH\n        XOR H\n        LD H,A\n        ; H = t = x XOR (x >> 4), x = input XOR old H\n        ADD A,A\n        ADD A,A\n        ADD A,A\n        ADD A,A\n        XOR L\n        LD L,A\n        LD A,H\n        RRCA\n        RRCA\n        RRCA\n        AND 01FH\n        XOR L\n        LD L,H\n        LD H,A\n        ; high = old L XOR (t << 4) XOR (t >> 3)\n        LD A,L\n        RRCA\n        RRCA\n        RRCA\n        AND 0E0H\n        XOR L\n        LD L,A\n        RET\n        END\n',0x7ab6)
++    assert len(fold)==34
++    io=io.ljust(694,bytes(1))+fold
+     check(len(io) <= (768 if usb else 896), f'I/O overlaps image inventory ({len(io)})')
+
+     core = (work/'tree/core').read_bytes()
+--- a/tools/build_banked_slices.py
++++ b/tools/build_banked_slices.py
+@@ -121,6 +121,29 @@
+         JR C,DENY
+ VALID:  LD A,1
+         JR ALLOW''')
++    # COMBO always initializes all 16 selectors in order. No preliminary
++    # invalidation or indexed second pass is needed before publication.
++    src=splice(src,'INIT:   PUSH IX','REFRESH:CALL',"""INIT:   XOR A
++        LD B,16
++IDENT:  LD (HL),A
++        INC HL
++        INC A
++        DJNZ IDENT
++        LD (ONLINE),A
++""")
++    src=splice(src,'        LD A,(SLOT)\n        LD C,A\n        LD A,(ONLINE)','; Raw system reads',"""        LD A,(ONLINE)
++        LD C,A
++        LD A,(SLOT)
++        CP C
++        JR NC,INVALID
++        LD C,A
++""")
++    for label in ('NC,REJECT','Z,REJECT','NC,REFRESH','INVALID'):
++        src=src.replace('JP '+label,'JR '+label)
++    src=src.replace('DENY:   LD A,1','DENY:').replace('        XOR A\n        JR CFIN','        JR CFIN')
++    src=src.replace('LD A,C\n        LD L,A\n        LD H,07BH','LD L,C\n        LD H,07BH')
++    src=src.replace('LD DE,16\n        ADD HL,DE\n        LD (HL),A','SET 4,L\n        LD (HL),A')
++    src=src.replace('        POP BC\n        JR INVALID\nDIRECT:', '        JR DRIVE\nDIRECT:')
+     code,sy = assemble(w,shutil.which('z80asm'),'io',src,0x7800)
+     check(len(code)<=0x2d8 and code[0x78:0x7b]==bytes.fromhex('114000'), 'raw reader ABI')
+     return code

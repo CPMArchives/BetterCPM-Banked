@@ -1,3 +1,4 @@
+        INCLUDE console-entries.inc
         ASEG
         ORG 01C00H
 MODE    EQU 04BF0H
@@ -62,7 +63,7 @@ BUSY:   CALL RESTORE
         CALL 5
 STOP:   XOR A
         LD (ACTIVE),A
-        JP 04C03H
+        JP CVWARM
 PROBE:  CALL PREP
         LD C,15
         CALL 5

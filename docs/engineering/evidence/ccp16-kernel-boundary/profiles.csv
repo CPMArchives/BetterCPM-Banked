@@ -1,0 +1,9 @@
+profile,images,parts,tpa_bytes,gate_hex,split_bytes,mms_code_bytes,rsx_slots,b2_ccp_link_bytes,b2_unassigned_sum,b2_largest_gap
+base/cpmsim-62,2,107,63488,F900,32768,0,7,4694,7835,3072
+base/cpmsim-63,2,111,64512,FD00,36864,512,7,4694,11931,7168
+base/romwbw-62,3,107,63488,F900,32768,0,7,4832,7835,3072
+base/romwbw-63,3,109,64512,FD00,32768,506,7,4832,4763,3072
+plain/cpmsim-63,2,108,64512,FD00,36864,0,7,4694,11931,7168
+plain/romwbw-63,3,107,64512,FD00,32768,0,7,4832,4763,3072
+tc/cpmsim-63,2,111,64512,FD00,36864,512,7,4694,11932,7168
+tc/romwbw-63,3,109,64512,FD00,32768,506,7,4832,2972,1024

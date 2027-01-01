@@ -1,0 +1,54 @@
+# current components| runtime location or phase | caller | required collaborators | lifetime | proposed authority and disposition
+boot|boot media|platform startup|raw reader, system|cold|Platform bootstrap. Keep only the handoff after validation
+DOCOLD install|B0 cold path|bootstrap|descriptor, map, recovery|cold|Boot coordinator. Separate discovery from published state
+boot-state skip-command loader-shadow|B0|cold and recovery paths|boot selection, loader|boot and recovery|Boot coordinator. Preserve decisions until consumed
+system OSDISP DOWARM|B0|gates, warm start|BDOS, BIOS, registry, launcher|resident plus cold paths|Kernel entry and recovery. Separate console and shell policy
+common|gateway, platform dependent|CALL 5, BIOS and return vectors|private stacks, selectors, transfer window|resident|Platform gateway. Keep mapping and stack restoration inseparable
+os|B0|gateway|dispatcher, caller context|resident|Kernel context and checked transfers
+provider|B2 6000h|gateway|callback state, service stack|resident|Kernel callback and restoration contract
+bridge|temporary shared C000h|bootstrap|service-bank installation|cold|Bootstrap. Never budget as permanent application memory
+bdos files file-workspace|B0|CALL 5 and loader|FCB, DMA, private BIOS|resident|File service. Keep one implementation of file semantics
+public-bdos public-bios|B0|application vectors|page zero, IOBYTE, caller DMA|resident|Compatibility layer. Preserve direct BIOS and BDOS distinctions
+bios rawio linear-directory|B0 where selected|file core or direct BIOS|mapper, device registers, DMA|resident|Platform I/O. Isolate direct-call state and borrowed directory buffer
+native selectors|B0|drive selection|format geometry and checksums|mount lifetime|Storage service. Own live mapping tables
+mapper mapper-space|backing image and B0 run space|private BIOS|drive tables, sector translation|load then resident|Device backend. Count the runtime reservation once
+reader|B0 1180h|bootstrap, package readers|physical record access|resident|Raw storage primitive. Distinct from the command reader
+saved-map saved-map-record installation|saved configuration and B0 support|boot, configuration|record validation and restoration|boot and persistent media|Storage configuration. Separate proposed map from active state
+drive-query|B0|drive tools|live mapping tables|resident|Expose drive facts without transferring map ownership
+console extension|B0|application functions 9 and 10, CCP, launch|window, private BDOS, CRC, cancellation|mixed|Split application console, loader integrity and command policy
+batchinput|B0|submit and console paths|input state, file services|session|Input provider. Preserve pending input across guest execution
+character-devices gateway|B0|device selection and status|routing, IOBYTE, B2 provider|resident|Device API. Keep route publication coherent
+budget control waiter legacy|B0|print and character operations|selected device, retries, legacy path|resident|Device service. Keep bounded waiting separate from interactive policy
+fifo full queued queuekey rawkey rawread replay|B0|console and printer recovery|pending keys, queue state|resident|Input service. Preserve typeahead through failures
+menu preflight qdispatch question transport|B0|attended device recovery|input and status paths|failure path|Device recovery policy. Must work without the shell
+driver-register|B2 61E8h|service admission|directory, leases, rollback|resident today|Device registrar. Preserve publication ordering
+aliases guard policy printer|B2 6060h, 2484h, 2660h, 6980h respectively|routing, removal, replacement|driver names, selection and flags|resident|Device router. Command aliases are unrelated
+manager pool directory1 directory2|B0|provider installation and verification|catalogue, checks, generations|resident today|Registry. Distinguish the built-in catalogue from dynamic slots
+leaf-engine|B2 1000h|service calls, manager|directory, slot identity, rollback|resident|RSX dispatch and lifecycle. Preserve stale-gate refusal
+rsx-stream|B0|package installer|checked transfers to service bank|installation|Admission adapter. Keep uncommitted bytes inaccessible
+receiver|B2 2500h|manager|packet bounds and integrity|installation|Admission worker. Study sharing only with disjoint lifetimes
+verify sha256|B2 verification area|manager|private plan and integrity checks|verification|Integrity service. Keep checks independent of the CCP
+ndr|provider package and B2 live data|directory service|relocation, alternate copy|session|Named-directory service. Keep state independent of displayed names
+bad-candidate|media|negative admission path|rejection checks|fixture|Verify diagnostic need before including on production media
+ndr-adapter ndr-dispatch|B0|directory clients|bound provider and transfer limits|resident|Directory API. Keep caller validation at the boundary
+ndr-leaf|B2 2400h|directory adapter|provider, bounded request|resident|Directory operations. Do not expose internal pointers
+mms-entry|B0 12D8h hook|startup and warm return|profile-specific initialization and teardown|boot and return|MMS lifecycle. Preserve both paths
+mms-signature|staged BCPB marker|image identification|profile composition|staging|MMS image identity. Keep distinct from runtime allocation
+mms-fixed|B0 5600h where enabled|memory API|lease and transfer operations|resident|MMS allocator. Keep independent from command storage
+memquery map-id|B0|private F3h query|profile identity|diagnostic|Inventory callers before retiring. Distinct from MMS allocation
+launch command|B0|CCP and restart|file service, destination verification, restore|launch and return|Execution service. Separate name resolution and error wording
+ccp|B0 1E00h plus B2 segment detailed separately|cold, warm and command entry|session operations, expansion, CPX, execution|session|Shell. Keep policy outside application service implementations
+worker worker-entries|B0 5900h and vectors|command environment|persistent data layout and multiple commands|session|Session manager. Keep data ownership independent of rendering
+var-file|disposable helper|VAR import and export|file service, candidate validation|operation|Persistence adapter. Verify before replacing live definitions
+cpx-gate cpx-monitor cpx-request cpx-control|B0|dispatch and CPX administration|profile, reconstruction, transfer checks|session|Command extensions. Keep separate from resident RSX policy
+cpx-profile|B0 4FDEh|CPX lifecycle|state records, rollback|session|CPX identity and order. Survive maximum COM execution
+cpx-overlay|disposable application workspace|CPX gate|profile, media, relocation|reconstructible|Extension loader. Rebuild on demand
+monitor-gates monitor-switch monitor-window|B0 vectors and mapped helper|monitor commands|checked application memory access|mixed|Keep access checks below monitor syntax
+path-bridge|B0|path clients|checked transfer and session PATH|session|Session query. Preserve caller contract
+resolver|B0|RSX clients|service catalogue and descriptors|resident|Service resolver. Keep lookup separate from package admission
+ecp-core ecp-reply ecp-messages|B0|failed command search|ECP.COM, reply validation|command|Fallback policy. Bound a reply to its request
+ecp-context ecp-level ecp-watch ecp-charge ecp-deny ecp-observe ecp-fault|B0|nested command and return|depth and execution accounting|chain|Session continuation. Preserve through transient return
+astub assoc-decode assoc-overlay|B0 stub and 1C00h overlay|association lookup|configuration, recursion guard|operation|Association policy. Serialize overlay ownership
+shell-reader shell-overlay|B0 reader and 1C00h overlay|shell transitions|session, shell service|operation|Nested shell policy. Distinct from CCP reader replacement
+recovery recovery-return recovery-warm|recovery payload and B0 return paths|cold failure and warm recovery|known storage route, retry, log|failure path|Recovery coordinator. Avoid dependence on the failed shell
+startup|media|cold entry|startup record, command input|cold and persistent media|Session startup policy. Boot recovery must tolerate failure
