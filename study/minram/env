@@ -1,0 +1,2 @@
+export PATH="$PWD/bin:$PATH" PYTHONPATH="$PWD/repo/tools" PYTHONDONTWRITEBYTECODE=1
+export CP=$PWD/kit/BetterCPM-Banked-1.4-cpmsim/factory

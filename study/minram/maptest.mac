@@ -1,0 +1,133 @@
+; Find a grant for the geometric maximum and try one byte beyond it
+; at every unit boundary. All code and live stack remain in high RAM.
+        ASEG
+        ORG 0C000H
+        LD SP,0F900H
+        LD DE,ALLOCX
+        CALL API
+        JP NZ,BAD
+        LD HL,ALLOCX+6
+        LD DE,VIEW+2
+        LD BC,4
+        LDIR
+        LD HL,0
+        LD (LOVAL),HL
+        LD HL,257
+        LD (HIVAL),HL
+BISECT: LD HL,(HIVAL)
+        LD DE,(LOVAL)
+        OR A
+        SBC HL,DE
+        DEC HL
+        LD A,H
+        OR L
+        JR Z,FINAL
+        INC HL
+        SRL H
+        RR L
+        ADD HL,DE
+        LD (GUESS),HL
+        CALL SCALE
+        CALL SEARCH
+        LD HL,(GUESS)
+        JR NZ,MISS
+        LD (LOVAL),HL
+        JR BISECT
+MISS:   LD (HIVAL),HL
+        JR BISECT
+FINAL:  LD HL,(LOVAL)
+        LD A,H
+        OR L
+        JP Z,BAD
+        LD A,H
+        CALL HEX
+        LD A,L
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        CALL HEX
+        LD A,L
+        CALL HEX
+        CALL SCALE
+        INC HL
+        LD (VIEW+10),HL
+        CALL SEARCH
+        JP Z,BAD
+        LD DE,CLEAN
+        CALL API
+        JP NZ,BAD
+        LD DE,PASS
+        JR SHOW
+LOVAL:  DW 0
+HIVAL:  DW 0
+GUESS:  DW 0
+HEX:    AND 15
+        ADD A,48
+        CP 58
+        JR C,PRINT
+        ADD A,7
+PRINT:  PUSH HL
+        LD C,2
+        LD E,A
+        CALL 5
+        POP HL
+        RET
+SCALE:  LD B,7
+TIMES:  ADD HL,HL
+        DJNZ TIMES
+        LD (VIEW+10),HL
+        RET
+SEARCH: LD HL,0
+        LD (VIEW+6),HL
+        LD (VIEW+8),HL
+        LD HL,UNITS
+NEXT:   PUSH HL
+        LD DE,VIEW
+        CALL API
+        POP HL
+        JR Z,RELEASE
+        CP 11
+        JR Z,STEP
+        CP 4
+        JP NZ,BAD
+        LD A,1
+        OR A
+        RET
+STEP:   LD DE,(VIEW+6)
+        PUSH HL
+        LD HL,128
+        ADD HL,DE
+        LD (VIEW+6),HL
+        JR NC,ADV
+        LD HL,VIEW+8
+        INC (HL)
+ADV:    POP HL
+        DEC HL
+        LD A,H
+        OR L
+        JR NZ,NEXT
+        INC A
+        RET
+RELEASE:LD BC,14*256+190
+        LD DE,0
+        CALL 0FD00H
+        OR A
+        JP NZ,BAD
+        RET
+API:    LD C,190
+        CALL 5
+        OR A
+        RET
+BAD:    LD DE,FAIL
+SHOW:   LD C,9
+        CALL 5
+        JP 0
+ALLOCX: DB 10,0
+        DW LOWX,HIGHX,0,0
+VIEW:   DB 14,13
+        DS 12,0
+CLEAN:  DB 2,11
+PASS:   DB 'MAP boundary passed$'
+FAIL:   DB 'MAP boundary failed$'
+        END
