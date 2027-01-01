@@ -5,20 +5,24 @@ Requires check.py success first. Omits disk images, local paths and build trees.
 from pathlib import Path
 import sys,json,subprocess,hashlib,io,tarfile,gzip,shutil,re
 from tempfile import TemporaryDirectory
+import target as cfg
 if not __debug__:raise SystemExit('Enable Python assertions')
 def collect(root,dest):
  summary=subprocess.check_output([sys.executable,'-B',str(Path(__file__).with_name('check.py')),str(root)])
  json.loads(summary)
  dest.mkdir(parents=True,exist_ok=True)
  (dest/'qualification-summary.json').write_bytes(summary)
- for src,name in [('regression-fixed/invocations.json','regression-invocations.json'),('shell-validation.jsonl','shell.jsonl'),('browser-tests-15025239/results.jsonl','browser.jsonl'),('standalone-tests-15025239/results.jsonl','standalone.jsonl'),('slice-tests-15025239/results.jsonl','slices.jsonl'),('launcher-tests-15025239-v4/results.json','launcher-sdk.json')]:
+ for src,name in [('regression-fixed/invocations.json','regression-invocations.json'),('shell-validation.jsonl','shell.jsonl'),(f'browser-tests{cfg.suffix}/results.jsonl','browser.jsonl'),(f'standalone-tests{cfg.suffix}/results.jsonl','standalone.jsonl'),(f'slice-tests{cfg.suffix}/results.jsonl','slices.jsonl'),(f'launcher-tests{cfg.suffix}-v4/results.json','launcher-sdk.json')]:
   shutil.copyfile(root/src,dest/name)
+ if cfg.current:
+  for src in ('preview/media.json','preview/browser.json','live.log'):
+   shutil.copyfile(root/src,dest/('live-'+Path(src).name if src.startswith('preview/') else src))
  input_dir=dest/'corrected-input';input_dir.mkdir(exist_ok=True)
  for p in (root/'input-fixed').glob('*.jsonl'):shutil.copyfile(p,input_dir/p.name)
- records=[json.loads(p.read_text()) for p in (root/'native-parallel-15025239').glob('*.json')]
+ records=[json.loads(p.read_text()) for p in (root/f'native-parallel{cfg.suffix}').glob('*.json')]
  (dest/'native.jsonl').write_text(''.join(json.dumps(r,sort_keys=True)+'\n' for r in sorted(records,key=lambda r:r['case'])))
  logs={}
- for folder in ('native-parallel-15025239','standalone-tests-15025239','slice-tests-15025239','launcher-tests-15025239-v4','shell-validation','input-fixed','regression-fixed'):
+ for folder in (f'native-parallel{cfg.suffix}',f'standalone-tests{cfg.suffix}',f'slice-tests{cfg.suffix}',f'launcher-tests{cfg.suffix}-v4','shell-validation','input-fixed','regression-fixed'):
   for pattern in ('*.log','*.terminal'):
    for p in (root/folder).rglob(pattern):
     name=str(p.relative_to(root));raw=p.read_bytes()

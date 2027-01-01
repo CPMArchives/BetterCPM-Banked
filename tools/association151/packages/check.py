@@ -5,6 +5,7 @@ This is evidence validation, not independent runtime observation.
 """
 from pathlib import Path
 import sys,json,hashlib,subprocess,re,zipfile
+import target as cfg
 if not __debug__:raise SystemExit('Enable Python assertions')
 root=Path(sys.argv[1]).resolve();repo=Path(__file__).resolve().parents[3]
 def rows(p):return [json.loads(s) for s in p.read_text().splitlines()]
@@ -12,34 +13,38 @@ def exact(records,keys,expected,status=False):
  got=[tuple(r[k] for k in keys) for r in records]
  assert len(got)==len(expected) and set(got)==expected,(keys,got,expected)
  if status:assert all(r.get('status')=='PASS' for r in records),records
-for name,digest in json.loads((repo/'docs/releases/evidence/banked-1.5.1/independent/source-sha256.json').read_text()).items():
+evidence=repo/f'docs/releases/evidence/banked-{cfg.version}'
+sources=evidence/('source-sha256.json' if cfg.current else 'independent/source-sha256.json')
+candidate=root/('verified' if cfg.current else 'candidate'+cfg.suffix)
+kits=root/('packages' if cfg.current else 'unpacked'+cfg.suffix)
+for name,digest in json.loads(sources.read_text()).items():
  assert hashlib.sha256((repo/name).read_bytes()).hexdigest()==digest,name
-native=[json.loads(p.read_text()) for p in (root/'native-parallel-15025239').glob('*.json')]
+native=[json.loads(p.read_text()) for p in (root/f'native-parallel{cfg.suffix}').glob('*.json')]
 expected={(f'{kind}{suffix}-{host}-'+('upgrade' if up else 'fresh'),) for kind in ('hd512','hd1k') for suffix in ('','-MMS') for host in ('stock','62','63') for up in (False,True)}
 exact(native,['case'],expected,status=True)
-standalone=rows(root/'standalone-tests-15025239/results.jsonl')
+standalone=rows(root/f'standalone-tests{cfg.suffix}/results.jsonl')
 exact(standalone,['case'],{(e+'-'+k,) for e in ('ordinary','mms') for k in ('62','63')},status=True)
 assert all(r['non_system_slices']=='unchanged' for r in standalone)
-slices=rows(root/'slice-tests-15025239/results.jsonl')
+slices=rows(root/f'slice-tests{cfg.suffix}/results.jsonl')
 expected={(kind,edition) for kind in ('hd512','hd1k') for edition in ('ordinary','-MMS')}
 exact(slices,['format','edition'],expected)
 assert all(r['high_low_config_pip_surroundings']=='PASS' for r in slices)
-browser=rows(root/'browser-tests-15025239/results.jsonl')
+browser=rows(root/f'browser-tests{cfg.suffix}/results.jsonl')
 exact(browser,['format','edition'],expected,status=True)
 assert all(r['placements']==[6,7] and r['network']=='blocked' for r in browser)
 shell=rows(root/'shell-validation.jsonl')
 profiles={f'{mode}/{machine}-{k}' for machine in ('cpmsim','romwbw') for mode,k in [('base',62),('base',63),('plain',63),('tc',63)]}
 exact(shell,['profile','count'],{(p,n) for p in profiles for n in (0,8,255)})
-qualified=json.loads((repo/'packaging/banked-1.5.1/qualified-images.json').read_text())
+qualified=json.loads((repo/f'packaging/banked-{cfg.version}/qualified-images.json').read_text())
 images={r['profile']+'/'+r['image']:r['sha256'] for r in qualified}
 for r in shell:
  assert r['image_sha256']==images[r['profile']+'/drivers.img']
  assert r['input_content']=='checked' and r['application_canary']=='unchanged'
  assert r['return_location']=='A4' and r['queued_command']=='ECHO SHELLCHECK'
-launcher=json.loads((root/'launcher-tests-15025239-v4/results.json').read_text())
+launcher=json.loads((root/f'launcher-tests{cfg.suffix}-v4/results.json').read_text())
 for field in ('fresh_runtime_build','restart_preserves_working_disk','factories_unchanged','existing_63_default_preserved'):assert launcher[field] is True,field
 for field in ('reader_install_transform_default','create_write_ordinary_image','session_lock'):assert launcher[field]=='PASS',field
-assert re.search(rb'\r+\nREADERCHECK\r+\n',(root/'launcher-tests-15025239-v4/63-3.terminal').read_bytes())
+assert re.search(rb'\r+\nREADERCHECK\r+\n',(root/f'launcher-tests{cfg.suffix}-v4/63-3.terminal').read_bytes())
 for machine in ('cpmsim','romwbw'):
  profiles=['factory-mms','factory-63','factory-62' if machine=='cpmsim' else '62-basic','63-tcap']
  expected_groups={
@@ -91,24 +96,28 @@ for mode,machine,k in [('base',m,k) for m in ('cpmsim','romwbw') for k in (62,63
 assert len(reg)==38
 invocations=json.loads((root/'regression-fixed/invocations.json').read_text())
 exact(invocations,['case'],{(r['case'],) for r in reg},status=True)
-manifest=(root/'candidate-15025239/SHA256SUMS').read_bytes()
-assert manifest==(repo/'docs/releases/evidence/banked-1.5.1/package-SHA256SUMS').read_bytes()
+manifest=(candidate/'SHA256SUMS').read_bytes()
+assert manifest==(evidence/'package-SHA256SUMS').read_bytes()
 checks=dict((n,h) for h,n in (line.split() for line in manifest.decode().splitlines()))
-assert set(checks)=={f'BetterCPM-Banked-1.5.1-{n}.zip' for n in ('SDK','cpmsim','Slices','Slices-MMS','Standalone','Standalone-MMS')}
-independent={r['archive']:r['sha256'] for r in json.loads((repo/'docs/releases/evidence/banked-1.5.1/independent/package-audit.json').read_text())}
-assert checks==independent
-provenance=json.loads((root/'candidate-15025239/provenance.json').read_text())
-assert provenance==json.loads((repo/'docs/releases/evidence/banked-1.5.1/package-provenance.json').read_text())
-assert provenance['source_revision']=='15025239a52890595104f8063cd0a9e5e1f5dda0' and provenance['composed_images']==images
+assert set(checks)=={f'BetterCPM-Banked-{cfg.version}-{n}.zip' for n in ('SDK','cpmsim','Slices','Slices-MMS','Standalone','Standalone-MMS')}
+if not cfg.current:
+ independent={r['archive']:r['sha256'] for r in json.loads((evidence/'independent/package-audit.json').read_text())}
+ assert checks==independent
+provenance=json.loads((candidate/'provenance.json').read_text())
+assert provenance==json.loads((evidence/'package-provenance.json').read_text())
+assert provenance['source_revision']==cfg.revision and provenance['composed_images']==images
 unpacked=set()
 for n,h in checks.items():
- archive=root/'candidate-15025239'/n
+ archive=candidate/n
  assert hashlib.sha256(archive.read_bytes()).hexdigest()==h
  with zipfile.ZipFile(archive) as z:
   for name in z.namelist():
    if not name.endswith('/'):
-    assert (root/'unpacked-15025239'/name).read_bytes()==z.read(name),name
+    assert (kits/name).read_bytes()==z.read(name),name
     unpacked.add(name)
-assert {str(p.relative_to(root/'unpacked-15025239')) for p in (root/'unpacked-15025239').rglob('*') if p.is_file()}==unpacked
-result=dict(source_revision='15025239a52890595104f8063cd0a9e5e1f5dda0',native_cases=24,standalone_cases=4,slice_cases=4,browser_cases=4,browser_placements=8,shell_cases=24,input=input_result,retained_regressions=reg,launcher_sdk=launcher,status='PASS')
+assert {str(p.relative_to(kits)) for p in (kits).rglob('*') if p.is_file()}==unpacked
+result=dict(source_revision=cfg.revision,native_cases=24,standalone_cases=4,slice_cases=4,browser_cases=4,browser_placements=8,shell_cases=24,input=input_result,retained_regressions=reg,launcher_sdk=launcher,status='PASS')
+if cfg.current:
+ from identity import audit
+ result["identity"]=audit(root,images,cfg.revision)
 print(json.dumps(result,indent=2))

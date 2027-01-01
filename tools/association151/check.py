@@ -1,6 +1,6 @@
 """Check fresh qualification rows, including complete protected overlay bytes."""
 from pathlib import Path
-import json, sys, hashlib
+import json, sys, hashlib, os
 if not __debug__:raise SystemExit('Enable Python assertions')
 root=Path(sys.argv[1])
 required={'native-cpmsim':8,'matrix-romwbw':8,'overlay-cpmsim':7,
@@ -24,7 +24,7 @@ for name,expected in required.items():
   if name.startswith('cancel-'):assert r['cancel']
   if name.startswith('ansi-'):assert r['ansi'] and r['size']==255
   assert r['return'].lstrip('\r').startswith('A4') and r['next'].lstrip('\r').startswith('A4'),(name,r)
-  assert 'BetterCP/M Banked 1.5.1' in r.get('version',r['tail']),(name,r)
+  assert 'BetterCP/M Banked '+os.getenv('EXPECTED_VERSION','1.5.1') in r.get('version',r['tail']),(name,r)
   if r.get('cross'):assert r.get('location')=='HERE=A4',(name,r)
   if not r.get('cancel'):
    assert r['count']==r['size'] and r['file']=='FILE OK',(name,r)

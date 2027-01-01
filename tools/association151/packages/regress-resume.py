@@ -22,7 +22,7 @@ def run(case):
   text=log.read_text();last=text.splitlines()[-1] if text.splitlines() else ''
   binding=re.search(r'^(?:source|image) ([0-9a-f]{64})(?: |$)',text,re.M)
   expected=hashlib.sha256((media/mode/f'{machine}-{k}/drivers.img').read_bytes()).hexdigest()
-  if binding and binding.group(1)==expected and 'Traceback' not in text and (last=='DRIVERS VERIFIED' if name=='drivers' else 'PASS' in last):return dict(case=key,status='PASS',result='retained completed serial invocation')
+  if binding and binding.group(1)==expected and 'Traceback' not in text and (last=='DRIVERS VERIFIED' if name=='drivers' else 'PASS' in last):return dict(case=key,status='PASS',result='retained completed invocation')
  command=[sys.executable,'-Bu',str(repo/'tools/ccp15/direct.py'),str(media),str(runtime),mode,machine,str(k)]
  if name=='drivers':command=[sys.executable,'-Bu',str(repo/'tools/ccp15/test_combined.py'),str(out),mode,machine,str(k)]
  e=dict(env,**flags)

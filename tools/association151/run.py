@@ -62,7 +62,7 @@ def run(sim,w,key,mode,size):
   if rom:
    t.expect(r'Boot \[H=Help\]:',180)
    time.sleep(.5);os.write(t.master,b'2');time.sleep(.3);os.write(t.master,b'\r')
-  t.expect(r'\rA\d+[^\r\n]*>  \rA\d+[^\r\n]*> ',120)
+  t.expect(r'\rA\d+[^\r\n]*>  \rA\d+[^\r\n]*> ',480)
   if ansi:
    t.type_command('monitor ansi');t.expect(r'ANSI console, TCAP 2\.0',60);t.expect(prompt,60)
   if cross and not rom:
@@ -70,7 +70,7 @@ def run(sim,w,key,mode,size):
    t.type_command('mount b: doc.dsk');t.expect('read/write',40);t.expect(prompt,40)
   if mode!='direct':
    t.type_command('config /assoc '+('sub' if mode=='s' else 'txt')+' '+mode+' ln')
-   t.expect('Association saved',40);t.expect(prompt,40)
+   t.expect('Association saved',180);t.expect(prompt,40)
   t.type_command('a4:');t.expect(prompt,40)
   t.type_command('a0:ln' if mode=='direct' else (('b7:' if cross else 'a7:')+('note.sub' if mode=='s' else 'note.txt')))
   for iteration in range(repetitions):

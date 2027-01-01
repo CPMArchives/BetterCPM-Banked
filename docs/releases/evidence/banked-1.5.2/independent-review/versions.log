@@ -1,0 +1,57 @@
+input-fixed/queues-cp/closed-abort.terminal ver BetterCP/M Banked 1.5.2
+input-fixed/queues-cp/closed-abort.terminal ver /v BetterCP/M Banked 1.5.2   cpmsim
+input-fixed/queues-cp/commit.terminal ver BetterCP/M Banked 1.5.2
+input-fixed/queues-cp/commit.terminal ver /v BetterCP/M Banked 1.5.2   cpmsim
+input-fixed/queues-cp/native.terminal ver BetterCP/M Banked 1.5.2
+input-fixed/queues-cp/native.terminal ver /v BetterCP/M Banked 1.5.2   cpmsim
+input-fixed/queues-cp/open-abort.terminal ver BetterCP/M Banked 1.5.2
+input-fixed/queues-cp/open-abort.terminal ver /v BetterCP/M Banked 1.5.2   cpmsim
+input-fixed/queues-rc/closed-abort.terminal ver BetterCP/M Banked 1.5.2
+input-fixed/queues-rc/closed-abort.terminal ver /v BetterCP/M Banked 1.5.2   RomWBW HBIOS
+input-fixed/queues-rc/commit.terminal ver BetterCP/M Banked 1.5.2
+input-fixed/queues-rc/commit.terminal ver /v BetterCP/M Banked 1.5.2   RomWBW HBIOS
+input-fixed/queues-rc/native.terminal ver BetterCP/M Banked 1.5.2
+input-fixed/queues-rc/native.terminal ver /v BetterCP/M Banked 1.5.2   RomWBW HBIOS
+input-fixed/queues-rc/open-abort.terminal ver BetterCP/M Banked 1.5.2
+input-fixed/queues-rc/open-abort.terminal ver /v BetterCP/M Banked 1.5.2   RomWBW HBIOS
+launcher-tests-v4/62-2.terminal ver BetterCP/M Banked 1.5.2
+launcher-tests-v4/62-2.terminal ver /v BetterCP/M Banked 1.5.2   cpmsim
+launcher-tests-v4/63-1.terminal ver BetterCP/M Banked 1.5.2
+launcher-tests-v4/63-1.terminal ver /v BetterCP/M Banked 1.5.2   cpmsim
+launcher-tests-v4/63-3.terminal ver BetterCP/M Banked 1.5.2
+launcher-tests-v4/None-4.terminal ver BetterCP/M Banked 1.5.2
+launcher-tests-v4/extra-0.terminal ver BetterCP/M Banked 1.5.2
+launcher-tests-v4/extra-3-create.terminal ver BetterCP/M Banked 1.5.2
+launcher-tests-v4/extra-3.terminal ver BetterCP/M Banked 1.5.2
+launcher-tests-v4/mms-0.terminal ver BetterCP/M Banked 1.5.2
+launcher-tests-v4/mms-0.terminal ver /v BetterCP/M Banked 1.5.2   cpmsim
+shell-validation/base-cpmsim-62-0.terminal ver BetterCP/M Banked 1.5.2
+shell-validation/base-cpmsim-62-255.terminal ver BetterCP/M Banked 1.5.2
+shell-validation/base-cpmsim-62-8.terminal ver BetterCP/M Banked 1.5.2
+shell-validation/base-cpmsim-63-0.terminal ver BetterCP/M Banked 1.5.2
+shell-validation/base-cpmsim-63-255.terminal ver BetterCP/M Banked 1.5.2
+shell-validation/base-cpmsim-63-8.terminal ver BetterCP/M Banked 1.5.2
+shell-validation/base-romwbw-62-0.terminal ver BetterCP/M Banked 1.5.2
+shell-validation/base-romwbw-62-255.terminal ver BetterCP/M Banked 1.5.2
+shell-validation/base-romwbw-62-8.terminal ver BetterCP/M Banked 1.5.2
+shell-validation/base-romwbw-63-0.terminal ver BetterCP/M Banked 1.5.2
+shell-validation/base-romwbw-63-255.terminal ver BetterCP/M Banked 1.5.2
+shell-validation/base-romwbw-63-8.terminal ver BetterCP/M Banked 1.5.2
+shell-validation/plain-cpmsim-63-0.terminal ver BetterCP/M Banked 1.5.2
+shell-validation/plain-cpmsim-63-255.terminal ver BetterCP/M Banked 1.5.2
+shell-validation/plain-cpmsim-63-8.terminal ver BetterCP/M Banked 1.5.2
+shell-validation/plain-romwbw-63-0.terminal ver BetterCP/M Banked 1.5.2
+shell-validation/plain-romwbw-63-255.terminal ver BetterCP/M Banked 1.5.2
+shell-validation/plain-romwbw-63-8.terminal ver BetterCP/M Banked 1.5.2
+shell-validation/tc-cpmsim-63-0.terminal ver BetterCP/M Banked 1.5.2
+shell-validation/tc-cpmsim-63-255.terminal ver BetterCP/M Banked 1.5.2
+shell-validation/tc-cpmsim-63-8.terminal ver BetterCP/M Banked 1.5.2
+shell-validation/tc-romwbw-63-0.terminal ver BetterCP/M Banked 1.5.2
+shell-validation/tc-romwbw-63-255.terminal ver BetterCP/M Banked 1.5.2
+shell-validation/tc-romwbw-63-8.terminal ver BetterCP/M Banked 1.5.2
+standalone-tests/mms-62.terminal ver BetterCP/M Banked 1.5.2
+standalone-tests/mms-63.terminal ver BetterCP/M Banked 1.5.2
+standalone-tests/ordinary-62.terminal ver BetterCP/M Banked 1.5.2
+standalone-tests/ordinary-63.terminal ver BetterCP/M Banked 1.5.2
+[(('input-fixed', 'ver'), 8), (('input-fixed', 'ver /v'), 8), (('launcher-tests-v4', 'ver'), 8), (('launcher-tests-v4', 'ver /v'), 3), (('shell-validation', 'ver'), 24), (('standalone-tests', 'ver'), 4)]
+PASS 55 real replies and 275 negative controls

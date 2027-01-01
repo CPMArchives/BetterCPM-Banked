@@ -1,0 +1,4 @@
+{"case": "native", "platform": "cpmsim", "image": "4f23d47338071e2bae1964a0d344a1b3a7e5b257dcbbc7a10d4941cc56048287", "queue_absent": true, "return_location": "A4", "bytes": 0}
+{"case": "commit", "platform": "cpmsim", "image": "4f23d47338071e2bae1964a0d344a1b3a7e5b257dcbbc7a10d4941cc56048287", "queue_absent": true, "return_location": "A4", "bytes": 255}
+{"case": "open-abort", "platform": "cpmsim", "image": "4f23d47338071e2bae1964a0d344a1b3a7e5b257dcbbc7a10d4941cc56048287", "queue_absent": true, "return_location": "A4", "bytes": 255}
+{"case": "closed-abort", "platform": "cpmsim", "image": "4f23d47338071e2bae1964a0d344a1b3a7e5b257dcbbc7a10d4941cc56048287", "queue_absent": true, "return_location": "A4", "bytes": 255}

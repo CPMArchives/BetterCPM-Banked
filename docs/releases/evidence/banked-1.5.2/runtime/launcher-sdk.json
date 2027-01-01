@@ -1,0 +1,21 @@
+{
+  "profiles": [
+    "mms",
+    "63",
+    "62"
+  ],
+  "fresh_runtime_build": true,
+  "restart_preserves_working_disk": true,
+  "factories_unchanged": true,
+  "default": "mms",
+  "sdk_examples": [
+    "menu",
+    "files",
+    "service",
+    "mini"
+  ],
+  "reader_install_transform_default": "PASS",
+  "existing_63_default_preserved": true,
+  "create_write_ordinary_image": "PASS",
+  "session_lock": "PASS"
+}

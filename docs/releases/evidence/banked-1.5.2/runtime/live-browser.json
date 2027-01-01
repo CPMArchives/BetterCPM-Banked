@@ -1,0 +1,98 @@
+[
+  {
+    "profile": "mms",
+    "encoding": "bin",
+    "sha256": "caa9c7a63931d159d4b76ae9cbee2e5fc75aa8c403c4d1c729d4b79aa39736ac",
+    "startup": "\nR: recovery  Enter: boot\nBetterCP/M Banked 1.5.2 cpmsim     \nBoot drive: A:\nMMS active\nA0> A0:NDR /LOAD A0:SYSTEM.NDR\nNamed-directory set loaded.\nA0 [ROOT]> A0:PATH A0:\nPATH: A0:[ROOT]\nA0 [ROOT]> A0:INFO\nBanked 1.5.2   A0: system   TYPE A0:BANKED.TXT for disk layout\nTry BIG, STAT MEM /PAUSE or RSX LIST.\nA0 [ROOT]>  ",
+    "checks": {
+      "VER": "BetterCP/M Banked 1.5.2",
+      "VER /V": "BetterCP/M Banked 1.5.2   cpmsim",
+      "TYPE BANKED.TXT": "BetterCP/M Banked 1.5.2 - cpmsim",
+      "STAT MEM": "BetterCP/M Banked 1.5.2 Memory map (cpmsim)"
+    }
+  },
+  {
+    "profile": "63",
+    "encoding": "bin",
+    "sha256": "d62f74040a1938fad3148fd3555d3257d4bc9a010b2c3e4c9ffb8d470bd181ae",
+    "startup": "\nR: recovery  Enter: boot\nBetterCP/M Banked 1.5.2 cpmsim     \nBoot drive: A:\nA0> A0:NDR /LOAD A0:SYSTEM.NDR\nNamed-directory set loaded.\nA0 [ROOT]> A0:PATH A0:\nPATH: A0:[ROOT]\nA0 [ROOT]> A0:INFO\nBanked 1.5.2   A0: system   TYPE A0:BANKED.TXT for disk layout\nTry BIG, STAT MEM /PAUSE or RSX LIST.\nA0 [ROOT]>  ",
+    "checks": {
+      "VER": "BetterCP/M Banked 1.5.2",
+      "VER /V": "BetterCP/M Banked 1.5.2   cpmsim",
+      "TYPE BANKED.TXT": "BetterCP/M Banked 1.5.2 - cpmsim",
+      "STAT MEM": "BetterCP/M Banked 1.5.2 Memory map (cpmsim)"
+    }
+  },
+  {
+    "profile": "62",
+    "encoding": "bin",
+    "sha256": "ac69629d39c936684ad2e5b1c86766a72463c2ee6dd66336c936c04b436ea7ff",
+    "startup": "\nR: recovery  Enter: boot\nBetterCP/M Banked 1.5.2 cpmsim     \nBoot drive: A:\nA0> A0:NDR /LOAD A0:SYSTEM.NDR\nNamed-directory set loaded.\nA0 [ROOT]> A0:PATH A0:\nPATH: A0:[ROOT]\nA0 [ROOT]> A0:INFO\nBanked 1.5.2   A0: system   TYPE A0:BANKED.TXT for disk layout\nTry BIG, STAT MEM /PAUSE or RSX LIST.\nA0 [ROOT]>  ",
+    "checks": {
+      "VER": "BetterCP/M Banked 1.5.2",
+      "VER /V": "BetterCP/M Banked 1.5.2   cpmsim",
+      "TYPE BANKED.TXT": "BetterCP/M Banked 1.5.2 - cpmsim",
+      "STAT MEM": "BetterCP/M Banked 1.5.2 Memory map (cpmsim)"
+    }
+  },
+  {
+    "profile": "rom",
+    "encoding": "bin",
+    "sha256": "6c970314c89467579d6d9d0db9afd4e783fbe8d6e01608f1acbfc539f9a83479",
+    "startup": "\nR: recovery  Enter: boot\nBetterCP/M Banked 1.5.2 RomWBW   \nBoot drive: A:\nA0> A0:NDR /LOAD A0:SYSTEM.NDR\nNamed-directory set loaded.\nA0 [ROOT]> A0:PATH A0:\nPATH: A0:[ROOT]\nA0 [ROOT]> A0:INFO\nBanked 1.5.2   A0: system   TYPE A0:BANKED.TXT for disk layout\nTry BIG, STAT MEM /PAUSE or RSX LIST.\nA0 [ROOT]>  ",
+    "checks": {
+      "VER": "BetterCP/M Banked 1.5.2",
+      "VER /V": "BetterCP/M Banked 1.5.2   RomWBW HBIOS",
+      "TYPE BANKED.TXT": "BetterCP/M Banked 1.5.2 - RomWBW HBIOS",
+      "STAT MEM": "BetterCP/M Banked 1.5.2 Memory map (HBIOS)"
+    }
+  },
+  {
+    "profile": "mms",
+    "encoding": "raw",
+    "sha256": "9459518c0c168d97d90383d7f34523b62627698ceb529da001173dd4c352abda",
+    "startup": "\nR: recovery  Enter: boot\nBetterCP/M Banked 1.5.2 cpmsim     \nBoot drive: A:\nMMS active\nA0> A0:NDR /LOAD A0:SYSTEM.NDR\nNamed-directory set loaded.\nA0 [ROOT]> A0:PATH A0:\nPATH: A0:[ROOT]\nA0 [ROOT]> A0:INFO\nBanked 1.5.2   A0: system   TYPE A0:BANKED.TXT for disk layout\nTry BIG, STAT MEM /PAUSE or RSX LIST.\nA0 [ROOT]>  ",
+    "checks": {
+      "VER": "BetterCP/M Banked 1.5.2",
+      "VER /V": "BetterCP/M Banked 1.5.2   cpmsim",
+      "TYPE BANKED.TXT": "BetterCP/M Banked 1.5.2 - cpmsim",
+      "STAT MEM": "BetterCP/M Banked 1.5.2 Memory map (cpmsim)"
+    }
+  },
+  {
+    "profile": "63",
+    "encoding": "raw",
+    "sha256": "8b1d7ba3a1b31b352dd2e3144079a0518fe0bc02fc75d28fcdf07ad2386f3f1a",
+    "startup": "\nR: recovery  Enter: boot\nBetterCP/M Banked 1.5.2 cpmsim     \nBoot drive: A:\nA0> A0:NDR /LOAD A0:SYSTEM.NDR\nNamed-directory set loaded.\nA0 [ROOT]> A0:PATH A0:\nPATH: A0:[ROOT]\nA0 [ROOT]> A0:INFO\nBanked 1.5.2   A0: system   TYPE A0:BANKED.TXT for disk layout\nTry BIG, STAT MEM /PAUSE or RSX LIST.\nA0 [ROOT]>  ",
+    "checks": {
+      "VER": "BetterCP/M Banked 1.5.2",
+      "VER /V": "BetterCP/M Banked 1.5.2   cpmsim",
+      "TYPE BANKED.TXT": "BetterCP/M Banked 1.5.2 - cpmsim",
+      "STAT MEM": "BetterCP/M Banked 1.5.2 Memory map (cpmsim)"
+    }
+  },
+  {
+    "profile": "62",
+    "encoding": "raw",
+    "sha256": "0e381e531dfbd7fdeb9e1118aba64a3b4932acd4c3a5bf12f7ab0e3b40818ce9",
+    "startup": "\nR: recovery  Enter: boot\nBetterCP/M Banked 1.5.2 cpmsim     \nBoot drive: A:\nA0> A0:NDR /LOAD A0:SYSTEM.NDR\nNamed-directory set loaded.\nA0 [ROOT]> A0:PATH A0:\nPATH: A0:[ROOT]\nA0 [ROOT]> A0:INFO\nBanked 1.5.2   A0: system   TYPE A0:BANKED.TXT for disk layout\nTry BIG, STAT MEM /PAUSE or RSX LIST.\nA0 [ROOT]>  ",
+    "checks": {
+      "VER": "BetterCP/M Banked 1.5.2",
+      "VER /V": "BetterCP/M Banked 1.5.2   cpmsim",
+      "TYPE BANKED.TXT": "BetterCP/M Banked 1.5.2 - cpmsim",
+      "STAT MEM": "BetterCP/M Banked 1.5.2 Memory map (cpmsim)"
+    }
+  },
+  {
+    "profile": "rom",
+    "encoding": "raw",
+    "sha256": "68427e1b9bcf014cb1ab5a7d73b59e08ec7357624a5cda2d5eb9cb79e3512002",
+    "startup": "\nR: recovery  Enter: boot\nBetterCP/M Banked 1.5.2 RomWBW   \nBoot drive: A:\nA0> A0:NDR /LOAD A0:SYSTEM.NDR\nNamed-directory set loaded.\nA0 [ROOT]> A0:PATH A0:\nPATH: A0:[ROOT]\nA0 [ROOT]> A0:INFO\nBanked 1.5.2   A0: system   TYPE A0:BANKED.TXT for disk layout\nTry BIG, STAT MEM /PAUSE or RSX LIST.\nA0 [ROOT]>  ",
+    "checks": {
+      "VER": "BetterCP/M Banked 1.5.2",
+      "VER /V": "BetterCP/M Banked 1.5.2   RomWBW HBIOS",
+      "TYPE BANKED.TXT": "BetterCP/M Banked 1.5.2 - RomWBW HBIOS",
+      "STAT MEM": "BetterCP/M Banked 1.5.2 Memory map (HBIOS)"
+    }
+  }
+]

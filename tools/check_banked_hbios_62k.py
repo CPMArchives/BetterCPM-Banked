@@ -292,8 +292,13 @@ PINLAST:""")
     (ROOT/'stat.com').write_bytes(builder.recovery_stat(report))
     return''')
     if usb:
-        for path in (base, tree/'src/banked/info-variables.mac', tree/'src/banked/console.mac',
-                     tree/'src/banked/config-show.mac', tree/'src/banked/config-menu.inc',
+        from banked_version import VERSION, startup_banner
+        # Resolve the product banner before the legacy console adapter runs.
+        change(tree/'src/banked/console.mac', '1.0.3 cpmsim random I/O', startup_banner(linear))
+        change(tree/'src/banked/info-variables.mac', 'Banked 1.0.3 ', f'Banked {VERSION} ')
+        change(base, 'Banked 1.0.3 Memory map', f'Banked {VERSION} Memory map')
+        # CONFIG and other independent utility versions follow their own releases.
+        for path in (tree/'src/banked/config-show.mac', tree/'src/banked/config-menu.inc',
                      tools/'banked_cli.py'):
             path.write_text(path.read_text().replace('1.0.3','1.4'))
     shutil.copyfile(kit/'disks/layout.json', work/'layout.json')
