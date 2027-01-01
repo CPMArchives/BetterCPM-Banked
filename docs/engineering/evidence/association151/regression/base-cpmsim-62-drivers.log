@@ -1,0 +1,53 @@
+system 86d6b1c47cd058515d5727deeedf912efa135b0403fa9b564920dcf1ef77102c
+image 732b66cd73c1f403fc8f85445caf0d16add8119d507bf1e064bd469b8282e5ad common 63744
+dripip 7424 3edca419e4fe5643d21ef62f064ed4c432344b568742f11aca5c887297f3a4ae
+dridump 384 f8dd3bb2c9c2082742307f5992f13f2d3057f9e40c55433637c0d59eac338044
+dried 6656 adeeb92c897bd6a07579f06d163bd6ded549842203a5459c88a93d26c65fe85f
+driddt 4864 d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf
+driasm 8192 ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c
+RUN 'stat mem'
+'nk 2 gateway continuation\r\n70B4-72FF    588  Bank 0 history, MCL, VAR and header\r\n5000-55FF   1536  Bank 0 drive tables\r\n45F0-45FF     16  Bank 0 drive selectors\r\n7E00-7EAC    173  Bank 0 drive configuration\r\nMaximum loadable COM: 63488 bytes\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'b2stat'
+'+\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'cpx list'
+'RCP.CPX\r\nTPA available: 62K\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'62 KiB COM passed\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'b2stat'
+'-\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load time'
+'RSX updated\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'sample'
+'01 seconds\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx load port'
+'RSX updated\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'dvr a'
+'LIST route updated\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'write'
+' done\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'dvr b'
+'LIST route updated\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'write'
+' done\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'dripip lst:=multi.txt'
+'A0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx unload port'
+'RSX rejected\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'dvr x'
+'LIST route updated\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx unload port'
+'RSX updated\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+EXACT OUTPUT VERIFIED port
+RUN 'get note.txt'
+'\r\nLOADED\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'get note.txt'
+'\r\nLOADED\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'ver /v'
+'BetterCP/M Banked 1.4.1   cpmsim\r\n\r\nTPA available: 62K\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'rsx unload time'
+'RSX updated\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'big'
+'62 KiB COM passed\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+RUN 'stat mem'
+'nk 2 gateway continuation\r\n70B4-72FF    588  Bank 0 history, MCL, VAR and header\r\n5000-55FF   1536  Bank 0 drive tables\r\n45F0-45FF     16  Bank 0 drive selectors\r\n7E00-7EAC    173  Bank 0 drive configuration\r\nMaximum loadable COM: 63488 bytes\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+DRIVERS VERIFIED

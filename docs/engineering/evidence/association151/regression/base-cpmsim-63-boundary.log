@@ -1,0 +1,25 @@
+source 737f2afe8222a40c56d8679a62fdae4b6466dfa6580c5146c1227ed3c0719e2c
+cpx list 'RCP.CPX\r\nTPA available: 63K'
+blocks 'QC PASS'
+limits 'QC PASS'
+edit b'echo casX\x08e' case
+edit b'echo nope\x18echo Reset' Reset
+var a=First ''
+alias greeting=echo Hi ''
+var /save trial ''
+epush ''
+var /clear ''
+ccp mini 'CCP active'
+var /load trial ''
+greeting %A% 'Hi First'
+var b=Second ''
+var /merge trial ''
+show %A% %B% 'First Second'
+var /load bad 'VAR file invalid.'
+show %A% %B% 'First Second'
+epop ''
+var b 'VAR undefined.'
+greeting %A% 'Hi First'
+ccp default 'Default CCP'
+blocks 'QC PASS'
+BOUNDARY PASS base cpmsim 63

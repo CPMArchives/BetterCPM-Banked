@@ -1,0 +1,28 @@
+source 5f78ff5462c63facd2bd17cc0f12ed18056eba7d51dd4b346a1a98a69c8ddeaf
+assign m:=md0: 'M:=MD0:0'
+assign m:= 'M:='
+mmsinit 'MMS active'
+cpx list 'RCP.CPX\r\r\nTPA available: 63K'
+blocks 'QC PASS'
+limits 'QC PASS'
+edit b'echo casX\x08e' case
+edit b'echo nope\x18echo Reset' Reset
+var a=First ''
+alias greeting=echo Hi ''
+var /save trial ''
+epush ''
+var /clear ''
+ccp mini 'CCP active'
+var /load trial ''
+greeting %A% 'Hi First'
+var b=Second ''
+var /merge trial ''
+show %A% %B% 'First Second'
+var /load bad 'VAR file invalid.'
+show %A% %B% 'First Second'
+epop ''
+var b 'VAR undefined.'
+greeting %A% 'Hi First'
+ccp default 'Default CCP'
+blocks 'QC PASS'
+BOUNDARY PASS base romwbw 63

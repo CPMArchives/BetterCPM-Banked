@@ -1,0 +1,7 @@
+.....s..
+----------------------------------------------------------------------
+Ran 8 tests in 0.010s
+
+OK (skipped=1)
+Permanent records checked: 1. Local candidates pending: 1.
+- [example](docs/engineering/decisions/pending/example.md)

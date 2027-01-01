@@ -1,0 +1,262 @@
+[
+  {
+    "profile": "base/cpmsim-62/complete.img",
+    "layout_image": "86d6b1c47cd058515d5727deeedf912efa135b0403fa9b564920dcf1ef77102c",
+    "versioned_image": "732973d064ed8a1f322847eac183ed7269a5bbad4a688e4cda3060c031f1e8ea",
+    "boot_tracks_identical": true,
+    "directory_identical": true,
+    "changed_bytes": 10,
+    "changed_files": [
+      "RCP.CPX",
+      "VER.COM",
+      "BANKED.TXT"
+    ]
+  },
+  {
+    "profile": "base/cpmsim-62/drivers.img",
+    "layout_image": "732b66cd73c1f403fc8f85445caf0d16add8119d507bf1e064bd469b8282e5ad",
+    "versioned_image": "5a01edcbc723b65ef4efad36fc78d4940cbad24fa8f60191dcf583c42e7403b8",
+    "boot_tracks_identical": true,
+    "directory_identical": true,
+    "changed_bytes": 10,
+    "changed_files": [
+      "RCP.CPX",
+      "VER.COM",
+      "BANKED.TXT"
+    ]
+  },
+  {
+    "profile": "base/cpmsim-63/complete.img",
+    "layout_image": "f999e5256adb52f3b2ca39c11fd403c40d196b06d44970fc3595b4c170e831da",
+    "versioned_image": "e84cbac7b9bfd866bfb575e44791dafbdebfae5ccd6f50b5ce7b83c386c044b6",
+    "boot_tracks_identical": true,
+    "directory_identical": true,
+    "changed_bytes": 10,
+    "changed_files": [
+      "RCP.CPX",
+      "VER.COM",
+      "BANKED.TXT"
+    ]
+  },
+  {
+    "profile": "base/cpmsim-63/drivers.img",
+    "layout_image": "737f2afe8222a40c56d8679a62fdae4b6466dfa6580c5146c1227ed3c0719e2c",
+    "versioned_image": "8c215604ba37311193c6a8776a4c6cebe512a9d5454920bf80f7694812fbd5b8",
+    "boot_tracks_identical": true,
+    "directory_identical": true,
+    "changed_bytes": 10,
+    "changed_files": [
+      "RCP.CPX",
+      "VER.COM",
+      "BANKED.TXT"
+    ]
+  },
+  {
+    "profile": "base/romwbw-62/complete.img",
+    "layout_image": "0767ace8f158b3e96730454d89ce1b12a9c9309ebaa2fa797dfc253c00a1abc7",
+    "versioned_image": "c4b9a9e7e5e1d0c94cfc29ed85e49daafa11dfa1937b2825040402bf045ea685",
+    "boot_tracks_identical": true,
+    "directory_identical": true,
+    "changed_bytes": 10,
+    "changed_files": [
+      "RCP.CPX",
+      "VER.COM",
+      "BANKED.TXT"
+    ]
+  },
+  {
+    "profile": "base/romwbw-62/drivers.img",
+    "layout_image": "75466f26f22eb78ff4ea54b8121e0c3186e7436c7a98f83f7fa8a62d8e3c5490",
+    "versioned_image": "77513027aefa29d31c34d7a91e14a3bdd29c1b093ebf48de689f055a8b4cfc5f",
+    "boot_tracks_identical": true,
+    "directory_identical": true,
+    "changed_bytes": 10,
+    "changed_files": [
+      "RCP.CPX",
+      "VER.COM",
+      "BANKED.TXT"
+    ]
+  },
+  {
+    "profile": "base/romwbw-62/sio.img",
+    "layout_image": "9bc763a140394054dbf9270bb867839261e32df43ddf54196ec0b781abbb6021",
+    "versioned_image": "13819da379706a0da67b466732beee47873d0e1b5ccf4ceb92f4d64b5d6395ca",
+    "boot_tracks_identical": true,
+    "directory_identical": true,
+    "changed_bytes": 10,
+    "changed_files": [
+      "RCP.CPX",
+      "VER.COM",
+      "BANKED.TXT"
+    ]
+  },
+  {
+    "profile": "base/romwbw-63/complete.img",
+    "layout_image": "bf632069b66474dd007825ee3a5e9c3b24b151ae6238d000ad90b7311a1b053d",
+    "versioned_image": "a9311711b1bf174b4c6426c4a6529cb4796118402acdf0198f454931d09d8254",
+    "boot_tracks_identical": true,
+    "directory_identical": true,
+    "changed_bytes": 10,
+    "changed_files": [
+      "RCP.CPX",
+      "VER.COM",
+      "BANKED.TXT"
+    ]
+  },
+  {
+    "profile": "base/romwbw-63/drivers.img",
+    "layout_image": "5f78ff5462c63facd2bd17cc0f12ed18056eba7d51dd4b346a1a98a69c8ddeaf",
+    "versioned_image": "304485774a08e7491cbe343fc61f38dde5e6e76ef51d96c573b4d663b8f317b0",
+    "boot_tracks_identical": true,
+    "directory_identical": true,
+    "changed_bytes": 10,
+    "changed_files": [
+      "RCP.CPX",
+      "VER.COM",
+      "BANKED.TXT"
+    ]
+  },
+  {
+    "profile": "base/romwbw-63/sio.img",
+    "layout_image": "f402bdc04650e59cf929ab2439dc2ddb93130d88b4eae0505a00044f9e1db226",
+    "versioned_image": "a878b170bf651f7c4524be1927004c7689f2bdfee4de1fdf231fa0cf9b6ad31f",
+    "boot_tracks_identical": true,
+    "directory_identical": true,
+    "changed_bytes": 10,
+    "changed_files": [
+      "RCP.CPX",
+      "VER.COM",
+      "BANKED.TXT"
+    ]
+  },
+  {
+    "profile": "plain/cpmsim-63/complete.img",
+    "layout_image": "d6c0c5f31ac803b1b2e82ac036ff9190e8255576e1f371afdbb1f1c449274944",
+    "versioned_image": "3980ee546258a19965004f00f6e2d83f274e794c72125661d5fa949f4d49dc28",
+    "boot_tracks_identical": true,
+    "directory_identical": true,
+    "changed_bytes": 10,
+    "changed_files": [
+      "RCP.CPX",
+      "VER.COM",
+      "BANKED.TXT"
+    ]
+  },
+  {
+    "profile": "plain/cpmsim-63/drivers.img",
+    "layout_image": "00c0bf5d01b28ea7ade7a0f238f54a14c889aa047ec260fc631c2187bb96dded",
+    "versioned_image": "963602099d729ad511963b3c342ac2a25c327a5999f7b60306fec7698661c56b",
+    "boot_tracks_identical": true,
+    "directory_identical": true,
+    "changed_bytes": 10,
+    "changed_files": [
+      "RCP.CPX",
+      "VER.COM",
+      "BANKED.TXT"
+    ]
+  },
+  {
+    "profile": "plain/romwbw-63/complete.img",
+    "layout_image": "5ef0d218afd2eeb9ef2eec6e834fae20c22aba7b114e774644fcfa4dd6582114",
+    "versioned_image": "307bdf27fa36eef31553e9dad160e0bb42c33c0fd3380c62e99ea00dd08a2c9d",
+    "boot_tracks_identical": true,
+    "directory_identical": true,
+    "changed_bytes": 10,
+    "changed_files": [
+      "RCP.CPX",
+      "VER.COM",
+      "BANKED.TXT"
+    ]
+  },
+  {
+    "profile": "plain/romwbw-63/drivers.img",
+    "layout_image": "dc350b07348d0147013609d19a9d251a49d6cde988982dea3417d97f2115b202",
+    "versioned_image": "a04492e1ef7bddf6c83b8da5a3faa0736e3cb9295b8178b42ae025b4d3fa6812",
+    "boot_tracks_identical": true,
+    "directory_identical": true,
+    "changed_bytes": 10,
+    "changed_files": [
+      "RCP.CPX",
+      "VER.COM",
+      "BANKED.TXT"
+    ]
+  },
+  {
+    "profile": "plain/romwbw-63/sio.img",
+    "layout_image": "36f8c001f4af55a2f53bb0a9ebce63e10807e57279d49727383fa5b5963c5b75",
+    "versioned_image": "fbda1bd36ef0eae55d932073edd4dd9ac9d480f3637d3fdd8d9df74418c04856",
+    "boot_tracks_identical": true,
+    "directory_identical": true,
+    "changed_bytes": 10,
+    "changed_files": [
+      "RCP.CPX",
+      "VER.COM",
+      "BANKED.TXT"
+    ]
+  },
+  {
+    "profile": "tc/cpmsim-63/complete.img",
+    "layout_image": "84de55483f113d8637e04317e226ba03a0bc2d9aafc1d498f2f8e3636b708e5c",
+    "versioned_image": "cc76828ac101353a02374837208f2fe7c13becd90ecd03174e9b99692e9d6f33",
+    "boot_tracks_identical": true,
+    "directory_identical": true,
+    "changed_bytes": 10,
+    "changed_files": [
+      "RCP.CPX",
+      "VER.COM",
+      "BANKED.TXT"
+    ]
+  },
+  {
+    "profile": "tc/cpmsim-63/drivers.img",
+    "layout_image": "923e2cdebddf85a36270e30f2db17664209ff14989610c737b7d9c10cb382341",
+    "versioned_image": "901813a2412fdecb30f0dca7f04d9fd6db9b13f92f233e14247da63403a2ffde",
+    "boot_tracks_identical": true,
+    "directory_identical": true,
+    "changed_bytes": 10,
+    "changed_files": [
+      "RCP.CPX",
+      "VER.COM",
+      "BANKED.TXT"
+    ]
+  },
+  {
+    "profile": "tc/romwbw-63/complete.img",
+    "layout_image": "cf2a86b55d737973a20f2f1c062c2b65da2aca08f9f3837a3ce30ad0bf2bf18c",
+    "versioned_image": "9effae20b32147ffa0828f0120a22475e2dd2aaba73e4f518de6d4f58c5d5dbf",
+    "boot_tracks_identical": true,
+    "directory_identical": true,
+    "changed_bytes": 10,
+    "changed_files": [
+      "RCP.CPX",
+      "VER.COM",
+      "BANKED.TXT"
+    ]
+  },
+  {
+    "profile": "tc/romwbw-63/drivers.img",
+    "layout_image": "ccf3b4172e8c46f83959ca43cbb2576b4aef97398568cd8647f6b7181d23fee6",
+    "versioned_image": "4a88bdc46799f0a57e1896357b75d881cf9b4004795bf2f2e4de5bccc2abef8e",
+    "boot_tracks_identical": true,
+    "directory_identical": true,
+    "changed_bytes": 10,
+    "changed_files": [
+      "RCP.CPX",
+      "VER.COM",
+      "BANKED.TXT"
+    ]
+  },
+  {
+    "profile": "tc/romwbw-63/sio.img",
+    "layout_image": "ac1d30449bf1753cb2584b6afd6bcf17b31485b2eacfbffa26c4a80cef3a5fe3",
+    "versioned_image": "a5e883a78309d3b25fbf1446e21eb68e8c5917ec3a8893ba212cf76cef81233a",
+    "boot_tracks_identical": true,
+    "directory_identical": true,
+    "changed_bytes": 10,
+    "changed_files": [
+      "RCP.CPX",
+      "VER.COM",
+      "BANKED.TXT"
+    ]
+  }
+]

@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 const read=name=>readFileSync(new URL('../website/'+name,import.meta.url));
+const version=process.argv[2] || '1.5.2';
+assert.match(version,/^\d+\.\d+\.\d+$/);
+const versionPattern=version.replaceAll('.', '\\.');
 const html=read('index.html').toString();
 const examples=[...html.matchAll(/<article class="card feature" data-live="(\w+)">([\s\S]*?)<\/article>/g)]
   .map(([,target,body])=>({target,commands:[...body.matchAll(/<pre>([^<]*)<\/pre>/g)]
@@ -72,9 +75,28 @@ for(const [compressed,fresh] of [[true,false],[false,true]]) {
   }
   runInNewContext(html.slice(html.lastIndexOf('(() => {',html.indexOf('const live = document')),html.indexOf('</script><dialog')),context);
   runInNewContext(read('live/console.js').toString(),context);
-  await ready();assert.equal(active,undefined);check('TPA available: 63K');check('BetterCP/M Banked 1.5');
+  await ready();assert.equal(active,undefined);check('TPA available: 63K');check('BetterCP/M Banked '+version);
   const ctrl=key=>keys.onkeydown({key,ctrlKey:true,preventDefault(){}});
   const cmd=s=>send(s+'\r');
+  // The introductory VER demo clears startup. Test unfiltered boots separately.
+  {
+    for(const profile of ['mms','63','62','rom']){
+      toggle.value=profile;toggle.onchange();await ready();
+      get('live-reset').click();await ready();
+      check('BetterCP/M Banked '+version+' '+(profile==='rom'?'RomWBW':'cpmsim'));
+      check('Banked '+version+'   A0: system');
+      assert.ok(!text().includes('HBIOS study'));
+      for(const line of ['VER','VER /V','TYPE BANKED.TXT','STAT MEM']){
+        cmd(line);
+        const reply=text().split('> '+line).at(-1);
+        assert.ok(reply.includes('BetterCP/M Banked '+version),line+' '+reply.slice(-500));
+        if(line==='STAT MEM')check('Banked '+version+' Memory map');
+      }
+      console.log('PASS startup',profile,compressed?'gzip':'raw');
+    }
+    toggle.value='mms';toggle.onchange();await ready();
+    get('live-reset').click();await ready();
+  }
   let tested=0,loaded=false;
   for(const [index,card] of cards.entries()){
     const {target,commands}=examples[index];
@@ -119,14 +141,14 @@ for(const [compressed,fresh] of [[true,false],[false,true]]) {
         case '2.1':expect(/IDE0:0-0  HBIOS unit 2/);break;
         case '2.2':expect(/A:=IDE0:0/);cmd('ASSIGN');expect(/B:=HOST/);break;
         case '3.1':expect(/A7 \[NOTES\]> ROOT:[\s\S]*A0 \[ROOT\]>/);break;
-        case '3.2':expect(/PATH: A0:[\s\S]*A7[^\n]*> VER \/V *\nBetterCP\/M Banked 1\.5/);break;
+        case '3.2':expect(new RegExp(String.raw`PATH: A0:[\s\S]*A7[^\n]*> VER \/V *\nBetterCP\/M Banked ${versionPattern}`));break;
         case '4.1':expect(/mounted read\/write[\s\S]*BANKED   TXT  1K[\s\S]*Image offline/);break;
         case '4.2':expect(/Image offline[\s\S]*mounted read\/write[\s\S]*241K FREE[\s\S]*Image offline/);break;
         case '4.3':expect(/mounted read-only[\s\S]*Bytes Remaining On B:[\s\S]*Image offline/);break;
         case '4.4':expect(/Drive changed[\s\S]*PASS 64512/);break;
         case '5.1':expect(/SD0:\/[\s\S]*WORK.DSK +256256/);break;
         case '5.2':expect(/SD0 FAT12 image mounted read\/write[\s\S]*241K FREE[\s\S]*Image offline/);break;
-        case '5.3':expect(/BetterCP\/M Banked 1\.5 +- RomWBW HBIOS[\s\S]*Image offline/);
+        case '5.3':expect(new RegExp(String.raw`BetterCP\/M Banked ${versionPattern} +- RomWBW HBIOS[\s\S]*Image offline`));
           cmd('MOUNT K: SD0:/WORK.DSK');cmd('DIR K:');expect(/BANKED   TXT/);cmd('MOUNT K: /U');break;
         case '6.1':expect(/NDR  2.0[\s\S]*ROOT +A0:/);break;
         case '6.2':expect(/SHLL 1.0[\s\S]*PASS 64512[\s\S]*RSX updated/);break;
@@ -154,7 +176,7 @@ for(const [compressed,fresh] of [[true,false],[false,true]]) {
         case '9.1':expect(/Association saved[\s\S]*TED>/);cmd('F');check('A0:README.TXT');cmd('EX');break;
         case '9.2':expect(/Association saved[\s\S]*Both lines returned/);break;
         case '10.1':send('11ECHO\r');expect(/\*1 ADMTST.COM/);send('XX');break;
-        case '10.2':send('1');send(out().match(/(\d) BANKED.TXT/)[1]);cmd('TYPE');expect(/BetterCP\/M Banked 1\.5 +- cpmsim[\s\S]*\*\d BANKED.TXT/);send('XX');break;
+        case '10.2':send('1');send(out().match(/(\d) BANKED.TXT/)[1]);cmd('TYPE');expect(new RegExp(String.raw`BetterCP\/M Banked ${versionPattern} +- cpmsim[\s\S]*\*\d BANKED.TXT`));send('XX');break;
         case '11.1':expect(/Space:[\s\S]*WAKE[\s\S]*Menu \(number/);send('X');break;
         case '11.2':expect(/RSX updated[\s\S]*NDR  2.0/);assert.ok(!out().includes('SHLL 1.0'));break;
         case '12.1':
@@ -169,7 +191,7 @@ for(const [compressed,fresh] of [[true,false],[false,true]]) {
           press('Escape');press('Escape');assert.match(text(),/A0 \[ROOT\]> *$/);break;
         case '3.3':expect(/A7[^\n]*> POP *\nA0 \[ROOT\]>/);break;
         case '7.7':expect(/\nSOURCE\n/);break;
-        case '14.1':expect(/CCP active[\s\S]*\nBanked\n[\s\S]*Default CCP/);break;
+        case '14.1':expect(/A7[^\n]*> ECHO %JOB% *\nEDIT\n[\s\S]*A7[^\n]*> POP *\nA0 \[ROOT\]>/);break;
         case '15.1':expect(/RCP\.CPX[\s\S]*TPA available: 63K/);break;
         case '15.2':expect(/BANKED +TXT[\s\S]*A0:DIR[\s\S]*BANKED +TXT +4K[\s\S]*K FREE/);break;
         default:assert.fail('Untested example '+id);
@@ -204,7 +226,7 @@ for(const [compressed,fresh] of [[true,false],[false,true]]) {
     run('MOUNT B: /U\r','Image offline');
     run('MOUNT B: WORK.DSK /RO\r','mounted read-only');
     run('PIP B:COPY.TXT=A:BANKED.TXT\r','R/O');
-    run('TYPE B:BANKED.TXT\r','BetterCP/M Banked 1.5');
+    run('TYPE B:BANKED.TXT\r','BetterCP/M Banked '+version);
     run('DUP /VERIFY B:\r','All sectors readable');
     run('CONFIG /SET M RAM\r','Drive changed');
     run('PIP M:=A:BIG.COM[OV]\r','[ROOT]>');

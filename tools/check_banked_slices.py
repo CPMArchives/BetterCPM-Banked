@@ -23,7 +23,7 @@ def outside(path, start, end):
     return result.digest()
 
 
-def exercise(w, lab, kind, index, definitions, installed=None):
+def exercise(w, lab, kind, index, definitions, installed=None, *, timeout=100):
     if installed is None:
         data=(lab/(kind+'_banked.img')).read_bytes()
     else:
@@ -63,9 +63,9 @@ def exercise(w, lab, kind, index, definitions, installed=None):
     target=f'2.{index}'
     boot(w,lab,usb,[('config /show',rf'A: +{kind.upper()} +8 MiB'),BIG,
           ('pip a:copy.com=a:ver.com[ov]',''),('dir a:copy.com','COPY +COM'),
-          ('assign b:=','B:='), ('config /set m ram','Drive changed'),SAVED],boot_unit=target,selector=HIGH,timeout=100)
+          ('assign b:=','B:='), ('config /set m ram','Drive changed'),SAVED],boot_unit=target,selector=HIGH,timeout=timeout)
     boot(w,lab,usb,[('config /show','M: +RAM256'),('max62','62 KiB COM passed'),
-          ('dir a:copy.com','COPY +COM')],boot_unit=target,selector=LOW,timeout=100)
+          ('dir a:copy.com','COPY +COM')],boot_unit=target,selector=LOW,timeout=timeout)
     check((w/'console.log').read_bytes().count(f'Booting Disk Unit 2, Slice {index},'.encode())==2,'boot selection')
     check(guard==outside(ide,start,end),'changed bytes outside Banked slice')
     with ide.open('rb') as f:

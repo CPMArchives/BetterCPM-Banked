@@ -1,0 +1,35 @@
+{
+  "manifest_sha256": "b8ce52be93b8120db38379a137d2d72677ed4f54b8b4ec8a836337651be61275",
+  "archives": [
+    {
+      "name": "BetterCPM-Banked-1.5-SDK.zip",
+      "sha256": "bf11fe996785fcb71d5f8ebd57fba96698c11c079bd7b6d0ae7264b7654ce0cd",
+      "files": 87
+    },
+    {
+      "name": "BetterCPM-Banked-1.5-Slices-MMS.zip",
+      "sha256": "6b2b693d1ac1ae58a9d75321c6e0dc402baa4055292701e2c2ad1b84a8f95b4c",
+      "files": 63
+    },
+    {
+      "name": "BetterCPM-Banked-1.5-Slices.zip",
+      "sha256": "4c1a97e85770e184e1e53865dd5592894eb0b0a44d169f47add37ff4c963d605",
+      "files": 63
+    },
+    {
+      "name": "BetterCPM-Banked-1.5-Standalone-MMS.zip",
+      "sha256": "7e988be7b2129f86cf9b2c0920b92b3d4db4f2eeef51a487d4d58650f1bffd19",
+      "files": 57
+    },
+    {
+      "name": "BetterCPM-Banked-1.5-Standalone.zip",
+      "sha256": "7329be5d023c4a52103aa37adbe4adec62e3fc9da7ec650ef05b3bc7f438627c",
+      "files": 57
+    },
+    {
+      "name": "BetterCPM-Banked-1.5-cpmsim.zip",
+      "sha256": "5bd21b2a1709c7d45bbb9f80d1738c01737eb06258ea41acaabbafbf4b289b7c",
+      "files": 100
+    }
+  ]
+}

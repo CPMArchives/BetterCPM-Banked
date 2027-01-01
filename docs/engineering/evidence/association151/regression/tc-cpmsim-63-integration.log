@@ -1,0 +1,24 @@
+source 923e2cdebddf85a36270e30f2db17664209ff14989610c737b7d9c10cb382341
+cpx list 'RCP.CPX\r\nTPA available: 63K'
+rsx load shell 'RSX updated'
+var keep=Shared ''
+epush ''
+ccp mini 'CCP active'
+config /assoc txt c type 'Association saved'
+banked.txt 'BetterCP/M Banked 1.4.1 - cpmsim\r\nVER /V reports the active TPA. STAT MEM shows memory u'
+key b'1'
+key b'p'
+rsx unload shll 'RSX rejected'
+show %KEEP% 'Shared'
+var keep=Child ''
+key b'x'
+key b'x'
+epop ''
+show %KEEP% 'Shared'
+ccp default 'Default CCP'
+dir /ver 'DIR 1.0 (021-dev, Resident RCP)\r\n  - - -\r\n | BetterCP/M Utilities\r\n | Directory Listing'
+monitor 'Basic console'
+monitor ansi ANSI console, TCAP 2.0
+monitor ANSI console, TCAP 2.0
+monitor 'Basic console'
+INTEGRATION PASS tc cpmsim 63

@@ -1,0 +1,29 @@
+{
+  "version": "1.5.1",
+  "source_revision": "15025239a52890595104f8063cd0a9e5e1f5dda0",
+  "template_manifest": "b8ce52be93b8120db38379a137d2d72677ed4f54b8b4ec8a836337651be61275",
+  "composed_images": {
+    "base/cpmsim-62/complete.img": "52c3a76d527d5d506d50927517f2ed316d0904ba9c5d1e2b6672c2e4c3fbc95b",
+    "base/cpmsim-62/drivers.img": "36fb15304f3c51bdf6dfb1f95705c8515a83e2079600a90e5b1f89db18b8e116",
+    "base/cpmsim-63/complete.img": "0746f2193ecd4550608454cc5ca2596434892db04e2669cc44767c10b1053e01",
+    "base/cpmsim-63/drivers.img": "c9b828ec2a4f82946e3c1d1255bb04e5c4625263b5a12219b2a5a7518c66ea38",
+    "base/romwbw-62/complete.img": "2663ff5eb19ec51420bd3521ad513bf014aff70a7203fef7c01e95ed92c2d4ff",
+    "base/romwbw-62/drivers.img": "9215c6ca9dbf218be0cbe4aec06e1489272e32ca0574a610cd5d081813c1f3dc",
+    "base/romwbw-62/sio.img": "e056d0a9dd005a80dc78e898beea2f0b79e294245c4a306891a2e34e21143490",
+    "base/romwbw-63/complete.img": "1f45c000680e4750221c60bb73bc9dda922384c37fb724c612bc1e0afb0def3d",
+    "base/romwbw-63/drivers.img": "8b0d7001fbc79dc604d168dddc803c4cd9811d6fbd654053ed5ff5215373b261",
+    "base/romwbw-63/sio.img": "6556c0332e870ab29898f16deb9b63ad26a7e0bc453322d4ea3025f8ce87ab09",
+    "plain/cpmsim-63/complete.img": "a7be0cc3bcc55b43b62659a13056956693dad45cf6c7e02f421dc9de81078e26",
+    "plain/cpmsim-63/drivers.img": "450448b0fc3384512f92350d538292aaa75544b111617e642d7b07a4b08ce13a",
+    "plain/romwbw-63/complete.img": "1cb112e1e9ec6b2cdba0db0258b1f21cc564b2885a1dce301a594bd412029337",
+    "plain/romwbw-63/drivers.img": "a9ea1ab9122a1623ec8cb210c798033615c5949dd61397b8e332df805fcc7ea8",
+    "plain/romwbw-63/sio.img": "3806bee37c65ff718953aa3dd4fe8386161d5fe7ba62286747c3b6cca2c06410",
+    "tc/cpmsim-63/complete.img": "119782c6e47cbcdc0e94e0b935d72b05263f05913d844f0a49402aa015eb165a",
+    "tc/cpmsim-63/drivers.img": "5067fe210397d8ae9b23d99ff8a5889c52b601ba12206e8cc4942084925837a8",
+    "tc/romwbw-63/complete.img": "d4ca18c237c7b3a99c7286597c3f5926bdee022555515d6fe570c621aab88641",
+    "tc/romwbw-63/drivers.img": "7e18a483a129222a55b5f65ebf39012dc349b2998e53dcc246f35c8365370a56",
+    "tc/romwbw-63/sio.img": "0f39ea20c679ff4a06792ddf1ef7b8df69fbef22cd2a74173aba0ee23b6437f9"
+  },
+  "stock_rom_sha256": "d05ce96c8d36dcf3b599a6c36c2b698c56198a7d54708f2d64e856b4f6bbd5cb",
+  "status": "Unpublished candidate"
+}

@@ -1,0 +1,8 @@
+BetterCPM-Banked-1.5.2-Slices hd1k 332 blocks and CRCs match browser and disk
+BetterCPM-Banked-1.5.2-Slices hd512 328 blocks and CRCs match browser and disk
+BetterCPM-Banked-1.5.2-Slices-MMS hd1k 339 blocks and CRCs match browser and disk
+BetterCPM-Banked-1.5.2-Slices-MMS hd512 335 blocks and CRCs match browser and disk
+24 distinct native cases
+24 shell cases matched
+73 inputs 230 overlay and adjacent guard pairs 8 queues
+PASS

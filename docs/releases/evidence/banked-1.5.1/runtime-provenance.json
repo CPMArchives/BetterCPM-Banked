@@ -1,0 +1,30 @@
+{
+  "python": "3.9.6",
+  "os": "macOS 27.2",
+  "machine": "arm64",
+  "runtime_sha256": {
+    "cpmsim": "ab1c0afb540e117f2c2aaf2c841ccc5db3571c9b38f0ec17b9a9a49204b0100a",
+    "rc2014-usb": "1401c578b09767b06a9791835c0d4da336de3ac308a691bffbfdc5560c8135c6",
+    "cpmsim-observer": "6170ca89cb506f36e8a9f0a609412b3f4d68666ec056705371f8b69c90060343",
+    "rc-observer": "34099f724387fe1783f9aa17dd61c747783e99cb8a470c8ebb742ed5a9f8282e",
+    "stock-ROM": "d05ce96c8d36dcf3b599a6c36c2b698c56198a7d54708f2d64e856b4f6bbd5cb"
+  },
+  "tool_sha256": {
+    "z80asm": "edc437faf8b685efe0d408aa18830d844eaf9393f6f1f030187ef720f75433fc",
+    "cpmcp": "073857e735958aff4a87dd82ee99a4ed7e3b5c712d2d4603d4b9efbbc110aa28",
+    "cpmrm": "b86196450395a84f4effb73008357fe6b8cf1d06c2eb08eaf9237418221a3989",
+    "cpmls": "7a1fc0b074667e6535bff114e6c9530f695271e515faa7439db36f12fd539c89",
+    "fsck.cpm": "46b3b5c84dd70c0f5742dab5d786b08dfb9b876dc4045628a5016ab6f7fd954b",
+    "cc": "ed6f5284033aa2aae6a58427c25ba3ab119947b40365627b24e5d51a4b70a1cd",
+    "make": "ed6f5284033aa2aae6a58427c25ba3ab119947b40365627b24e5d51a4b70a1cd"
+  },
+  "platform_inputs": {
+    "hd1k_combo.img": "0a74798b9b5c99883a7e66ac0f92916e3ddf131ae7c48428a53005da888a45b4",
+    "RomWBW-v3.6.0-Package.zip": "bdf847d52cf6b4dd522fa81acf32e24c044ecb26f2d9ff8af72def9d6c41ffc2",
+    "diskdefs": "697ef8a52f89401e46bd7720ec227af1351fd189fb5a23ed62acdc15755ed4c1",
+    "hd512_combo.img": "f9a17434f969762d9dcb762d13777f0e48ce409da50a26cf13e4d251b26dd69c"
+  },
+  "romwbw_source": "https://github.com/wwarthen/RomWBW/releases/tag/v3.6.0",
+  "browser": "Playwright 1.60.0 Chromium headless shell 1223",
+  "input_pacing": "per-character echo, existing UART limits retained"
+}

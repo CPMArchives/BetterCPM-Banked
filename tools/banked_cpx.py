@@ -2,6 +2,7 @@
 from binascii import crc_hqx
 from pathlib import Path
 import struct
+import os
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT/'src'
@@ -10,12 +11,16 @@ OFFSET = 0x9e00
 
 
 def stage(tree):
+    if os.getenv('BCPM_CCP15') != '1' or os.getenv('BCPM_DIRECT') != '1':
+        raise ValueError('Banked input buffer requires the matched released CCP composition')
     from build_banked_floppies import change
     bank = tree/'src/banked'
-    # Preserve released 1.5 placement only for this byte-identical control.
-    # The association remains live: this is the known 1.5 input overlap.
-    # Reconcile the separately qualified 1.5.1 buffer before release use.
-    change(bank/'application-input.inc', 'LINEBUF EQU 05000H-257', 'LINEBUF EQU 01E00H-257')
+    # Public input survives association file calls and return cleanup.
+    # The split CCP reserves an independent 257-byte Bank 0 buffer.
+    change(bank/'application-input.inc', 'LINEBUF EQU 05000H-257', 'LINEBUF EQU 0245CH')
+    change(bank/'session.inc', '        JP 02490H', '        JP 02560H')
+    # SHLL returns queued lines through the same relocated continuation.
+    change(tree/'tools/banked_shells.py', "PENDING=c['MP07']", 'PENDING=0x255d')
     gate = 0x40eb if (tree/'src/banked/linear-directory.mac').exists() else 0x4200
     change(bank/'prompt-cpx.inc', 'DW 0,P_COMMAND,0,0', f'DW {gate},P_COMMAND,0,0')
     change(tree/'src/ccp/ccp.mac', '        CALL    CCP_MINVOKE', '        CALL    016F5H')
@@ -121,7 +126,8 @@ def media(tree, files, linear):
 
 ''' + source[source.index('BC_TRYCOPY:'):]
     source = source[:source.index('BC_VER:')] + source[source.index('BC_VERBAD:'):source.index('BC_VERCHECK:')] + source[source.index('BC_PRINT:'):]
-    source = source.replace('; @release-heading@', "DB 'BetterCP/M Banked 1.4.1',13,10,'$'")
+    from banked_version import PRODUCT
+    source = source.replace('; @release-heading@', f"DB '{PRODUCT}',13,10,'$'")
     erase = tree/'src/cpx/era-resident.inc'
     old_erase = erase.read_text()
     confirm = (SRC/'banked/cpx-erase.inc').read_text()

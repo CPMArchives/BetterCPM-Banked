@@ -53,7 +53,7 @@ SELECT: LD HL,FCB+1
         LD B,8
 CMP:    LD A,(DE)
         CP (HL)
-        JP NZ,02493H
+        JP NZ,03C3FH
         INC DE
         INC HL
         DJNZ CMP

@@ -1,0 +1,9 @@
+# Static resolution recheck of evidence gate and collector
+
+This recheck concerns the revised uncommitted evidence scripts only. File hashes: evidence-gate-resolution-sha256.json. The completed product-source/package conclusion at 15025239 is unchanged. No gate execution, guest execution, source edits or external posts were performed. Runtime results remain pending; this is not a combined qualification PASS.
+
+Resolved in the reviewed gate: complete input campaign profile/mode/size tuples for all groups; required matrix file existence and corrected catalog hashes; queue image hashes bound to each corrected base 63K platform; all 20 regression composed-image hashes and staged buffer/continuation/initialization bindings; explicit PASS statuses where emitted; exact six archive names, manifest equality with independently reproduced package audit, source/provenance equality, archive digests and exact unpacked file set. Existing source-hash checks and separate outcome fields remain. These address the previously reported evidence-consistency weaknesses within this bounded static review.
+
+Resolved in the collector: fresh destination requirement, temporary staging followed by rename, selected log redaction plus retained log/text scanning, and original/retained hash recording. This prevents stale destination artifacts from being silently incorporated. Its scope remains selected named campaign log/terminal files, not every top-level log/error stream.
+
+The final collector revision also redacts the common macOS /var/folders/ alias and scans /home/ prefixes in both retained-log and retained-text checks. This resolves the minor path-scan omission identified during recheck. No unresolved static concern remains within this bounded evidence-gate/collector review. Runtime completion and a successful final gate/collection remain necessary and were not observed here.

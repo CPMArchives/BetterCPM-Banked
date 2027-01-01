@@ -1,0 +1,4 @@
+source 737f2afe8222a40c56d8679a62fdae4b6466dfa6580c5146c1227ed3c0719e2c
+startup b'y  Enter: boot\r\nBetterCP/M Banked 1.4 cpmsim linear\r\nBoot drive: A:\r\n7gMMS active7g\r\nA0> A0:NDR /LOAD A0:SYSTEM.NDR\r\n7gNamed-directory set loaded.\r\nA0 [ROOT]> A0:PATH A0:\r\n7gPATH: A0:[ROOT]\r\nA0 [ROOT]> A0:INFO\r\n7gBanked 1.4   A0: system   TYPE A0:BANKED.TXT for disk layout\r\nTry BIG, STAT MEM /PAUSE or RSX LIST.\r\nA0 [ROOT]> \rA0 [ROOT]>  \rA0 [ROOT]> '
+rcp '7@'
+STARTUP PASS base cpmsim 63
