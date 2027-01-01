@@ -1,0 +1,32 @@
+; Compact LF01, workspace byte 0 selects one of 127 data bytes.
+; 80..FE select and read. FF sets bit 7 for the next low-seven-bit write.
+        ASEG
+        ORG 0
+        LD HL,52
+        LD A,E
+        CP 255
+        JR Z,HIGHBIT
+        BIT 7,A
+        JR Z,STORE
+        AND 127
+        INC A
+        LD (HL),A
+        OR 128
+        LD L,A
+        LD L,(HL)
+        RET
+HIGHBIT: SET 7,(HL)
+        RET
+STORE:  LD A,(HL)
+        AND 127
+        RET Z
+        BIT 7,(HL)
+        JR Z,LOWBIT
+        SET 7,E
+LOWBIT: LD (HL),0
+        OR 128
+        LD L,A
+        LD (HL),E
+        LD L,E
+        RET
+        END

@@ -1,0 +1,38 @@
+        ASEG
+        ORG 0100H
+        CALL SHOPEN
+        JP C,FAIL
+        JR NZ,BACK
+        LD HL,(SHTOKEN)
+        LD (SHSTATE),HL
+        LD HL,LINE
+        CALL SHRUN
+        JR FAIL
+BACK:   LD A,(SHSTATE+2)
+        OR A
+        JR Z,MORE
+        CP 1
+        JR Z,ASK
+        CALL SHEXIT
+FAIL:   LD DE,ERROR
+        LD C,9
+        CALL 5
+        JP 0
+MORE:   INC A
+        LD (SHSTATE+2),A
+        LD A,(SHDEPTH)
+        CP 3
+        JR Z,ASK
+        LD HL,CHILD
+        CALL SHRUN
+        JR FAIL
+ASK:    LD A,2
+        LD (SHSTATE+2),A
+        LD HL,LINE
+        CALL SHRUN
+        JR FAIL
+ERROR:  DB 'NEST FAILED$'
+CHILD:  DB 4,'NEST'
+LINE:   DB 5,'QTEST'
+        INCLUDE shell.inc
+        END

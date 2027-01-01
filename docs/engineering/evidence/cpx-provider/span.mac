@@ -1,0 +1,55 @@
+        ASEG
+        ORG 0100H
+        LD DE,REQ
+        LD C,182
+        CALL 5
+        OR A
+        JP NZ,FAIL
+        LD (GATE+1),HL
+        LD C,0
+LOOP:   LD A,C
+        OR 128
+        LD E,A
+        CALL SEND
+        LD D,L
+        LD A,C
+        XOR 0A5H
+        IF READING
+        CP D
+        JP NZ,FAIL
+        ELSE
+        LD D,A
+        BIT 7,D
+        JR Z,LOWBIT
+        LD E,255
+        CALL SEND
+LOWBIT: LD A,D
+        AND 127
+        LD E,A
+        CALL SEND
+        LD A,L
+        CP D
+        JP NZ,FAIL
+        ENDIF
+        INC C
+        LD A,C
+        CP 127
+        JR C,LOOP
+        LD DE,OK
+        JR PRINT
+SEND:   PUSH BC
+        PUSH DE
+GATE:   CALL 0
+        POP DE
+        POP BC
+        OR A
+        RET Z
+FAIL:   LD DE,ERROR
+PRINT:  LD C,9
+        CALL 5
+        JP 0
+REQ:    DB 1,20,0,0,'CVAL',1,0
+        DS 10,0
+OK:     DB 'SPAN OK$'
+ERROR:  DB 'SPAN BAD$'
+        END

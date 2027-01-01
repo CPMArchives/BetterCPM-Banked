@@ -1,0 +1,38 @@
+; Same ASSEMBLE parameters as probe.mac. No dependency on profile tag storage.
+        ASEG
+        ORG {origin}
+        DS 8,0
+        LD A,B
+        CP 5
+        JR NZ,MISS
+        LD A,(DE)
+        CP 'Q'
+        JR Z,START
+MISS:   OR A
+        RET
+START:  LD DE,REQUEST
+        CALL LOOK
+        JP NZ,FAILED
+        LD (PROV),A
+        LD C,0
+LOOP1:  CALL READ
+        XOR 0A5H
+        CP C
+        JP NZ,FAILED
+        LD A,C
+        XOR 05AH
+        LD D,A
+        CALL WRITE
+        CALL READ
+        CP D
+        JP NZ,FAILED
+        INC C
+        LD A,C
+        CP 127
+        JR NZ,LOOP1
+        LD DE,MSG
+        LD C,9
+        CALL 5
+        SCF
+        RET
+MSG:    DB 'PRIVATE SPAN OK$'
