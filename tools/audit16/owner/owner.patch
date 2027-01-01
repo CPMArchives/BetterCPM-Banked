@@ -1,0 +1,388 @@
+--- a/integrate.py
++++ b/integrate.py
+@@ -91,59 +91,8 @@
+     code, g = asm('gates', 0x381d, gates)
+     for buf in (segment, slot):
+         put(buf, 0x381d, code, 0x391e)
+-    # Redirect the PDS window in Bank 2 to avoid the live RSX rollback area.
+-    move = ''
+-    for incoming in (True, False):
+-        label = 'READPD' if incoming else 'WRITEPD'
+-        move += f"""{label}:
+-        LD HL,04EB0H
+-        LD BC,0250H
+-{label}BYTE:
+-        {"NOP" if incoming else "LD E,(HL)"}
+-        LD A,H
+-        ADD A,022H
+-        LD H,A
+-        {switch(0)}
+-        {"LD E,(HL)" if incoming else "LD (HL),E"}
+-        {switch(2)}
+-        LD A,H
+-        SUB 022H
+-        LD H,A
+-        {"LD (HL),E" if incoming else "NOP"}
+-        INC HL
+-        DEC BC
+-        LD A,B
+-        OR C
+-        JR NZ,{label}BYTE
+-        RET
+-"""
+-    if narrow:
+-        # The only supported production owner in this Banked profile is
+-        # 256 bytes. Use the full path for any different capacity.
+-        setup_pd = """        LD HL,04EB0H
+-        LD BC,0250H"""
+-        for i,address in enumerate((0x4b40,0x4b43)):
+-            move=move.replace(setup_pd,f'        CALL {address}',1)
+-        limits,_=asm('limits',0x4b40,"""        JP INBOUND
+-        JP OUTBOUND
+-INBOUND: LD BC,268
+-        JR DOMAIN
+-OUTBOUND: LD BC,256
+-DOMAIN: LD HL,(V_CAP)
+-        DEC H
+-        LD A,H
+-        OR L
+-        LD HL,04FF4H
+-        RET Z
+-        LD HL,04EB0H
+-        LD BC,0250H
+-        RET""",symbols)
+-        put(segment,0x4b40,limits,0x4c00)
+     mode=os.getenv('BCPM_TRANSFER','checkpoint')
+-    assert mode in ('full','register','selective','checkpoint')
+-    data, pd = asm('window', 0x3920, move)
+-    for buf in (segment, slot):
+-        if mode=="full": put(buf, 0x3920, data, 0x3990)
++    assert mode=='checkpoint' and not narrow
+     assert 0x381d + len(code) <= 0x38a0
+     # A key arrives during a suspended SERVICE call. Keep its stack and
+     # return pointer intact, and never nest the general service gateway.
+@@ -249,77 +198,160 @@
+ RUNS:
+ """+table+"        DW 0")
+     put(slot,0x20dc,check,0x2149)
+-    if mode!='full':
+-        from transfer import emit
+-        pd=emit(asm,put,slot,segment,switch,{**symbols,**g,**kg},rc,mode)
++    from transfer import emit
++    pd=emit(asm,put,slot,segment,switch,{**symbols,**g,**kg},rc,mode)
+     proxies = ''
+     for target in ['V_ERROR','VA_ERROR','VA_INVALID','V_INVALID','V_PRINT','V_SPECIAL','BDOS']:
+         proxies += target+':\n'
+         if target == 'V_PRINT':
+             proxies += '        LD A,H\n        ADD A,022H\n        LD H,A\n'
+         if target in ('V_PRINT','V_SPECIAL'):
+-            proxies += '        PUSH HL\n        PUSH BC\n        CALL EXPORT\n        POP BC\n        POP HL\n'
++            proxies += '        PUSH HL\n        PUSH BC\n        CALL KINDOUT\n        POP BC\n        POP HL\n'
+         proxies += f'        LD IX,{symbols[target]}\n        CALL SERVICE\n'
+         if target == 'V_SPECIAL':
+-            proxies += '        CALL IMPORT\n        SCF\n'
++            proxies += '        SCF\n'
+         proxies += '        RET\n'
+     def section(a, b):
+         return source[source.index(a+':'):source.index(b+':')]
+-    var = (section('V_READY','V_PRINT') + section('CCP_WORD','CCP_ECHO')
++    # Reuse the host validator for prompt, expansion and command consumers.
++    # Preserve both externally referenced entry points. On VR_PAD DE=V_END.
++    validator = section('V_READY','V_IDENT')
++    validator = validator[:validator.index('VR_PAD:')] + '''VR_PAD:
++        LD HL,(V_OWNER)
++        LD BC,(V_CAP)
++        ADD HL,BC
++        OR A
++        SBC HL,DE
++        RET Z
++        DEC HL
++        LD B,L
++        INC B
++        INC H
++        LD C,H
++        EX DE,HL
++        XOR A
++VR_ZERO: OR (HL)
++        INC HL
++        DJNZ VR_ZERO
++        DEC C
++        JR NZ,VR_ZERO
++        OR A
++        JR NZ,V_CORRUPT
++        RET
++''' + validator[validator.index('V_CORRUPT:'):]
++    tail=validator.index('VR_VALUE:')
++    validator=validator[:tail]+validator[tail:].replace('JP C,V_CORRUPT','JR C,V_CORRUPT').replace('JP NC,V_CORRUPT','JR NC,V_CORRUPT').replace('JP Z,V_CORRUPT','JR Z,V_CORRUPT')
++    owner,_=asm('owner',symbols['V_READY'],validator,symbols)
++    put(slot,symbols['V_READY'],owner,symbols['V_IDENT'])
++    print('owner',len(owner),symbols['V_IDENT']-symbols['V_READY'])
++    var = (section('V_IDENT','V_PRINT') + section('CCP_WORD','CCP_ECHO')
+            + section('CCP_PSKIP','CCP_PFCB') + "CCP_KREM: DB 'REM'\n" + proxies)
+     var = var.replace('V_KIND: DB 0','V_KIND EQU 0391EH')
+-    sync = ''
+-    for label, op in [('IMPORT','GET0'), ('EXPORT','PUT0')]:
+-        sync += f"""{label}:
+-        LD HL,03CF7H
+-        LD BC,255
+-        CALL {op}
+-        LD HL,0391EH
++    assert mode=='checkpoint' and direct_state
++    assert symbols['V_READY']==0x360b
++    assert pd['GET0START']==0x5105 and pd['PUT0START']==0x513f
++    # The only edit commit is reached after the capacity and syntax checks.
++    end_edit='        LDIR\n        SCF\n        RET\nV_COPY:'
++    assert var.count(end_edit)==1
++    var=var.replace(end_edit,'        LDIR\n        CALL COMMITVAR\n        SCF\n        RET\nV_COPY:')
++    sync = f"""
++KINDOUT: LD HL,V_KIND
+         LD BC,1
+-        CALL {op}
+-"""
+-        if label == 'IMPORT':
+-            sync += """        LD HL,03FBDH
+-        LD BC,57
+-        CALL GET0
+-        LD HL,V_OWNER+1
+-        LD A,(HL)
+-        SUB 022H
+-        LD (HL),A
+-        JP READPD
+-"""
+-        else:
+-            sync += '        JP WRITEPD\n'
+-    fast=mode in ('selective','checkpoint')
+-    if fast:
+-        # Expansion reads only the entered line. Keep the original import
+-        # for VAR and ALIAS because they require the raw spelling as well.
+-        sync += '''EXPIN:  LD HL,03CF7H
++        JP PUT0
++EXPIN:  LD HL,CCP_COUNT
+         LD BC,1
+         CALL GET0
+         LD A,(CCP_COUNT)
+         OR A
+-        JR Z,HEADER
++        RET Z
+         LD C,A
++        JP GET0
++; Uppercasing and classification already supplied the folded line.
++; Only the raw spelling is missing. ECP can enter directly at FINAL.
++IMPORT: LD HL,CCP_RAW
++        LD A,(CCP_COUNT)
++        OR A
++        RET Z
++        LD C,A
++        LD B,0
++        JP GET0
++; Revalidate at every consumer boundary. The owner handles corrupt data.
++V_READY:
++        LD IX,{symbols['V_READY']}
++        CALL SERVICE
++        RET C
++        LD HL,V_CAP
++        LD BC,8
+         CALL GET0
+-HEADER: LD HL,03FBDH
+-        LD BC,16
+-        CALL GET0
++        LD HL,(V_CAP)
++        LD A,H
++        OR L
++        RET Z
+         LD HL,V_OWNER+1
+-        LD A,(HL)
++        LD B,3
++REBASE: LD A,(HL)
+         SUB 022H
+         LD (HL),A
+-        JP READPD
+-'''
+-    if rc and mode=='checkpoint':
+-        for marker in ('V_READY:', 'VR_PAD:', 'VR_OK:', 'V_COMMAND:'):
+-            assert var.count(marker)==1
+-            var=var.replace(marker,marker+' CALL POLLIRQ\n')
++        INC HL
++        INC HL
++        DJNZ REBASE
++        LD HL,(V_END)
++        LD DE,(V_OWNER)
++        OR A
++        SBC HL,DE
++        LD (OLDLEN),HL
++        LD B,H
++        LD C,L
++        EX DE,HL
++        CALL READPDBYTE
++        OR A
++        RET
++OLDLEN: DW 0
++; Include the old tail on shrink. Validation proved the rest was zero.
++COMMITVAR:
++        LD HL,(V_USED)
++        INC HL
++        INC HL
++        LD BC,(OLDLEN)
++        OR A
++        SBC HL,BC
++        JR C,SEND
++        ADD HL,BC
++        LD B,H
++        LD C,L
++SEND:   LD HL,(V_OWNER)
++        JP WRITEPDBYTE
++; Stack frames include all padding. Never copy stale snapshot bytes.
++FRAME:  CALL V_READY
++        RET C
++        LD HL,(V_CAP)
++        DEC H
++        LD A,H
++        OR L
++        SCF
++        RET NZ
++        LD HL,(V_END)
++        LD BC,(OLDLEN)
++        LD A,C
++        NEG
++        JR Z,PACKED
++        LD B,A
++        XOR A
++PAD:    LD (HL),A
++        INC HL
++        DJNZ PAD
++PACKED: OR A
++        RET
++"""
++    if rc:
++        sync=sync.replace("V_READY:\n", "V_READY:\n        CALL POLLIRQ\n")
++        assert var.count('V_COMMAND:')==1
++        var=var.replace('V_COMMAND:', 'V_COMMAND: CALL POLLIRQ\n')
+         var=var.replace('VE_NEXT:', 'VE_NEXT: LD A,B\n        AND 31\n        CALL Z,POLLIRQ')
+     refs = {**symbols, **g, **pd, **kg}
+     refs.update(V_EDIT=0x4c00, V_EXPBUF=0x4c00, LY_PD2=0x50f4)
+     v, vl = asm('variables', 0x4000, var+sync, refs)
+-    put(segment, 0x4000, v, 0x4c00)
++    put(segment, 0x4000, v, 0x4600)
+     def call(addr):
+         return f'LD IX,{addr}\n        CALL SERVICE'
+     def svc(target):
+@@ -640,7 +672,7 @@
+ DISPATCH:
+         {svc('CCP_REM')}
+         JP Z,TOP
+-        CALL IMPORT
++        CALL EXPIN
+         CALL V_EXPAND
+         JR C,REJECT
+         LD HL,CCP_COUNT
+@@ -650,7 +682,7 @@
+         LD B,0
+         CALL PUT0
+         JP FINAL
+-REJECT: CALL EXPORT
++REJECT:
+         {svc('CCP_VCANCEL')}
+         JP TOP
+ FINAL:
+@@ -668,9 +700,6 @@
+         CALL V_READY
+         JP C,TOP
+         CALL V_COMMAND
+-        PUSH AF
+-        CALL EXPORT
+-        POP AF
+         JP C,TOP
+ NORMAL: LD A,(CCP_DATA)
+         CP ':'
+@@ -730,10 +759,7 @@
+         put(segment,0x4d00,stacks,0x4eb0)
+         loop=loop.replace(call(0x1eb0),call(0x288d))
+         loop=loop.replace('EXT:\n', 'EXT:\n        CALL 04D00H\n        JP C,TOP\n        '+call(0x288a)+'\n        JP C,TOP\n')
+-    if fast:
+-        loop=loop.replace('CALL IMPORT\n        CALL V_EXPAND','CALL EXPIN\n        CALL V_EXPAND')
+-        loop=loop.replace('REJECT: CALL EXPORT','REJECT: CALL WRITEPD')
+-    if mode=='checkpoint' and rc:
++    if rc:
+         loop=loop.replace('TOP:', 'TOP: CALL POLLIRQ').replace('DISPATCH:\n','DISPATCH:\n        CALL POLLIRQ\n').replace('        CALL V_EXPAND','        CALL V_EXPAND\n        CALL POLLIRQ').replace('        CALL V_COMMAND','        CALL V_COMMAND\n        CALL POLLIRQ')
+     body, labels = asm('loop', 0x3200, loop, dict(monrefs, **ml))
+     put(segment, 0x3200, body, 0x3300)
+@@ -828,5 +854,5 @@
+     boot, _ = asm('cold', 0x3df6, cold, symbols)
+     put(slot, 0x3df6, boot, 0x3fbd)
+     put(slot, 0x1e00, bytes.fromhex('c3f63d'), 0x1e03)
+-    print(name, 'loop', len(body), 'variables', len(v), 'paired', len(code)+len(data), flush=True)
++    print(name, 'loop', len(body), 'variables', len(v), 'gate', len(code), flush=True)
+     return package(bytes(slot)), bytes(segment)
+--- a/stacks.inc
++++ b/stacks.inc
+@@ -39,7 +39,9 @@
+         LD DE,(V_OWNER)
+         LD BC,256
+         LDIR
+-        CALL WRITEPD
++        LD HL,(V_OWNER)
++        LD BC,256
++        CALL WRITEPDBYTE
+         LD HL,DEPTH
+         DEC (HL)
+         SCF
+@@ -52,14 +54,8 @@
+ CHECK:  LD A,B
+         OR A
+         JR NZ,REFUSE
+-        CALL IMPORT
+-        CALL V_READY
+-        JR C,REFUSE
+-        LD HL,(V_CAP)
+-        DEC H
+-        LD A,H
+-        OR L
+-        RET Z
++        CALL FRAME
++        RET NC
+ REFUSE: POP HL
+         JP BAD
+ PUSHLOC:LD A,B
+--- a/transfer.py
++++ b/transfer.py
+@@ -47,27 +47,7 @@
+         POP AF
+         RET
+ """ if rc and mode=='checkpoint' else 'POLLIRQ: RET\n'
+-    # Selective import requires BOTH the original bound base and extent.
+-    # Copy the full validated table including padding and the live descriptor.
+-    chk+="""
+-READPD: LD BC,268
+-        JR DOMAIN
+-WRITEPD: LD BC,256
+-DOMAIN: LD HL,(V_CAP)
+-        DEC H
+-        LD A,H
+-        OR L
+-        JR NZ,ALL
+-        LD HL,(V_OWNER)
+-        LD DE,04FF4H
+-        OR A
+-        SBC HL,DE
+-        LD HL,04FF4H
+-        RET Z
+-ALL:    LD HL,04EB0H
+-        LD BC,0250H
+-        RET
+-"""
++    assert mode=='checkpoint'
+     d,ck=asm('checkpoints',0x4b40,chk,refs)
+     put(segment,0x4b40,d,0x4c00)
+     body=''
+@@ -75,10 +55,7 @@
+         op='READ' if read else 'WRITE'
+         tag='GET0' if read else 'PUT0'
+         label='FETCH' if read else 'STORE'
+-        setup='        LD HL,04EB0H\n        LD BC,0250H' if mode=='register' else f'        CALL {ck[op+"PD"]}'
+-        body+=f"""{op}PD:
+-{setup}
+-{op}PDBYTE:
++        body+=f"""{op}PDBYTE:
+         LD A,022H
+         JR {tag}START
+ {tag}: XOR A

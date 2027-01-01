@@ -294,7 +294,7 @@ PINLAST:""")
     if usb:
         from banked_version import VERSION, startup_banner
         # Resolve the product banner before the legacy console adapter runs.
-        change(tree/'src/banked/console.mac', '1.0.3 cpmsim random I/O', startup_banner(linear))
+        change(tree/'src/banked/session-startup.inc', '1.0.3 cpmsim random I/O', startup_banner(linear))
         change(tree/'src/banked/info-variables.mac', 'Banked 1.0.3 ', f'Banked {VERSION} ')
         change(base, 'Banked 1.0.3 Memory map', f'Banked {VERSION} Memory map')
         # CONFIG and other independent utility versions follow their own releases.

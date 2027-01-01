@@ -1,0 +1,330 @@
+{
+  "images": {
+    "base/cpmsim-62/complete.img": {
+      "maintenance": "732973d064ed8a1f322847eac183ed7269a5bbad4a688e4cda3060c031f1e8ea",
+      "maintenance_equal": true,
+      "release": "d181f9c6cc90ce79ca582d5b7a6b15b57b1f4879be550157deb12a79e3e5f9c0",
+      "release_equal": true
+    },
+    "base/cpmsim-62/drivers.img": {
+      "maintenance": "5a01edcbc723b65ef4efad36fc78d4940cbad24fa8f60191dcf583c42e7403b8",
+      "maintenance_equal": true,
+      "release": "f36e84a5e03c1c7cb69d16591201a15507e9ec199c7bd5d898b0d3c43cde6030",
+      "release_equal": true
+    },
+    "base/cpmsim-63/complete.img": {
+      "maintenance": "e84cbac7b9bfd866bfb575e44791dafbdebfae5ccd6f50b5ce7b83c386c044b6",
+      "maintenance_equal": true,
+      "release": "ce5e050ebae3d1ce10ed738403387285af094dfc3f63a61182a552ed97fa1f36",
+      "release_equal": true
+    },
+    "base/cpmsim-63/drivers.img": {
+      "maintenance": "8c215604ba37311193c6a8776a4c6cebe512a9d5454920bf80f7694812fbd5b8",
+      "maintenance_equal": true,
+      "release": "9c3d36a16b464cc7f859938c87d48615bca1326f1bfd35e31ae8e083b76d9634",
+      "release_equal": true
+    },
+    "base/romwbw-62/complete.img": {
+      "maintenance": "c4b9a9e7e5e1d0c94cfc29ed85e49daafa11dfa1937b2825040402bf045ea685",
+      "maintenance_equal": true,
+      "release": "a0722d340692a95a7064cc41946bc787bf7eb08d1ad978b664202fcbdd217837",
+      "release_equal": true
+    },
+    "base/romwbw-62/drivers.img": {
+      "maintenance": "77513027aefa29d31c34d7a91e14a3bdd29c1b093ebf48de689f055a8b4cfc5f",
+      "maintenance_equal": true,
+      "release": "b55b3f8df8549690109f0210adc8fe6c6ac73b78ab75be2595c3c700c315f6e4",
+      "release_equal": true
+    },
+    "base/romwbw-62/sio.img": {
+      "maintenance": "13819da379706a0da67b466732beee47873d0e1b5ccf4ceb92f4d64b5d6395ca",
+      "maintenance_equal": true,
+      "release": "8208059169f9f7d340dabc5db18e08acfa26c6da1ff5da4995af4ecc16266668",
+      "release_equal": true
+    },
+    "base/romwbw-63/complete.img": {
+      "maintenance": "a9311711b1bf174b4c6426c4a6529cb4796118402acdf0198f454931d09d8254",
+      "maintenance_equal": true,
+      "release": "61cd6e138b69eccba3f9726cdfb5c89be4c19a55dfa954ede053f839f05e55bf",
+      "release_equal": true
+    },
+    "base/romwbw-63/drivers.img": {
+      "maintenance": "304485774a08e7491cbe343fc61f38dde5e6e76ef51d96c573b4d663b8f317b0",
+      "maintenance_equal": true,
+      "release": "0d651f29ed900dc5fd23b636797096239a79d8353c0a208d805efb4c19c55ef0",
+      "release_equal": true
+    },
+    "base/romwbw-63/sio.img": {
+      "maintenance": "a878b170bf651f7c4524be1927004c7689f2bdfee4de1fdf231fa0cf9b6ad31f",
+      "maintenance_equal": true,
+      "release": "fc1dc331fb4702b589298e7ed4f3a3f1ab05ecbfdc9c00d05c3b73fffa494540",
+      "release_equal": true
+    },
+    "plain/cpmsim-63/complete.img": {
+      "maintenance": "3980ee546258a19965004f00f6e2d83f274e794c72125661d5fa949f4d49dc28",
+      "maintenance_equal": true,
+      "release": "4f1c27948b4a9f1b80c17a8e371815bff88ed55e713912ae1ee2feec4ae3b44b",
+      "release_equal": true
+    },
+    "plain/cpmsim-63/drivers.img": {
+      "maintenance": "963602099d729ad511963b3c342ac2a25c327a5999f7b60306fec7698661c56b",
+      "maintenance_equal": true,
+      "release": "40bd49071820d1ff8b46089a091b7d51f4466a423b89b96b7a5345dad94354d4",
+      "release_equal": true
+    },
+    "plain/romwbw-63/complete.img": {
+      "maintenance": "307bdf27fa36eef31553e9dad160e0bb42c33c0fd3380c62e99ea00dd08a2c9d",
+      "maintenance_equal": true,
+      "release": "ff67bedea45d5760f1bb084849fff13de01f0b6e4d4c49beabe511b440dcea08",
+      "release_equal": true
+    },
+    "plain/romwbw-63/drivers.img": {
+      "maintenance": "a04492e1ef7bddf6c83b8da5a3faa0736e3cb9295b8178b42ae025b4d3fa6812",
+      "maintenance_equal": true,
+      "release": "035a2e04005857fb68944d5050abe8353c6e63b60b484f2c03bdf52e21298b8a",
+      "release_equal": true
+    },
+    "plain/romwbw-63/sio.img": {
+      "maintenance": "fbda1bd36ef0eae55d932073edd4dd9ac9d480f3637d3fdd8d9df74418c04856",
+      "maintenance_equal": true,
+      "release": "3028f411d8b6c5e110551ab83abe2cef3ba7f3f09496a268084413a88fc55055",
+      "release_equal": true
+    },
+    "tc/cpmsim-63/complete.img": {
+      "maintenance": "cc76828ac101353a02374837208f2fe7c13becd90ecd03174e9b99692e9d6f33",
+      "maintenance_equal": true,
+      "release": "cffa8a6dc96584de9ab3b992cd0eb999238c95b1eb9548c0d6cfe8b585cbf6dc",
+      "release_equal": true
+    },
+    "tc/cpmsim-63/drivers.img": {
+      "maintenance": "901813a2412fdecb30f0dca7f04d9fd6db9b13f92f233e14247da63403a2ffde",
+      "maintenance_equal": true,
+      "release": "a189061c1f927c9ccdddd47abbf4cfbb5462536b2f909918d373f41a8ac34734",
+      "release_equal": true
+    },
+    "tc/romwbw-63/complete.img": {
+      "maintenance": "9effae20b32147ffa0828f0120a22475e2dd2aaba73e4f518de6d4f58c5d5dbf",
+      "maintenance_equal": true,
+      "release": "bf7235879293cd9a4c7e18b18a69128fd01386e6bf2bbc393a77514813e10005",
+      "release_equal": true
+    },
+    "tc/romwbw-63/drivers.img": {
+      "maintenance": "4a88bdc46799f0a57e1896357b75d881cf9b4004795bf2f2e4de5bccc2abef8e",
+      "maintenance_equal": true,
+      "release": "c664585549c34afa980e22e3fbc6b862c92eea2477cfeeb8adf0fa9463358b90",
+      "release_equal": true
+    },
+    "tc/romwbw-63/sio.img": {
+      "maintenance": "a5e883a78309d3b25fbf1446e21eb68e8c5917ec3a8893ba212cf76cef81233a",
+      "maintenance_equal": true,
+      "release": "d6ad75c076342f8be5e5fc0b998f8b7bca0110bcd4c9bb0b93a79668c2381032",
+      "release_equal": true
+    }
+  },
+  "kind": "developer build comparison; no fresh guest execution",
+  "maintenance_candidate": "ccb716f091a49939e871e58a37418431409f913a",
+  "maintenance_images_equal": 20,
+  "owners": {
+    "application-input.inc": {
+      "exports": [
+        "LOCALLOOK",
+        "USERLINE"
+      ],
+      "imports": [
+        "FAIL",
+        "GATE",
+        "GET",
+        "LOCALCALL",
+        "PRINTRET",
+        "PUT",
+        "RR_ENTRY",
+        "S0",
+        "WINDOW",
+        "XS_LINE"
+      ],
+      "owner": "application"
+    },
+    "application-services.inc": {
+      "exports": [
+        "LOGIN",
+        "PRINTRET",
+        "PRIVATE",
+        "USERPRINT"
+      ],
+      "imports": [
+        "GET",
+        "LOCALLOOK",
+        "MONCALL",
+        "ROUTECHECK",
+        "UB_ENTRY",
+        "UB_LISTE",
+        "WINDOW"
+      ],
+      "owner": "application"
+    },
+    "execution-checksum.inc": {
+      "exports": [
+        "CHECKSUM"
+      ],
+      "imports": [
+        "COMCRC",
+        "CRC16",
+        "LY_BUF"
+      ],
+      "owner": "execution"
+    },
+    "session-load-error.inc": {
+      "exports": [
+        "REFUSED"
+      ],
+      "imports": [
+        "CANCEL",
+        "CCP_MREAD",
+        "CCP_MTOOBIG",
+        "UB_ENTRY"
+      ],
+      "owner": "session"
+    },
+    "session-startup.inc": {
+      "exports": [
+        "STARTCCP"
+      ],
+      "imports": [
+        "CCPFAIL",
+        "CCP_ENTRY",
+        "CLEAN",
+        "COMPOSE",
+        "EVSHELL",
+        "FAIL",
+        "FINISH",
+        "GATE",
+        "LGADD",
+        "LY_LERR",
+        "MONBASE",
+        "PD2",
+        "STARTMON",
+        "SYS",
+        "UB_ENTRY"
+      ],
+      "owner": "session"
+    },
+    "warm-return.inc": {
+      "exports": [
+        "AGAIN",
+        "CANCEL",
+        "CLEAN"
+      ],
+      "imports": [
+        "ASSOC_RETURN",
+        "CCP_BOOTCMD",
+        "CCP_STKTOP",
+        "CHECKVIEW",
+        "CS_CANCEL",
+        "DRIVEMASK",
+        "ECP_STATE",
+        "ENTRYGUARD",
+        "FAIL",
+        "LY_LERR",
+        "PDSWARM",
+        "RESETDMA",
+        "STATE",
+        "SYS",
+        "UB_ENTRY",
+        "UB_STACK"
+      ],
+      "owner": "recovery"
+    }
+  },
+  "profiles": {
+    "base/cpmsim-62": {
+      "compiled_maintenance_input": "245Ch",
+      "compiled_release_input": "1CFFh",
+      "console_bytes": 762,
+      "console_capacity": 767,
+      "existing_symbols_equal": true,
+      "fixed_mms_bytes": 0,
+      "placement_equal": true,
+      "rsx_slots": 7,
+      "tpa_bytes": 63488
+    },
+    "base/cpmsim-63": {
+      "compiled_maintenance_input": "245Ch",
+      "compiled_release_input": "1CFFh",
+      "console_bytes": 762,
+      "console_capacity": 767,
+      "existing_symbols_equal": true,
+      "fixed_mms_bytes": 512,
+      "placement_equal": true,
+      "rsx_slots": 7,
+      "tpa_bytes": 64512
+    },
+    "base/romwbw-62": {
+      "compiled_maintenance_input": "245Ch",
+      "compiled_release_input": "1CFFh",
+      "console_bytes": 762,
+      "console_capacity": 767,
+      "existing_symbols_equal": true,
+      "fixed_mms_bytes": 0,
+      "placement_equal": true,
+      "rsx_slots": 7,
+      "tpa_bytes": 63488
+    },
+    "base/romwbw-63": {
+      "compiled_maintenance_input": "245Ch",
+      "compiled_release_input": "1CFFh",
+      "console_bytes": 762,
+      "console_capacity": 767,
+      "existing_symbols_equal": true,
+      "fixed_mms_bytes": 512,
+      "placement_equal": true,
+      "rsx_slots": 7,
+      "tpa_bytes": 64512
+    },
+    "plain/cpmsim-63": {
+      "compiled_maintenance_input": "245Ch",
+      "compiled_release_input": "1CFFh",
+      "console_bytes": 762,
+      "console_capacity": 767,
+      "existing_symbols_equal": true,
+      "fixed_mms_bytes": 0,
+      "placement_equal": true,
+      "rsx_slots": 7,
+      "tpa_bytes": 64512
+    },
+    "plain/romwbw-63": {
+      "compiled_maintenance_input": "245Ch",
+      "compiled_release_input": "1CFFh",
+      "console_bytes": 762,
+      "console_capacity": 767,
+      "existing_symbols_equal": true,
+      "fixed_mms_bytes": 0,
+      "placement_equal": true,
+      "rsx_slots": 7,
+      "tpa_bytes": 64512
+    },
+    "tc/cpmsim-63": {
+      "compiled_maintenance_input": "245Ch",
+      "compiled_release_input": "1CFFh",
+      "console_bytes": 762,
+      "console_capacity": 767,
+      "existing_symbols_equal": true,
+      "fixed_mms_bytes": 512,
+      "placement_equal": true,
+      "rsx_slots": 7,
+      "tpa_bytes": 64512
+    },
+    "tc/romwbw-63": {
+      "compiled_maintenance_input": "245Ch",
+      "compiled_release_input": "1CFFh",
+      "console_bytes": 762,
+      "console_capacity": 767,
+      "existing_symbols_equal": true,
+      "fixed_mms_bytes": 512,
+      "placement_equal": true,
+      "rsx_slots": 7,
+      "tpa_bytes": 64512
+    }
+  },
+  "release_control": "6398a999e5fade09dd5a44f167126935dc84f333",
+  "release_images_equal": 20
+}

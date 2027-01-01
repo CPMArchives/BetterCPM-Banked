@@ -17,7 +17,7 @@ def stage(tree):
     bank = tree/'src/banked'
     # Public input survives association file calls and return cleanup.
     # The split CCP reserves an independent 257-byte Bank 0 buffer.
-    change(bank/'console.mac', 'LINEBUF EQU 05000H-257', 'LINEBUF EQU 0245CH')
+    change(bank/'application-input.inc', 'LINEBUF EQU 05000H-257', 'LINEBUF EQU 0245CH')
     change(bank/'session.inc', '        JP 02490H', '        JP 02560H')
     # SHLL returns queued lines through the same relocated continuation.
     change(tree/'tools/banked_shells.py', "PENDING=c['MP07']", 'PENDING=0x255d')

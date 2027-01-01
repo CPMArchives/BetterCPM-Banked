@@ -1,0 +1,286 @@
+{
+ "trial/base/cpmsim-62/complete.img": {
+  "sha256": "432a39216900078a3d43ccedd4f3747e37eb541327decae39784fe061cd01437",
+  "changed": [
+   "reader",
+   "cpx-overlay",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "trial/base/cpmsim-62/drivers.img": {
+  "sha256": "0a3a1a4b2f3a31447c75553a11343b45892c6b5d0fc566ac91fac1cf88cd5471",
+  "changed": [
+   "reader",
+   "cpx-overlay",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "trial/base/cpmsim-63/complete.img": {
+  "sha256": "05810cb9d85b7151d3b44c19da689be0cd93a05083ad7ead5164f77acc7c98d7",
+  "changed": [
+   "reader",
+   "cpx-overlay",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "trial/base/cpmsim-63/drivers.img": {
+  "sha256": "ca34226df210a2d816ac00bd1dbfa0ef68f25326178acc09b4167d64a32c9552",
+  "changed": [
+   "reader",
+   "cpx-overlay",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "trial/base/romwbw-62/complete.img": {
+  "sha256": "f48e475a199ba3c916755596aa1c58536758d152441022e27ed0453ec16f7688",
+  "changed": [
+   "reader",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "trial/base/romwbw-62/drivers.img": {
+  "sha256": "61836741eea3008a7b8252c218a26c0c5c3e4e01be6780eebd35b000e12e3fbd",
+  "changed": [
+   "reader",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "trial/base/romwbw-62/sio.img": {
+  "sha256": "4e21affba0dcd09a34b51ae0eccf214d8818f8886ccc10e7f3930def831de744",
+  "changed": [
+   "reader",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "trial/base/romwbw-63/complete.img": {
+  "sha256": "a074cdca8a039a0cb8f8265f7f94dc80f01904a606560c62a061fa38876db8ee",
+  "changed": [
+   "reader",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "trial/base/romwbw-63/drivers.img": {
+  "sha256": "fd9cc832f08f22c9613cacf87c2e6e4ce94d19e10f4b21d665207ccebfae36df",
+  "changed": [
+   "reader",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "trial/base/romwbw-63/sio.img": {
+  "sha256": "6b090d99aef47cbbd5adc0a62e1963f3fdb9bd393ff911de3256a78afbdc6d13",
+  "changed": [
+   "reader",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "trial/plain/cpmsim-63/complete.img": {
+  "sha256": "5d36051d56d1e055b9423493b95c1e0972907736156eabf13bdb9114320910d0",
+  "changed": [
+   "reader",
+   "cpx-overlay",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "trial/plain/cpmsim-63/drivers.img": {
+  "sha256": "13b2050ca13f87a99af236c474f154689677f5fae5d33269d50a957dbf02f464",
+  "changed": [
+   "reader",
+   "cpx-overlay",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "trial/plain/romwbw-63/complete.img": {
+  "sha256": "df5696c6e5a8ad24b47b8ffef5a8a7b0b2a8f444c3e4f573533279dfe4bdd164",
+  "changed": [
+   "reader",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "trial/plain/romwbw-63/drivers.img": {
+  "sha256": "01353274274d18fced627e1a70acc09359127498eb0c668aad7c7ea86e331544",
+  "changed": [
+   "reader",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "trial/plain/romwbw-63/sio.img": {
+  "sha256": "76dd1ee256b29c65d8fb299eeadce00e9e999ef87a1ca111ce67e904566c3d83",
+  "changed": [
+   "reader",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "trial/tc/cpmsim-63/complete.img": {
+  "sha256": "117b927512c66bb0915da522f2d10e028cb5f26390667ab6abc80b0600afb766",
+  "changed": [
+   "reader",
+   "cpx-overlay",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "trial/tc/cpmsim-63/drivers.img": {
+  "sha256": "bd677237ca1b004b75077ada7877a1dc180929d1cc439615f55daa939dc53b97",
+  "changed": [
+   "reader",
+   "cpx-overlay",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "trial/tc/romwbw-63/complete.img": {
+  "sha256": "588bba8c35feee6f1830af91ccf366dd81d8202a2ee4b76f4c2326e7a26c9cdf",
+  "changed": [
+   "reader",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "trial/tc/romwbw-63/drivers.img": {
+  "sha256": "609fd00dcc94c891b00a7740109546162fa54e7c5b07e1a9a96c1c62e81d1f89",
+  "changed": [
+   "reader",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ },
+ "trial/tc/romwbw-63/sio.img": {
+  "sha256": "402cf059da3eea8c2bdae0ffedf0e849f9a03b5af5b3e1b3bf110cb36ced66c6",
+  "changed": [
+   "reader",
+   "cpx-overlay",
+   "system",
+   "console",
+   "installation",
+   "map-id",
+   "saved-map-record",
+   "recovery",
+   "boot"
+  ],
+  "overlay_end": 1611
+ }
+}

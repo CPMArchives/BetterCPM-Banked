@@ -1,3 +1,4 @@
+        INCLUDE console-entries.inc
 ; Bank 0 reference kernel. Only the NDR provider is bound in this profile.
 ; The raw disk reader and CRC routine stay in bank 0 page zero.
         ASEG
@@ -272,9 +273,9 @@ DISPATCH:
         CP 177
         JP Z,XS_MANAGER
         CP 9
-        JP Z,04C0CH
+        JP Z,CVPRINT
         CP 10
-        JP Z,04C18H
+        JP Z,CVLINE
         CP 7
         JP Z,PUBIO
         CP 8
@@ -301,9 +302,9 @@ DISPATCH:
         CP 6
         JP Z,UB_ENTRY
         CP 9
-        JP Z,04C0CH
+        JP Z,CVPRINT
         CP 10
-        JP Z,04C18H
+        JP Z,CVLINE
         CP 11
         JP Z,UB_ENTRY
         CP 14

@@ -1,7 +1,7 @@
---- a/src/banked/console.mac
-+++ b/src/banked/console.mac
-@@ -62,7 +62,12 @@
-         JR NZ,STACKBAD
+--- a/src/banked/session-return.inc
++++ b/src/banked/session-return.inc
+@@ -8,7 +8,12 @@
+ WSETTLE:
          LD A,(SYS+095H)
          BIT 2,A
 -        CALL NZ,CS_CANCEL
@@ -10,7 +10,7 @@
 +        LD (ECP_STATE),A
 +        CALL CS_CANCEL
 +KEEPECP:
-+        CALL 04903H
++        CALL ASSOC_RETURN
          CALL PDSWARM
          JP NZ,FAIL
  ; @native@
@@ -315,7 +315,7 @@
              banner = '        CALL STARTMON\n' + banner
          ccp_checks['console-banner.inc'] = banner
 -        console = self.component('console', 0x4c00, 0x4eff, includes=ccp_checks,
-+        console = self.component('console', 0x4c00, 0x4eff, includes=ccp_checks, ECP_STATE=self.cancel_state,
++        console = self.component('console', 0x4c00, 0x4eff, includes=ccp_checks, ECP_STATE=self.cancel_state, ASSOC_RETURN=0x4903,
                         MONBASE=0x648, MONCALL=0x642, PD2=self.pd2,
                         COMPOSE=worker['PW_COMPOSE'], PDSWARM=worker['PW_WARM'], UB_LISTE=ub['UB_LISTE'],
                         XS_LINE=batch['XS_LINE'], LOCALCALL=dispatch['LOCALCALL'],

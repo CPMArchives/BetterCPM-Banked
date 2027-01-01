@@ -1,0 +1,6 @@
+RomWBW 63
+12288 paired sector routing cases passed
+8706 paired selector cases passed
+RomWBW 62
+12288 paired sector routing cases passed
+8706 paired selector cases passed

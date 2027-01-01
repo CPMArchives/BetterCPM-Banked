@@ -135,7 +135,7 @@ def adapt(tree):
     for part in (tree/'src/banked/utility-help.txt').read_text().split('# ')[1:]:
         (topics/(part.split()[0]+'.HLP')).write_text('# '+part)
 
-    edit('banked/console.mac', 'Banked 1.0   cpmsim', 'Banked 1.0.3 cpmsim')
+    edit('banked/session-startup.inc', 'Banked 1.0   cpmsim', 'Banked 1.0.3 cpmsim')
     edit('banked/config-save.inc', '        CALL DETECT\n        CALL PRINT', '''        CALL DETECT
         LD B,6
 MEDID:  LD A,(DE)

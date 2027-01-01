@@ -1,0 +1,91 @@
+--- a/tools/ccp15/integrate.py
++++ b/tools/ccp15/integrate.py
+@@ -210,6 +210,12 @@
+         put(slot,0x288a,front,0x298a)
+         install,_=asm('installer',0x2493,Path(__file__).with_name('install.inc').read_text(),{**symbols,**fl})
+         put(slot,0x2493,install,0x2566)
++    if direct_state:
++        runs.remove((0x2636,0x2688))
++        routine=Path(__file__).with_name('records.inc').read_text()
++        data,_=asm('records',0x2636,'POLL EQU '+str(int(rc and os.getenv('NO_POLL')!='1'))+'\n'+routine)
++        put(slot,0x2636,data,0x2688)
++        print('records',len(data))
+     table = ''
+     for start,end in runs:
+         put(slot,start,bytes(i & 255 for i in range(end-start)),end)
+--- a/tools/ccp15/repack.py
++++ b/tools/ccp15/repack.py
+@@ -6,6 +6,14 @@
+
+ def repack(tree):
+     bank=tree/'src/banked'
++    import os
++    assert os.getenv('BCPM_DIRECT')=='1'
++    for unit,load in [('console','LD DE,LY_BUF'),('system','LD DE,WINDOW'),('cpx-gate','LD DE,BASE')]:
++        src=bank/(unit+'.mac')
++        old=load+'\n        LD BC,'+('2048\n        LD HL,0FFFFH' if unit=='cpx-gate' else '128')+'\n        CALL CRC16'
++        s=src.read_text()
++        assert s.count(old)==1,unit
++        src.write_text(s.replace(old,old.replace('CALL CRC16','CALL 02636H')))
+     leaf=bank/'rsx-leaf.mac'
+     s=leaf.read_text()
+     s=cut(s,'        ; Each ordinal','PAGEOK:',"""        LD A,(IX+69)
+--- /dev/null
++++ b/tools/ccp15/records.inc
+@@ -0,0 +1,56 @@
++; Private host entry. Same running CRC-16/CCITT as crc.inc.
++; BC = 128 or 2048. DE advances by BC, HL holds running state.
++; C counts 128-byte records, B counts bytes. Preserve index registers.
++        LD A,C
++        ADD A,A
++        LD A,B
++        RLA
++        LD C,A
++RECORD: LD B,128
++BYTEIN: LD A,(DE)
++        INC DE
++        XOR H
++        LD H,A
++        RRCA
++        RRCA
++        RRCA
++        RRCA
++        AND 0FH
++        XOR H
++        LD H,A
++        ; H = t = x XOR (x >> 4), x = input XOR old H
++        ADD A,A
++        ADD A,A
++        ADD A,A
++        ADD A,A
++        XOR L
++        LD L,A
++        LD A,H
++        RRCA
++        RRCA
++        RRCA
++        AND 01FH
++        XOR L
++        LD L,H
++        LD H,A
++        ; high = old L XOR (t << 4) XOR (t >> 3)
++        LD A,L
++        RRCA
++        RRCA
++        RRCA
++        AND 0E0H
++        XOR L
++        LD L,A
++        DJNZ BYTEIN
++        ; Record is complete. Firmware STATUS preserves BC, DE and HL.
++        IF POLL
++        PUSH IX
++        PUSH IY
++        CALL 07806H
++        POP IY
++        POP IX
++        ENDIF
++        DEC C
++        JR NZ,RECORD
++        XOR A
++        RET
