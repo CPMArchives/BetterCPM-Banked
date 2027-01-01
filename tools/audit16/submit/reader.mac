@@ -1,0 +1,13 @@
+; Replace CS_FILE through the CS_ECHO setup boundary.
+        ASEG
+        ORG 01FF8H
+        LD DE,0496DH
+        PUSH BC
+        CALL 0208EH
+        POP BC
+        CP 4
+        JP NC,STOPQ
+        LD A,C
+        LD (004AH),A
+        CALL DMA
+        END

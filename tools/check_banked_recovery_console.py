@@ -375,11 +375,13 @@ DRIVEOK:
             self.choice = labels['CHOICE']
             return labels
         if name == 'console':
-            source = (build.BANK / 'console.mac').read_text()
+            source = (build.BANK / 'session-startup.inc').read_text()
             default = '        LD HL,192\n'
             check(source.count(default) == 1, 'CCP history default moved')
             kwargs['CHOICE'] = self.choice
-            kwargs['source'] = source.replace(default, """        LD A,(CHOICE)
+            includes = dict(kwargs.get('includes') or {})
+            kwargs['includes'] = includes
+            includes['session-startup.inc'] = source.replace(default, """        LD A,(CHOICE)
         LD HL,192
         CP '3'
         JR NZ,CHECKSIZE
@@ -1026,7 +1028,9 @@ def main():
         'src/rsx/compact/ansi.mac', 'src/rsx/compact/ansi-host.inc', 'src/ccp/ccp.mac',
         'src/banked/ccp.mac', 'src/banked/recovery-key.inc', 'src/banked/recovery-boot.mac',
         'src/banked/recovery.mac', 'src/banked/install.mac', 'src/banked/recovery-return.mac',
-        'src/banked/launch.mac', 'src/banked/console.mac', 'src/system/pds-worker.mac',
+        'src/banked/launch.mac', 'src/banked/console.mac',
+        'src/banked/session-startup.inc', 'src/banked/warm-cancel.inc', 'src/banked/warm-prefix.inc', 'src/banked/session-return.inc',
+        'src/banked/warm-return.inc', 'src/banked/application-services.inc', 'src/banked/execution-checksum.inc', 'src/banked/session-load-error.inc', 'src/banked/application-input.inc', 'src/system/pds-worker.mac',
         'src/banked/recovery-warm.mac', 'src/banked/system.mac',
         'src/banked/mmu-init.inc', 'src/banked/mmu-retry.inc',
         'src/banked/reader.inc', 'src/banked/crc.inc', 'src/system/pds-directory.inc',
