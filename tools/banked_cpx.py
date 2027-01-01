@@ -12,7 +12,7 @@ OFFSET = 0x9e00
 
 def stage(tree):
     if os.getenv('BCPM_CCP15') != '1' or os.getenv('BCPM_DIRECT') != '1':
-        raise ValueError('1.5.1 input buffer requires the matched released CCP composition')
+        raise ValueError('Banked input buffer requires the matched released CCP composition')
     from build_banked_floppies import change
     bank = tree/'src/banked'
     # Public input survives association file calls and return cleanup.
@@ -126,7 +126,8 @@ def media(tree, files, linear):
 
 ''' + source[source.index('BC_TRYCOPY:'):]
     source = source[:source.index('BC_VER:')] + source[source.index('BC_VERBAD:'):source.index('BC_VERCHECK:')] + source[source.index('BC_PRINT:'):]
-    source = source.replace('; @release-heading@', "DB 'BetterCP/M Banked 1.5.1',13,10,'$'")
+    from banked_version import PRODUCT
+    source = source.replace('; @release-heading@', f"DB '{PRODUCT}',13,10,'$'")
     erase = tree/'src/cpx/era-resident.inc'
     old_erase = erase.read_text()
     confirm = (SRC/'banked/cpx-erase.inc').read_text()
