@@ -23,10 +23,16 @@ matched all 55 retained VER replies in the affected 44 transcripts. The
 qualification summary remained byte-identical. No package changed.
 
 The [source decision](https://github.com/CPMArchives/BetterCPM-Banked/blob/1ecec959d5ec92bd44ffeb64607a83029c8b5fbd/docs/engineering/decisions/pending/2027-01-01-banked152-release-identity.md)
-requires central admission before removal from this branch. Repeat the
-Banked and family release checks after that reconciliation. Merging and
-publishing each require explicit owner approval. No tag, release upload
-or public site change is included.
+was admitted as [EDR-1176](https://github.com/CPMArchives/BetterCPM/blob/f0967b32db6ba7c465c3440891725622338137dd/docs/engineering/decisions/accepted/EDR-1176.md)
+in [BetterCPM #855](https://github.com/CPMArchives/BetterCPM/pull/855).
+The register retains the original Unassessed field and cites the independent
+review separately. After removal of the Banked pending record, both strict
+release checks passed with 1,176 records and no pending decisions on the
+candidate branch, Standard main, Standard 1.x or Banked main. Rechecking
+all six ZIP hashes and the aggregate qualification evidence reproduced the
+recorded results. The maintenance correction is ready for owner approval.
+Merging and publishing each require explicit approval. No tag, release
+upload or public site change is included.
 
 ## Why startup said 1.4
 
