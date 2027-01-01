@@ -1,0 +1,294 @@
+{
+  "unchanged_ccp": true,
+  "unchanged_component_layout": true,
+  "console_only_banner": true,
+  "changed_user_zero_files": [
+    "BANKED.TXT",
+    "INFO.COM",
+    "RCP.CPX",
+    "STAT.COM",
+    "VER.COM"
+  ],
+  "images": {
+    "base/cpmsim-62/complete.img": {
+      "previous": "52c3a76d527d5d506d50927517f2ed316d0904ba9c5d1e2b6672c2e4c3fbc95b",
+      "candidate": "8e2c69287ef1ce68801e9194d765d8a20f1ad2cc80becbff32d8a6fb406f081a",
+      "changed_components": [
+        "boot",
+        "console",
+        "installation",
+        "map-id",
+        "recovery",
+        "saved-map-record"
+      ],
+      "console_bytes": 762,
+      "capacity": 767
+    },
+    "base/cpmsim-62/drivers.img": {
+      "previous": "36fb15304f3c51bdf6dfb1f95705c8515a83e2079600a90e5b1f89db18b8e116",
+      "candidate": "9b6cdc61267a51a967f27dc1190c07dc48a3b3677cebb236c8b6c497caeac4e1",
+      "changed_components": [
+        "boot",
+        "console",
+        "installation",
+        "map-id",
+        "recovery",
+        "saved-map-record"
+      ],
+      "console_bytes": 762,
+      "capacity": 767
+    },
+    "base/cpmsim-63/complete.img": {
+      "previous": "0746f2193ecd4550608454cc5ca2596434892db04e2669cc44767c10b1053e01",
+      "candidate": "db4c5e5cf755106037d9864bd33fd7960acd49b49985c88bdecd39b4418176ad",
+      "changed_components": [
+        "boot",
+        "console",
+        "installation",
+        "map-id",
+        "recovery",
+        "saved-map-record"
+      ],
+      "console_bytes": 762,
+      "capacity": 767
+    },
+    "base/cpmsim-63/drivers.img": {
+      "previous": "c9b828ec2a4f82946e3c1d1255bb04e5c4625263b5a12219b2a5a7518c66ea38",
+      "candidate": "4f23d47338071e2bae1964a0d344a1b3a7e5b257dcbbc7a10d4941cc56048287",
+      "changed_components": [
+        "boot",
+        "console",
+        "installation",
+        "map-id",
+        "recovery",
+        "saved-map-record"
+      ],
+      "console_bytes": 762,
+      "capacity": 767
+    },
+    "base/romwbw-62/complete.img": {
+      "previous": "2663ff5eb19ec51420bd3521ad513bf014aff70a7203fef7c01e95ed92c2d4ff",
+      "candidate": "e1b08e263ad641f4e586280f755fc7540607e53beb66459af9c0d1b892182637",
+      "changed_components": [
+        "boot",
+        "console",
+        "installation",
+        "map-id",
+        "recovery",
+        "saved-map-record"
+      ],
+      "console_bytes": 762,
+      "capacity": 767
+    },
+    "base/romwbw-62/drivers.img": {
+      "previous": "9215c6ca9dbf218be0cbe4aec06e1489272e32ca0574a610cd5d081813c1f3dc",
+      "candidate": "5cff3ed3ed0c2719e7cb4c82382483f4e4018191c9f10a028c282e08f8cd66ce",
+      "changed_components": [
+        "boot",
+        "console",
+        "installation",
+        "map-id",
+        "recovery",
+        "saved-map-record"
+      ],
+      "console_bytes": 762,
+      "capacity": 767
+    },
+    "base/romwbw-62/sio.img": {
+      "previous": "e056d0a9dd005a80dc78e898beea2f0b79e294245c4a306891a2e34e21143490",
+      "candidate": "1dc18dc0434646dada6c6ac3ea09a2bfd7081cc2a03b04ffa25ce8ea20af813b",
+      "changed_components": [
+        "boot",
+        "console",
+        "installation",
+        "map-id",
+        "recovery",
+        "saved-map-record"
+      ],
+      "console_bytes": 762,
+      "capacity": 767
+    },
+    "base/romwbw-63/complete.img": {
+      "previous": "1f45c000680e4750221c60bb73bc9dda922384c37fb724c612bc1e0afb0def3d",
+      "candidate": "9ae8fd16d64deec81dd24bcc65d84275613686cb8e81a18c7c21651d376730e8",
+      "changed_components": [
+        "boot",
+        "console",
+        "installation",
+        "map-id",
+        "recovery",
+        "saved-map-record"
+      ],
+      "console_bytes": 762,
+      "capacity": 767
+    },
+    "base/romwbw-63/drivers.img": {
+      "previous": "8b0d7001fbc79dc604d168dddc803c4cd9811d6fbd654053ed5ff5215373b261",
+      "candidate": "93a1f48f77275c865fb698b36fefd91aa599e8022c28ac139924af3147bb36db",
+      "changed_components": [
+        "boot",
+        "console",
+        "installation",
+        "map-id",
+        "recovery",
+        "saved-map-record"
+      ],
+      "console_bytes": 762,
+      "capacity": 767
+    },
+    "base/romwbw-63/sio.img": {
+      "previous": "6556c0332e870ab29898f16deb9b63ad26a7e0bc453322d4ea3025f8ce87ab09",
+      "candidate": "94da112372c8a513f047904f346740f6e6db505f6c76de046f133c418345a517",
+      "changed_components": [
+        "boot",
+        "console",
+        "installation",
+        "map-id",
+        "recovery",
+        "saved-map-record"
+      ],
+      "console_bytes": 762,
+      "capacity": 767
+    },
+    "plain/cpmsim-63/complete.img": {
+      "previous": "a7be0cc3bcc55b43b62659a13056956693dad45cf6c7e02f421dc9de81078e26",
+      "candidate": "534a1d6011e507fcfb02e2af1d735ad48dce63d863ab1e25b81759bdec947a1c",
+      "changed_components": [
+        "boot",
+        "console",
+        "installation",
+        "map-id",
+        "recovery",
+        "saved-map-record"
+      ],
+      "console_bytes": 762,
+      "capacity": 767
+    },
+    "plain/cpmsim-63/drivers.img": {
+      "previous": "450448b0fc3384512f92350d538292aaa75544b111617e642d7b07a4b08ce13a",
+      "candidate": "f51ab906ceb974b2068339a53cb42ed877253e0667b3ece5ac13f1db7977da5d",
+      "changed_components": [
+        "boot",
+        "console",
+        "installation",
+        "map-id",
+        "recovery",
+        "saved-map-record"
+      ],
+      "console_bytes": 762,
+      "capacity": 767
+    },
+    "plain/romwbw-63/complete.img": {
+      "previous": "1cb112e1e9ec6b2cdba0db0258b1f21cc564b2885a1dce301a594bd412029337",
+      "candidate": "f2fc6bc208881024d974f61cf71c9a5de555a63b762e642fba9d59ca33a8ab59",
+      "changed_components": [
+        "boot",
+        "console",
+        "installation",
+        "map-id",
+        "recovery",
+        "saved-map-record"
+      ],
+      "console_bytes": 762,
+      "capacity": 767
+    },
+    "plain/romwbw-63/drivers.img": {
+      "previous": "a9ea1ab9122a1623ec8cb210c798033615c5949dd61397b8e332df805fcc7ea8",
+      "candidate": "91872448e896ab8ff562169d11a0b90beb99dd1b65a2162d0f61deb71078f3ef",
+      "changed_components": [
+        "boot",
+        "console",
+        "installation",
+        "map-id",
+        "recovery",
+        "saved-map-record"
+      ],
+      "console_bytes": 762,
+      "capacity": 767
+    },
+    "plain/romwbw-63/sio.img": {
+      "previous": "3806bee37c65ff718953aa3dd4fe8386161d5fe7ba62286747c3b6cca2c06410",
+      "candidate": "fde0fd3c7d25a5509320dfde717f1b8a24b5a6af2b212490032b2c4071562dcb",
+      "changed_components": [
+        "boot",
+        "console",
+        "installation",
+        "map-id",
+        "recovery",
+        "saved-map-record"
+      ],
+      "console_bytes": 762,
+      "capacity": 767
+    },
+    "tc/cpmsim-63/complete.img": {
+      "previous": "119782c6e47cbcdc0e94e0b935d72b05263f05913d844f0a49402aa015eb165a",
+      "candidate": "36865d33d0a0883ececd37a0666240d0bc808c01899a6893bae831145e43b288",
+      "changed_components": [
+        "boot",
+        "console",
+        "installation",
+        "map-id",
+        "recovery",
+        "saved-map-record"
+      ],
+      "console_bytes": 762,
+      "capacity": 767
+    },
+    "tc/cpmsim-63/drivers.img": {
+      "previous": "5067fe210397d8ae9b23d99ff8a5889c52b601ba12206e8cc4942084925837a8",
+      "candidate": "71321ff61d66179876d831bcf39808c2162f3c9bab1c70a8f536e734eed0dd72",
+      "changed_components": [
+        "boot",
+        "console",
+        "installation",
+        "map-id",
+        "recovery",
+        "saved-map-record"
+      ],
+      "console_bytes": 762,
+      "capacity": 767
+    },
+    "tc/romwbw-63/complete.img": {
+      "previous": "d4ca18c237c7b3a99c7286597c3f5926bdee022555515d6fe570c621aab88641",
+      "candidate": "2d84bb7f3fca8fe9fa5174bf012589981413cb7be3d51c0386b4010e24a0bb84",
+      "changed_components": [
+        "boot",
+        "console",
+        "installation",
+        "map-id",
+        "recovery",
+        "saved-map-record"
+      ],
+      "console_bytes": 762,
+      "capacity": 767
+    },
+    "tc/romwbw-63/drivers.img": {
+      "previous": "7e18a483a129222a55b5f65ebf39012dc349b2998e53dcc246f35c8365370a56",
+      "candidate": "635d7ccc19ba881cb33bb876faf37f70d75df63c57aa1a388c5092fab8552ef8",
+      "changed_components": [
+        "boot",
+        "console",
+        "installation",
+        "map-id",
+        "recovery",
+        "saved-map-record"
+      ],
+      "console_bytes": 762,
+      "capacity": 767
+    },
+    "tc/romwbw-63/sio.img": {
+      "previous": "0f39ea20c679ff4a06792ddf1ef7b8df69fbef22cd2a74173aba0ee23b6437f9",
+      "candidate": "40c30d2e524c6e21fb981cc10fbcc8d922886662664f490fea4c404a88162ff6",
+      "changed_components": [
+        "boot",
+        "console",
+        "installation",
+        "map-id",
+        "recovery",
+        "saved-map-record"
+      ],
+      "console_bytes": 762,
+      "capacity": 767
+    }
+  }
+}

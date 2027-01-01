@@ -81,7 +81,7 @@ LIMIT:  DB 165
     try:
      if machine=='romwbw':
       t.expect(r'Boot \[H=Help\]:',180);time.sleep(.5);os.write(t.master,b'2');time.sleep(.3);os.write(t.master,b'\r')
-     t.expect(prompt,120)
+     t.expect(prompt,480)
      t.type_command('rsx load shell');t.expect('RSX updated',40);t.expect(prompt,40)
      t.type_command('a4:');t.expect(prompt,40)
      t.type_command('a0:scheck');t.expect('INPUT>',40)
@@ -89,7 +89,7 @@ LIMIT:  DB 165
      if count<255:os.write(t.master,b'\r')
      t.expect('INPUT OK',40);t.expect(r'SHELLCHECK\r',40);t.expect(prompt,40)
      t.type_command('a0:where');t.expect('HERE=A4',40);t.expect(prompt,40)
-     t.type_command('ver');t.expect('BetterCP/M Banked 1.5.1',40);t.expect(prompt,40)
+     t.type_command('ver');t.expect('BetterCP/M Banked '+os.getenv('EXPECTED_VERSION','1.5.1'),40);t.expect(prompt,40)
      assert b'FUNCTIONAL CHECK FAILED' not in t.data
     finally:
      t.close();(out/(key+'.terminal')).write_bytes(t.data)

@@ -3,8 +3,9 @@ from pathlib import Path
 import sys,os,subprocess,json,hashlib
 root=Path(sys.argv[1]).resolve()
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'tools'))
+import target
 from test_romwbw_system import Terminal
-out=root/'launcher-tests-15025239-v4';kit=out/'kit'
+out=root/('launcher-tests'+target.suffix+'-v4');kit=out/'kit'
 prompt=r'\rA\d+[^\r\n]*>  \rA\d+[^\r\n]*> '
 (kit/'state/default-profile').unlink()
 for args in ([],['63','--create','QUALTEST'],['63','--write','QUALTEST.DSK']):
@@ -13,7 +14,7 @@ for args in ([],['63','--create','QUALTEST'],['63','--write','QUALTEST.DSK']):
   t.expect('cpmsim: ordinary 63K',30);t.expect(prompt,90)
   locked=subprocess.run(['/bin/sh',str(kit/'Start.command'),'63'],cwd=kit,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
   assert locked.returncode!=0 and b'Close the running Banked session first' in locked.stdout
-  t.type_command('ver');t.expect('1.5.1',30);t.expect(prompt,30)
+  t.type_command('ver');t.expect(target.version,30);t.expect(prompt,30)
  finally:t.close();(out/('extra-'+str(len(args))+('-create' if '--create' in args else '')+'.terminal')).write_bytes(t.data)
 assert (kit/'state/default-profile').read_text().strip()=='63'
 assert (kit/'state/63/disks/images/QUALTEST.DSK').read_bytes()==b'\xe5'*(77*26*128)
