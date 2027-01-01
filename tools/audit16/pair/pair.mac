@@ -1,0 +1,51 @@
+; Cold installation has finished before this overlay is copied.
+        ASEG
+        ORG 05800H
+ACTIVE  EQU 004AH
+MIRROR  EQU 05860H
+STOPQ   EQU 04C1BH
+        JP STOPQ
+; Preserve HL, BC and DE for existing ECP and failure notice readers.
+READQ:  PUSH HL
+        LD HL,ACTIVE
+        LD A,(MIRROR)
+        CPL
+VERIFY: CP (HL)
+        POP HL
+        JP NZ,STOPQ
+        OR A
+        RET Z
+        JP M,HIGH
+        CP 16
+        JR Z,GOOD
+        CP 19
+        JP NZ,STOPQ
+GOOD:   OR A
+        RET
+HIGH:   BIT 5,A
+        JP NZ,STOPQ
+        OR A
+        RET
+LOW:    CALL READQ
+        JP M,STOPQ
+        RET
+; Never return a mixed pair. Readers also check independently.
+WRITEQ: CPL
+        LD (MIRROR),A
+SPLIT:  CPL
+STORE:  LD (ACTIVE),A
+        JP READQ
+RESETQ: CALL LOW
+ZEROQ:  XOR A
+        JR WRITEQ
+GETB:   CALL READQ
+        CP 080H
+        JP C,STOPQ
+        CP 0A0H
+        JP NC,STOPQ
+        RET
+GETC:   CALL READQ
+        CP 0C0H
+        JP C,STOPQ
+        RET
+        END

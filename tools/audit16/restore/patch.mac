@@ -1,0 +1,18 @@
+; Second stage enters with HL=1E0Dh, BC=0 and DE=1938h.
+; Redirect warm checks, cancellation and refusal messages before cold B2.
+        ASEG
+        ORG 02093H
+        LD C,37
+        LDIR
+        LD A,0CDH
+        LD (GATE),A
+        LD HL,GUARD
+        LD (GATE+1),HL
+        LD HL,CANCELQ
+        LD (WARMOP),HL
+        LD HL,01938H
+        LD (BIGOP),HL
+        LD HL,0194EH
+        LD (BADOP),HL
+        JP 03DF6H
+        END
