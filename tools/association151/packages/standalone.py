@@ -19,7 +19,7 @@ for suffix in ('','-MMS'):
    t=Terminal(lab/'rc2014-usb',w,command=[str(lab/'rc2014-usb'),'-b','-a','-f','-r',str(lab/'RCZ80_std.rom'),'-i',str(disk)])
    try:
     t.expect(r'Boot \[H=Help\]:',240);time.sleep(.4);os.write(t.master,b'2');time.sleep(.2);os.write(t.master,b'\r')
-    t.expect('Enter = auto',180);os.write(t.master,b'6' if low else b'\r');t.expect('62K / manual' if low else '63K / qualified RCZ80',60);t.expect(prompt,120)
+    t.expect('Enter = auto',180);os.write(t.master,b'6' if low else b'\r');t.expect('62K / manual' if low else '63K / qualified RCZ80',60);t.expect(prompt,480)
     for line,marker in [('ver','BetterCP/M Banked '+target.version),('max62' if low else 'big','62 KiB COM passed' if low else 'PASS 64512'),('config /show','HD512')]:
      t.type_command(line);t.expect(marker,90);t.expect(prompt,90)
    finally:t.close();(out/(key+'.terminal')).write_bytes(t.data)

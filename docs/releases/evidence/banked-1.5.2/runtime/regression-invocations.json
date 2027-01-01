@@ -1,0 +1,192 @@
+[
+  {
+    "case": "base-cpmsim-62-drivers",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "base-cpmsim-62-main",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "base-cpmsim-63-boundary",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "base-cpmsim-63-drivers",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "base-cpmsim-63-fallback",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "base-cpmsim-63-integration",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "base-cpmsim-63-interrupted",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "base-cpmsim-63-limits",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "base-cpmsim-63-main",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "base-cpmsim-63-rollback",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "base-cpmsim-63-session",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "base-cpmsim-63-stacks",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "base-cpmsim-63-startup",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "base-cpmsim-63-swap",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "base-romwbw-62-drivers",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "base-romwbw-62-main",
+    "status": "PASS",
+    "result": "completed isolated concurrent invocation"
+  },
+  {
+    "case": "base-romwbw-63-boundary",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "base-romwbw-63-drivers",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "base-romwbw-63-fallback",
+    "status": "PASS",
+    "result": "completed isolated concurrent invocation"
+  },
+  {
+    "case": "base-romwbw-63-integration",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "base-romwbw-63-interrupted",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "base-romwbw-63-limits",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "base-romwbw-63-main",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "base-romwbw-63-rollback",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "base-romwbw-63-session",
+    "status": "PASS",
+    "result": "completed isolated concurrent invocation"
+  },
+  {
+    "case": "base-romwbw-63-stacks",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "base-romwbw-63-startup",
+    "status": "PASS",
+    "result": "completed isolated concurrent invocation"
+  },
+  {
+    "case": "base-romwbw-63-swap",
+    "status": "PASS",
+    "result": "completed isolated concurrent invocation"
+  },
+  {
+    "case": "plain-cpmsim-63-drivers",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "plain-cpmsim-63-main",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "plain-romwbw-63-drivers",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "plain-romwbw-63-main",
+    "status": "PASS",
+    "result": "completed isolated concurrent invocation"
+  },
+  {
+    "case": "tc-cpmsim-63-drivers",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "tc-cpmsim-63-integration",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "tc-cpmsim-63-main",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "tc-romwbw-63-drivers",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "tc-romwbw-63-integration",
+    "status": "PASS",
+    "result": "retained completed invocation"
+  },
+  {
+    "case": "tc-romwbw-63-main",
+    "status": "PASS",
+    "result": "completed isolated concurrent invocation"
+  }
+]

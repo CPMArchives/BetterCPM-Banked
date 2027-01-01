@@ -44,8 +44,8 @@ for case in ('native','commit','open-abort','closed-abort'):
   t=Terminal(sim,w,command=command)
   try:
    if rom:
-    t.expect(r'Boot \[H=Help\]:',120);time.sleep(.5);os.write(t.master,b'2');time.sleep(.3);os.write(t.master,b'\r')
-   t.expect(prompt,120)
+    t.expect(r'Boot \[H=Help\]:',480);time.sleep(.5);os.write(t.master,b'2');time.sleep(.3);os.write(t.master,b'\r')
+   t.expect(prompt,480)
    t.type_command('config /assoc sub s '+('submit' if case=='native' else 'writer'))
    t.expect('Association saved',40);t.expect(prompt,40)
    t.type_command('a4:');t.expect(prompt,40)

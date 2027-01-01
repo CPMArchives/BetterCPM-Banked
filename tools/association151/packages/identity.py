@@ -61,9 +61,9 @@ def audit(root, images, revision):
             platform = 'cpmsim' if folder=='launcher-tests-v4' or 'cpmsim' in path.name else 'RomWBW'
             startup(path.read_bytes(),platform)
     for name,digest in images.items():
-        assert sha256((root/'rebuild/composed'/name).read_bytes()).hexdigest()==digest
+        assert sha256((root/'replay/composed'/name).read_bytes()).hexdigest()==digest
     for path in (root/'verified').glob('*.zip'):
-        assert path.read_bytes()==(root/'repacked'/path.name).read_bytes()
+        assert path.read_bytes()==(root/'replay-zips'/path.name).read_bytes()
         with ZipFile(path) as z:
             assert z.testzip() is None and len(set(z.namelist()))==len(z.namelist())
             prefix = path.stem+'/'
