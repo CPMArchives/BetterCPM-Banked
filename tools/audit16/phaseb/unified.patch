@@ -1,0 +1,114 @@
+--- a/tools/banked_cpx.py
++++ b/tools/banked_cpx.py
+@@ -55,10 +55,15 @@
+                       **select(reader, 'READ CRC16'), **symbols)
+     builder.component('cpx-monitor', 0x16f5, 0x1700, STOP=gate_symbols['STOP'])
+     carrier = carrier_source()
++    # Only the running overlay sees the host. Leave CPX.COM standalone.
++    start=carrier.index('        XOR H',carrier.index('CR10BYTE:'))
++    end=carrier.index('        LD (CR10CRC),HL',start)
++    carrier=carrier[:start]+'        LD BC,0100H\n        CALL 03C49H\n'+carrier[end:]
++
+     commands = (SRC/'ccp/ccp.mac').read_text()
+     lifecycle = section(commands, 'CPX_INITIALIZE:', '  ; Patch 2026-09-07: count nonblank')
+     code, _ = builder.assemble('cpx-overlay', base, includes={
+-        'carrier.inc': carrier, 'lifecycle.inc': lifecycle,
++        'crc.inc': '        JP 03C3FH', 'carrier.inc': carrier, 'lifecycle.inc': lifecycle,
+         'binding.inc': "LY_CID: DB '"+ID.decode()+"'"},
+         BASE=base, TOP=top, **select(ccp, 'CCP_DATA CCP_COUNT'), **symbols)
+     block = code.ljust(2046, b'\0')
+--- a/tools/ccp15/integrate.py
++++ b/tools/ccp15/integrate.py
+@@ -210,6 +210,13 @@
+         put(slot,0x288a,front,0x298a)
+         install,_=asm('installer',0x2493,Path(__file__).with_name('install.inc').read_text(),{**symbols,**fl})
+         put(slot,0x2493,install,0x2566)
++    if direct_state:
++        runs.remove((0x3c3f,0x3c81))
++        routine=Path(__file__).with_name('records.inc').read_text()
++        block,sy=asm('records',0x3c3f,'POLL EQU '+str(int(rc and os.getenv('NO_POLL')!='1'))+'\n'+routine)
++        assert sy['FOLD']==0x3c49
++        put(slot,0x3c3f,block,0x3c81)
++        print('records',len(block))
+     table = ''
+     for start,end in runs:
+         put(slot,start,bytes(i & 255 for i in range(end-start)),end)
+--- a/tools/ccp15/repack.py
++++ b/tools/ccp15/repack.py
+@@ -6,6 +6,14 @@
+
+ def repack(tree):
+     bank=tree/'src/banked'
++    import os
++    assert os.getenv('BCPM_DIRECT')=='1'
++    for unit,load in [('console','LD DE,LY_BUF'),('system','LD DE,WINDOW'),('cpx-gate','LD DE,BASE')]:
++        src=bank/(unit+'.mac')
++        old=load+'\n        LD BC,'+('2048\n        LD HL,0FFFFH' if unit=='cpx-gate' else '128')+'\n        CALL CRC16'
++        s=src.read_text()
++        assert s.count(old)==1,unit
++        src.write_text(s.replace(old,old.replace('CALL CRC16','CALL 03C3FH')))
+     leaf=bank/'rsx-leaf.mac'
+     s=leaf.read_text()
+     s=cut(s,'        ; Each ordinal','PAGEOK:',"""        LD A,(IX+69)
+--- /dev/null
++++ b/tools/ccp15/records.inc
+@@ -0,0 +1,59 @@
++; Bank 0 experiment, count 1..65280. C counts partial then full pages.
++; FOLD is also called with B=1 C=0 for a single semantic byte in A.
++        LD A,C
++        OR A
++        JR Z,COUNT
++        INC B
++COUNT:  LD A,B
++        LD B,C
++        LD C,A
++BYTEIN: LD A,(DE)
++        INC DE
++FOLD:   XOR H
++        LD H,A
++        RRCA
++        RRCA
++        RRCA
++        RRCA
++        AND 0FH
++        XOR H
++        LD H,A
++        ; H = t = x XOR (x >> 4), x = input XOR old H
++        ADD A,A
++        ADD A,A
++        ADD A,A
++        ADD A,A
++        XOR L
++        LD L,A
++        LD A,H
++        RRCA
++        RRCA
++        RRCA
++        AND 01FH
++        XOR L
++        LD L,H
++        LD H,A
++        ; high = old L XOR (t << 4) XOR (t >> 3)
++        LD A,L
++        RRCA
++        RRCA
++        RRCA
++        AND 0E0H
++        XOR L
++        LD L,A
++        DJNZ BYTEIN
++        LD A,C
++        OR A
++        RET Z
++        ; Chunk is complete. Firmware STATUS preserves BC, DE and HL.
++        IF POLL
++        PUSH IX
++        PUSH IY
++        CALL 07806H
++        POP IY
++        POP IX
++        ENDIF
++        DEC C
++        JR NZ,BYTEIN
++        XOR A
++        RET

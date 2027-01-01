@@ -1,0 +1,286 @@
+{
+  "base/cpmsim-62": {
+    "changed_spans": [
+      [
+        "0x4b40",
+        37,
+        1
+      ],
+      [
+        "0x5100",
+        127,
+        121
+      ],
+      [
+        "0x4000",
+        1445,
+        1233
+      ],
+      [
+        "0x4d00",
+        325,
+        320
+      ],
+      [
+        "0x3200",
+        242,
+        234
+      ]
+    ],
+    "net_bank2_reduction": 267,
+    "images": {
+      "complete.img": "f41a9002a6496db249ebacaddad684d3099b4c07927afddb8dcbf3c7b3e134d5",
+      "drivers.img": "6990b6d64df35f75c5242e8c02fe6d3bd26b5a1c900e632bd068225b515ef34d"
+    },
+    "mms": 0
+  },
+  "base/cpmsim-63": {
+    "changed_spans": [
+      [
+        "0x4b40",
+        37,
+        1
+      ],
+      [
+        "0x5100",
+        127,
+        121
+      ],
+      [
+        "0x4000",
+        1445,
+        1233
+      ],
+      [
+        "0x4d00",
+        325,
+        320
+      ],
+      [
+        "0x3200",
+        242,
+        234
+      ]
+    ],
+    "net_bank2_reduction": 267,
+    "images": {
+      "complete.img": "1b168d1a57ffa6317902afe467b63d036e7f22717852e439d3ddf4a4b9ca1ae6",
+      "drivers.img": "6b7000b0fb283827090510d027a1354cbec7e1d3f1b1a0c7fc1723de2ec315c5"
+    },
+    "mms": 512
+  },
+  "base/romwbw-62": {
+    "changed_spans": [
+      [
+        "0x4b40",
+        77,
+        41
+      ],
+      [
+        "0x5100",
+        127,
+        121
+      ],
+      [
+        "0x4000",
+        1463,
+        1245
+      ],
+      [
+        "0x4d00",
+        325,
+        320
+      ],
+      [
+        "0x3200",
+        254,
+        246
+      ]
+    ],
+    "net_bank2_reduction": 273,
+    "images": {
+      "complete.img": "b02e71e63bd8e846d236159029191383ec79e10d5618fcf420a9e7b1d0e571f7",
+      "drivers.img": "46e612e4547b0863e5c661cfd99dd896384e4c5c8b5ef6540afdd17e98caf835",
+      "sio.img": "88ff37d30da9c08b5848df62605127f6ca7a2443091484d2819895824a560cad"
+    },
+    "mms": 0
+  },
+  "base/romwbw-63": {
+    "changed_spans": [
+      [
+        "0x4b40",
+        77,
+        41
+      ],
+      [
+        "0x5100",
+        127,
+        121
+      ],
+      [
+        "0x4000",
+        1463,
+        1245
+      ],
+      [
+        "0x4d00",
+        325,
+        320
+      ],
+      [
+        "0x3200",
+        254,
+        246
+      ]
+    ],
+    "net_bank2_reduction": 273,
+    "images": {
+      "complete.img": "87ba164c61643513d94ba797973290187a5443efe92894d35fd628a1a4df2064",
+      "drivers.img": "e05ba86cd2facd7e56dcf7330623e0b67ac2310a4fe60a30f2edb854de776397",
+      "sio.img": "faba108739ff4c421e66334115fb411734164302b8e05bd09de5a656fe45e8de"
+    },
+    "mms": 506
+  },
+  "plain/cpmsim-63": {
+    "changed_spans": [
+      [
+        "0x4b40",
+        37,
+        1
+      ],
+      [
+        "0x5100",
+        127,
+        121
+      ],
+      [
+        "0x4000",
+        1445,
+        1233
+      ],
+      [
+        "0x4d00",
+        325,
+        320
+      ],
+      [
+        "0x3200",
+        242,
+        234
+      ]
+    ],
+    "net_bank2_reduction": 267,
+    "images": {
+      "complete.img": "b979705f1a4167791290941b90e5e967014d573d57ee551954d9e5cc0b3ee51f",
+      "drivers.img": "137eaf16cc293b683bb5d31bd43923420acbe5d7ec683ac741fbe3e12cb2f01b"
+    },
+    "mms": 0
+  },
+  "plain/romwbw-63": {
+    "changed_spans": [
+      [
+        "0x4b40",
+        77,
+        41
+      ],
+      [
+        "0x5100",
+        127,
+        121
+      ],
+      [
+        "0x4000",
+        1463,
+        1245
+      ],
+      [
+        "0x4d00",
+        325,
+        320
+      ],
+      [
+        "0x3200",
+        254,
+        246
+      ]
+    ],
+    "net_bank2_reduction": 273,
+    "images": {
+      "complete.img": "3f191e41071e46d3ea0625286707a86502cefc8cbbf0e12b21fc707fd7904e96",
+      "drivers.img": "1737523daf9f4f55d24bdbad8077089acc57709b51d793e2f7b3607fb964b8ad",
+      "sio.img": "d1e998453edc85a3f853ace345732d1a9373ff4ef5fcc0bf37120dcc01fa7ee1"
+    },
+    "mms": 0
+  },
+  "tc/cpmsim-63": {
+    "changed_spans": [
+      [
+        "0x4b40",
+        37,
+        1
+      ],
+      [
+        "0x5100",
+        127,
+        121
+      ],
+      [
+        "0x4000",
+        1445,
+        1233
+      ],
+      [
+        "0x4d00",
+        325,
+        320
+      ],
+      [
+        "0x3200",
+        242,
+        234
+      ]
+    ],
+    "net_bank2_reduction": 267,
+    "images": {
+      "complete.img": "d30b8c6ff96895dd24a2c75d4a2ff3fc31d232b8b556015c02d042ceec900461",
+      "drivers.img": "0f5c0e06ffda421ef004c66183a4ef4a920d576ad9eb78f049eaf4d8a40225c1"
+    },
+    "mms": 512
+  },
+  "tc/romwbw-63": {
+    "changed_spans": [
+      [
+        "0x4b40",
+        77,
+        41
+      ],
+      [
+        "0x5100",
+        127,
+        121
+      ],
+      [
+        "0x4000",
+        1463,
+        1245
+      ],
+      [
+        "0x4d00",
+        325,
+        320
+      ],
+      [
+        "0x3200",
+        254,
+        246
+      ]
+    ],
+    "net_bank2_reduction": 273,
+    "images": {
+      "complete.img": "a8fa699b6d37efe46fb0845459a02f532b466bff4d38ad374700c9df9a77e065",
+      "drivers.img": "acd219b22d3bc62de48d31c8eb9b1007f685af110f082b0de577ecfdeeb2bf93",
+      "sio.img": "f5a21634a2c009a80b658710769503b474345c8130c63e3b0c3de74975b7ff9d"
+    },
+    "mms": 506
+  }
+}

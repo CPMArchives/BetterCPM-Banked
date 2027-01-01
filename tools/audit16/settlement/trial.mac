@@ -1,0 +1,75 @@
+; Disposable refusal-path experiment only. The loader cannot run again.
+        ASEG
+        ORG 0199FH
+ACTIVE  EQU 004AH
+FCB     EQU 0496DH
+BDOS    EQU 06000H
+CANCELQ:
+        LD A,(ACTIVE)
+        OR A
+        RET Z
+        CP 2
+        JR Z,LAST
+        CP 1
+        IF REPAIR EQ 1
+        JP NZ,RESCUE
+        ELSE
+        JP NZ,STOPQ
+        LD A,080H
+        LD (ACTIVE),A
+        ENDIF
+        LD E,255
+        LD C,32
+        CALL BDOS
+        LD (SAVED),A
+        IF REPAIR EQ 1
+        LD A,080H
+        LD (ACTIVE),A
+        ENDIF
+        LD E,0
+        LD C,32
+        CALL BDOS
+        LD HL,NAME
+        LD DE,FCB
+        LD BC,12
+        LDIR
+        EX DE,HL
+        LD B,24
+        XOR A
+CLEAR:  LD (HL),A
+        INC HL
+        DJNZ CLEAR
+        LD DE,FCB
+        LD C,19
+BEFORE: CALL BDOS
+AFTER:  PUSH AF
+        LD A,(SAVED)
+        LD E,A
+        LD C,32
+        CALL BDOS
+        POP AF
+        OR A
+        JP NZ,STOPQ
+        LD (ACTIVE),A
+        RET
+STOPQ:  JP STOPQ
+LAST:   XOR A
+        LD (ACTIVE),A
+        RET
+SAVED:  DB 0
+NAME:   DB 1,'$$$     SUB'
+BIGMSG: DB 13,10,'FILE WILL NOT FIT',13,10,'$'
+BADMSG: DB 13,10,'READ ERROR',13,10,'$'
+        IF REPAIR EQ 1
+; Restore the saved user at most once. No second delete or new input.
+RESCUE: CP 080H
+        JP NZ,STOPQ
+        INC A
+        LD (ACTIVE),A
+        LD A,(SAVED)
+        LD E,A
+        LD C,32
+REUSER: CALL BDOS
+        JP STOPQ
+        ENDIF
+        END
