@@ -1,0 +1,242 @@
+{
+  "cl": {
+    "linked": {
+      "leaf-engine": 2048,
+      "ndr-leaf": 132,
+      "receiver": 351,
+      "ndr": 512,
+      "provider": 90,
+      "verify": 168,
+      "sha256": 1149
+    },
+    "linked_total": 4450,
+    "service_span": 32768,
+    "reserved": 22067,
+    "unassigned": 10701,
+    "largest": 3072,
+    "shortfall": 6195,
+    "owners": {
+      "0100-0F7F": "RSX input",
+      "1000-1F37": "engine and directory",
+      "2400-26FF": "leaf and receiver install",
+      "2700-283F": "NDR stage",
+      "2900-2AFF": "working carrier",
+      "3000-31FF": "NDR",
+      "3200-4DFF": "compact and extended slot alternatives",
+      "4E00-553A": "rollback",
+      "5E00-5FFF": "alternate NDR",
+      "6000-69FF": "gateway, verifier, plan and hash install",
+      "7300-73FF": "service stack"
+    },
+    "gaps": {
+      "0000-00FF": 256,
+      "0F80-0FFF": 128,
+      "1F38-23FF": 1224,
+      "2840-28FF": 192,
+      "2B00-2FFF": 1280,
+      "553B-5DFF": 2245,
+      "6A00-72FF": 2304,
+      "7400-7FFF": 3072
+    }
+  },
+  "cm": {
+    "linked": {
+      "leaf-engine": 2047,
+      "ndr-leaf": 132,
+      "receiver": 351,
+      "ndr": 512,
+      "provider": 16,
+      "verify": 228,
+      "sha256": 1149
+    },
+    "linked_total": 4435,
+    "service_span": 36864,
+    "reserved": 22066,
+    "unassigned": 14798,
+    "largest": 7168,
+    "shortfall": 2098,
+    "owners": {
+      "0100-0F7F": "RSX input",
+      "1000-1F36": "engine and directory",
+      "2400-26FF": "leaf and receiver install",
+      "2700-283F": "NDR stage",
+      "2900-2AFF": "working carrier",
+      "3000-31FF": "NDR",
+      "3200-4DFF": "compact and extended slot alternatives",
+      "4E00-553A": "rollback",
+      "5E00-5FFF": "alternate NDR",
+      "6000-69FF": "gateway, verifier, plan and hash install",
+      "7300-73FF": "service stack"
+    },
+    "gaps": {
+      "0000-00FF": 256,
+      "0F80-0FFF": 128,
+      "1F37-23FF": 1225,
+      "2840-28FF": 192,
+      "2B00-2FFF": 1280,
+      "553B-5DFF": 2245,
+      "6A00-72FF": 2304,
+      "7400-8FFF": 7168
+    }
+  },
+  "cp": {
+    "linked": {
+      "leaf-engine": 2048,
+      "ndr-leaf": 132,
+      "receiver": 351,
+      "ndr": 512,
+      "provider": 16,
+      "verify": 168,
+      "sha256": 1149
+    },
+    "linked_total": 4376,
+    "service_span": 36864,
+    "reserved": 22067,
+    "unassigned": 14797,
+    "largest": 7168,
+    "shortfall": 2099,
+    "owners": {
+      "0100-0F7F": "RSX input",
+      "1000-1F37": "engine and directory",
+      "2400-26FF": "leaf and receiver install",
+      "2700-283F": "NDR stage",
+      "2900-2AFF": "working carrier",
+      "3000-31FF": "NDR",
+      "3200-4DFF": "compact and extended slot alternatives",
+      "4E00-553A": "rollback",
+      "5E00-5FFF": "alternate NDR",
+      "6000-69FF": "gateway, verifier, plan and hash install",
+      "7300-73FF": "service stack"
+    },
+    "gaps": {
+      "0000-00FF": 256,
+      "0F80-0FFF": 128,
+      "1F38-23FF": 1224,
+      "2840-28FF": 192,
+      "2B00-2FFF": 1280,
+      "553B-5DFF": 2245,
+      "6A00-72FF": 2304,
+      "7400-8FFF": 7168
+    }
+  },
+  "rl": {
+    "linked": {
+      "leaf-engine": 2048,
+      "ndr-leaf": 132,
+      "receiver": 351,
+      "ndr": 512,
+      "provider": 90,
+      "verify": 168,
+      "sha256": 1149
+    },
+    "linked_total": 4450,
+    "service_span": 32768,
+    "reserved": 22067,
+    "unassigned": 10701,
+    "largest": 3072,
+    "shortfall": 6195,
+    "owners": {
+      "0100-0F7F": "RSX input",
+      "1000-1F37": "engine and directory",
+      "2400-26FF": "leaf and receiver install",
+      "2700-283F": "NDR stage",
+      "2900-2AFF": "working carrier",
+      "3000-31FF": "NDR",
+      "3200-4DFF": "compact and extended slot alternatives",
+      "4E00-553A": "rollback",
+      "5E00-5FFF": "alternate NDR",
+      "6000-69FF": "gateway, verifier, plan and hash install",
+      "7300-73FF": "service stack"
+    },
+    "gaps": {
+      "0000-00FF": 256,
+      "0F80-0FFF": 128,
+      "1F38-23FF": 1224,
+      "2840-28FF": 192,
+      "2B00-2FFF": 1280,
+      "553B-5DFF": 2245,
+      "6A00-72FF": 2304,
+      "7400-7FFF": 3072
+    }
+  },
+  "rm": {
+    "linked": {
+      "leaf-engine": 2047,
+      "ndr-leaf": 132,
+      "receiver": 351,
+      "ndr": 512,
+      "provider": 90,
+      "verify": 228,
+      "sha256": 1149
+    },
+    "linked_total": 4509,
+    "service_span": 29696,
+    "reserved": 23858,
+    "unassigned": 5838,
+    "largest": 2304,
+    "shortfall": 11058,
+    "owners": {
+      "0100-0F7F": "RSX input",
+      "1000-1F36": "engine and directory",
+      "2400-26FF": "leaf and receiver install",
+      "2700-283F": "NDR stage",
+      "2900-2AFF": "working carrier",
+      "3000-31FF": "NDR",
+      "3200-4DFF": "compact and extended slot alternatives",
+      "4E00-553A": "rollback",
+      "5600-5CFF": "TCAP alias",
+      "5E00-5FFF": "alternate NDR",
+      "6000-69FF": "gateway, verifier, plan and hash install",
+      "7300-73FF": "service stack"
+    },
+    "gaps": {
+      "0000-00FF": 256,
+      "0F80-0FFF": 128,
+      "1F37-23FF": 1225,
+      "2840-28FF": 192,
+      "2B00-2FFF": 1280,
+      "553B-55FF": 197,
+      "5D00-5DFF": 256,
+      "6A00-72FF": 2304
+    }
+  },
+  "rp": {
+    "linked": {
+      "leaf-engine": 2048,
+      "ndr-leaf": 132,
+      "receiver": 351,
+      "ndr": 512,
+      "provider": 90,
+      "verify": 168,
+      "sha256": 1149
+    },
+    "linked_total": 4450,
+    "service_span": 29696,
+    "reserved": 22067,
+    "unassigned": 7629,
+    "largest": 2304,
+    "shortfall": 9267,
+    "owners": {
+      "0100-0F7F": "RSX input",
+      "1000-1F37": "engine and directory",
+      "2400-26FF": "leaf and receiver install",
+      "2700-283F": "NDR stage",
+      "2900-2AFF": "working carrier",
+      "3000-31FF": "NDR",
+      "3200-4DFF": "compact and extended slot alternatives",
+      "4E00-553A": "rollback",
+      "5E00-5FFF": "alternate NDR",
+      "6000-69FF": "gateway, verifier, plan and hash install",
+      "7300-73FF": "service stack"
+    },
+    "gaps": {
+      "0000-00FF": 256,
+      "0F80-0FFF": 128,
+      "1F38-23FF": 1224,
+      "2840-28FF": 192,
+      "2B00-2FFF": 1280,
+      "553B-5DFF": 2245,
+      "6A00-72FF": 2304
+    }
+  }
+}

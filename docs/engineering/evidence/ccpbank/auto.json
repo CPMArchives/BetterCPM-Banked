@@ -1,0 +1,83 @@
+{
+  "cp": [
+    "slot d31c9f1286071924efa29032c1286a5c18ad54d5b12d3cc599c645d35478fd97 RCP relocated 96fa44e70192907e6207406dfbd083599543f76386279989e2c50b4ed62591ce",
+    "bridge 138 {'START': 36864, 'AGAIN': 36921, 'GO': 36936, 'BAD': 36952, 'EXIT': 36959, 'GATE': 36966, 'LOOP': 36975, 'LOOK': 36987} guest 205 {'VERIFY': 24612, 'FIRST': 24672, 'SECOND': 24680, 'ONE': 24688, 'TWO': 24694, 'SHOW': 24713, 'RESULT': 24744, 'REQUEST': 24751, 'LINE': 24772}",
+    "Z80/8080-Macro-Assembler  Release 2.1",
+    "Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt",
+    "0 error(s)",
+    "Mini host bytes 1020 bridge 143 arm 8504 reentry 8531",
+    "seed 2-NDIR",
+    "big 3-NDIR",
+    "big 4-NDIR",
+    "big 5-NDIR",
+    "PASS cp"
+  ],
+  "cm": [
+    "slot 2fcb3bc79a3582c25049449ae3cd341f1aa83208c0da07af79df6d9792863799 RCP relocated 96fa44e70192907e6207406dfbd083599543f76386279989e2c50b4ed62591ce",
+    "bridge 138 {'START': 36864, 'AGAIN': 36921, 'GO': 36936, 'BAD': 36952, 'EXIT': 36959, 'GATE': 36966, 'LOOP': 36975, 'LOOK': 36987} guest 205 {'VERIFY': 24612, 'FIRST': 24672, 'SECOND': 24680, 'ONE': 24688, 'TWO': 24694, 'SHOW': 24713, 'RESULT': 24744, 'REQUEST': 24751, 'LINE': 24772}",
+    "Z80/8080-Macro-Assembler  Release 2.1",
+    "Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt",
+    "0 error(s)",
+    "Mini host bytes 1020 bridge 143 arm 8504 reentry 8531",
+    "seed 2-NDIR",
+    "big 3-NDIR",
+    "big 4-NDIR",
+    "big 5-NDIR",
+    "PASS cm"
+  ],
+  "cl": [
+    "slot 1feaa2de38332ca3cecfade2b7ee3899fc781e90a9469e7c7f3c88198b607f28 RCP relocated 96fa44e70192907e6207406dfbd083599543f76386279989e2c50b4ed62591ce",
+    "bridge 138 {'START': 36864, 'AGAIN': 36921, 'GO': 36936, 'BAD': 36952, 'EXIT': 36959, 'GATE': 36966, 'LOOP': 36975, 'LOOK': 36987} guest 205 {'VERIFY': 24612, 'FIRST': 24672, 'SECOND': 24680, 'ONE': 24688, 'TWO': 24694, 'SHOW': 24713, 'RESULT': 24744, 'REQUEST': 24751, 'LINE': 24772}",
+    "Z80/8080-Macro-Assembler  Release 2.1",
+    "Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt",
+    "0 error(s)",
+    "Mini host bytes 1020 bridge 143 arm 8504 reentry 8531",
+    "seed 2-NDIR",
+    "big 3-NDIR",
+    "big 4-NDIR",
+    "big 5-NDIR",
+    "PASS cl"
+  ],
+  "rp": [
+    "slot 0d0b1899d51924bfbbf05b020c46b5aa371bf608bf03638c5d6189df3fafe69a RCP relocated 96fa44e70192907e6207406dfbd083599543f76386279989e2c50b4ed62591ce",
+    "bridge 139 {'START': 36864, 'AGAIN': 36917, 'GO': 36928, 'BAD': 36944, 'EXIT': 36951, 'GATE': 36961, 'LOOP': 36970, 'LOOK': 36982} guest 205 {'VERIFY': 24612, 'FIRST': 24672, 'SECOND': 24680, 'ONE': 24688, 'TWO': 24694, 'SHOW': 24713, 'RESULT': 24744, 'REQUEST': 24751, 'LINE': 24772}",
+    "Z80/8080-Macro-Assembler  Release 2.1",
+    "Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt",
+    "0 error(s)",
+    "Mini host bytes 1024 bridge 145 arm 8506 reentry 8533",
+    "seed 2-NDIR",
+    "big 3-NDIR",
+    "big 4-NDIR",
+    "big 5-NDIR",
+    "PASS rp"
+  ],
+  "rm": [
+    "slot 1ccec63e13b168adff5439f1ced02878409e3fd6ec6f283dac299a6ec53583cc RCP relocated 96fa44e70192907e6207406dfbd083599543f76386279989e2c50b4ed62591ce",
+    "bridge 139 {'START': 36864, 'AGAIN': 36917, 'GO': 36928, 'BAD': 36944, 'EXIT': 36951, 'GATE': 36961, 'LOOP': 36970, 'LOOK': 36982} guest 205 {'VERIFY': 24612, 'FIRST': 24672, 'SECOND': 24680, 'ONE': 24688, 'TWO': 24694, 'SHOW': 24713, 'RESULT': 24744, 'REQUEST': 24751, 'LINE': 24772}",
+    "Z80/8080-Macro-Assembler  Release 2.1",
+    "Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt",
+    "0 error(s)",
+    "Mini host bytes 1024 bridge 145 arm 8506 reentry 8533",
+    "assign m:=md0: MD0",
+    "assign m:= M:=",
+    "mmsinit MMS active",
+    "seed 2-NDIR",
+    "big 3-NDIR",
+    "big 4-NDIR",
+    "big 5-NDIR",
+    "PASS rm"
+  ],
+  "rl": [
+    "slot 1feaa2de38332ca3cecfade2b7ee3899fc781e90a9469e7c7f3c88198b607f28 RCP relocated 96fa44e70192907e6207406dfbd083599543f76386279989e2c50b4ed62591ce",
+    "bridge 139 {'START': 36864, 'AGAIN': 36917, 'GO': 36928, 'BAD': 36944, 'EXIT': 36951, 'GATE': 36961, 'LOOP': 36970, 'LOOK': 36982} guest 205 {'VERIFY': 24612, 'FIRST': 24672, 'SECOND': 24680, 'ONE': 24688, 'TWO': 24694, 'SHOW': 24713, 'RESULT': 24744, 'REQUEST': 24751, 'LINE': 24772}",
+    "Z80/8080-Macro-Assembler  Release 2.1",
+    "Copyright (C) 1987-2024 by Udo Munk & 2022-2024 by Thomas Eberhardt",
+    "0 error(s)",
+    "Mini host bytes 1024 bridge 145 arm 8506 reentry 8533",
+    "seed 2-NDIR",
+    "max62 3-NDIR",
+    "max62 4-NDIR",
+    "max62 5-NDIR",
+    "PASS rl"
+  ]
+}

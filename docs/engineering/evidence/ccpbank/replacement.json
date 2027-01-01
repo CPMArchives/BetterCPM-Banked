@@ -1,0 +1,56 @@
+[
+  {
+    "original": "48c144a473d5a8a405498f887bebbf9b27946a889636a7869f43adab0a715b92",
+    "installed": "3926fd7d08fa74ae75bacf07cf2d5c9a4f5f6e64c8fb482aa29809c4aaad99ad",
+    "default": "d31c9f1286071924efa29032c1286a5c18ad54d5b12d3cc599c645d35478fd97",
+    "mini": "b70701affccfe753a22c88cdb74b1a49371b0e0d2b9fd14457c1ae0bee1f378e",
+    "tpa": 64512,
+    "mms": false,
+    "result": "pass"
+  },
+  {
+    "original": "83c5ad994b2a9e2ae74a62ffd429a77120a6766a145c1473af0009467e6a3b47",
+    "installed": "242ac7b7f2e57cedbd70198879939a9863b153de4961a591a1fa52483a73b1bf",
+    "default": "2fcb3bc79a3582c25049449ae3cd341f1aa83208c0da07af79df6d9792863799",
+    "mini": "b70701affccfe753a22c88cdb74b1a49371b0e0d2b9fd14457c1ae0bee1f378e",
+    "tpa": 64512,
+    "mms": true,
+    "result": "pass"
+  },
+  {
+    "original": "ac8fa916dc89b558cb16ee541f824584f0286d22bf6db7749b35f06c67f0f7e3",
+    "installed": "3f81aba1d5bbd0b9c415688e6cf1b1451d4600bff8b4940047113630e6a5edbc",
+    "default": "1feaa2de38332ca3cecfade2b7ee3899fc781e90a9469e7c7f3c88198b607f28",
+    "mini": "b70701affccfe753a22c88cdb74b1a49371b0e0d2b9fd14457c1ae0bee1f378e",
+    "tpa": 63488,
+    "mms": false,
+    "result": "pass"
+  },
+  {
+    "original": "82012edc4ac734c92fd51a8fb8fca0e0946bcc9d583784b6e6b40d7cc0c2d8cb",
+    "installed": "a9fcfda85f7509a693aaa6925e58498e093bf29295691e19a99957e564da4f0d",
+    "default": "afed70f2de98e3250d02841e1dbd8be8e4bcf47816ad395d2a7ed394bd938c2b",
+    "mini": "756c1d99e9fb414372f25cd90e1857a28fb101fe13476f323821e177bbad1f78",
+    "tpa": 64512,
+    "mms": false,
+    "result": "pass"
+  },
+  {
+    "original": "687a766172692e8d2480aa9bf6541a36398548e469e0f01586797ef63aabac28",
+    "installed": "7b054612c10964162cd50ffa6f81d86e9d39b7e440ad2ef0d61f119abe993fb0",
+    "default": "e8fdeea113960e8944911d7e634399b2c205db20a4ef0d0810ca6d6042fc73ab",
+    "mini": "756c1d99e9fb414372f25cd90e1857a28fb101fe13476f323821e177bbad1f78",
+    "tpa": 64512,
+    "mms": true,
+    "result": "pass"
+  },
+  {
+    "original": "687a766172692e8d2480aa9bf6541a36398548e469e0f01586797ef63aabac28",
+    "installed": "7b054612c10964162cd50ffa6f81d86e9d39b7e440ad2ef0d61f119abe993fb0",
+    "default": "e8fdeea113960e8944911d7e634399b2c205db20a4ef0d0810ca6d6042fc73ab",
+    "mini": "756c1d99e9fb414372f25cd90e1857a28fb101fe13476f323821e177bbad1f78",
+    "tpa": 63488,
+    "mms": false,
+    "result": "pass"
+  }
+]
