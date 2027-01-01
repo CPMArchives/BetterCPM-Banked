@@ -12,9 +12,10 @@ OFFSET = 0x9e00
 def stage(tree):
     from build_banked_floppies import change
     bank = tree/'src/banked'
-    # The shell and association overlays have returned before public
-    # Function 10. MMS transfers only use the first record of this scratch.
-    change(bank/'console.mac', 'LINEBUF EQU 05000H-257', 'LINEBUF EQU 01E00H-257')
+    # Preserve released 1.5 placement only for this byte-identical control.
+    # The association remains live: this is the known 1.5 input overlap.
+    # Reconcile the separately qualified 1.5.1 buffer before release use.
+    change(bank/'application-input.inc', 'LINEBUF EQU 05000H-257', 'LINEBUF EQU 01E00H-257')
     gate = 0x40eb if (tree/'src/banked/linear-directory.mac').exists() else 0x4200
     change(bank/'prompt-cpx.inc', 'DW 0,P_COMMAND,0,0', f'DW {gate},P_COMMAND,0,0')
     change(tree/'src/ccp/ccp.mac', '        CALL    CCP_MINVOKE', '        CALL    016F5H')

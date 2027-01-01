@@ -1,0 +1,33 @@
+id,source,first_line,end_line_exclusive,owner,observation
+gateway-entry,src/banked/gates.mac,61,82,platform,Save application context before ordinary service work
+gateway-copy,src/banked/gates.mac,116,159,platform,Bound transfers and restrict call state
+gateway-warm,src/banked/gates.mac,342,346,platform,Establish exchange stack and Bank 0 before warm dispatch
+loader,src/banked/launch.mac,73,128,execution,Size preflight and per-record destination limit
+loader-finish,src/banked/launch.mac,144,171,execution,Check loaded extent and close before restoration and readback
+application-handoff,src/banked/launch.mac,185,226,execution/platform,Vectors arguments and application stack
+warm-iobyte,src/banked/launch.mac,60,71,recovery,Reconcile checked application route before command return
+console-startup,src/banked/console.mac,13,47,session/CCP,Compose command environment and enter shell
+console-return,src/banked/console.mac,49,87,recovery/session,Guards cancellation PDS warm and shell entry share one source
+application-print,src/banked/console.mac,145,172,application-console,Bound foreign reads before character output
+load-source-check,src/banked/console.mac,174,187,execution,Source-stream integrity belongs to execution
+load-error-rendering,src/banked/console.mac,187,197,CCP,Private command message references in loader rejection path
+application-line,src/banked/console.mac,199,258,application-console,Own edit workspace for the complete public call
+destination-readback,src/banked/system.mac,77,110,execution,Read destination after final write before entry
+prototype-return,src/banked/system.mac,119,188,recovery,Historical source is transformed by the module builder
+association-stub,src/banked/astub.mac,10,21,session-association,Retain active restoration ownership across the callback
+association-restoration,src/banked/assoc.mac,73,121,session-association,Queue publication and saved location restoration
+association-file-hook,src/banked/assoc.mac,150,209,session-association,File interceptor can remain live during application execution
+batch-exit,src/banked/batchinput.mac,48,56,input,Explicit Function 0 has its own relinquishment semantics
+ecp-resume,src/banked/ecp-core.mac,51,73,session-source,Consume or reject pending resolver result before input
+ecp-accounting,src/banked/ecp-context.mac,10,27,session-source,Editor pending and shell source acquisition differ
+shell-claim,src/banked/shell/service.mac,213,239,shell-service,Bound depth and monotonically issued sequence claim
+shell-launch-identity,src/banked/shell/overlay.mac,155,197,shell-service,Record resolved file drive user and basename
+resident-relink,src/banked/rsx-dispatch.inc,98,110,resident-registry,Revoke old grants and publish copied directory head
+recovery-independent,src/banked/recovery-return.mac,11,35,recovery,Close dispatch before independent known recovery route
+recovery-shadow,src/banked/recovery-warm.mac,43,65,recovery,Use a fresh stack and checked retained boot state
+cpx-pending,tools/ccp15/repack.py,132,176,CPX-manager,Callback abort retains pending state for later rollback
+cpx-settlement,tools/ccp15/transaction.inc,2,33,CPX-manager,Matched profile restoration and mutable record commit
+mms-cpmsim-retire,src/banked/mms/resident.mac,2716,2755,MMS,Retire foreground ownership and grants on warm entry
+mms-romwbw-retire,src/banked/mms/rc/resident.mac,2839,2879,MMS,Retain platform-specific route back from teardown
+mms-cpmsim-hook,src/banked/mms/install.mac,73,77,platform/MMS,Installer supplies the warm retirement hook
+mms-romwbw-hook,src/banked/mms/rc/install.mac,67,81,platform/MMS,Installer supplies a different warm retirement hook

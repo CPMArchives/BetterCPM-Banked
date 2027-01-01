@@ -1,3 +1,4 @@
+        INCLUDE console-entries.inc
         ASEG
         ORG 04900H
 ACTIVE  EQU 04BF3H
@@ -39,6 +40,6 @@ ENTER:  LD A,(ECP_STATE)
 BAD:    LD DE,MSG
         LD C,9
         CALL 5
-        JP 04C03H
+        JP CVWARM
 MSG:    DB 'Association IO',13,10,'$'
         END

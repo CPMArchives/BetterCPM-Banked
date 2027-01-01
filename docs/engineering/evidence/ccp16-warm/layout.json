@@ -1,0 +1,58 @@
+{
+  "base/cpmsim-62": {
+    "again": "4cbd",
+    "clean": "4d2b",
+    "handoff": "4cf6",
+    "restart": "01cc",
+    "settlement": "4cd4"
+  },
+  "base/cpmsim-63": {
+    "again": "4cbd",
+    "clean": "4d2b",
+    "handoff": "4cf6",
+    "restart": "01cb",
+    "settlement": "4cd4"
+  },
+  "base/romwbw-62": {
+    "again": "4cbb",
+    "clean": "4d29",
+    "handoff": "4cf4",
+    "restart": "01cc",
+    "settlement": "4cd2"
+  },
+  "base/romwbw-63": {
+    "again": "4cbb",
+    "clean": "4d29",
+    "handoff": "4cf4",
+    "restart": "01cc",
+    "settlement": "4cd2"
+  },
+  "plain/cpmsim-63": {
+    "again": "4cbd",
+    "clean": "4d2b",
+    "handoff": "4cf6",
+    "restart": "01cb",
+    "settlement": "4cd4"
+  },
+  "plain/romwbw-63": {
+    "again": "4cbb",
+    "clean": "4d29",
+    "handoff": "4cf4",
+    "restart": "01cc",
+    "settlement": "4cd2"
+  },
+  "tc/cpmsim-63": {
+    "again": "4cbd",
+    "clean": "4d2b",
+    "handoff": "4cf6",
+    "restart": "01cb",
+    "settlement": "4cd4"
+  },
+  "tc/romwbw-63": {
+    "again": "4cbb",
+    "clean": "4d29",
+    "handoff": "4cf4",
+    "restart": "01cc",
+    "settlement": "4cd2"
+  }
+}
