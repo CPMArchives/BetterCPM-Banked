@@ -1,0 +1,10 @@
+; C comes from CS_DATA. The resident call returns only after publication.
+        ASEG
+        ORG 01FF8H
+        LD DE,0496DH
+        LD B,C
+        CALL OWN
+        LD DE,0080H
+        LD C,26
+        CALL 5
+        END

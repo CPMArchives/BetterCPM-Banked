@@ -1,0 +1,20 @@
+; CS_PREP and default cold entry. No stack until the original cold path.
+        ASEG
+        ORG 0205EH
+        JP PREP
+INSTALL:
+        LD HL,03F30H
+        LD DE,04C1BH
+        LD BC,LENGTH
+        LDIR
+        LD HL,CANCELQ
+        LD (WARMOP),HL
+        LD HL,BIGMSG
+        LD (BIGOP),HL
+        LD HL,BADMSG
+        LD (BADOP),HL
+        JP 03DF6H
+DMA:    LD DE,0080H
+        LD C,26
+        JP 5
+        END
