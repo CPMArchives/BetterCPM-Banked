@@ -3,6 +3,7 @@
 COMPOSED CP RC ROM OUTPUT. Rejects unmatched installed continuation bindings
 before booting any test image. Uses printable x input and a normal ECHO command.
 """
+import re
 from pathlib import Path
 import os,sys,subprocess,tempfile,json,time,hashlib
 from check_banked_calls import assemble
@@ -89,7 +90,7 @@ LIMIT:  DB 165
      if count<255:os.write(t.master,b'\r')
      t.expect('INPUT OK',40);t.expect(r'SHELLCHECK\r',40);t.expect(prompt,40)
      t.type_command('a0:where');t.expect('HERE=A4',40);t.expect(prompt,40)
-     t.type_command('ver');t.expect('BetterCP/M Banked '+os.getenv('EXPECTED_VERSION','1.5.1'),40);t.expect(prompt,40)
+     t.type_command('ver');t.expect(re.escape('BetterCP/M Banked '+os.getenv('EXPECTED_VERSION','1.5.1')),40);t.expect(prompt,40)
      assert b'FUNCTIONAL CHECK FAILED' not in t.data
     finally:
      t.close();(out/(key+'.terminal')).write_bytes(t.data)

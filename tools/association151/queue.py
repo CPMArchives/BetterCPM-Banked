@@ -1,5 +1,6 @@
 """Exercise real SUBMIT and transactional queue publication after line input."""
 import os, sys, json, time, subprocess, tempfile, hashlib
+import re
 from pathlib import Path
 from check_banked_calls import assemble
 from check_banked_cpx import Terminal, DISKDEFS, ide_header
@@ -60,8 +61,8 @@ for case in ('native','commit','open-abort','closed-abort'):
     else:t.expect('ABORT NOW',40);os.write(t.master,b'\x03')
    result=t.expect(prompt,40);assert result.startswith('\rA4'),result
    t.type_command('a0:whoami');t.expect('HERE=A4',40);t.expect(prompt,40)
-   t.type_command('ver');t.expect('BetterCP/M Banked '+os.getenv('EXPECTED_VERSION','1.5.1'),40);t.expect(prompt,40)
-   t.type_command('ver /v');t.expect('BetterCP/M Banked '+os.getenv('EXPECTED_VERSION','1.5.1'),40);t.expect(r'TPA available: [0-9]+K',40);t.expect(prompt,40)
+   t.type_command('ver');t.expect(re.escape('BetterCP/M Banked '+os.getenv('EXPECTED_VERSION','1.5.1')),40);t.expect(prompt,40)
+   t.type_command('ver /v');t.expect(re.escape('BetterCP/M Banked '+os.getenv('EXPECTED_VERSION','1.5.1')),40);t.expect(r'TPA available: [0-9]+K',40);t.expect(prompt,40)
   finally:
    t.close();(output/(case+'.terminal')).write_bytes(t.data)
   assert case=='commit' or b'COMMITTED' not in t.data

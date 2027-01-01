@@ -20,7 +20,7 @@ def boot(profile,actions):
    t.type_command(line);t.expect(marker,60);t.expect(prompt,60)
  finally:t.close();(out/(str(profile)+'-'+str(len(list(out.glob('*.terminal'))))+'.terminal')).write_bytes(t.data)
 for profile in ('mms','63','62'):
- boot(profile,[('ver','BetterCP/M Banked '+target.version),('ver /v',target.version)])
+ boot(profile,[('ver','BetterCP/M Banked '+target.version_pattern),('ver /v',target.version_pattern)])
  assert (kit/'state'/profile/'disks/drivea.dsk').exists()
 assert (kit/'state/default-profile').read_text().strip()=='mms'
 sdk=target.kit(root,'SDK')
@@ -34,8 +34,8 @@ b=(work/'mini.bin').read_bytes();assert len(b)==126
 disk=kit/'state/63/disks/drivea.dsk';(work/'diskdefs').write_text(DISKDEFS)
 for source,name in [(work/'mini.ccp','CHECK.CCP')]:
  subprocess.run(['cpmcp','-T','raw','-f','bettercpm-romwbw',str(disk),str(source),'0:'+name],cwd=work,check=True)
-boot('63',[('ccp check','CCP active'),('show READERCHECK',r'\r+\nREADERCHECK\r+\n'),('ccp default','Default CCP'),('ver',target.version)])
-boot(None,[('ver',target.version)])
+boot('63',[('ccp check','CCP active'),('show READERCHECK',r'\r+\nREADERCHECK\r+\n'),('ccp default','Default CCP'),('ver',target.version_pattern)])
+boot(None,[('ver',target.version_pattern)])
 assert factory=={str(p.relative_to(kit)):sha(p) for p in (kit/'factory').glob('*/*')}
 assert (kit/'state/63/disks/drivea.dsk').read_bytes()!= (kit/'factory/63/drivea.dsk').read_bytes()
 (out/'results.json').write_text(json.dumps(dict(profiles=['mms','63','62'],fresh_runtime_build=True,restart_preserves_working_disk=True,factories_unchanged=True,default='mms',sdk_examples=['menu','files','service','mini'],reader_install_transform_default='PASS'),indent=2)+'\n')

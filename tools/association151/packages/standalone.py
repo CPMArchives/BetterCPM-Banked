@@ -20,7 +20,7 @@ for suffix in ('','-MMS'):
    try:
     t.expect(r'Boot \[H=Help\]:',240);time.sleep(.4);os.write(t.master,b'2');time.sleep(.2);os.write(t.master,b'\r')
     t.expect('Enter = auto',180);os.write(t.master,b'6' if low else b'\r');t.expect('62K / manual' if low else '63K / qualified RCZ80',60);t.expect(prompt,480)
-    for line,marker in [('ver','BetterCP/M Banked '+target.version),('max62' if low else 'big','62 KiB COM passed' if low else 'PASS 64512'),('config /show','HD512')]:
+    for line,marker in [('ver','BetterCP/M Banked '+target.version_pattern),('max62' if low else 'big','62 KiB COM passed' if low else 'PASS 64512'),('config /show','HD512')]:
      t.type_command(line);t.expect(marker,90);t.expect(prompt,90)
    finally:t.close();(out/(key+'.terminal')).write_bytes(t.data)
    # Boot writes may affect slice zero, never unrelated retained slices.
