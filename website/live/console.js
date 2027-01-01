@@ -27,7 +27,7 @@
       });
     }
     const compressed = !!window.DecompressionStream;
-    const name = 'live/banked-1.5.1-' + profile;
+    const name = 'live/banked-1.5.2-' + profile;
     const path = name + (compressed ? '.bin' : '.raw');
     const embedded = byId(path);
     const reply = await fetch(embedded ? embedded.textContent : path);
@@ -41,10 +41,10 @@
       disk.set(new Uint8Array(await reply.arrayBuffer()));
     }
     const expected = {
-      mms:'119782c6e47cbcdc0e94e0b935d72b05263f05913d844f0a49402aa015eb165a',
-      rom:'1cb112e1e9ec6b2cdba0db0258b1f21cc564b2885a1dce301a594bd412029337',
-      63:'a7be0cc3bcc55b43b62659a13056956693dad45cf6c7e02f421dc9de81078e26',
-      62:'52c3a76d527d5d506d50927517f2ed316d0904ba9c5d1e2b6672c2e4c3fbc95b'
+      mms:'36865d33d0a0883ececd37a0666240d0bc808c01899a6893bae831145e43b288',
+      rom:'f2fc6bc208881024d974f61cf71c9a5de555a63b762e642fba9d59ca33a8ab59',
+      63:'534a1d6011e507fcfb02e2af1d735ad48dce63d863ab1e25b81759bdec947a1c',
+      62:'8e2c69287ef1ce68801e9194d765d8a20f1ad2cc80becbff32d8a6fb406f081a'
     };
     const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', disk));
     const hex = Array.from(digest, b => b.toString(16).padStart(2,'0')).join('');
@@ -231,7 +231,7 @@
     loading = true;
     failed = false;
     vm = null;
-    screen.textContent = 'BetterCP/M Banked 1.5.1\nLoading '+names[profile]+'…';
+    screen.textContent = 'BetterCP/M Banked 1.5.2\nLoading '+names[profile]+'…';
     status('Loading…');
     try {
       factory ??= await loadFactory(profile);

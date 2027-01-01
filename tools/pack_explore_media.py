@@ -1,13 +1,14 @@
-"""Pack the four Banked 1.5.1 browser disks from a qualified composed directory."""
+"""Pack the four Banked browser disks from a qualified composed directory."""
 import gzip
 from hashlib import sha256
 import json
 from pathlib import Path
+from banked_version import VERSION
 import sys
 
 root = Path(__file__).resolve().parents[1]
 live = root/'website/live'
-catalog = root/'packaging/banked-1.5.1/qualified-images.json'
+catalog = root/f'packaging/banked-{VERSION}/qualified-images.json'
 qualified = {row['profile']: row['sha256'] for row in json.loads(catalog.read_text())
              if row['image'] == 'complete.img'}
 composed = Path(sys.argv[1]).resolve()
@@ -23,5 +24,5 @@ for profile, directory in profiles.items():
     if f"{profile}:'{digest}'" not in console:
         raise ValueError('Console does not recognize '+profile)
     print(profile, digest)
-    (live/f'banked-1.5.1-{profile}.bin').write_bytes(gzip.compress(data, mtime=0))
-    (live/f'banked-1.5.1-{profile}.raw').write_bytes(data.rstrip(b'\xe5'))
+    (live/f'banked-{VERSION}-{profile}.bin').write_bytes(gzip.compress(data, mtime=0))
+    (live/f'banked-{VERSION}-{profile}.raw').write_bytes(data.rstrip(b'\xe5'))
