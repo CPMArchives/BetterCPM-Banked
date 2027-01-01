@@ -1,0 +1,47 @@
+; Copied over the retired launch installer. B=80h returns the raw
+; status to the caller. For other B values CHECK consumes status A.
+        ASEG
+        ORG 0190FH
+FCB     EQU 0496DH
+        JR 0190FH
+PREP:   LD HL,005DDH
+        LD DE,FCB
+        PUSH DE
+        LD A,1
+        LD (DE),A
+        INC DE
+        LD BC,11
+        LDIR
+        EX DE,HL
+        LD B,24
+        XOR A
+ZERO:   LD (HL),A
+        INC HL
+        DJNZ ZERO
+        POP DE
+        RET
+RAW:    PUSH AF
+        CALL DONE
+        CALL ZEROQ
+        POP AF
+        RET
+BIGMSG: DB 13,10,'FILE WILL NOT FIT',13,10,'$'
+BADMSG: DB 13,10,'READ ERROR',13,10,'$'
+; Check the completed restoration against the actual BDOS user.
+DONE:   CALL GETC
+        AND 31
+        LD HL,06CEFH
+        CP (HL)
+        JP NZ,STOPQ
+        RET
+REPAIR: CALL GETC
+        AND 31
+        JP Z,STOPQ
+        LD E,A
+        LD HL,06CEFH
+        LD A,(HL)
+        OR A
+        JP NZ,STOPQ
+COMMIT: LD (HL),E
+        JP STOPQ
+        END

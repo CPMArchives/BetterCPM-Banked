@@ -109,11 +109,15 @@ class Builder(base.Builder):
 """
         if name == 'console':
             links.update(MP_MON=self.monitor_slot, HASANSI=int(self.monitor), **self.ansi)
-            source = (BANK / 'console.mac').read_text().replace('cpmsim random I/O', 'cpmsim commands')
-            source = source.replace('Try RANDOM, BIG, STAT MEM or EXIT.', 'B0:EXIT halts cpmsim.')
-            source = source.replace(
+            source = (BANK / 'console.mac').read_text().replace(
+                '        END\n', '        INCLUDE session.inc\n        END\n')
+            includes = dict(includes or {})
+            startup = includes.get('session-startup.inc', (BANK / 'session-startup.inc').read_text())
+            startup = startup.replace('cpmsim random I/O', 'cpmsim commands')
+            startup = startup.replace('Try RANDOM, BIG, STAT MEM or EXIT.', 'B0:EXIT halts cpmsim.')
+            includes['session-startup.inc'] = startup.replace(
                 '        LD HL,0\n        LD (PD2+6),HL', '        LD HL,128\n        LD (PD2+6),HL\n        LD HL,256'
-            ).replace('PD2-192', 'PD2-576').replace('        END\n', '        INCLUDE session.inc\n        END\n')
+            ).replace('PD2-192', 'PD2-576')
         if name == 'public-bdos':
             source = (BANK / 'public-bdos.mac').read_text().replace('        JP Z,DRIVEQUERY', '        JP Z,04E80H')
         if name == 'config-show':
@@ -122,6 +126,9 @@ class Builder(base.Builder):
             includes['config-save.inc'] = (BANK / 'config-save.inc').read_text().replace(
                 'SAVE:   LD DE,SAVEOPT', 'SAVE:   LD DE,POPT\n        CALL WORD\n        JP Z,PSAVE\n        LD DE,SAVEOPT'
             ) + (BANK / 'config-prompt.inc').read_text()
+        if name == 'console':
+            from check_console_owners import validate
+            validate(BANK, includes)
         data, labels = super().assemble(name, origin, source, includes, **links)
         if name == 'console' and (labels['SESSION'], labels['PSTYLE']) != (0x4e80, 0x4ec0):
             raise ValueError('session service entry moved')

@@ -1,0 +1,70 @@
+; Private Bank 0 service. Unexpected startup reentry stops.
+        ASEG
+        ORG 04C1BH
+ACTIVE  EQU 004AH
+FCB     EQU 0496DH
+BDOS    EQU 06000H
+STOPQ:  JR STOPQ
+CANCELQ:
+        LD HL,ACTIVE
+        LD A,(HL)
+        OR A
+        RET Z
+        CP 19
+        JR Z,CLEARQ
+        CP 16
+        JR Z,TAIL
+        ; Only interrupted attempts 80..9F own a saved user.
+        AND 0E0H
+        CP 080H
+        JR NZ,STOPQ
+        ; A=80h is itself an uncertain result.
+        JR RESTORE
+TAIL:   LD A,(048FBH)           ; ECP watch invalidates continuity
+        OR A
+        JR Z,CLEARQ
+        LD A,(06CEFH)
+        OR 080H
+        LD (HL),A
+        PUSH HL
+        LD E,0
+        LD C,32
+        CALL BDOS
+        CALL PREP
+        LD C,19
+BEFORE: CALL BDOS
+AFTER:  POP HL
+RESTORE:
+        PUSH HL
+        PUSH AF
+        LD A,(HL)
+        SET 6,(HL)
+        AND 31
+        LD E,A
+        LD C,32
+REUSER: CALL BDOS
+        POP AF
+        POP HL
+        OR A
+        JR NZ,STOPQ
+CLEARQ: LD (HL),0
+        RET
+PREP:   LD HL,005DDH
+        LD DE,FCB
+        PUSH DE
+        LD A,1
+        LD (DE),A
+        INC DE
+        LD BC,11
+        LDIR
+        EX DE,HL
+        LD B,24
+        XOR A
+ZERO:   LD (HL),A
+        INC HL
+        DJNZ ZERO
+        POP DE
+        RET
+BIGMSG: DB 13,10,'FILE WILL NOT FIT',13,10,'$'
+BADMSG: DB 13,10,'READ ERROR',13,10,'$'
+        END

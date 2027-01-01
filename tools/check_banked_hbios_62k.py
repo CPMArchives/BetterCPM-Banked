@@ -292,7 +292,7 @@ PINLAST:""")
     (ROOT/'stat.com').write_bytes(builder.recovery_stat(report))
     return''')
     if usb:
-        for path in (base, tree/'src/banked/info-variables.mac', tree/'src/banked/console.mac',
+        for path in (base, tree/'src/banked/info-variables.mac', tree/'src/banked/session-startup.inc',
                      tree/'src/banked/config-show.mac', tree/'src/banked/config-menu.inc',
                      tools/'banked_cli.py'):
             path.write_text(path.read_text().replace('1.0.3','1.4'))

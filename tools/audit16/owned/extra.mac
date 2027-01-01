@@ -1,0 +1,31 @@
+; Copied over the retired launch installer. B=80h returns the raw
+; status to the caller. For other B values CHECK consumes status A.
+        ASEG
+        ORG 0190FH
+FCB     EQU 0496DH
+        JR 0190FH
+PREP:   LD HL,005DDH
+        LD DE,FCB
+        PUSH DE
+        LD A,1
+        LD (DE),A
+        INC DE
+        LD BC,11
+        LDIR
+        EX DE,HL
+        LD B,24
+        XOR A
+ZERO:   LD (HL),A
+        INC HL
+        DJNZ ZERO
+        POP DE
+        RET
+FINISH: POP BC
+        BIT 7,B
+        JP Z,CHECK
+        PUSH AF
+        XOR A
+        LD (004AH),A
+        POP AF
+        RET
+        END
