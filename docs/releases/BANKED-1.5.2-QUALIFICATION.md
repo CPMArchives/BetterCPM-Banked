@@ -4,10 +4,29 @@ The six [candidate ZIPs](evidence/banked-1.5.2/package-SHA256SUMS) were built
 at [1ecec959](https://github.com/CPMArchives/BetterCPM-Banked/commit/1ecec959d5ec92bd44ffeb64607a83029c8b5fbd).
 Later test and evidence commits are outside the packages. The
 [provenance](evidence/banked-1.5.2/package-provenance.json) identifies the
-stock ROM, template manifest and individual disk images. This is implementer
-verification. Independent assurance and central review of the
-[decision candidate](../engineering/decisions/pending/2027-01-01-banked152-release-identity.md)
-remain outstanding. No tag, release upload or public site change is included.
+stock ROM, template manifest and individual disk images. The product
+and package inputs remain pinned to that revision.
+
+## Independent assurance and release status
+
+A fresh independent Codex reviewer [supported integration](evidence/banked-1.5.2/independent-review.md)
+after reviewing b6c39f85 and independently building from 1ecec959. All 20
+images, six ZIPs, SHA256SUMS and provenance matched. The reviewer also
+verified the installer payloads, original and retained logs and all eight
+direct live guest boots. The full private emulator, Chromium and installation
+campaigns below were run by the implementer. This review does not constitute
+human sign-off or establish hardware timing.
+
+The reviewer identified unescaped periods in version patterns used by
+terminal tests. Commit f5cea830 escapes the separators. The stricter check
+matched all 55 retained VER replies in the affected 44 transcripts. The
+qualification summary remained byte-identical. No package changed.
+
+The [source decision](https://github.com/CPMArchives/BetterCPM-Banked/blob/1ecec959d5ec92bd44ffeb64607a83029c8b5fbd/docs/engineering/decisions/pending/2027-01-01-banked152-release-identity.md)
+requires central admission before removal from this branch. Repeat the
+Banked and family release checks after that reconciliation. Merging and
+publishing each require explicit owner approval. No tag, release upload
+or public site change is included.
 
 ## Why startup said 1.4
 
@@ -159,5 +178,7 @@ python3 "$t/collect.py" "$Q" "$Q/evidence"
 The live runner derives the local preview from the 1.5.1 website in this PR.
 It reads the actual factory and RomWBW disks from the ZIPs. Use the recorded
 media digests to check a later website update. The public site still serves
-the previous release. These tests do not cover physical hardware, sustained
+the previous release. The preview retains the old download links and
+console cache key. Update both and verify public cold boots separately
+before treating the website as current. These tests do not cover physical hardware, sustained
 timer performance or lossless unpaced serial input.
