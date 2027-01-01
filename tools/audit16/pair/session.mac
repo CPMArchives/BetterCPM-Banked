@@ -1,0 +1,67 @@
+        ASEG
+        ORG 04C1BH
+BDOS    EQU 06000H
+STOPQ:  JR STOPQ
+GUARD:  CALL READQ
+        JP M,RECOVER
+        LD A,(01895H)
+        RET
+RECOVER:
+        CP 0C0H
+        JP NC,REPAIR
+        LD BC,0
+        PUSH BC
+        LD A,255
+        JR RESTORE
+CANCELQ:
+        CALL LOW
+        RET Z
+        CP 19
+        JP Z,RESETQ
+        LD A,(048FBH)
+        OR A
+        JP Z,RESETQ
+        CALL PREP
+        LD BC,19
+; BC encodes operation and result policy. No shell state needed on re-entry.
+OWN:    CALL LOW
+        LD A,(06CEFH)
+        OR 080H
+BEGINQ: CALL WRITEQ
+        PUSH BC
+        PUSH DE
+        LD E,0
+        LD C,32
+BORROW: CALL BDOS
+        POP DE
+        POP BC
+        PUSH BC
+        CALL GETB
+BEFORE: CALL BDOS
+AFTER:
+RESTORE:
+        PUSH AF
+        CALL GETB
+        OR 040H
+CLAIM:  CALL WRITEQ
+        CALL GETC
+        AND 31
+        LD E,A
+        LD C,32
+REUSER: CALL BDOS
+BACK:   CALL DONE
+        POP AF
+        POP BC
+        BIT 7,B
+        JP NZ,RAW
+        CP 4
+        JR NC,STOPQ
+        OR A
+        JR Z,PUBLISH
+        LD A,B
+        OR A
+        JR Z,STOPQ
+PUBLISH: CALL DONE
+        LD A,B
+        JP WRITEQ
+        END

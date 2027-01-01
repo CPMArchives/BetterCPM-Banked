@@ -88,7 +88,8 @@ MXNORMAL: CALL    ISMEM""")
         self.place('mms-fixed', 0x5600, 0x5800, kernel.ljust(512, b'Z'))
         batch = self.component('batchinput', 0xc00, 0xe00, BASE=0xc00,""" %
          (int(rc), 'rc/mms' if rc else 'fixed', 506 if rc else 512))
-    edit(bank/'console.mac', '        JP CCP_ENTRY', '        JP 012D8H')
+    edit(bank/'session-startup.inc', '        JP CCP_ENTRY', '        JP MMSCOLD')
+    edit(bank/'session-startup.inc', '; Owner: session', 'MMSCOLD EQU 012D8H\n; Owner: session')
     edit(bank/'recovery.mac', '        LD HL,MAPIMAGE', '        CALL 05600H', 2)
     edit(driver, '    payload = [(f.name, f.read_bytes()) for f in sorted(files.iterdir())]',
          """    from banked_mms import system_commands
