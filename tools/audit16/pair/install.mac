@@ -1,0 +1,40 @@
+; No stack until the normal cold path. Restore the entire pool to zero.
+        ASEG
+        ORG 03F33H
+        LD HL,0218DH
+        LD DE,04C1BH
+        LD BC,SIZEQ
+        LDIR
+        LD DE,0190FH
+        LD C,SIZEX
+        LDIR
+        LD DE,05800H
+        LD C,SIZEP
+        LDIR
+        LD HL,0218DH
+        LD (HL),0
+        LD DE,0218EH
+        LD BC,511
+        LDIR
+        LD A,255
+        LD (05860H),A
+        LD A,0CDH
+        LD (GATE),A
+        LD (NOTICE),A
+        LD (04866H),A
+        LD (04875H),A
+        LD HL,GUARD
+        LD (GATE+1),HL
+        LD HL,CANCELQ
+        LD (WARMOP),HL
+        LD HL,BIGMSG
+        LD (BIGOP),HL
+        LD HL,BADMSG
+        LD (BADOP),HL
+        LD HL,RESETQ
+        LD (04867H),HL
+        LD HL,LOW
+        LD (04876H),HL
+        LD (NOTICE+1),HL
+        JP 03DF6H
+        END

@@ -1,0 +1,15 @@
+; First stage copies the main service and the retired-launch overlay.
+; LDIR leaves BC=0. DE advances to the diagnostic destination.
+        ASEG
+        ORG 03FA1H
+        LD HL,03F30H
+        LD DE,04C1BH
+        LD BC,113
+        LDIR
+        LD HL,02061H
+        LD DE,0190FH
+        LD C,41
+        LDIR
+        LD HL,01E0DH
+        JP 02093H
+        END
