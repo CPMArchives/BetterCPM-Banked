@@ -1,0 +1,2207 @@
+{
+ "sha256": {
+  "Banked-linear/cpmsim": "cf9879071f95837cc450dd8f6f46b3be5e784f9ac36ca3ea5afba6b367129f02",
+  "RC2014/rc2014-usb": "847abac8ffd1a2c0c5d1c7f436347591256c6f76d5d4e459eb940f5037a2a21e",
+  "RC2014/RCZ80_std.rom": "d05ce96c8d36dcf3b599a6c36c2b698c56198a7d54708f2d64e856b4f6bbd5cb"
+ },
+ "cp": {
+  "boot": "de1c10f868f4cd9714fcbff68497c3978a23376c10d378bdda757766a008118e",
+  "mixed": [
+   "group 2176 b1d7ed9451c1f3b0daa173de3bcdbcc6ca0824277919216d70f558d993a1f816",
+   "source 58221fb4d4f87f3ca01b592d515cc5debb8ee8aacef52841cffcca81e3498288.mac relocated 674f96d363a162ed269087b78cd5c1bb479dcd844dda4eae98d701965364c9b7 8694 entry 0x3238",
+   "source 58221fb4d4f87f3ca01b592d515cc5debb8ee8aacef52841cffcca81e3498288.mac relocated ca902bfc5ba64269ecb1d5df9cba3a832151b09514c4211ecf6ddc9be060eeff 8694 entry 0x3238",
+   "split 3f269d053deaa23127538c70f2f458eeb2de7d27d9b849354d24d7a13b8df4fd worker 227 bridge 629",
+   "disk 7d9fbd4bf0d9e431bcf1081791ac125e6f1c769b7372366eac2a8f5d9a65999f",
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   [
+    "stage",
+    "@"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "big",
+    "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "rsx late.rsg",
+    "RSX rejected"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "rsx all.rsg",
+    "RSX updated"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "seven",
+    "1111111"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "rsx list",
+    "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGGG 1.0"
+   ],
+   [
+    "big",
+    "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+   ],
+   [
+    "seven",
+    "2222222"
+   ],
+   [
+    "rsx /u gggg",
+    "RSX updated"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "bind",
+    "+"
+   ],
+   [
+    "big",
+    "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+   ],
+   [
+    "again",
+    "+"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   "PASS cp"
+  ],
+  "txn": [
+   "group 3712 fecb4fe0fc3676b5f6645cd05b9ef6ac1ac1a4fb8e9edee0503a6eed189eddc4",
+   "disk 8b4314ebd449475b499a2bd7c7d99c304691572ceacaf035c7b81279b6dd35c8",
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   [
+    "txn",
+    "+"
+   ],
+   [
+    "rsx list",
+    "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\n\nTPA available: 63K"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   "PASS cp"
+  ],
+  "large": [
+   "group 3712 fecb4fe0fc3676b5f6645cd05b9ef6ac1ac1a4fb8e9edee0503a6eed189eddc4",
+   "disk 3bcdec05847e3764e716bab3d86f6550fab6e40541f2d815879019acd4cd3167",
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   [
+    "rsx late.rsg",
+    "RSX rejected"
+   ],
+   [
+    "rsx all.rsg",
+    "RSX updated"
+   ],
+   [
+    "seven",
+    "1111111"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "rsx list",
+    "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGGG 1.0"
+   ],
+   [
+    "big",
+    "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+   ],
+   [
+    "seven",
+    "2222222"
+   ],
+   [
+    "rsx /u gggg",
+    "RSX updated"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   "PASS cp"
+  ],
+  "small": [
+   "group 1024 adf7f601ee9ab00525b369557a40832d5ebd7cd06ad84d419d06718d6985a0b6",
+   "disk 844bb7efafbbeb41291f3b085b73270a22509278a757a7b1c29e4b11a0c517c7",
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   [
+    "rsx late.rsg",
+    "RSX rejected"
+   ],
+   [
+    "rsx all.rsg",
+    "RSX updated"
+   ],
+   [
+    "seven",
+    "1111111"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "rsx list",
+    "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGGG 1.0"
+   ],
+   [
+    "big",
+    "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+   ],
+   [
+    "seven",
+    "2222222"
+   ],
+   [
+    "rsx /u gggg",
+    "RSX updated"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   "PASS cp"
+  ],
+  "bounds": [
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   [
+    "retmax",
+    "!"
+   ],
+   [
+    "jpmax",
+    "!"
+   ],
+   [
+    "bdmax",
+    "!"
+   ],
+   [
+    "biomax",
+    "!"
+   ],
+   [
+    "cpx load fits",
+    ""
+   ],
+   [
+    "fits",
+    "@"
+   ],
+   [
+    "cpx unload fits",
+    ""
+   ],
+   [
+    "cpx load plus",
+    "CPX unavailable, invalid or too large"
+   ],
+   [
+    "plus",
+    "?"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   "PASS cp"
+  ],
+  "regress": [
+   "cpx list 'RCP.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "dir /ver 'DIR 1.0 (021-dev, Resident RCP)\\r\\n  - - -\\r\\n | BetterCP/M Utilities\\r\\n | Directory Listing\\r\\nA0 [RO'",
+   "copy one.txt=banked.txt 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "type one.txt 'BetterCP/M Banked 1.3 - cpmsim\\r\\nVER /V reports the active TPA. STAT MEM shows memory use.\\r\\nCONF'",
+   "ren two.txt=one.txt 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "move last.txt=two.txt 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "type last.txt 'BetterCP/M Banked 1.3 - cpmsim\\r\\nVER /V reports the active TPA. STAT MEM shows memory use.\\r\\nCONF'",
+   "era last.txt 'LAST.TXT - Erase? Y/N N\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "type last.txt 'BetterCP/M Banked 1.3 - cpmsim\\r\\nVER /V reports the active TPA. STAT MEM shows memory use.\\r\\nCONF'",
+   "era last.txt 'LAST.TXT - Erase? Y/N Y\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "dir last.txt '\\r\\nNO FILE\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "user 1 'A1> \\rA1>  \\rA1> '",
+   "user 0 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "ver 'BetterCP/M Banked 1.3\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cls '\\x1b[2J\\x1b[HA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load alfa 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '1@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "big 'aFD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0'",
+   "alfa '1@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "dir /ver 'DIR 1.0 (021-dev, Resident RCP)\\r\\n  - - -\\r\\n | BetterCP/M Utilities\\r\\n | Directory Listing\\r\\nA0 [RO'",
+   "ver /v 'aBetterCP/M Banked 1.3   cpmsim\\r\\n\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "ver /v '1aBetterCP/M Banked 1.3   cpmsim\\r\\n\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '1aRCP.CPX\\r\\nALFA.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '1@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get note.txt 'a\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "peek 100 10f '\\r\\n0100: 4F 72 64 69 6E 61 72 79 20 64 6F 63 75 6D 65 6E  |Ordinary documen|\\r\\n< previous  > next'",
+   "get 180 pair.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "observe '1aApplication bytes OK\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 1d80 note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 1d81 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 1d81 pair.bin '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 00ff note.txt '\\r\\nPROTECTED MEMORY\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get fff0 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 6000 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get absent.bin '\\r\\nNO FILE\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "peek 1d80 1d8f '\\r\\n1D80: 4F 72 64 69 6E 61 72 79 20 64 6F 63 75 6D 65 6E  |Ordinary documen|\\r\\n< previous  > next'",
+   "get gap.bin '\\r\\nREAD ERROR\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "ver /v '1aBetterCP/M Banked 1.3   cpmsim\\r\\n\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get pair.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "poke 100 41 42 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "save 1 saved.bin 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "save 255 saved.bin '\\r\\n? SAVE pages filename\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 180 saved.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "peek 180 183 '\\r\\n0180: 41 42 02 03                                      |AB..|\\r\\n< previous  > next  ^C quit \\r\\n'",
+   "peek 200 203 '\\r\\n0200: 80 81 82 83                                      |....|\\r\\n< previous  > next  ^C quit \\r\\n'",
+   "get note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "big '1aFD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA'",
+   "cpx list '1aRCP.CPX\\r\\nALFA.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '1@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "input 'aINPUT>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'",
+   "cpx list '1aRCP.CPX\\r\\nALFA.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load bad '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load missing '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load foreign '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load badrel '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load huge '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '1aRCP.CPX\\r\\nALFA.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load beta.cpx '1a\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "beta '12@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "big 'baFD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA'",
+   "alfa '12@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load fail 'ba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '124ba?\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload fail '124ba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load gama '12ba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load beta '123cba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load extra '123cba\\r\\nCPX profile error\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '123cbaRCP.CPX\\r\\nALFA.CPX\\r\\nBETA.CPX\\r\\nGAMA.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [R'",
+   "gama '123@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "poke 9000 22 'cba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "beta '123@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload beta 'cba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '13caRCP.CPX\\r\\nALFA.CPX\\r\\nGAMA.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload gama '13ca\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload alfa '1a\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload alfa 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list 'RCP.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 '",
+   "dir /ver 'DIR 1.0 (021-dev, Resident RCP)\\r\\n  - - -\\r\\n | BetterCP/M Utilities\\r\\n | Directory Listing\\r\\nA0 [RO'",
+   "alfa '?\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "over '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "rsx list 'NDR  2.0\\r\\n\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload rcp 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '\\r\\nNo CPXs loaded\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load rcp 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "dir /ver 'DIR 1.0 (021-dev, Resident RCP)\\r\\n  - - -\\r\\n | BetterCP/M Utilities\\r\\n | Directory Listing\\r\\nA0 [RO'",
+   "PASS drivea.dsk 63 cpmsim"
+  ]
+ },
+ "cm": {
+  "boot": "9993cdfdeb465d4abaf11733da90680ff814acd0a002c6cc819bbc6bc8c3124a",
+  "mixed": [
+   "group 2176 b1d7ed9451c1f3b0daa173de3bcdbcc6ca0824277919216d70f558d993a1f816",
+   "source 2ef4d3c876c45d3fe70b86a240571b0126c43a4ba1849fbd290e6fe85f82c1c5.mac relocated 39d67513d0b04f1bd5f3f6ed834c200848e68a5f4fb6aa511e70a61e286aa2f8 8694 entry 0x3238",
+   "source 2ef4d3c876c45d3fe70b86a240571b0126c43a4ba1849fbd290e6fe85f82c1c5.mac relocated e8e37bccac2b673a5d815fe4b25b1140e1418f3dbfb38ead9dd9887bdc8917f5 8694 entry 0x3238",
+   "split fb92faa0b566208863f1a0c94f1365547baaba18b2e089c86f6327c9bc9268c4 worker 227 bridge 629",
+   "disk a887bc2c629bbfd156a73f3b02e9c46e6b6f246bd71e963602fdc456e8fd0d1e",
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   [
+    "stage",
+    "@"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "big",
+    "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "rsx late.rsg",
+    "RSX rejected"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "rsx all.rsg",
+    "RSX updated"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "seven",
+    "1111111"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "rsx list",
+    "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGGG 1.0"
+   ],
+   [
+    "big",
+    "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+   ],
+   [
+    "seven",
+    "2222222"
+   ],
+   [
+    "rsx /u gggg",
+    "RSX updated"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "bind",
+    "+"
+   ],
+   [
+    "big",
+    "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+   ],
+   [
+    "again",
+    "+"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   "PASS cm"
+  ],
+  "txn": [
+   "group 3712 fecb4fe0fc3676b5f6645cd05b9ef6ac1ac1a4fb8e9edee0503a6eed189eddc4",
+   "disk e11fe66336983c5cd8901ef0220bc4623623e64b5d3b011ac1c24f4c4ddfd303",
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   [
+    "txn",
+    "+"
+   ],
+   [
+    "rsx list",
+    "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\n\nTPA available: 63K"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   "PASS cm"
+  ],
+  "large": [
+   "group 3712 fecb4fe0fc3676b5f6645cd05b9ef6ac1ac1a4fb8e9edee0503a6eed189eddc4",
+   "disk df10f6734d3aeaedafe2092473eec7bf8cd88e33a3f4d8b1e4a23a57ef514b4d",
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   [
+    "rsx late.rsg",
+    "RSX rejected"
+   ],
+   [
+    "rsx all.rsg",
+    "RSX updated"
+   ],
+   [
+    "seven",
+    "1111111"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "rsx list",
+    "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGGG 1.0"
+   ],
+   [
+    "big",
+    "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+   ],
+   [
+    "seven",
+    "2222222"
+   ],
+   [
+    "rsx /u gggg",
+    "RSX updated"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   "PASS cm"
+  ],
+  "small": [
+   "group 1024 adf7f601ee9ab00525b369557a40832d5ebd7cd06ad84d419d06718d6985a0b6",
+   "disk f1aa7bfaa27bb35a91a3210edd94549f487c1883fdbbbf72d7d18fbc02d98610",
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   [
+    "rsx late.rsg",
+    "RSX rejected"
+   ],
+   [
+    "rsx all.rsg",
+    "RSX updated"
+   ],
+   [
+    "seven",
+    "1111111"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "rsx list",
+    "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGGG 1.0"
+   ],
+   [
+    "big",
+    "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+   ],
+   [
+    "seven",
+    "2222222"
+   ],
+   [
+    "rsx /u gggg",
+    "RSX updated"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   "PASS cm"
+  ],
+  "bounds": [
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   [
+    "retmax",
+    "!"
+   ],
+   [
+    "jpmax",
+    "!"
+   ],
+   [
+    "bdmax",
+    "!"
+   ],
+   [
+    "biomax",
+    "!"
+   ],
+   [
+    "cpx load fits",
+    ""
+   ],
+   [
+    "fits",
+    "@"
+   ],
+   [
+    "cpx unload fits",
+    ""
+   ],
+   [
+    "cpx load plus",
+    "CPX unavailable, invalid or too large"
+   ],
+   [
+    "plus",
+    "?"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   "PASS cm"
+  ],
+  "regress": [
+   "cpx list 'RCP.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "dir /ver 'DIR 1.0 (021-dev, Resident RCP)\\r\\n  - - -\\r\\n | BetterCP/M Utilities\\r\\n | Directory Listing\\r\\nA0 [RO'",
+   "copy one.txt=banked.txt 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "type one.txt 'BetterCP/M Banked 1.3 - cpmsim\\r\\nVER /V reports the active TPA. STAT MEM shows memory use.\\r\\nCONF'",
+   "ren two.txt=one.txt 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "move last.txt=two.txt 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "type last.txt 'BetterCP/M Banked 1.3 - cpmsim\\r\\nVER /V reports the active TPA. STAT MEM shows memory use.\\r\\nCONF'",
+   "era last.txt 'LAST.TXT - Erase? Y/N N\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "type last.txt 'BetterCP/M Banked 1.3 - cpmsim\\r\\nVER /V reports the active TPA. STAT MEM shows memory use.\\r\\nCONF'",
+   "era last.txt 'LAST.TXT - Erase? Y/N Y\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "dir last.txt '\\r\\nNO FILE\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "user 1 'A1> \\rA1>  \\rA1> '",
+   "user 0 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "ver 'BetterCP/M Banked 1.3\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cls '\\x1b[2J\\x1b[HA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load alfa 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '1@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "big 'aFD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0'",
+   "alfa '1@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "dir /ver 'DIR 1.0 (021-dev, Resident RCP)\\r\\n  - - -\\r\\n | BetterCP/M Utilities\\r\\n | Directory Listing\\r\\nA0 [RO'",
+   "ver /v 'aBetterCP/M Banked 1.3   cpmsim\\r\\n\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "ver /v '1aBetterCP/M Banked 1.3   cpmsim\\r\\n\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '1aRCP.CPX\\r\\nALFA.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '1@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get note.txt 'a\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "peek 100 10f '\\r\\n0100: 4F 72 64 69 6E 61 72 79 20 64 6F 63 75 6D 65 6E  |Ordinary documen|\\r\\n< previous  > next'",
+   "get 180 pair.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "observe '1aApplication bytes OK\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 1d80 note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 1d81 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 1d81 pair.bin '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 00ff note.txt '\\r\\nPROTECTED MEMORY\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get fff0 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 6000 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get absent.bin '\\r\\nNO FILE\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "peek 1d80 1d8f '\\r\\n1D80: 4F 72 64 69 6E 61 72 79 20 64 6F 63 75 6D 65 6E  |Ordinary documen|\\r\\n< previous  > next'",
+   "get gap.bin '\\r\\nREAD ERROR\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "ver /v '1aBetterCP/M Banked 1.3   cpmsim\\r\\n\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get pair.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "poke 100 41 42 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "save 1 saved.bin 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "save 255 saved.bin '\\r\\n? SAVE pages filename\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 180 saved.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "peek 180 183 '\\r\\n0180: 41 42 02 03                                      |AB..|\\r\\n< previous  > next  ^C quit \\r\\n'",
+   "peek 200 203 '\\r\\n0200: 80 81 82 83                                      |....|\\r\\n< previous  > next  ^C quit \\r\\n'",
+   "get note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "big '1aFD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA'",
+   "cpx list '1aRCP.CPX\\r\\nALFA.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '1@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "input 'aINPUT>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'",
+   "cpx list '1aRCP.CPX\\r\\nALFA.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load bad '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load missing '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load foreign '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load badrel '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load huge '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '1aRCP.CPX\\r\\nALFA.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load beta.cpx '1a\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "beta '12@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "big 'baFD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA'",
+   "alfa '12@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load fail 'ba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '124ba?\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload fail '124ba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load gama '12ba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load beta '123cba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load extra '123cba\\r\\nCPX profile error\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '123cbaRCP.CPX\\r\\nALFA.CPX\\r\\nBETA.CPX\\r\\nGAMA.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [R'",
+   "gama '123@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "poke 9000 22 'cba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "beta '123@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload beta 'cba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '13caRCP.CPX\\r\\nALFA.CPX\\r\\nGAMA.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload gama '13ca\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload alfa '1a\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload alfa 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list 'RCP.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 '",
+   "dir /ver 'DIR 1.0 (021-dev, Resident RCP)\\r\\n  - - -\\r\\n | BetterCP/M Utilities\\r\\n | Directory Listing\\r\\nA0 [RO'",
+   "alfa '?\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "over '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "rsx list 'NDR  2.0\\r\\n\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload rcp 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '\\r\\nNo CPXs loaded\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load rcp 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "dir /ver 'DIR 1.0 (021-dev, Resident RCP)\\r\\n  - - -\\r\\n | BetterCP/M Utilities\\r\\n | Directory Listing\\r\\nA0 [RO'",
+   "PASS drivea.dsk 63 cpmsim"
+  ]
+ },
+ "cl": {
+  "boot": "24009e0797866061550554a5ace21f0647440cf4006f6bc664154c3e2a6210b9",
+  "mixed": [
+   "group 2176 b1d7ed9451c1f3b0daa173de3bcdbcc6ca0824277919216d70f558d993a1f816",
+   "source a279002cd935370cd03926b062af37ddda6a908e2e9317453300614a7ab77a8c.mac relocated 8a20b3bceca918ceba731a6a8632b9cbec941d341c7f71aca96b2167f537e7ae 8694 entry 0x3238",
+   "source a279002cd935370cd03926b062af37ddda6a908e2e9317453300614a7ab77a8c.mac relocated c3a30072656062579e6f11deee7c2e10c87f91d72ca4373bd36f1447e234684f 8694 entry 0x3238",
+   "split 3f269d053deaa23127538c70f2f458eeb2de7d27d9b849354d24d7a13b8df4fd worker 227 bridge 629",
+   "disk 86c150f814e75e0a32392bec1fae006aecb837d979b1051ab48f09e9eb6b06ce",
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   [
+    "stage",
+    "@"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "big",
+    "62 KiB COM passed"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "rsx late.rsg",
+    "RSX rejected"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "rsx all.rsg",
+    "RSX updated"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "seven",
+    "1111111"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "rsx list",
+    "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGGG 1.0"
+   ],
+   [
+    "big",
+    "62 KiB COM passed"
+   ],
+   [
+    "seven",
+    "2222222"
+   ],
+   [
+    "rsx /u gggg",
+    "RSX updated"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "bind",
+    "+"
+   ],
+   [
+    "big",
+    "62 KiB COM passed"
+   ],
+   [
+    "again",
+    "+"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   "PASS cl"
+  ],
+  "txn": [
+   "group 3712 fecb4fe0fc3676b5f6645cd05b9ef6ac1ac1a4fb8e9edee0503a6eed189eddc4",
+   "disk 9b28a3e08f6ddc6483e0e0d9811fe2f02fa37b99ef63c391558bc5b1a936d6fd",
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   [
+    "txn",
+    "+"
+   ],
+   [
+    "rsx list",
+    "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\n\nTPA available: 62K"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   "PASS cl"
+  ],
+  "large": [
+   "group 3712 fecb4fe0fc3676b5f6645cd05b9ef6ac1ac1a4fb8e9edee0503a6eed189eddc4",
+   "disk 0b7805df2d14ce2318c45eaa5a5719ef45f9ac84e3734bf1c96a188b04f5ab47",
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   [
+    "rsx late.rsg",
+    "RSX rejected"
+   ],
+   [
+    "rsx all.rsg",
+    "RSX updated"
+   ],
+   [
+    "seven",
+    "1111111"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "rsx list",
+    "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGGG 1.0"
+   ],
+   [
+    "big",
+    "62 KiB COM passed"
+   ],
+   [
+    "seven",
+    "2222222"
+   ],
+   [
+    "rsx /u gggg",
+    "RSX updated"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   "PASS cl"
+  ],
+  "small": [
+   "group 1024 adf7f601ee9ab00525b369557a40832d5ebd7cd06ad84d419d06718d6985a0b6",
+   "disk 0ea43eb06a2a0dd3fccf2087e6f29fd1985bab2d0e3434cc6f0ed674943810ff",
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   [
+    "rsx late.rsg",
+    "RSX rejected"
+   ],
+   [
+    "rsx all.rsg",
+    "RSX updated"
+   ],
+   [
+    "seven",
+    "1111111"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "rsx list",
+    "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGGG 1.0"
+   ],
+   [
+    "big",
+    "62 KiB COM passed"
+   ],
+   [
+    "seven",
+    "2222222"
+   ],
+   [
+    "rsx /u gggg",
+    "RSX updated"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   "PASS cl"
+  ],
+  "bounds": [
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   [
+    "retmax",
+    "!"
+   ],
+   [
+    "jpmax",
+    "!"
+   ],
+   [
+    "bdmax",
+    "!"
+   ],
+   [
+    "biomax",
+    "!"
+   ],
+   [
+    "cpx load fits",
+    ""
+   ],
+   [
+    "fits",
+    "@"
+   ],
+   [
+    "cpx unload fits",
+    ""
+   ],
+   [
+    "cpx load plus",
+    "CPX unavailable, invalid or too large"
+   ],
+   [
+    "plus",
+    "?"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directory"
+   ],
+   "PASS cl"
+  ],
+  "regress": [
+   "cpx list 'RCP.CPX\\r\\nTPA available: 62K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "dir /ver 'DIR 1.0 (021-dev, Resident RCP)\\r\\n  - - -\\r\\n | BetterCP/M Utilities\\r\\n | Directory Listing\\r\\nA0 [RO'",
+   "copy one.txt=banked.txt 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "type one.txt 'BetterCP/M Banked 1.3 - cpmsim\\r\\nVER /V reports the active TPA. STAT MEM shows memory use.\\r\\nCONF'",
+   "ren two.txt=one.txt 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "move last.txt=two.txt 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "type last.txt 'BetterCP/M Banked 1.3 - cpmsim\\r\\nVER /V reports the active TPA. STAT MEM shows memory use.\\r\\nCONF'",
+   "era last.txt 'LAST.TXT - Erase? Y/N N\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "type last.txt 'BetterCP/M Banked 1.3 - cpmsim\\r\\nVER /V reports the active TPA. STAT MEM shows memory use.\\r\\nCONF'",
+   "era last.txt 'LAST.TXT - Erase? Y/N Y\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "dir last.txt '\\r\\nNO FILE\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "user 1 'A1> \\rA1>  \\rA1> '",
+   "user 0 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "ver 'BetterCP/M Banked 1.3\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cls '\\x1b[2J\\x1b[HA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load alfa 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '1@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "big 'a62 KiB COM passed\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '1@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "dir /ver 'DIR 1.0 (021-dev, Resident RCP)\\r\\n  - - -\\r\\n | BetterCP/M Utilities\\r\\n | Directory Listing\\r\\nA0 [RO'",
+   "ver /v 'aBetterCP/M Banked 1.3   cpmsim\\r\\n\\r\\nTPA available: 62K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "ver /v '1aBetterCP/M Banked 1.3   cpmsim\\r\\n\\r\\nTPA available: 62K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '1aRCP.CPX\\r\\nALFA.CPX\\r\\nTPA available: 62K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '1@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get note.txt 'a\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "peek 100 10f '\\r\\n0100: 4F 72 64 69 6E 61 72 79 20 64 6F 63 75 6D 65 6E  |Ordinary documen|\\r\\n< previous  > next'",
+   "get 180 pair.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "observe '1aApplication bytes OK\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 1d80 note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 1d81 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 1d81 pair.bin '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 00ff note.txt '\\r\\nPROTECTED MEMORY\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get fff0 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 6000 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get absent.bin '\\r\\nNO FILE\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "peek 1d80 1d8f '\\r\\n1D80: 4F 72 64 69 6E 61 72 79 20 64 6F 63 75 6D 65 6E  |Ordinary documen|\\r\\n< previous  > next'",
+   "get gap.bin '\\r\\nREAD ERROR\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "ver /v '1aBetterCP/M Banked 1.3   cpmsim\\r\\n\\r\\nTPA available: 62K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get pair.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "poke 100 41 42 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "save 1 saved.bin 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "save 255 saved.bin '\\r\\n? SAVE pages filename\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 180 saved.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "peek 180 183 '\\r\\n0180: 41 42 02 03                                      |AB..|\\r\\n< previous  > next  ^C quit \\r\\n'",
+   "peek 200 203 '\\r\\n0200: 80 81 82 83                                      |....|\\r\\n< previous  > next  ^C quit \\r\\n'",
+   "get note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "big '1a62 KiB COM passed\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '1aRCP.CPX\\r\\nALFA.CPX\\r\\nTPA available: 62K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '1@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "input 'aINPUT>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'",
+   "cpx list '1aRCP.CPX\\r\\nALFA.CPX\\r\\nTPA available: 62K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load bad '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load missing '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load foreign '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load badrel '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load huge '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '1aRCP.CPX\\r\\nALFA.CPX\\r\\nTPA available: 62K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load beta.cpx '1a\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "beta '12@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "big 'ba62 KiB COM passed\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '12@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load fail 'ba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '124ba?\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload fail '124ba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load gama '12ba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load beta '123cba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load extra '123cba\\r\\nCPX profile error\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '123cbaRCP.CPX\\r\\nALFA.CPX\\r\\nBETA.CPX\\r\\nGAMA.CPX\\r\\nTPA available: 62K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [R'",
+   "gama '123@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "poke 9000 22 'cba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "beta '123@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload beta 'cba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '13caRCP.CPX\\r\\nALFA.CPX\\r\\nGAMA.CPX\\r\\nTPA available: 62K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload gama '13ca\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload alfa '1a\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload alfa 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list 'RCP.CPX\\r\\nTPA available: 62K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "big '62 KiB COM passed\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "dir /ver 'DIR 1.0 (021-dev, Resident RCP)\\r\\n  - - -\\r\\n | BetterCP/M Utilities\\r\\n | Directory Listing\\r\\nA0 [RO'",
+   "alfa '?\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "over '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "rsx list 'NDR  2.0\\r\\n\\r\\nTPA available: 62K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload rcp 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '\\r\\nNo CPXs loaded\\r\\nTPA available: 62K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load rcp 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "dir /ver 'DIR 1.0 (021-dev, Resident RCP)\\r\\n  - - -\\r\\n | BetterCP/M Utilities\\r\\n | Directory Listing\\r\\nA0 [RO'",
+   "PASS drivea.dsk 62 cpmsim"
+  ]
+ },
+ "rp": {
+  "boot": "ad5771515420bb7f9f75daebeb6b9fb7288b191b7484d1d45a1f671bc98ea67d",
+  "mixed": [
+   "group 2176 b1d7ed9451c1f3b0daa173de3bcdbcc6ca0824277919216d70f558d993a1f816",
+   "source 4e1e814d58a60511643fe660c5e46ffa978145b81d2e050177d19b771aad3a56.mac relocated 0d5fd30fd56f77f840a3c8393e0626f7f3f4c3a365ca7d2e429887c75b74e84c 8694 entry 0x3238",
+   "source 4e1e814d58a60511643fe660c5e46ffa978145b81d2e050177d19b771aad3a56.mac relocated 10d9cf34f06a6e87b1fda9d7c1125e68066430e023aa5b6679a2766fe13b16a5 8694 entry 0x3238",
+   "split e0f9dec3d3873e12b875fac147165ad62c48b17ac6da3c3f8bee7ee0ef38fe6f worker 227 bridge 639",
+   "disk 0f4789b0def9cd760fe5c14ed22cf41ab4422417461c8deabbb478c05623be0b",
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   [
+    "stage",
+    "@"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "big",
+    "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "rsx late.rsg",
+    "RSX rejected"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "rsx all.rsg",
+    "RSX updated"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "seven",
+    "1111111"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "rsx list",
+    "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGG"
+   ],
+   [
+    "big",
+    "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+   ],
+   [
+    "seven",
+    "2222222"
+   ],
+   [
+    "rsx /u gggg",
+    "RSX updated"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "bind",
+    "+"
+   ],
+   [
+    "big",
+    "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+   ],
+   [
+    "again",
+    "+"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   "PASS rp"
+  ],
+  "txn": [
+   "group 3712 fecb4fe0fc3676b5f6645cd05b9ef6ac1ac1a4fb8e9edee0503a6eed189eddc4",
+   "disk 9a5ce6a773f5b9f2fb52230f5a0210db6a5e79ec4c2e509779b6e56f9308cc84",
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   [
+    "txn",
+    "+"
+   ],
+   [
+    "rsx list",
+    "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\n\nTPA availab"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   "PASS rp"
+  ],
+  "large": [
+   "group 3712 fecb4fe0fc3676b5f6645cd05b9ef6ac1ac1a4fb8e9edee0503a6eed189eddc4",
+   "disk a17197aaf45828fcf84f7e325f5c561272f20e3c785b9ec97abf4d5cc3eeecaf",
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   [
+    "rsx late.rsg",
+    "RSX rejected"
+   ],
+   [
+    "rsx all.rsg",
+    "RSX updated"
+   ],
+   [
+    "seven",
+    "1111111"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "rsx list",
+    "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGG"
+   ],
+   [
+    "big",
+    "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+   ],
+   [
+    "seven",
+    "2222222"
+   ],
+   [
+    "rsx /u gggg",
+    "RSX updated"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   "PASS rp"
+  ],
+  "small": [
+   "group 1024 adf7f601ee9ab00525b369557a40832d5ebd7cd06ad84d419d06718d6985a0b6",
+   "disk a62c3820777c47e496d04984a2bbb14076fafec20de287f5a7979e1dd803693b",
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   [
+    "rsx late.rsg",
+    "RSX rejected"
+   ],
+   [
+    "rsx all.rsg",
+    "RSX updated"
+   ],
+   [
+    "seven",
+    "1111111"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "rsx list",
+    "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGG"
+   ],
+   [
+    "big",
+    "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+   ],
+   [
+    "seven",
+    "2222222"
+   ],
+   [
+    "rsx /u gggg",
+    "RSX updated"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   "PASS rp"
+  ],
+  "bounds": [
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   [
+    "retmax",
+    "!"
+   ],
+   [
+    "jpmax",
+    "!"
+   ],
+   [
+    "bdmax",
+    "!"
+   ],
+   [
+    "biomax",
+    "!"
+   ],
+   [
+    "cpx load fits",
+    ""
+   ],
+   [
+    "fits",
+    "@"
+   ],
+   [
+    "cpx unload fits",
+    ""
+   ],
+   [
+    "cpx load plus",
+    "CPX unavailable, invalid or too large"
+   ],
+   [
+    "plus",
+    "?"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   "PASS rp"
+  ],
+  "regress": [
+   "cpx list 'RCP.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "dir /ver 'DIR 1.0 (021-dev, Resident RCP)\\r\\n  - - -\\r\\n | BetterCP/M Utilities\\r\\n | Directory Listing\\r\\nA0 [RO'",
+   "copy one.txt=banked.txt 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "type one.txt 'BetterCP/M Banked 1.3 - RomWBW HBIOS\\r\\nVER /V reports the active TPA. STAT MEM shows memory use.'",
+   "ren two.txt=one.txt 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "move last.txt=two.txt 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "type last.txt 'BetterCP/M Banked 1.3 - RomWBW HBIOS\\r\\nVER /V reports the active TPA. STAT MEM shows memory use.'",
+   "era last.txt 'LAST.TXT - Erase? Y/N N\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "type last.txt 'BetterCP/M Banked 1.3 - RomWBW HBIOS\\r\\nVER /V reports the active TPA. STAT MEM shows memory use.'",
+   "era last.txt 'LAST.TXT - Erase? Y/N Y\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "dir last.txt '\\r\\nNO FILE\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "user 1 'A1> \\rA1>  \\rA1> '",
+   "user 0 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "ver 'BetterCP/M Banked 1.3\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cls '\\x1b[2J\\x1b[HA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load alfa 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '1@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "big 'aFD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0'",
+   "alfa '1@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "dir /ver 'DIR 1.0 (021-dev, Resident RCP)\\r\\n  - - -\\r\\n | BetterCP/M Utilities\\r\\n | Directory Listing\\r\\nA0 [RO'",
+   "ver /v 'aBetterCP/M Banked 1.3   RomWBW HBIOS\\r\\n\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]'",
+   "get note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "ver /v '1aBetterCP/M Banked 1.3   RomWBW HBIOS\\r\\n\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT'",
+   "cpx list '1aRCP.CPX\\r\\nALFA.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '1@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get note.txt 'a\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "peek 100 10f '\\r\\n0100: 4F 72 64 69 6E 61 72 79 20 64 6F 63 75 6D 65 6E  |Ordinary documen|\\r\\n< previous  > next'",
+   "get 180 pair.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "observe '1aApplication bytes OK\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 1d80 note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 1d81 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 1d81 pair.bin '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 00ff note.txt '\\r\\nPROTECTED MEMORY\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get fff0 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 6000 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get absent.bin '\\r\\nNO FILE\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "peek 1d80 1d8f '\\r\\n1D80: 4F 72 64 69 6E 61 72 79 20 64 6F 63 75 6D 65 6E  |Ordinary documen|\\r\\n< previous  > next'",
+   "get gap.bin '\\r\\nREAD ERROR\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "ver /v '1aBetterCP/M Banked 1.3   RomWBW HBIOS\\r\\n\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT'",
+   "get pair.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "poke 100 41 42 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "save 1 saved.bin 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "save 255 saved.bin '\\r\\n? SAVE pages filename\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 180 saved.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "peek 180 183 '\\r\\n0180: 41 42 02 03                                      |AB..|\\r\\n< previous  > next  ^C quit\\r\\nA'",
+   "peek 200 203 '\\r\\n0200: 80 81 82 83                                      |....|\\r\\n< previous  > next  ^C quit\\r\\nA'",
+   "get note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "big '1aFD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA'",
+   "cpx list '1aRCP.CPX\\r\\nALFA.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '1@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "input 'aINPUT>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'",
+   "cpx list '1aRCP.CPX\\r\\nALFA.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load bad '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load missing '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load foreign '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load badrel '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load huge '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '1aRCP.CPX\\r\\nALFA.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load beta.cpx '1a\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "beta '12@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "big 'baFD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA'",
+   "alfa '12@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load fail 'ba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '124ba?\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload fail '124ba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load gama '12ba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load beta '123cba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load extra '123cba\\r\\nCPX profile error\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '123cbaRCP.CPX\\r\\nALFA.CPX\\r\\nBETA.CPX\\r\\nGAMA.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [R'",
+   "gama '123@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "poke 8000 22 'cba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "beta '123@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload beta 'cba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '13caRCP.CPX\\r\\nALFA.CPX\\r\\nGAMA.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload gama '13ca\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload alfa '1a\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload alfa 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list 'RCP.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 '",
+   "dir /ver 'DIR 1.0 (021-dev, Resident RCP)\\r\\n  - - -\\r\\n | BetterCP/M Utilities\\r\\n | Directory Listing\\r\\nA0 [RO'",
+   "alfa '?\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "over '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "rsx list 'NDR  2.0\\r\\n\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload rcp 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '\\r\\nNo CPXs loaded\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load rcp 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "dir /ver 'DIR 1.0 (021-dev, Resident RCP)\\r\\n  - - -\\r\\n | BetterCP/M Utilities\\r\\n | Directory Listing\\r\\nA0 [RO'",
+   "PASS Banked-Boot.img 63 RomWBW"
+  ]
+ },
+ "rm": {
+  "boot": "53890350bcd69b0e32c413d39f2463b3caede6af1648310b27fb79fe0d1747d5",
+  "mixed": [
+   "group 2176 b1d7ed9451c1f3b0daa173de3bcdbcc6ca0824277919216d70f558d993a1f816",
+   "source 10b8f8ccb7bd200567a7d99dffe91d4384879600e2eacdb742b341d9a68f074b.mac relocated 7f27a3dc9dd901dc918b0d2a98bab3bac3d96900d161897e7b68f18eaab72e68 8694 entry 0x3238",
+   "source 10b8f8ccb7bd200567a7d99dffe91d4384879600e2eacdb742b341d9a68f074b.mac relocated e016a22d284093d714ee1156f0d5e2ba40907daca436ac4f40f11be932cff4e8 8694 entry 0x3238",
+   "split 8eed543fceb67e1a047eb457ca2600a1a8fdfb9abf44300afbeccca8275c656c worker 227 bridge 639",
+   "disk 1f6a89da035d3fb8e8cbb665ee04d711d29cdd4b971421504d5c9c25193b2223",
+   [
+    "assign m:=md0:",
+    "M:=MD0:0"
+   ],
+   [
+    "assign m:=",
+    "M:="
+   ],
+   [
+    "mmsinit",
+    "MMS active"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   [
+    "stage",
+    "@"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "big",
+    "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "rsx late.rsg",
+    "RSX rejected"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "rsx all.rsg",
+    "RSX updated"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "seven",
+    "1111111"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "rsx list",
+    "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGG"
+   ],
+   [
+    "big",
+    "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+   ],
+   [
+    "seven",
+    "2222222"
+   ],
+   [
+    "rsx /u gggg",
+    "RSX updated"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "bind",
+    "+"
+   ],
+   [
+    "big",
+    "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+   ],
+   [
+    "again",
+    "+"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   "PASS rm"
+  ],
+  "txn": [
+   "group 3712 fecb4fe0fc3676b5f6645cd05b9ef6ac1ac1a4fb8e9edee0503a6eed189eddc4",
+   "disk e2d442311dc1b4dd870273328d9a1c84c62947a20f1c6aebf57b9c07ec86fde7",
+   [
+    "assign m:=md0:",
+    "M:=MD0:0"
+   ],
+   [
+    "assign m:=",
+    "M:="
+   ],
+   [
+    "mmsinit",
+    "MMS active"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   [
+    "txn",
+    "+"
+   ],
+   [
+    "rsx list",
+    "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\n\nTPA availab"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   "PASS rm"
+  ],
+  "large": [
+   "group 3712 fecb4fe0fc3676b5f6645cd05b9ef6ac1ac1a4fb8e9edee0503a6eed189eddc4",
+   "disk 9d4cd913900d9b0a336dd480818dedfc2cfccc34781d216a9675c97c912c744f",
+   [
+    "assign m:=md0:",
+    "M:=MD0:0"
+   ],
+   [
+    "assign m:=",
+    "M:="
+   ],
+   [
+    "mmsinit",
+    "MMS active"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   [
+    "rsx late.rsg",
+    "RSX rejected"
+   ],
+   [
+    "rsx all.rsg",
+    "RSX updated"
+   ],
+   [
+    "seven",
+    "1111111"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "rsx list",
+    "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGG"
+   ],
+   [
+    "big",
+    "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+   ],
+   [
+    "seven",
+    "2222222"
+   ],
+   [
+    "rsx /u gggg",
+    "RSX updated"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   "PASS rm"
+  ],
+  "small": [
+   "group 1024 adf7f601ee9ab00525b369557a40832d5ebd7cd06ad84d419d06718d6985a0b6",
+   "disk 8de0d21c5223b884ab3b079f96237a52e5140bcd74a3527ed4bad6fbf1deed47",
+   [
+    "assign m:=md0:",
+    "M:=MD0:0"
+   ],
+   [
+    "assign m:=",
+    "M:="
+   ],
+   [
+    "mmsinit",
+    "MMS active"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   [
+    "rsx late.rsg",
+    "RSX rejected"
+   ],
+   [
+    "rsx all.rsg",
+    "RSX updated"
+   ],
+   [
+    "seven",
+    "1111111"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "rsx list",
+    "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGG"
+   ],
+   [
+    "big",
+    "FD00h verified. BDOS and BIOS returned.\nPASS 64512 through FCFFh"
+   ],
+   [
+    "seven",
+    "2222222"
+   ],
+   [
+    "rsx /u gggg",
+    "RSX updated"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   "PASS rm"
+  ],
+  "bounds": [
+   [
+    "assign m:=md0:",
+    "M:=MD0:0"
+   ],
+   [
+    "assign m:=",
+    "M:="
+   ],
+   [
+    "mmsinit",
+    "MMS active"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   [
+    "retmax",
+    "!"
+   ],
+   [
+    "jpmax",
+    "!"
+   ],
+   [
+    "bdmax",
+    "!"
+   ],
+   [
+    "biomax",
+    "!"
+   ],
+   [
+    "cpx load fits",
+    ""
+   ],
+   [
+    "fits",
+    "@"
+   ],
+   [
+    "cpx unload fits",
+    ""
+   ],
+   [
+    "cpx load plus",
+    "CPX unavailable, invalid or too large"
+   ],
+   [
+    "plus",
+    "?"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   "PASS rm"
+  ],
+  "regress": [
+   "cpx list 'RCP.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "assign m:=md0: 'M:=MD0:0\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "assign m:= 'M:=\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "mmsinit 'MMS active\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list 'RCP.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "dir /ver 'DIR 1.0 (021-dev, Resident RCP)\\r\\n  - - -\\r\\n | BetterCP/M Utilities\\r\\n | Directory Listing\\r\\nA0 [RO'",
+   "copy one.txt=banked.txt 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "type one.txt 'BetterCP/M Banked 1.3 - RomWBW HBIOS\\r\\nVER /V reports the active TPA. STAT MEM shows memory use.'",
+   "ren two.txt=one.txt 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "move last.txt=two.txt 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "type last.txt 'BetterCP/M Banked 1.3 - RomWBW HBIOS\\r\\nVER /V reports the active TPA. STAT MEM shows memory use.'",
+   "era last.txt 'LAST.TXT - Erase? Y/N N\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "type last.txt 'BetterCP/M Banked 1.3 - RomWBW HBIOS\\r\\nVER /V reports the active TPA. STAT MEM shows memory use.'",
+   "era last.txt 'LAST.TXT - Erase? Y/N Y\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "dir last.txt '\\r\\nNO FILE\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "user 1 'A1> \\rA1>  \\rA1> '",
+   "user 0 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "ver 'BetterCP/M Banked 1.3\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cls '\\x1b[2J\\x1b[HA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load alfa 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '1@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "big 'aFD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0'",
+   "alfa '1@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "dir /ver 'DIR 1.0 (021-dev, Resident RCP)\\r\\n  - - -\\r\\n | BetterCP/M Utilities\\r\\n | Directory Listing\\r\\nA0 [RO'",
+   "ver /v 'aBetterCP/M Banked 1.3   RomWBW HBIOS\\r\\n\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]'",
+   "get note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "ver /v '1aBetterCP/M Banked 1.3   RomWBW HBIOS\\r\\n\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT'",
+   "cpx list '1aRCP.CPX\\r\\nALFA.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '1@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get note.txt 'a\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "peek 100 10f '\\r\\n0100: 4F 72 64 69 6E 61 72 79 20 64 6F 63 75 6D 65 6E  |Ordinary documen|\\r\\n< previous  > next'",
+   "get 180 pair.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "observe '1aApplication bytes OK\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 1d80 note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 1d81 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 1d81 pair.bin '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 00ff note.txt '\\r\\nPROTECTED MEMORY\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get fff0 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 6000 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get absent.bin '\\r\\nNO FILE\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "peek 1d80 1d8f '\\r\\n1D80: 4F 72 64 69 6E 61 72 79 20 64 6F 63 75 6D 65 6E  |Ordinary documen|\\r\\n< previous  > next'",
+   "get gap.bin '\\r\\nREAD ERROR\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "ver /v '1aBetterCP/M Banked 1.3   RomWBW HBIOS\\r\\n\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT'",
+   "get pair.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "poke 100 41 42 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "save 1 saved.bin 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "save 255 saved.bin '\\r\\n? SAVE pages filename\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 180 saved.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "peek 180 183 '\\r\\n0180: 41 42 02 03                                      |AB..|\\r\\n< previous  > next  ^C quit\\r\\nA'",
+   "peek 200 203 '\\r\\n0200: 80 81 82 83                                      |....|\\r\\n< previous  > next  ^C quit\\r\\nA'",
+   "get note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "big '1aFD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA'",
+   "cpx list '1aRCP.CPX\\r\\nALFA.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '1@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "input 'aINPUT>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'",
+   "cpx list '1aRCP.CPX\\r\\nALFA.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load bad '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load missing '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load foreign '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load badrel '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load huge '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '1aRCP.CPX\\r\\nALFA.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load beta.cpx '1a\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "beta '12@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "big 'baFD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA'",
+   "alfa '12@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load fail 'ba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '124ba?\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload fail '124ba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load gama '12ba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load beta '123cba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load extra '123cba\\r\\nCPX profile error\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '123cbaRCP.CPX\\r\\nALFA.CPX\\r\\nBETA.CPX\\r\\nGAMA.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [R'",
+   "gama '123@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "poke 8000 22 'cba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "beta '123@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload beta 'cba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '13caRCP.CPX\\r\\nALFA.CPX\\r\\nGAMA.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload gama '13ca\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload alfa '1a\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload alfa 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list 'RCP.CPX\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "big 'FD00h verified. BDOS and BIOS returned.\\r\\nPASS 64512 through FCFFh\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 '",
+   "dir /ver 'DIR 1.0 (021-dev, Resident RCP)\\r\\n  - - -\\r\\n | BetterCP/M Utilities\\r\\n | Directory Listing\\r\\nA0 [RO'",
+   "alfa '?\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "over '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "rsx list 'NDR  2.0\\r\\n\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload rcp 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '\\r\\nNo CPXs loaded\\r\\nTPA available: 63K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load rcp 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "dir /ver 'DIR 1.0 (021-dev, Resident RCP)\\r\\n  - - -\\r\\n | BetterCP/M Utilities\\r\\n | Directory Listing\\r\\nA0 [RO'",
+   "PASS Banked-Boot.img 63 RomWBW"
+  ]
+ },
+ "rl": {
+  "boot": "53890350bcd69b0e32c413d39f2463b3caede6af1648310b27fb79fe0d1747d5",
+  "mixed": [
+   "group 2176 b1d7ed9451c1f3b0daa173de3bcdbcc6ca0824277919216d70f558d993a1f816",
+   "source a279002cd935370cd03926b062af37ddda6a908e2e9317453300614a7ab77a8c.mac relocated 8a20b3bceca918ceba731a6a8632b9cbec941d341c7f71aca96b2167f537e7ae 8694 entry 0x3238",
+   "source a279002cd935370cd03926b062af37ddda6a908e2e9317453300614a7ab77a8c.mac relocated c3a30072656062579e6f11deee7c2e10c87f91d72ca4373bd36f1447e234684f 8694 entry 0x3238",
+   "split 3f269d053deaa23127538c70f2f458eeb2de7d27d9b849354d24d7a13b8df4fd worker 227 bridge 639",
+   "disk 901a34e4edfd9e0cb7426dba859efb5bf90574463ce63b9609b3032e1ad82faf",
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   [
+    "stage",
+    "@"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "max62",
+    "62 KiB COM passed"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "rsx late.rsg",
+    "RSX rejected"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "rsx all.rsg",
+    "RSX updated"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "seven",
+    "1111111"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "rsx list",
+    "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGG"
+   ],
+   [
+    "max62",
+    "62 KiB COM passed"
+   ],
+   [
+    "seven",
+    "2222222"
+   ],
+   [
+    "rsx /u gggg",
+    "RSX updated"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   [
+    "check",
+    "="
+   ],
+   [
+    "bind",
+    "+"
+   ],
+   [
+    "max62",
+    "62 KiB COM passed"
+   ],
+   [
+    "again",
+    "+"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   "PASS rl"
+  ],
+  "txn": [
+   "group 3712 fecb4fe0fc3676b5f6645cd05b9ef6ac1ac1a4fb8e9edee0503a6eed189eddc4",
+   "disk d56d57e05055f0b01f9ec6f8895e25a4f27d4614af2b3a95ff8c9662fc78e077",
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   [
+    "txn",
+    "+"
+   ],
+   [
+    "rsx list",
+    "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\n\nTPA availab"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   "PASS rl"
+  ],
+  "large": [
+   "group 3712 fecb4fe0fc3676b5f6645cd05b9ef6ac1ac1a4fb8e9edee0503a6eed189eddc4",
+   "disk 9d4cd913900d9b0a336dd480818dedfc2cfccc34781d216a9675c97c912c744f",
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   [
+    "rsx late.rsg",
+    "RSX rejected"
+   ],
+   [
+    "rsx all.rsg",
+    "RSX updated"
+   ],
+   [
+    "seven",
+    "1111111"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "rsx list",
+    "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGG"
+   ],
+   [
+    "max62",
+    "62 KiB COM passed"
+   ],
+   [
+    "seven",
+    "2222222"
+   ],
+   [
+    "rsx /u gggg",
+    "RSX updated"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   "PASS rl"
+  ],
+  "small": [
+   "group 1024 adf7f601ee9ab00525b369557a40832d5ebd7cd06ad84d419d06718d6985a0b6",
+   "disk 8de0d21c5223b884ab3b079f96237a52e5140bcd74a3527ed4bad6fbf1deed47",
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   [
+    "rsx late.rsg",
+    "RSX rejected"
+   ],
+   [
+    "rsx all.rsg",
+    "RSX updated"
+   ],
+   [
+    "seven",
+    "1111111"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "rsx list",
+    "NDR  2.0\nAAAA 1.0\nBBBB 1.0\nCCCC 1.0\nDDDD 1.0\nEEEE 1.0\nFFFF 1.0\nGGG"
+   ],
+   [
+    "max62",
+    "62 KiB COM passed"
+   ],
+   [
+    "seven",
+    "2222222"
+   ],
+   [
+    "rsx /u gggg",
+    "RSX updated"
+   ],
+   [
+    "rsx extra.rsx",
+    "RSX rejected"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   "PASS rl"
+  ],
+  "bounds": [
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   [
+    "retmax",
+    "!"
+   ],
+   [
+    "jpmax",
+    "!"
+   ],
+   [
+    "bdmax",
+    "!"
+   ],
+   [
+    "biomax",
+    "!"
+   ],
+   [
+    "cpx load fits",
+    ""
+   ],
+   [
+    "fits",
+    "@"
+   ],
+   [
+    "cpx unload fits",
+    ""
+   ],
+   [
+    "cpx load plus",
+    "CPX unavailable, invalid or too large"
+   ],
+   [
+    "plus",
+    "?"
+   ],
+   [
+    "dir /ver",
+    "DIR 1.0 (021-dev, Resident RCP)\n  - - -\n | BetterCP/M Utilities\n | Directo"
+   ],
+   "PASS rl"
+  ],
+  "regress": [
+   "cpx list 'RCP.CPX\\r\\nTPA available: 62K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "dir /ver 'DIR 1.0 (021-dev, Resident RCP)\\r\\n  - - -\\r\\n | BetterCP/M Utilities\\r\\n | Directory Listing\\r\\nA0 [RO'",
+   "copy one.txt=banked.txt 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "type one.txt 'BetterCP/M Banked 1.3 - RomWBW HBIOS\\r\\nVER /V reports the active TPA. STAT MEM shows memory use.'",
+   "ren two.txt=one.txt 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "move last.txt=two.txt 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "type last.txt 'BetterCP/M Banked 1.3 - RomWBW HBIOS\\r\\nVER /V reports the active TPA. STAT MEM shows memory use.'",
+   "era last.txt 'LAST.TXT - Erase? Y/N N\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "type last.txt 'BetterCP/M Banked 1.3 - RomWBW HBIOS\\r\\nVER /V reports the active TPA. STAT MEM shows memory use.'",
+   "era last.txt 'LAST.TXT - Erase? Y/N Y\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "dir last.txt '\\r\\nNO FILE\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "user 1 'A1> \\rA1>  \\rA1> '",
+   "user 0 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "ver 'BetterCP/M Banked 1.3\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cls '\\x1b[2J\\x1b[HA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load alfa 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '1@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "max62 'a62 KiB COM passed\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '1@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "dir /ver 'DIR 1.0 (021-dev, Resident RCP)\\r\\n  - - -\\r\\n | BetterCP/M Utilities\\r\\n | Directory Listing\\r\\nA0 [RO'",
+   "ver /v 'aBetterCP/M Banked 1.3   RomWBW HBIOS\\r\\n\\r\\nTPA available: 62K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]'",
+   "get note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "ver /v '1aBetterCP/M Banked 1.3   RomWBW HBIOS\\r\\n\\r\\nTPA available: 62K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT'",
+   "cpx list '1aRCP.CPX\\r\\nALFA.CPX\\r\\nTPA available: 62K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '1@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get note.txt 'a\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "peek 100 10f '\\r\\n0100: 4F 72 64 69 6E 61 72 79 20 64 6F 63 75 6D 65 6E  |Ordinary documen|\\r\\n< previous  > next'",
+   "get 180 pair.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "observe '1aApplication bytes OK\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 1d80 note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 1d81 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 1d81 pair.bin '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 00ff note.txt '\\r\\nPROTECTED MEMORY\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get fff0 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 6000 note.txt '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get absent.bin '\\r\\nNO FILE\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "peek 1d80 1d8f '\\r\\n1D80: 4F 72 64 69 6E 61 72 79 20 64 6F 63 75 6D 65 6E  |Ordinary documen|\\r\\n< previous  > next'",
+   "get gap.bin '\\r\\nREAD ERROR\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "ver /v '1aBetterCP/M Banked 1.3   RomWBW HBIOS\\r\\n\\r\\nTPA available: 62K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT'",
+   "get pair.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "poke 100 41 42 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "save 1 saved.bin 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "save 255 saved.bin '\\r\\n? SAVE pages filename\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "get 180 saved.bin '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "peek 180 183 '\\r\\n0180: 41 42 02 03                                      |AB..|\\r\\n< previous  > next  ^C quit\\r\\nA'",
+   "peek 200 203 '\\r\\n0200: 80 81 82 83                                      |....|\\r\\n< previous  > next  ^C quit\\r\\nA'",
+   "get note.txt '\\r\\nLOADED\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "max62 '1a62 KiB COM passed\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '1aRCP.CPX\\r\\nALFA.CPX\\r\\nTPA available: 62K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '1@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "input 'aINPUT>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'",
+   "cpx list '1aRCP.CPX\\r\\nALFA.CPX\\r\\nTPA available: 62K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load bad '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load missing '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load foreign '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load badrel '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load huge '1aCPX unavailable, invalid or too large\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '1aRCP.CPX\\r\\nALFA.CPX\\r\\nTPA available: 62K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load beta.cpx '1a\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "beta '12@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "max62 'ba62 KiB COM passed\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '12@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load fail 'ba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "alfa '124ba?\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload fail '124ba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load gama '12ba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load beta '123cba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load extra '123cba\\r\\nCPX profile error\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '123cbaRCP.CPX\\r\\nALFA.CPX\\r\\nBETA.CPX\\r\\nGAMA.CPX\\r\\nTPA available: 62K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [R'",
+   "gama '123@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "poke 8000 22 'cba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "beta '123@\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload beta 'cba\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '13caRCP.CPX\\r\\nALFA.CPX\\r\\nGAMA.CPX\\r\\nTPA available: 62K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload gama '13ca\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload alfa '1a\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload alfa 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list 'RCP.CPX\\r\\nTPA available: 62K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "max62 '62 KiB COM passed\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "dir /ver 'DIR 1.0 (021-dev, Resident RCP)\\r\\n  - - -\\r\\n | BetterCP/M Utilities\\r\\n | Directory Listing\\r\\nA0 [RO'",
+   "alfa '?\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "over62 '\\r\\nFILE WILL NOT FIT\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "rsx list 'NDR  2.0\\r\\n\\r\\nTPA available: 62K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx unload rcp 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx list '\\r\\nNo CPXs loaded\\r\\nTPA available: 62K\\r\\nA0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "cpx load rcp 'A0 [ROOT]> \\rA0 [ROOT]>  \\rA0 [ROOT]> '",
+   "dir /ver 'DIR 1.0 (021-dev, Resident RCP)\\r\\n  - - -\\r\\n | BetterCP/M Utilities\\r\\n | Directory Listing\\r\\nA0 [RO'",
+   "PASS Banked-Boot.img 62 RomWBW"
+  ]
+ }
+}
