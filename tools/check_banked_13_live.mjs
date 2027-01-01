@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 const read=name=>readFileSync(new URL('../website/'+name,import.meta.url));
-const version=process.argv[2] || '1.5.1';
+const version=process.argv[2] || '1.5.2';
 assert.match(version,/^\d+\.\d+\.\d+$/);
 const versionPattern=version.replaceAll('.', '\\.');
 const html=read('index.html').toString();
@@ -79,7 +79,7 @@ for(const [compressed,fresh] of [[true,false],[false,true]]) {
   const ctrl=key=>keys.onkeydown({key,ctrlKey:true,preventDefault(){}});
   const cmd=s=>send(s+'\r');
   // The introductory VER demo clears startup. Test unfiltered boots separately.
-  if (process.argv[2]) {
+  {
     for(const profile of ['mms','63','62','rom']){
       toggle.value=profile;toggle.onchange();await ready();
       get('live-reset').click();await ready();
